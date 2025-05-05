@@ -35,7 +35,7 @@ __ Hier kommt eine kurze Beschreibung der Architektur und Technologien, die wir 
 
 | Name         | Rolle          |
 |--------------|----------------|
-| Karim        | Projecto owner |
+| Karim        | Project Owner |
 | Nima         | Scrum Master   |
 | Haneen       | Developer      |
 | Aziza        | Developer      |
