@@ -1,7 +1,7 @@
 # stp-25-team-BlackFoot
 
 
-![Image]()
+![Image](./team_logo.png)
 
 ## "hier kommt unser Spielname"
 
@@ -23,6 +23,10 @@ Wir sind ein 7 köpfiges Team von Studentinnen und Studenten der Universität Ka
 Wir befinden uns im Somersemester 24/25 und belegen die Veranstalltung **Software-Technik-Praktikum**.
 In diesem Praktikum haben wir die Aufgabe ein Spiel zu entwickeln. Dabei sollten wir uns an den
 Prinzipien der Softwaretechnik orientieren und diese in unserem Projekt umsetzen.
+
+Wir entwickeln eine thematisierte Version von Die Siedler von Catan, die im Wilden Westen spielt. 
+Ziel ist es, klassische Spielmechaniken mit einem neuen Setting zu verbinden und dabei saubere Softwarearchitektur 
+sowie moderne Technologien einzusetzen.
 
 ## Architektur & Technologien
 
@@ -61,3 +65,6 @@ __ Hier kommt eine kurze Beschreibung der Architektur und Technologien, die wir 
 | Amir Hussein | uk089529@student.uni-kassel.de |
 | Rames        | uk090995@student.uni-kassel.de |
 | Abdullah     | uk097965@student.uni-kassel.de |
+
+
+# **Wir sind die BlackFoots!**
