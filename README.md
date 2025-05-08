@@ -24,7 +24,7 @@ Wir befinden uns im Somersemester 24/25 und belegen die Veranstalltung **Softwar
 In diesem Praktikum haben wir die Aufgabe ein Spiel zu entwickeln. Dabei sollten wir uns an den
 Prinzipien der Softwaretechnik orientieren und diese in unserem Projekt umsetzen.
 
-Wir entwickeln Siedler von Catan Klon, die im Wilden Westen spielt. 
+Wir entwickeln einen Siedler-von-Catan Klon, die im Wilden Westen spielt. 
 Ziel ist es, klassische Spielmechaniken mit einem neuen Setting zu verbinden und dabei saubere Softwarearchitektur 
 sowie moderne Technologien einzusetzen.
 
