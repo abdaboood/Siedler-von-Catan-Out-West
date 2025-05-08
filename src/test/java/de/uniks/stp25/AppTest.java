@@ -1,5 +1,6 @@
 package de.uniks.stp25;
 
+import javafx.scene.control.*;
 import javafx.stage.Stage;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -20,5 +21,51 @@ public class AppTest extends ApplicationTest {
     public void testApp() {
         // TODO implement
         Assertions.assertEquals(stage.getTitle(), "SettleTP");
+    }
+
+    @Test
+    public void testAuthScreen() {
+        TextField username = lookup("#usernameField").query();
+        PasswordField password = lookup("#passwordField").query();
+        Button signIn = lookup("#signInButton").query();
+        ToggleButton signUp = lookup("#signUpToggleButton").query();
+        CheckBox rememberMe = lookup("#rememberMeCheckBox").query();
+
+        clickOn(username).write("userTest");
+        clickOn(password).write("passwordTest");
+
+        Assertions.assertEquals("userTest", username.getText());
+        Assertions.assertEquals("passwordTest", password.getText());
+
+        clickOn(signIn);
+
+        clickOn(rememberMe);
+        Assertions.assertTrue(rememberMe.isSelected());
+
+        clickOn(signUp);
+
+        username = lookup("#usernameField").query();
+        password = lookup("#passwordField").query();
+        PasswordField password2 = lookup("#repeatPasswordField").query();
+        ToggleButton signIn2 = lookup("#signInToggleButton").query();
+        Button signUp2 = lookup("#signUpButton").query();
+        rememberMe = lookup("#rememberMeCheckBox").query();
+
+
+        clickOn(username).write("userTest");
+        clickOn(password).write("passwordTest");
+        clickOn(password2).write("passwordTest");
+
+        Assertions.assertEquals("userTest", username.getText());
+        Assertions.assertEquals("passwordTest", password.getText());
+        Assertions.assertEquals("passwordTest", password2.getText());
+
+        clickOn(signUp2);
+
+        clickOn(rememberMe);
+        Assertions.assertTrue(rememberMe.isSelected());
+
+        clickOn(signIn2);
+
     }
 }
