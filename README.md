@@ -3,7 +3,7 @@
 
 ![Image](./team_logo.png)
 
-## "hier kommt unser Spielname"
+## "Out West"
 
 ## Inhaltsverzeichnis
 
