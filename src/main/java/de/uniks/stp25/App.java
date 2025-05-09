@@ -63,11 +63,8 @@ public class App extends Application {
     }
 
     public void showAuthScreen() {
-        //TODO
-        //AuthController implementieren
-
-        //authCon = new AuthController(this);
-        //show(authCon);
+        authCon = new AuthController(this);
+        show(authCon);
     }
 
     public void showMainScreen() {
