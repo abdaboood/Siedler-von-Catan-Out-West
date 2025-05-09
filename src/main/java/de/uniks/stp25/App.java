@@ -47,8 +47,13 @@ public class App extends Application {
         cleanUp();
         controller.init();
         try {
+            //TODO
+            // Im Moment wirft hier es eine Exception
+            // Implementiere esrstmal authService
+
             stage.getScene().setRoot(controller.render());
             stage.sizeToScene();
+
         } catch (IOException ex) {
             ex.printStackTrace();
             return;
@@ -88,7 +93,7 @@ public class App extends Application {
     }
 
     @Override
-    public void stop(){
+    public void stop() {
 
         cleanUp();
         /*TODO Alle Services und Verbindungen abmelden
