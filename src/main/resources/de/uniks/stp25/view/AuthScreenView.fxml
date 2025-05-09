@@ -46,7 +46,7 @@
             <Insets bottom="10.0" left="20.0" />
          </VBox.margin>
       </CheckBox>
-      <Button fx:id="signInButton" mnemonicParsing="false" style="-fx-background-color: #377dff; -fx-border-color: #000000; -fx-border-radius: 10; -fx-background-radius: 10;" text="Sign in" textFill="WHITE">
+      <Button fx:id="signInButton" mnemonicParsing="false" prefHeight="44.0" prefWidth="57.0" style="-fx-background-color: #377dff; -fx-border-color: #000000; -fx-border-radius: 10; -fx-background-radius: 10;" text="Sign in" textFill="WHITE">
          <VBox.margin>
             <Insets bottom="10.0" left="20.0" />
          </VBox.margin>
@@ -63,7 +63,7 @@
                <Insets left="20.0" top="5.0" />
             </HBox.margin>
          </Label>
-         <ToggleButton fx:id="signUpToggleButton" mnemonicParsing="false" prefHeight="0.0" prefWidth="60.0" style="-fx-background-color: #377dff; -fx-background-radius: 10; -fx-border-radius: 10; -fx-border-color: #000000;" text="Sign up" textFill="WHITE">
+         <ToggleButton fx:id="signUpToggleButton" mnemonicParsing="false" prefHeight="27.0" prefWidth="89.0" style="-fx-background-color: #377dff; -fx-background-radius: 10; -fx-border-radius: 10; -fx-border-color: #000000;" text="Sign up" textFill="WHITE">
             <cursor>
                <Cursor fx:constant="HAND" />
             </cursor>

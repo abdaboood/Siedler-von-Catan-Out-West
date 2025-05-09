@@ -76,7 +76,7 @@
                <Insets left="20.0" top="5.0" />
             </HBox.margin>
          </Label>
-         <ToggleButton fx:id="signInToggleButton" mnemonicParsing="false" prefHeight="0.0" prefWidth="60.0" style="-fx-background-color: #377dff; -fx-background-radius: 10; -fx-border-radius: 10; -fx-border-color: #000000;" text="Sign in" textFill="WHITE">
+         <ToggleButton fx:id="signInToggleButton" mnemonicParsing="false" prefHeight="27.0" prefWidth="89.0" style="-fx-background-color: #377dff; -fx-background-radius: 10; -fx-border-radius: 10; -fx-border-color: #000000;" text="Sign in" textFill="WHITE">
             <cursor>
                <Cursor fx:constant="HAND" />
             </cursor>
