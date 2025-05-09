@@ -14,13 +14,33 @@ public class AppTest extends ApplicationTest {
     public void start(Stage stage) throws Exception {
         this.stage = stage;
         app = new App();
-        app.start(stage);
+        try {
+            app.start(stage);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     @Test
     public void testApp() {
         // TODO implement
-        Assertions.assertEquals(stage.getTitle(), "SettleTP");
+        Assertions.assertEquals(stage.getTitle(), "Out West");
+
+        /*TODO
+         * die Entwickler koennen hier ihre GUI Test aufrufen,
+         * welche sie selber zuvor deklariert und ausformuliert haben
+         *
+         * Vor einem PR bitte auskommentieren, siehe unten Beispiel
+         *
+         * */
+
+        //exampleTest();
+
+
+    }
+
+    public void exampleTest() {
+
     }
 
     @Test

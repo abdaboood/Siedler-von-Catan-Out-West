@@ -2,9 +2,12 @@ package de.uniks.stp25.controller;
 
 import javafx.scene.Parent;
 
+import java.io.IOException;
+
 public interface Controller {
-    public void init();
-    public void destoy();
-    public void setup();
-    public Parent render();
+    String getTitle();
+    Parent render() throws IOException;
+    void init();
+    void destroy();
+    void setup();
 }
