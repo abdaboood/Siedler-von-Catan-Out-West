@@ -9,13 +9,18 @@ public class AuthController implements Controller {
     }
 
     @Override
-    public void destoy() {
+    public void destroy() {
 
     }
 
     @Override
     public void setup() {
 
+    }
+
+    @Override
+    public String getTitle() {
+        return "";
     }
 
     @Override
