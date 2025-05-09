@@ -1,6 +1,5 @@
 package de.uniks.stp25.controller;
 
-import de.uniks.stp25.App;
 import de.uniks.stp25.Main;
 import de.uniks.stp25.controller.subController.SignUpSubController;
 import javafx.fxml.FXML;
@@ -26,10 +25,8 @@ public class AuthController implements Controller {
     public VBox container;
 
     private Parent parent;
-    private final App app;
 
-    public AuthController(App app) {
-        this.app = app;
+    public AuthController() {
     }
 
     @Override
@@ -55,14 +52,14 @@ public class AuthController implements Controller {
 
     @Override
     public String getTitle() {
-        return "";
+        return "Out West - AuthScreen";
     }
 
     @Override
     public Parent render() {
         signUpToggleButton.setOnAction(actionEvent -> {
             container.getChildren().clear();
-            SignUpSubController signUpController = new SignUpSubController(app);
+            SignUpSubController signUpController = new SignUpSubController();
             signUpController.init();
             Parent render = signUpController.render();
             container.getChildren().add(render);
