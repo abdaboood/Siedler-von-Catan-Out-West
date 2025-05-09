@@ -36,6 +36,8 @@ public class AppTest extends ApplicationTest {
 
         //exampleTest();
 
+        testAuthScreen();
+
 
     }
 
@@ -43,8 +45,9 @@ public class AppTest extends ApplicationTest {
 
     }
 
-    @Test
     public void testAuthScreen() {
+        Assertions.assertEquals(stage.getTitle(), "Out West - AuthScreen");
+
         TextField username = lookup("#usernameField").query();
         PasswordField password = lookup("#passwordField").query();
         Button signIn = lookup("#signInButton").query();
@@ -63,6 +66,8 @@ public class AppTest extends ApplicationTest {
         Assertions.assertTrue(rememberMe.isSelected());
 
         clickOn(signUp);
+
+        Assertions.assertEquals(stage.getTitle(), "Out West - AuthScreen");
 
         username = lookup("#usernameField").query();
         password = lookup("#passwordField").query();
