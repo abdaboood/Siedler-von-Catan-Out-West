@@ -1,5 +1,6 @@
 package de.uniks.stp25.controller.subController;
 
+import de.uniks.stp25.App;
 import de.uniks.stp25.Main;
 import de.uniks.stp25.controller.AuthController;
 import de.uniks.stp25.controller.Controller;
@@ -30,8 +31,10 @@ public class SignUpSubController implements Controller {
     public VBox container;
 
     private Parent parent;
+    private App app;
 
-    public SignUpSubController() {
+    public SignUpSubController(App app) {
+        this.app = app;
     }
 
     @Override
@@ -64,7 +67,7 @@ public class SignUpSubController implements Controller {
     public Parent render() {
         signInToggleButton.setOnAction(event -> {
             container.getChildren().clear();
-            AuthController authController = new AuthController();
+            AuthController authController = new AuthController(app);
             authController.init();
             Parent render = authController.render();
             container.getChildren().add(render);
