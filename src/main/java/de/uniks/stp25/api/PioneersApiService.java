@@ -5,8 +5,8 @@ import retrofit2.http.*;
 
 import java.util.List;
 import de.uniks.stp25.model.User;
-import de.uniks.stp25.dto.UserDto;
-import de.uniks.stp25.dto.UpdateUserDto;
+import de.uniks.stp25.api.dto.UserDto;
+import de.uniks.stp25.api.dto.UpdateUserDto;
 
 public interface PioneersApiService {
     @POST("users")

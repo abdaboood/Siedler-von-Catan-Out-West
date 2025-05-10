@@ -38,8 +38,9 @@ public class ClientEndpoint {
     public void onClose(Session userSession, CloseReason reason){this.userSession=null;}
 
     @OnMessage
-    public void onMessage( String message){
+    public void onMessage( String message) throws Throwable {
         for(final Consumer<String> handler : this.messageHandlers){
+
             handler.accept(message);
         }
     }
