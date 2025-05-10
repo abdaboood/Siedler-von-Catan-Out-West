@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="700.0" prefWidth="1200.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1">
+   <children>
+      <VBox layoutX="28.0" layoutY="171.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="496.0" prefWidth="555.0" style="-fx-border-color: #aba9a2;">
+         <children>
+            <AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" prefHeight="500.0" prefWidth="554.0">
+               <children>
+                  <Label alignment="CENTER" contentDisplay="CENTER" prefHeight="60.0" prefWidth="166.0" style="-fx-border-color: #aba9a2;" text="Online Users">
+                     <font>
+                        <Font name="System Bold" size="19.0" />
+                     </font>
+                  </Label>
+                  <ScrollPane fx:id="userScroll" layoutY="59.0" prefHeight="433.0" prefWidth="166.0">
+                     <content>
+                        <VBox fx:id="userBox" prefHeight="434.0" prefWidth="167.0" />
+                     </content>
+                  </ScrollPane>
+                  <ScrollPane fx:id="messageScroll" layoutX="167.0" layoutY="-2.0" prefHeight="452.0" prefWidth="386.0">
+                     <content>
+                        <VBox fx:id="messageBox" prefHeight="437.0" prefWidth="386.0" style="-fx-background-color: #ebeae8;" />
+                     </content>
+                  </ScrollPane>
+                  <HBox layoutX="167.0" layoutY="447.0" prefHeight="50.0" prefWidth="386.0">
+                     <children>
+                        <AnchorPane prefHeight="50.0" prefWidth="389.0">
+                           <children>
+                              <TextField fx:id="messageField" layoutX="5.0" layoutY="6.0" prefHeight="37.0" prefWidth="283.0" />
+                              <Button fx:id="sendMessageButton" layoutX="296.0" layoutY="8.0" mnemonicParsing="false" prefHeight="31.0" prefWidth="75.0" style="-fx-border-radius: 10; -fx-background-radius: 10; -fx-border-color: #aba9a2; -fx-background-color: #5188db;" text="Send" textFill="WHITE">
+                                 <font>
+                                    <Font name="System Bold" size="15.0" />
+                                 </font>
+                              </Button>
+                           </children>
+                        </AnchorPane>
+                     </children>
+                  </HBox>
+               </children>
+            </AnchorPane>
+         </children>
+      </VBox>
+      <VBox fx:id="switchableBox" layoutX="654.0" layoutY="171.0" prefHeight="496.0" prefWidth="500.0" style="-fx-border-color: #aba9a2;" />
+      <Label alignment="CENTER" layoutX="411.0" layoutY="14.0" prefHeight="97.0" prefWidth="319.0" style="-fx-background-color: #ebeae8; -fx-border-color: #aba9a2;" text="Out West">
+         <font>
+            <Font name="System Bold" size="43.0" />
+         </font>
+      </Label>
+      <Button fx:id="logoutButton" layoutX="1051.0" layoutY="8.0" mnemonicParsing="false" prefHeight="44.0" prefWidth="121.0" style="-fx-background-radius: 0;" text="Logout" textAlignment="RIGHT">
+         <font>
+            <Font size="17.0" />
+         </font>
+      </Button>
+      <ImageView fitHeight="21.0" fitWidth="22.0" layoutX="1143.0" layoutY="21.0" pickOnBounds="true" preserveRatio="true">
+         <image>
+            <Image url="@../icons/logout.png" />
+         </image>
+      </ImageView>
+      <Button fx:id="settingsButton" layoutX="1051.0" layoutY="52.0" mnemonicParsing="false" prefHeight="44.0" prefWidth="121.0" style="-fx-background-radius: 0;" text="Settings" textAlignment="RIGHT">
+         <font>
+            <Font size="17.0" />
+         </font>
+      </Button>
+      <ImageView fitHeight="31.0" fitWidth="22.0" layoutX="1143.0" layoutY="63.0" pickOnBounds="true" preserveRatio="true">
+         <image>
+            <Image url="@../icons/settings.png" />
+         </image>
+      </ImageView>
+   </children>
+   <opaqueInsets>
+      <Insets />
+   </opaqueInsets>
+</AnchorPane>
