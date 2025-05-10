@@ -63,18 +63,24 @@ public class App extends Application {
     }
 
     public void showAuthScreen() {
-        authCon = new AuthController();
+        authCon = new AuthController(this);
         show(authCon);
     }
 
     public void showMainScreen() {
-        mainCon = new MainController();
-        show(mainCon);
+        //TODO
+        //MainScreenController implementieren
+
+        //mainCon = new MainController(this);
+        //show(mainCon);
     }
 
-    public void gameRoomScreen() {
-        gameRoomCon = new GameRoomController();
-        show(gameRoomCon);
+    public void showGameRoomScreen() {
+        //TODO
+        //GameRoomController implementieren
+
+        // gameRoomCon = new GameRoomController(this);
+        // show(gameRoomCon);
     }
 
     private void cleanUp() {
