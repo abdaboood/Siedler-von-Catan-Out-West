@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class AuthServiceTest {
 
-    private AuthService authService;
+    private AuthService authService = new AuthService();
 
     @Test
     public void repeatPasswordTest() {
