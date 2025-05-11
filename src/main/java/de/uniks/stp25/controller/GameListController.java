@@ -37,24 +37,21 @@ public class GameListController implements Controller {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
-
     }
 
     @Override
     public Parent render() {
-        this.joinGameButton.setOnAction(this::joinGame);
-        this.newGameButton.setOnAction(this::newGame);
-
-
         return this.parent;
     }
 
+    @FXML
     private void newGame(ActionEvent actionEvent) {
         GameListCreateGameController gameListCreateGameCon = new GameListCreateGameController(this.rootPane);
         gameListCreateGameCon.init();
         gameListCreateGameCon.render();
     }
 
+    @FXML
     private void joinGame(ActionEvent actionEvent) {
         GameListJoinGameController gameListJoinGameCon = new GameListJoinGameController(this.rootPane);
         gameListJoinGameCon.init();

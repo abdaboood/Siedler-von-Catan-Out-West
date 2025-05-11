@@ -51,11 +51,10 @@ public class MainScreenController implements Controller {
 
     @Override
     public Parent render() throws IOException {
-        this.sendMessageButton.setOnAction(this::sendMessage);
-        this.logoutButton.setOnAction(this::logout);
         return this.parent;
     }
 
+    @FXML
     private void logout(ActionEvent actionEvent) {
         if(this.user == null) {
             return;
@@ -64,6 +63,7 @@ public class MainScreenController implements Controller {
         System.out.println("Logout user: " + this.user.getName());
     }
 
+    @FXML
     private void sendMessage(ActionEvent actionEvent) {
         if (messageField.getText() == null || messageField.getText().isEmpty()) {
             return;
