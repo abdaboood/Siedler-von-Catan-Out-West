@@ -36,7 +36,7 @@ public class AppTest extends ApplicationTest {
 
         //exampleTest();
 
-//        testAuthScreen();
+        testAuthScreen();
 
 
     }
@@ -46,19 +46,21 @@ public class AppTest extends ApplicationTest {
     }
 
     public void testAuthScreen() {
+        //**************** WelcomeScreen ***************************
         Assertions.assertEquals(stage.getTitle(), "Out West - WelcomeScreen");
 
         Button pressAnyButton = lookup("#pressAnyButton").query();
         clickOn(pressAnyButton);
 
 
-        //**************** OptionScreen ***************************
+        //**************** AuthScreen - Option ***************************
 
+        Assertions.assertEquals(stage.getTitle(), "Out West - AuthScreen");
         Button loginButton = lookup("#loginButton").query();
         clickOn(loginButton);
 
 
-        //**************** LoginScreen ***************************
+        //**************** AuthScreen - LoginScreen ***************************
 
         TextField username = lookup("#usernameField").query();
         PasswordField password = lookup("#passwordField").query();
@@ -75,13 +77,13 @@ public class AppTest extends ApplicationTest {
         clickOn(returnButton);
 
 
-        //**************** OptionScreen ***************************
+        //**************** AuthScreen - Option ***************************
 
         Button signUpButton = lookup("#signUpButton").query();
         clickOn(signUpButton);
 
 
-        //**************** SignUpScreen ***************************
+        //**************** AuthScreen - SignUp ***************************
 
         username = lookup("#usernameField").query();
         password = lookup("#passwordField").query();
@@ -101,8 +103,8 @@ public class AppTest extends ApplicationTest {
         clickOn(returnButton);
 
 
-        //**************** OptionScreen ***************************
+        //**************** AuthScreen ***************************
 
-        Assertions.assertEquals(stage.getTitle(), "Out West - WelcomeScreen");
+        Assertions.assertEquals(stage.getTitle(), "Out West - AuthScreen");
     }
 }
