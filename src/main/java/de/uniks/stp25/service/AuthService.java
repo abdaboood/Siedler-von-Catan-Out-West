@@ -1,12 +1,8 @@
 package de.uniks.stp25.service;
 
 import de.uniks.stp25.api.PioneersApiService;
-import de.uniks.stp25.api.dto.LoginResultDto;
 import de.uniks.stp25.model.User;
 import io.reactivex.rxjava3.subjects.PublishSubject;
-import retrofit2.Call;
-import retrofit2.Callback;
-import retrofit2.Response;
 
 public class AuthService {
     User user;
@@ -82,35 +78,26 @@ public class AuthService {
 
     public void createUser(String username, String password1, String password2) {
         if (isValid(username, password1, password2)) {
-            pioneersApiService.createUser(username, password1, new Callback<LoginResultDto>() {
-                @Override
-                public void onResponse(Call<LoginResultDto> call, Response<LoginResultDto> response) {
-                    if(response.isSuccessful()){
-                        //create a new User with the response body
-                        publishSubject.onNext("Sign-Up successfully");
-                        user = new User();
-                        user.setName(response.body().name());
-                        user.setAvatar(response.body().avatar());
-                        user.setId(response.body()._id());
-                        user.setStatus(response.body().status());
-                    }else {
-                        switch (response.code()) {
-                            case 400:
-                                publishSubject.onNext("Invalid username or password");
-                                break;
-                            case 409:
-                                publishSubject.onNext("Username already exist");
-                                break;
-                            case 429:
-                                publishSubject.onNext("Rate Limit reached");
-                                break;
-                        }
+            pioneersApiService.createUser(username, password1).subscribe(response -> {
+                if (response.isSuccessful()) {
+                    publishSubject.onNext("Sign-Up successfully");
+                    user = new User();
+                    user.setName(response.body().name());
+                    user.setAvatar(response.body().avatar());
+                    user.setId(response.body()._id());
+                    user.setStatus(response.body().status());
+                } else {
+                    switch (response.code()) {
+                        case 400:
+                            publishSubject.onNext("Invalid username or password");
+                            break;
+                        case 409:
+                            publishSubject.onNext("Username already exist");
+                            break;
+                        case 429:
+                            publishSubject.onNext("Rate Limit reached");
+                            break;
                     }
-                }
-
-                @Override
-                public void onFailure(Call<LoginResultDto> call, Throwable throwable) {
-                    publishSubject.onNext("Connection to Server failed\n");
                 }
             });
         } else {

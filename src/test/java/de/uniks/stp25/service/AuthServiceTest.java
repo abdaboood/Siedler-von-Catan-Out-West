@@ -2,13 +2,12 @@ package de.uniks.stp25.service;
 
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.LoginResultDto;
+import io.reactivex.rxjava3.core.Observable;
 import io.reactivex.rxjava3.observers.TestObserver;
 import okhttp3.MediaType;
 import okhttp3.ResponseBody;
 import okio.BufferedSource;
 import org.junit.jupiter.api.Test;
-import retrofit2.Call;
-import retrofit2.Callback;
 import retrofit2.Response;
 
 import java.util.Objects;
@@ -67,24 +66,14 @@ public class AuthServiceTest {
         PioneersApiService apiService = mock(PioneersApiService.class);
         AuthService authService = new AuthService(apiService);
 
-        LoginResultDto mockLoginResult = mock(LoginResultDto.class);
-        when(mockLoginResult.name()).thenReturn("User1");
-        when(mockLoginResult.avatar()).thenReturn("avatarUrl");
-        when(mockLoginResult._id()).thenReturn("123");
-        when(mockLoginResult.status()).thenReturn("online");
-
-        Call<LoginResultDto> mockCall = mock(Call.class);
+        LoginResultDto mockLoginResult = new LoginResultDto(null,null,"123","User1", "online", "avatarUrl", null);
 
         Response<LoginResultDto> mockResponse = Response.success(201, mockLoginResult);
+        Observable<Response<LoginResultDto>> observable = Observable.just(mockResponse);
 
-        doAnswer(invocationOnMock -> {
-            //get the callback from authservice
-            Callback<LoginResultDto> callback = invocationOnMock.getArgument(2);
-            //simulate a response for a successful sign-up
-            callback.onResponse(mockCall, mockResponse);
-            return null;
-        }).when(apiService).createUser(anyString(), anyString(), any());
+        when((apiService).createUser(anyString(), anyString())).thenReturn(observable);
 
+        //test the messsage of publishsubject
         TestObserver<String> testObserver = authService.getPublishSubject().test();
 
         authService.createUser("User1", "Password1#", "Password1#");
@@ -92,7 +81,7 @@ public class AuthServiceTest {
         //check if the observer receives the right message
         testObserver.assertValue("Sign-Up successfully");
 
-        verify(apiService, times(1)).createUser(anyString(), anyString(), any());
+        verify(apiService, times(1)).createUser(anyString(), anyString());
 
         //check if authservice created a new User and if the response body is used to initialise the attributes
         assertTrue(Objects.nonNull(authService.getUser()));
@@ -107,31 +96,26 @@ public class AuthServiceTest {
         PioneersApiService apiService = mock(PioneersApiService.class);
         AuthService authService = new AuthService(apiService);
 
-        Call<LoginResultDto> mockCall = mock(Call.class);
-
         //create an error response
         Response<LoginResultDto> mockResponse = Response.error(409, new ResponseBody() {
             @Override
             public MediaType contentType() {
                 return null;
             }
+
             @Override
             public long contentLength() {
                 return 0;
             }
+
             @Override
             public BufferedSource source() {
                 return null;
             }
         });
 
-        doAnswer(invocationOnMock -> {
-            //get the callback from authservice
-            Callback<LoginResultDto> callback = invocationOnMock.getArgument(2);
-            //simulate a response for a failed sign-up
-            callback.onResponse(mockCall, mockResponse);
-            return null;
-        }).when(apiService).createUser(anyString(), anyString(), any());
+        Observable<Response<LoginResultDto>> observable = Observable.just(mockResponse);
+        when((apiService).createUser(anyString(), anyString())).thenReturn(observable);
 
         TestObserver<String> testObserver = authService.getPublishSubject().test();
 
@@ -141,8 +125,7 @@ public class AuthServiceTest {
         //check if the observer receives the right message for the given error-code
         testObserver.assertValue("Username already exist");
 
-        verify(apiService, times(1)).createUser(anyString(), anyString(), any());
-
+        verify(apiService, times(1)).createUser(anyString(), anyString());
         //since the sign-Up was not successful there should not be a new User
         assertTrue(Objects.isNull(authService.getUser()));
     }
