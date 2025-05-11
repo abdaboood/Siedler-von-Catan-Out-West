@@ -1,6 +1,8 @@
 package de.uniks.stp25.controller;
 
 import de.uniks.stp25.Main;
+import de.uniks.stp25.controller.subController.GameListCreateGameController;
+import de.uniks.stp25.controller.subController.GameListJoinGameController;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -48,15 +50,15 @@ public class GameListController implements Controller {
     }
 
     private void newGame(ActionEvent actionEvent) {
-        System.out.println("New Game Button clicked");
-
+        GameListCreateGameController gameListCreateGameCon = new GameListCreateGameController(this.rootPane);
+        gameListCreateGameCon.init();
+        gameListCreateGameCon.render();
     }
 
     private void joinGame(ActionEvent actionEvent) {
-        GameListJoinGameController gameListJoinGameController = new GameListJoinGameController(this.rootPane);
-        gameListJoinGameController.init();
-        gameListJoinGameController.render();
-
+        GameListJoinGameController gameListJoinGameCon = new GameListJoinGameController(this.rootPane);
+        gameListJoinGameCon.init();
+        gameListJoinGameCon.render();
     }
 
     @Override

@@ -1,37 +1,46 @@
-package de.uniks.stp25.controller;
+package de.uniks.stp25.controller.subController;
 
 import de.uniks.stp25.Main;
+import de.uniks.stp25.controller.Controller;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
-import javafx.scene.control.PasswordField;
+import javafx.scene.control.CheckBox;
+import javafx.scene.control.ChoiceBox;
+import javafx.scene.control.TextField;
 import javafx.scene.effect.BoxBlur;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 import java.io.IOException;
 
-public class GameListJoinGameController implements Controller {
+public class GameListCreateGameController implements Controller {
     @FXML
-    PasswordField lobbyPasswordField;
+    TextField gameNameField;
     @FXML
-    Button joinButton;
+    ChoiceBox<Integer> playerCount;
+    @FXML
+    Button createGameButton;
     @FXML
     Button returnButton;
-    private StackPane rootPane;
+    @FXML
+    TextField passwordField;
+    @FXML
+    CheckBox passwordCheckBox;
     private Parent parent;
+    private StackPane rootPane;
     private VBox gameListContentBox;
+    private Integer selectedItem;
 
-
-    public GameListJoinGameController(StackPane rootPane) {
+    public GameListCreateGameController(StackPane rootPane) {
         this.rootPane = rootPane;
     }
 
     @Override
     public void init() {
-        final FXMLLoader loader = new FXMLLoader(Main.class.getResource("subView/GameListJoinGame.fxml"));
+        final FXMLLoader loader = new FXMLLoader(Main.class.getResource("subView/GameListCreateGame.fxml"));
         loader.setControllerFactory(c -> this);
         try {
             this.parent = loader.load();
@@ -43,19 +52,33 @@ public class GameListJoinGameController implements Controller {
     @Override
     public Parent render() {
         modifyGameListView();
+        playerCount.getItems().addAll(1, 2, 3, 4);
+        playerCount.setOnAction(this::getPlayerCount);
         this.returnButton.setOnAction(this::returnToGameList);
         return this.parent;
     }
 
+    private void getPlayerCount(ActionEvent actionEvent) {
+        selectedItem = playerCount.getValue();
+        if (selectedItem > 1) {
+            passwordCheckBox.setDisable(false);
+        } else {
+            passwordCheckBox.setDisable(true);
+            passwordCheckBox.setSelected(false);
+        }
+
+    }
+
     private void returnToGameList(ActionEvent actionEvent) {
+        gameListContentBox.setDisable(false);
         gameListContentBox.setEffect(null);
         this.rootPane.getChildren().remove(this.parent);
     }
 
     private void modifyGameListView() {
         gameListContentBox = (VBox) this.rootPane.lookup("#gameListContentBox");
+        gameListContentBox.setDisable(true);
         gameListContentBox.setEffect(new BoxBlur());
-        this.rootPane.getChildren().clear();
         this.rootPane.getChildren().add(this.parent);
     }
 
