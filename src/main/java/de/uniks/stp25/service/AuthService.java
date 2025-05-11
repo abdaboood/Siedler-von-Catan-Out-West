@@ -1,5 +1,7 @@
 package de.uniks.stp25.service;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.model.User;
 import io.reactivex.rxjava3.subjects.PublishSubject;
@@ -9,6 +11,7 @@ public class AuthService {
     private static int minSizePassword = 8;
     private String errorMessage = "";
     private PioneersApiService pioneersApiService;
+    private TokenStorage tokenStorage;
 
     //Broadcast the response code or error message for the controller for example#
     //therefore you should subscribe publishSubject through AuthService
@@ -76,9 +79,10 @@ public class AuthService {
         return false;
     }
 
-    public void createUser(String username, String password1, String password2) {
+    //----------------------------------------Sign-Up----------------------------------------//
+    public void signUp(String username, String password1, String password2) {
         if (isValid(username, password1, password2)) {
-            pioneersApiService.createUser(username, password1).subscribe(response -> {
+            pioneersApiService.signUp(username, password1).subscribe(response -> {
                 if (response.isSuccessful()) {
                     publishSubject.onNext("Sign-Up successfully");
                     user = new User();
@@ -87,23 +91,54 @@ public class AuthService {
                     user.setId(response.body()._id());
                     user.setStatus(response.body().status());
                 } else {
-                    switch (response.code()) {
-                        case 400:
-                            publishSubject.onNext("Invalid username or password");
-                            break;
-                        case 409:
-                            publishSubject.onNext("Username already exist");
-                            break;
-                        case 429:
-                            publishSubject.onNext("Rate Limit reached");
-                            break;
-                    }
+                    //in case of a failed sign-up broadcast the server error-message
+                    String errorMessage = response.errorBody().string();
+                    JsonObject error = new JsonParser().parseString(errorMessage).getAsJsonObject();
+                    String message = error.get("message").getAsString();
+                    publishSubject.onNext(message);
                 }
+            }, throwable -> {
+                throwable.printStackTrace();
             });
         } else {
             //in the case that the validation fails the errorMessage should be broadcast
             publishSubject.onNext(errorMessage);
         }
+    }
+
+    //----------------------------------------Login----------------------------------------//
+    //--------------TODO--------------//
+    //implement Remember-Me function
+    //--------------TODO--------------//
+
+    public void login(String username, String password) {
+        pioneersApiService.login(username, password).subscribe(response -> {
+            if (response.isSuccessful()) {
+                user = new User();
+                user.setName(response.body().name());
+                user.setAvatar(response.body().avatar());
+                user.setId(response.body()._id());
+                user.setStatus(response.body().status());
+
+                //save the token
+                publishSubject.onNext("Login successfully");
+                tokenStorage = new TokenStorage();
+                tokenStorage.setToken(response.body().accessToken());
+                tokenStorage.setUserId(response.body()._id());
+            } else {
+                //in case of a failed login broadcast the server error-message
+                String errorMessage = response.errorBody().string();
+                JsonObject error = new JsonParser().parseString(errorMessage).getAsJsonObject();
+                String message = error.get("message").getAsString();
+                publishSubject.onNext(message);
+            }
+        }, throwable -> {
+            throwable.printStackTrace();
+        });
+    }
+
+    public TokenStorage getTokenStorage() {
+        return tokenStorage;
     }
 
     public User getUser() {

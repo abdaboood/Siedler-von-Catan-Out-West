@@ -8,5 +8,7 @@ public record LoginResultDto(String createdAt,
                              String name,
                              String status,
                              String avatar,
-                             List<String> friends) {
+                             List<String> friends,
+                             String accessToken,
+                             String refreshToken) {
 }
