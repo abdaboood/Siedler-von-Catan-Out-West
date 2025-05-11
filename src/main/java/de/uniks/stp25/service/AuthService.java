@@ -1,14 +1,31 @@
 package de.uniks.stp25.service;
 
+import de.uniks.stp25.api.PioneersApiService;
+import de.uniks.stp25.api.dto.LoginResultDto;
+import de.uniks.stp25.model.User;
+import io.reactivex.rxjava3.subjects.PublishSubject;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+
 public class AuthService {
+    User user;
     private static int minSizePassword = 8;
-    private static String errorMessage = "";
+    private String errorMessage = "";
+    private PioneersApiService pioneersApiService = new PioneersApiService();
+
+    //Broadcast the response code for the controller for example
+    private PublishSubject<String> publishSubject = PublishSubject.create();
+
+    public AuthService(PioneersApiService pioneersApiService) {
+        this.pioneersApiService = pioneersApiService;
+    }
+
+    public AuthService() {
+    }
 
     public boolean isValid(String user1, String password1, String password2) {
-        //---------TODO----------//
-        //check if username is already used
-        //---------TODO----------//
-
+        errorMessage = "";
         //criteria for the password
         boolean uppercase = false;
         boolean lowercase = false;
@@ -46,23 +63,69 @@ public class AuthService {
             return true;
         } else {
             if (!uppercase) {
-                errorMessage += "Password should contain one letter in Uppercase";
+                errorMessage += "Password should contain one letter in Uppercase\n";
             }
             if (!lowercase) {
-                errorMessage += "Password should contain one letter in Lowercase";
+                errorMessage += "Password should contain one letter in Lowercase\n";
             }
             if (!digits) {
-                errorMessage += "Password should contain one digit";
+                errorMessage += "Password should contain one digit\n";
             }
             if (!special) {
-                errorMessage += "Password should contain one special character";
+                errorMessage += "Password should contain one special character\n";
             }
         }
         return false;
     }
 
+    public void createUser(String username, String password1, String password2) {
+        if (isValid(username, password1, password2)) {
+            pioneersApiService.createUser(username, password1, new Callback<LoginResultDto>() {
+                @Override
+                public void onResponse(Call<LoginResultDto> call, Response<LoginResultDto> response) {
+
+                    user = new User();
+                    user.setName(response.body().name());
+                    user.setAvatar(response.body().avatar());
+                    user.setId(response.body()._id());
+                    user.setStatus(response.body().status());
+
+                    switch (response.code()) {
+                        case 200:
+                            publishSubject.onNext("Sign-Up successfully");
+                            break;
+                        case 400:
+                            publishSubject.onNext("Invalid username or password");
+                            break;
+                        case 409:
+                            publishSubject.onNext("Username already exists");
+                            break;
+                        case 429:
+                            publishSubject.onNext("Rate Limit reached");
+                            break;
+                    }
+                }
+
+                @Override
+                public void onFailure(Call<LoginResultDto> call, Throwable throwable) {
+
+                }
+            });
+        } else {
+            publishSubject.onNext(errorMessage);
+        }
+    }
+
+    public User getUser() {
+        return user;
+    }
+
     public String getErrorMessage() {
         return errorMessage;
+    }
+
+    public PublishSubject<String> getPublishSubject() {
+        return publishSubject;
     }
 
 }

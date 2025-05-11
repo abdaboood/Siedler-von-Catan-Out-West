@@ -17,6 +17,15 @@ repositories {
 
 
 dependencies {
+    //-------------RxJava--------------//
+    implementation 'com.squareup.retrofit2:adapter-rxjava3:2.9.0'
+    implementation 'io.reactivex.rxjava3:rxjava:3.1.8'
+    //------------Retrofit-------------//
+    implementation'com.squareup.retrofit2:retrofit:2.11.0'
+    //------------Gson------------//
+    implementation 'com.google.code.gson:gson:2.10.1'
+    implementation 'com.squareup.retrofit2:converter-gson:2.9.0'
+
     // https://mvnrepository.com/artifact/org.junit.jupiter/junit-jupiter-api
     testImplementation group: 'org.junit.jupiter', name: 'junit-jupiter-api', version: '5.9.2'
 
