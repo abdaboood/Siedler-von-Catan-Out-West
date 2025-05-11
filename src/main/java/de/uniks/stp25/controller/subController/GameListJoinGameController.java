@@ -68,7 +68,7 @@ public class GameListJoinGameController implements Controller {
 
     @Override
     public String getTitle() {
-        return "Out West - MainScreen - Transition - Join Game";
+        return "";
     }
 
     @Override

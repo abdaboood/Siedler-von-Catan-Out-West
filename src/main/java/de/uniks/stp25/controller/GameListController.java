@@ -62,7 +62,7 @@ public class GameListController implements Controller {
 
     @Override
     public String getTitle() {
-        return "Out West - MainScreen";
+        return "";
     }
 
     @Override
