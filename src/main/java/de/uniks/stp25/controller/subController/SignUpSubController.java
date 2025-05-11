@@ -2,8 +2,8 @@ package de.uniks.stp25.controller.subController;
 
 import de.uniks.stp25.App;
 import de.uniks.stp25.Main;
-import de.uniks.stp25.controller.AuthController;
 import de.uniks.stp25.controller.Controller;
+import de.uniks.stp25.model.User;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -14,7 +14,6 @@ import javafx.scene.layout.VBox;
 import java.io.IOException;
 
 public class SignUpSubController implements Controller {
-
     @FXML
     public TextField usernameField;
     @FXML
@@ -22,19 +21,16 @@ public class SignUpSubController implements Controller {
     @FXML
     public PasswordField repeatPasswordField;
     @FXML
-    public CheckBox rememberMeCheckBox;
-    @FXML
     public Button signUpButton;
     @FXML
-    public ToggleButton signInToggleButton;
-    @FXML
     public VBox container;
+    @FXML
+    public Button returnButton;
 
     private Parent parent;
     private App app;
 
-    public SignUpSubController(App app) {
-        this.app = app;
+    public SignUpSubController() {
     }
 
     @Override
@@ -60,17 +56,26 @@ public class SignUpSubController implements Controller {
 
     @Override
     public String getTitle() {
-        return "";
+        return "Out West - AuthScreen - Sign Up";
     }
 
     @Override
     public Parent render() {
-        signInToggleButton.setOnAction(event -> {
+        returnButton.setOnAction(event -> {
             container.getChildren().clear();
-            AuthController authController = new AuthController(app);
-            authController.init();
-            Parent render = authController.render();
+            OptionSubController optionSubController = new OptionSubController();
+            optionSubController.init();
+            Parent render = optionSubController.render();
             container.getChildren().add(render);
+        });
+
+        signUpButton.setOnAction(event -> {
+            String username = usernameField.getText();
+            String password = passwordField.getText();
+            String repeatPassword = repeatPasswordField.getText();
+            User user = new User()
+                    .setName(username);
+            //app.show(new MainController());
         });
         return parent;
     }

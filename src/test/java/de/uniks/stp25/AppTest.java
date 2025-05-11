@@ -36,7 +36,7 @@ public class AppTest extends ApplicationTest {
 
         //exampleTest();
 
-        //testAuthScreen();
+        testAuthScreen();
 
 
     }
@@ -46,13 +46,24 @@ public class AppTest extends ApplicationTest {
     }
 
     public void testAuthScreen() {
-        Assertions.assertEquals(stage.getTitle(), "Out West - AuthScreen");
+        Assertions.assertEquals(stage.getTitle(), "Out West - WelcomeScreen");
+
+        Button pressAnyButton = lookup("#pressAnyButton").query();
+        clickOn(pressAnyButton);
+
+
+        //**************** OptionScreen ***************************
+
+        Button loginButton = lookup("#loginButton").query();
+        clickOn(loginButton);
+
+
+        //**************** LoginScreen ***************************
 
         TextField username = lookup("#usernameField").query();
         PasswordField password = lookup("#passwordField").query();
-        Button signIn = lookup("#signInButton").query();
-        ToggleButton signUp = lookup("#signUpToggleButton").query();
-        CheckBox rememberMe = lookup("#rememberMeCheckBox").query();
+        Button login = lookup("#loginButton").query();
+        Button returnButton = lookup("#returnButton").query();
 
         clickOn(username).write("userTest");
         clickOn(password).write("passwordTest");
@@ -60,37 +71,38 @@ public class AppTest extends ApplicationTest {
         Assertions.assertEquals("userTest", username.getText());
         Assertions.assertEquals("passwordTest", password.getText());
 
-        clickOn(signIn);
+        clickOn(login);
+        clickOn(returnButton);
 
-        clickOn(rememberMe);
-        Assertions.assertTrue(rememberMe.isSelected());
 
-        clickOn(signUp);
+        //**************** OptionScreen ***************************
 
-        Assertions.assertEquals(stage.getTitle(), "Out West - AuthScreen");
+        Button signUpButton = lookup("#signUpButton").query();
+        clickOn(signUpButton);
+
+
+        //**************** SignUpScreen ***************************
 
         username = lookup("#usernameField").query();
         password = lookup("#passwordField").query();
-        PasswordField password2 = lookup("#repeatPasswordField").query();
-        ToggleButton signIn2 = lookup("#signInToggleButton").query();
-        Button signUp2 = lookup("#signUpButton").query();
-        rememberMe = lookup("#rememberMeCheckBox").query();
-
+        PasswordField repeatPassword = lookup("#repeatPasswordField").query();
+        Button signUp = lookup("#signUpButton").query();
+        returnButton = lookup("#returnButton").query();
 
         clickOn(username).write("userTest");
         clickOn(password).write("passwordTest");
-        clickOn(password2).write("passwordTest");
+        clickOn(repeatPassword).write("passwordTest");
 
         Assertions.assertEquals("userTest", username.getText());
         Assertions.assertEquals("passwordTest", password.getText());
-        Assertions.assertEquals("passwordTest", password2.getText());
+        Assertions.assertEquals("passwordTest", repeatPassword.getText());
 
-        clickOn(signUp2);
+        clickOn(signUp);
+        clickOn(returnButton);
 
-        clickOn(rememberMe);
-        Assertions.assertTrue(rememberMe.isSelected());
 
-        clickOn(signIn2);
+        //**************** OptionScreen ***************************
 
+        Assertions.assertEquals(stage.getTitle(), "Out West - WelcomeScreen");
     }
 }

@@ -2,6 +2,7 @@ package de.uniks.stp25.controller;
 
 import de.uniks.stp25.App;
 import de.uniks.stp25.Main;
+import de.uniks.stp25.controller.subController.OptionSubController;
 import de.uniks.stp25.controller.subController.SignUpSubController;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -13,15 +14,7 @@ import java.io.IOException;
 
 public class AuthController implements Controller {
     @FXML
-    public TextField usernameField;
-    @FXML
-    public PasswordField passwordField;
-    @FXML
-    public CheckBox rememberMeCheckBox;
-    @FXML
-    public Button signInButton;
-    @FXML
-    public ToggleButton signUpToggleButton;
+    public Button pressAnyButton;
     @FXML
     public VBox container;
 
@@ -55,16 +48,16 @@ public class AuthController implements Controller {
 
     @Override
     public String getTitle() {
-        return "Out West - AuthScreen";
+        return "Out West - WelcomeScreen";
     }
 
     @Override
     public Parent render() {
-        signUpToggleButton.setOnAction(actionEvent -> {
+        pressAnyButton.setOnAction(actionEvent -> {
             container.getChildren().clear();
-            SignUpSubController signUpController = new SignUpSubController(app);
-            signUpController.init();
-            Parent render = signUpController.render();
+            OptionSubController optionSubController = new OptionSubController();
+            optionSubController.init();
+            Parent render = optionSubController.render();
             container.getChildren().add(render);
         });
         return parent;
