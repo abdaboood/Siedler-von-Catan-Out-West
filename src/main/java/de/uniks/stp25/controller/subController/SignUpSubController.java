@@ -4,6 +4,7 @@ import de.uniks.stp25.App;
 import de.uniks.stp25.Main;
 import de.uniks.stp25.controller.AuthController;
 import de.uniks.stp25.controller.Controller;
+import de.uniks.stp25.service.AuthService;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;

@@ -12,9 +12,10 @@ public class AuthService {
     User user;
     private static int minSizePassword = 8;
     private String errorMessage = "";
-    private PioneersApiService pioneersApiService = new PioneersApiService();
+    private PioneersApiService pioneersApiService;
 
-    //Broadcast the response code for the controller for example
+    //Broadcast the response code or error message for the controller for example#
+    //therefore you should subscribe publishSubject through AuthService
     private PublishSubject<String> publishSubject = PublishSubject.create();
 
     public AuthService(PioneersApiService pioneersApiService) {
@@ -22,6 +23,7 @@ public class AuthService {
     }
 
     public AuthService() {
+        pioneersApiService = new PioneersApiService();
     }
 
     public boolean isValid(String user1, String password1, String password2) {
@@ -83,45 +85,42 @@ public class AuthService {
             pioneersApiService.createUser(username, password1, new Callback<LoginResultDto>() {
                 @Override
                 public void onResponse(Call<LoginResultDto> call, Response<LoginResultDto> response) {
-
-                    user = new User();
-                    user.setName(response.body().name());
-                    user.setAvatar(response.body().avatar());
-                    user.setId(response.body()._id());
-                    user.setStatus(response.body().status());
-
-                    switch (response.code()) {
-                        case 200:
-                            publishSubject.onNext("Sign-Up successfully");
-                            break;
-                        case 400:
-                            publishSubject.onNext("Invalid username or password");
-                            break;
-                        case 409:
-                            publishSubject.onNext("Username already exists");
-                            break;
-                        case 429:
-                            publishSubject.onNext("Rate Limit reached");
-                            break;
+                    if(response.isSuccessful()){
+                        //create a new User with the response body
+                        publishSubject.onNext("Sign-Up successfully");
+                        user = new User();
+                        user.setName(response.body().name());
+                        user.setAvatar(response.body().avatar());
+                        user.setId(response.body()._id());
+                        user.setStatus(response.body().status());
+                    }else {
+                        switch (response.code()) {
+                            case 400:
+                                publishSubject.onNext("Invalid username or password");
+                                break;
+                            case 409:
+                                publishSubject.onNext("Username already exist");
+                                break;
+                            case 429:
+                                publishSubject.onNext("Rate Limit reached");
+                                break;
+                        }
                     }
                 }
 
                 @Override
                 public void onFailure(Call<LoginResultDto> call, Throwable throwable) {
-
+                    publishSubject.onNext("Connection to Server failed\n");
                 }
             });
         } else {
+            //in the case that the validation fails the errorMessage should be broadcast
             publishSubject.onNext(errorMessage);
         }
     }
 
     public User getUser() {
         return user;
-    }
-
-    public String getErrorMessage() {
-        return errorMessage;
     }
 
     public PublishSubject<String> getPublishSubject() {

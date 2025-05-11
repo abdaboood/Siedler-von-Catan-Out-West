@@ -25,6 +25,9 @@ public class PioneersApiService {
     CreateUsers createUsers = retrofit.create(CreateUsers.class);
 
     public void createUser(String username, String password, Callback<LoginResultDto> callback) {
+        //---------------TODO----------------//
+        //add and connect the chosen avatar to the UserDto
+        //---------------TODO----------------//
         UserDto newUser = new UserDto(username, null, password);
 
         createUsers.createUser(newUser).enqueue(new Callback<LoginResultDto>() {
