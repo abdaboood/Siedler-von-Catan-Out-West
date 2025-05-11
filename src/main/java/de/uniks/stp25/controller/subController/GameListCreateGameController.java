@@ -54,8 +54,32 @@ public class GameListCreateGameController implements Controller {
         modifyGameListView();
         playerCount.getItems().addAll(1, 2, 3, 4);
         playerCount.setOnAction(this::getPlayerCount);
-        this.returnButton.setOnAction(this::returnToGameList);
         return this.parent;
+    }
+
+    @FXML
+    private void handlePasswordCheck() {
+        boolean selected = passwordCheckBox.isSelected();
+        passwordField.setVisible(selected);
+    }
+
+    @FXML
+    private void returnToGameList(ActionEvent actionEvent) {
+        gameListContentBox.setDisable(false);
+        gameListContentBox.setEffect(null);
+        this.rootPane.getChildren().remove(this.parent);
+    }
+
+    @FXML
+    private void createGame() {
+        //TODO: implement create game logic
+    }
+
+    private void modifyGameListView() {
+        gameListContentBox = (VBox) this.rootPane.lookup("#gameListContentBox");
+        gameListContentBox.setDisable(true);
+        gameListContentBox.setEffect(new BoxBlur());
+        this.rootPane.getChildren().add(this.parent);
     }
 
     private void getPlayerCount(ActionEvent actionEvent) {
@@ -65,21 +89,9 @@ public class GameListCreateGameController implements Controller {
         } else {
             passwordCheckBox.setDisable(true);
             passwordCheckBox.setSelected(false);
+            passwordField.setVisible(false);
         }
 
-    }
-
-    private void returnToGameList(ActionEvent actionEvent) {
-        gameListContentBox.setDisable(false);
-        gameListContentBox.setEffect(null);
-        this.rootPane.getChildren().remove(this.parent);
-    }
-
-    private void modifyGameListView() {
-        gameListContentBox = (VBox) this.rootPane.lookup("#gameListContentBox");
-        gameListContentBox.setDisable(true);
-        gameListContentBox.setEffect(new BoxBlur());
-        this.rootPane.getChildren().add(this.parent);
     }
 
     @Override

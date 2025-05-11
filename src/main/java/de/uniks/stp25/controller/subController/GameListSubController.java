@@ -21,7 +21,6 @@ public class GameListSubController implements Controller {
         }
 
     }
-
     @Override
     public Parent render() {
         return this.parent;
@@ -36,7 +35,6 @@ public class GameListSubController implements Controller {
     public void destroy() {
 
     }
-
     @Override
     public void setup() {
 

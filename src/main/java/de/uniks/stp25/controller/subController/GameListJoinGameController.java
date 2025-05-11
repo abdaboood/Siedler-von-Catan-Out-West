@@ -44,14 +44,19 @@ public class GameListJoinGameController implements Controller {
     @Override
     public Parent render() {
         modifyGameListView();
-        this.returnButton.setOnAction(this::returnToGameList);
         return this.parent;
     }
 
+    @FXML
     private void returnToGameList(ActionEvent actionEvent) {
         gameListContentBox.setDisable(false);
         gameListContentBox.setEffect(null);
         this.rootPane.getChildren().remove(this.parent);
+    }
+
+    @FXML
+    private void joinGame() {
+        //TODO: implement join game logic
     }
 
     private void modifyGameListView() {

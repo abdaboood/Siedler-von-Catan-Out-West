@@ -10,7 +10,6 @@
 <?import javafx.scene.text.Font?>
 <?import javafx.scene.text.Text?>
 
-
 <StackPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="235.0" prefWidth="451.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.controller.subController.GameListCreateGameController">
    <children>
       <VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="0.0" prefWidth="49.0" style="-fx-background-color: transparent; -fx-background-radius: 20; -fx-border-radius: 20;" />
@@ -34,17 +33,17 @@
                               </Text>
                               <TextField fx:id="gameNameField" layoutX="92.0" layoutY="45.0" promptText="enter game name" />
                               <ChoiceBox fx:id="playerCount" layoutX="158.0" layoutY="95.0" prefWidth="150.0" />
-                              <Button fx:id="createGameButton" layoutX="223.0" layoutY="143.0" mnemonicParsing="false" prefHeight="34.0" prefWidth="86.0" style="-fx-background-color: #f7bf79; -fx-border-color: #aba9a2; -fx-background-radius: 5; -fx-border-radius: 5;" text="create" textFill="WHITE">
+                              <Button fx:id="createGameButton" layoutX="223.0" layoutY="143.0" mnemonicParsing="false" onAction="#createGame" prefHeight="34.0" prefWidth="86.0" style="-fx-background-color: #f7bf79; -fx-border-color: #aba9a2; -fx-background-radius: 5; -fx-border-radius: 5;" text="create" textFill="WHITE">
                                  <font>
                                     <Font name="System Bold" size="15.0" />
                                  </font>
                               </Button>
-                              <Button fx:id="returnButton" layoutX="34.0" layoutY="143.0" mnemonicParsing="false" prefHeight="26.0" prefWidth="86.0" style="-fx-background-color: #bfbfbf; -fx-background-radius: 10; -fx-border-radius: 5; -fx-border-color: #aba9a2;" text="return" textFill="WHITE">
+                              <Button fx:id="returnButton" layoutX="34.0" layoutY="143.0" mnemonicParsing="false" onAction="#returnToGameList" prefHeight="26.0" prefWidth="86.0" style="-fx-background-color: #bfbfbf; -fx-background-radius: 10; -fx-border-radius: 5; -fx-border-color: #aba9a2;" text="return" textFill="WHITE">
                                  <font>
                                     <Font name="System Bold" size="15.0" />
                                  </font>
                               </Button>
-                              <CheckBox fx:id="passwordCheckBox" layoutX="14.0" layoutY="79.0" mnemonicParsing="false" text="Password" textFill="#615f5f">
+                              <CheckBox fx:id="passwordCheckBox" layoutX="14.0" layoutY="79.0" mnemonicParsing="false" onAction="#handlePasswordCheck" text="Password" textFill="#615f5f">
                                  <font>
                                     <Font name="System Bold" size="14.0" />
                                  </font>
