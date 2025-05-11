@@ -16,6 +16,8 @@ import java.io.IOException;
 
 public class GameListController implements Controller {
     @FXML
+    VBox gameListContentBox;
+    @FXML
     Button joinGameButton;
     @FXML
     Button newGameButton;
