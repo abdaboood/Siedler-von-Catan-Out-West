@@ -19,20 +19,28 @@
          </font>
       </Label>
    </HBox>
-   <HBox alignment="CENTER" prefHeight="38.0" prefWidth="600.0">
+   <HBox alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="66.0" prefWidth="337.0">
       <VBox.margin>
          <Insets top="200.0" />
       </VBox.margin>
-      <Button fx:id="pressAnyButton" contentDisplay="CENTER" defaultButton="true" mnemonicParsing="false" style="-fx-border-radius: 25; -fx-background-radius: 25; -fx-border-color: #000000; -fx-background-color: #1254ff;" text="press any button" textFill="#f2f2f2">
-         <font>
-            <Font name="System Bold" size="23.0" />
-         </font>
-         <HBox.margin>
-            <Insets />
-         </HBox.margin>
+      <Button fx:id="loginButton" mnemonicParsing="false" prefHeight="55.0" prefWidth="138.0" style="-fx-background-color: #377dff; -fx-border-color: #000000; -fx-border-radius: 10; -fx-background-radius: 10;" text="Login" textFill="WHITE">
          <cursor>
             <Cursor fx:constant="HAND" />
          </cursor>
+         <font>
+            <Font size="18.0" />
+         </font>
+         <HBox.margin>
+            <Insets right="50.0" />
+         </HBox.margin>
+      </Button>
+      <Button fx:id="signUpButton" mnemonicParsing="false" prefHeight="55.0" prefWidth="138.0" style="-fx-background-color: #377dff; -fx-border-color: #000000; -fx-border-radius: 10; -fx-background-radius: 10;" text="Sign up" textFill="WHITE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+         <font>
+            <Font size="18.0" />
+         </font>
       </Button>
    </HBox>
 </VBox>

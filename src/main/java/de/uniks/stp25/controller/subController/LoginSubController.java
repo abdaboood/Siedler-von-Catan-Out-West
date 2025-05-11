@@ -2,6 +2,7 @@ package de.uniks.stp25.controller.subController;
 
 import de.uniks.stp25.App;
 import de.uniks.stp25.Main;
+import de.uniks.stp25.controller.AuthController;
 import de.uniks.stp25.controller.Controller;
 import de.uniks.stp25.controller.MainController;
 import de.uniks.stp25.model.User;
@@ -39,9 +40,9 @@ public class LoginSubController implements Controller {
     public Parent render() {
         returnButton.setOnAction(event -> {
             container.getChildren().clear();
-            OptionSubController optionSubController = new OptionSubController();
-            optionSubController.init();
-            Parent render = optionSubController.render();
+            AuthController authController = new AuthController();
+            authController.init();
+            Parent render = authController.render();
             container.getChildren().add(render);
         });
 
