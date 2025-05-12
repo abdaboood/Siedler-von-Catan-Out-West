@@ -23,6 +23,8 @@ import java.io.IOException;
 public class GameListController implements Controller {
 
     @FXML
+    VBox gameListContentBox;
+    @FXML
     Button joinGameButton;
     @FXML
     Button newGameButton;
@@ -81,7 +83,7 @@ public class GameListController implements Controller {
 
     @Override
     public String getTitle() {
-        return "Out West - MainScreen";
+        return "";
     }
 
     @Override

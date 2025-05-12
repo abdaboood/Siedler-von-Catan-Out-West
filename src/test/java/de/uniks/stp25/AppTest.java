@@ -38,11 +38,41 @@ public class AppTest extends ApplicationTest {
 
         //testAuthScreen();
 
-
+        //testMainScreen();
     }
 
-    public void exampleTest() {
+    public void exampleTest() {}
 
+    public void testMainScreen() {
+        Assertions.assertEquals(stage.getTitle(), "Out West - MainScreen");
+
+        TextField messageField = lookup("#messageField").query();
+        clickOn(messageField).write("Test message");
+        Assertions.assertEquals("Test message", messageField.getText());
+        clickOn("#sendMessageButton");
+
+        //// Create-Game Test
+        clickOn("#newGameButton");
+        clickOn("#gameNameField").write("TestGame");
+        clickOn("#playerCount").clickOn("2");
+        clickOn("#playerCount").clickOn("1");
+        Assertions.assertFalse(lookup("#passwordField").query().isVisible());
+        clickOn("#playerCount").clickOn("2");
+        clickOn("#passwordCheckBox");
+        Assertions.assertTrue(lookup("#passwordField").query().isVisible());
+        clickOn("#passwordField").write("TestPassword");
+        clickOn("#createGameButton");
+        clickOn("#passwordCheckBox");
+        Assertions.assertFalse(lookup("#passwordField").query().isVisible());
+        clickOn("#returnButton");
+
+        //// Join-Game Test
+        clickOn("#joinGameButton");
+        clickOn("#lobbyPasswordField").write("TestPassword");
+        clickOn("#joinButton");
+        clickOn("#returnButton");
+
+        Assertions.assertEquals(stage.getTitle(), "Out West - MainScreen");
     }
 
     public void testAuthScreen() {
