@@ -12,7 +12,8 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="700.0" prefWidth="1200.0" style="-fx-background-color: #ebeae8;" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1">
+<?import javafx.scene.control.ListView?>
+<AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="700.0" prefWidth="1200.0" style="-fx-background-color: #ebeae8;" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.controller.MainScreenController">
    <children>
       <VBox layoutX="28.0" layoutY="171.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="496.0" prefWidth="555.0" style="-fx-border-color: #aba9a2;">
          <children>
@@ -25,7 +26,7 @@
                   </Label>
                   <ScrollPane fx:id="userScroll" layoutY="59.0" prefHeight="438.0" prefWidth="166.0">
                      <content>
-                        <VBox fx:id="userBox" prefHeight="434.0" prefWidth="167.0" />
+                        <VBox fx:id="userBox" prefHeight="434.0" prefWidth="167.0"/>
                      </content>
                   </ScrollPane>
                   <ScrollPane fx:id="messageScroll" layoutX="167.0" prefHeight="450.0" prefWidth="386.0" style="-fx-border-color: #aba9a2;">
@@ -38,7 +39,7 @@
                         <AnchorPane prefHeight="36.0" prefWidth="385.0">
                            <children>
                               <TextField fx:id="messageField" layoutX="5.0" layoutY="6.0" prefHeight="34.0" prefWidth="283.0" />
-                              <Button fx:id="sendMessageButton" layoutX="296.0" layoutY="8.0" mnemonicParsing="false" prefHeight="31.0" prefWidth="75.0" style="-fx-border-radius: 10; -fx-background-radius: 10; -fx-border-color: #aba9a2; -fx-background-color: #5188db;" text="Send" textFill="WHITE">
+                              <Button fx:id="sendMessageButton" layoutX="296.0" layoutY="8.0" mnemonicParsing="false" onAction="#sendMessage" prefHeight="31.0" prefWidth="75.0" style="-fx-border-radius: 10; -fx-background-radius: 10; -fx-border-color: #aba9a2; -fx-background-color: #5188db;" text="Send" textFill="WHITE">
                                  <font>
                                     <Font name="System Bold" size="15.0" />
                                  </font>
@@ -57,7 +58,7 @@
             <Font name="System Bold" size="43.0" />
          </font>
       </Label>
-      <Button fx:id="logoutButton" layoutX="1002.0" layoutY="52.0" mnemonicParsing="false" prefHeight="44.0" prefWidth="121.0" style="-fx-background-radius: 10; -fx-border-radius: 10; -fx-border-color: BLACK;" text="Logout">
+      <Button fx:id="logoutButton" layoutX="1002.0" layoutY="52.0" mnemonicParsing="false" onAction="#logout" prefHeight="44.0" prefWidth="121.0" style="-fx-background-radius: 10; -fx-border-radius: 10; -fx-border-color: BLACK;" text="Logout">
          <font>
             <Font size="17.0" />
          </font>

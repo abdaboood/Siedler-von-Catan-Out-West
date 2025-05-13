@@ -1,10 +1,7 @@
 package de.uniks.stp25;
 
 import de.uniks.stp25.api.PioneersApiService;
-import de.uniks.stp25.controller.AuthController;
-import de.uniks.stp25.controller.Controller;
-import de.uniks.stp25.controller.GameRoomController;
-import de.uniks.stp25.controller.MainController;
+import de.uniks.stp25.controller.*;
 import de.uniks.stp25.service.*;
 import javafx.application.Application;
 import javafx.scene.Scene;
@@ -19,6 +16,7 @@ public class App extends Application {
     private AuthController authCon;
     private GameRoomController gameRoomCon;
     private MainController mainCon;
+    private MainScreenController mainScreenCon;
 
     //TODO Alle Dependencies muessen entsprechend gekennzeichnet werden
     // eventuell mit Dagger und Co optimieren -- alles eine Frage der Zeit
@@ -39,7 +37,8 @@ public class App extends Application {
 
         // TODO In der Anfangsphase
         // Fuer lokale Tests anderer Screens - koennt Ihr hier euren jeweiligen Screen aufrufen
-        this.showAuthScreen();
+        //this.showAuthScreen();
+        this.showMainScreen();
         this.stage.show();
     }
 
@@ -68,11 +67,9 @@ public class App extends Application {
     }
 
     public void showMainScreen() {
-        //TODO
-        //MainScreenController implementieren
+        mainScreenCon = new MainScreenController();
 
-        //mainCon = new MainController(this);
-        //show(mainCon);
+        show(mainScreenCon);
     }
 
     public void showGameRoomScreen() {
