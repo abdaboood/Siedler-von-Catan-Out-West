@@ -6,6 +6,8 @@ import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.model.User;
 import io.reactivex.rxjava3.subjects.PublishSubject;
 
+import java.util.Objects;
+
 public class AuthService {
     User user;
     private static int minSizePassword = 8;
@@ -112,29 +114,35 @@ public class AuthService {
     //--------------TODO--------------//
 
     public void login(String username, String password) {
-        pioneersApiService.login(username, password).subscribe(response -> {
-            if (response.isSuccessful()) {
-                user = new User();
-                user.setName(response.body().name());
-                user.setAvatar(response.body().avatar());
-                user.setId(response.body()._id());
-                user.setStatus(response.body().status());
+        if (username.length() > 0 && password.length() > 0) {
+            pioneersApiService.login(username, password).subscribe(response -> {
+                if (response.isSuccessful()) {
+                    user = new User();
+                    user.setName(response.body().name());
+                    user.setAvatar(response.body().avatar());
+                    user.setId(response.body()._id());
+                    user.setStatus(response.body().status());
 
-                //save the token
-                publishSubject.onNext("Login successfully");
-                tokenStorage = new TokenStorage();
-                tokenStorage.setToken(response.body().accessToken());
-                tokenStorage.setUserId(response.body()._id());
-            } else {
-                //in case of a failed login broadcast the server error-message
-                String errorMessage = response.errorBody().string();
-                JsonObject error = new JsonParser().parseString(errorMessage).getAsJsonObject();
-                String message = error.get("message").getAsString();
-                publishSubject.onNext(message);
-            }
-        }, throwable -> {
-            throwable.printStackTrace();
-        });
+                    //save the token
+                    publishSubject.onNext("Login successfully");
+                    tokenStorage = new TokenStorage();
+                    tokenStorage.setToken(response.body().accessToken());
+                    tokenStorage.setUserId(response.body()._id());
+                } else {
+                    //in case of a failed login broadcast the server error-message
+                    String errorMessage = response.errorBody().string();
+                    JsonObject error = new JsonParser().parseString(errorMessage).getAsJsonObject();
+                    String message = error.get("message").getAsString();
+                    publishSubject.onNext(message);
+                }
+            }, throwable -> {
+                throwable.printStackTrace();
+            });
+
+        }else{
+            //if the username or password is empty
+            publishSubject.onNext("Username and Password cannot be empty");
+        }
     }
 
     public TokenStorage getTokenStorage() {
