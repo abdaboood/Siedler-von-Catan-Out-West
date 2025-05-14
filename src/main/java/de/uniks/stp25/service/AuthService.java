@@ -30,6 +30,7 @@ public class AuthService {
     public boolean isValid(String user1, String password1, String password2) {
         errorMessage = "";
         //criteria for the password
+        boolean emptyUsername = true;
         boolean uppercase = false;
         boolean lowercase = false;
         boolean digits = false;
@@ -37,6 +38,11 @@ public class AuthService {
         boolean minSize = true;
         boolean repeatPassword = true;
 
+        //check if username is empty
+        if(user1.length() == 0){
+            emptyUsername = false;
+            errorMessage += "Username cannot be empty\n";
+        }
         //check if password is repeated correctly
         if (!password1.equals(password2)) {
             repeatPassword = false;
@@ -62,7 +68,7 @@ public class AuthService {
                 special = true;
             }
         }
-        if (uppercase && lowercase && digits && special && minSize && repeatPassword) {
+        if (uppercase && lowercase && digits && special && minSize && repeatPassword && emptyUsername) {
             return true;
         } else {
             if (!uppercase) {
