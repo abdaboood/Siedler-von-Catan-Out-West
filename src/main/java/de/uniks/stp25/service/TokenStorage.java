@@ -1,9 +1,15 @@
+
 package de.uniks.stp25.service;
 
+import javax.inject.Inject;
+import javax.inject.Singleton;
+
+@Singleton
 public class TokenStorage {
     private String token;
     private String userId;
 
+    @Inject
     public TokenStorage() {
     }
 

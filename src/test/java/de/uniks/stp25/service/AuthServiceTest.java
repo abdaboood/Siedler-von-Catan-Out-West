@@ -20,6 +20,11 @@ public class AuthServiceTest {
 
     //----------------------------------------Password-validation----------------------------------------//
     @Test
+    public void emptyUsernameTest(){
+        assertFalse(authService.isValid("","Password-12", "Password-12"));
+    }
+
+    @Test
     public void repeatPasswordTest() {
         //password meets all the criteria, but it is not repeated correctly
         assertFalse(authService.isValid("User1", "Password-12", "Password-1"));

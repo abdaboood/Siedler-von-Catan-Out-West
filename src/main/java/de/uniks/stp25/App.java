@@ -16,7 +16,7 @@ public class App extends Application {
     private AuthController authCon;
     private GameRoomController gameRoomCon;
     private MainController mainCon;
-    private WelcomeController welcomeCon;
+    private MainScreenController mainScreenCon;
 
     //TODO Alle Dependencies muessen entsprechend gekennzeichnet werden
     // eventuell mit Dagger und Co optimieren -- alles eine Frage der Zeit
@@ -37,7 +37,8 @@ public class App extends Application {
 
         // TODO In der Anfangsphase
         // Fuer lokale Tests anderer Screens - koennt Ihr hier euren jeweiligen Screen aufrufen
-        this.showWelcomeScreen();
+        //this.showAuthScreen();
+        this.showMainScreen();
         this.stage.show();
     }
 
@@ -61,21 +62,14 @@ public class App extends Application {
     }
 
     public void showAuthScreen() {
-        authCon = new AuthController();
+        authCon = new AuthController(this);
         show(authCon);
     }
 
-    public void showWelcomeScreen() {
-        welcomeCon = new WelcomeController(this);
-        show(welcomeCon);
-    }
-
     public void showMainScreen() {
-        //TODO
-        //MainScreenController implementieren
+        mainScreenCon = new MainScreenController();
 
-        //mainCon = new MainController(this);
-        //show(mainCon);
+        show(mainScreenCon);
     }
 
     public void showGameRoomScreen() {
