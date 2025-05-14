@@ -7,10 +7,11 @@ import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.stage.Stage;
+import org.fulib.fx.FulibFxApp;
 
 import java.io.IOException;
 
-public class App extends Application {
+public class App extends FulibFxApp {
     private Stage stage;
 
     private AuthController authCon;
@@ -30,7 +31,7 @@ public class App extends Application {
     private PioneersApiService apiService;
 
     @Override
-    public void start(Stage primaryStage) throws Exception {
+    public void start(Stage primaryStage) {
         this.stage = primaryStage;
         this.stage.setScene(new Scene(new Label("Loading...")));
         this.stage.setTitle("Out West");
@@ -38,7 +39,8 @@ public class App extends Application {
         // TODO In der Anfangsphase
         // Fuer lokale Tests anderer Screens - koennt Ihr hier euren jeweiligen Screen aufrufen
         //this.showAuthScreen();
-        this.showMainScreen();
+        show("/mainScreen");
+        //this.showMainScreen();
         this.stage.show();
     }
 
