@@ -8,22 +8,57 @@ import de.uniks.stp25.model.User;
 import de.uniks.stp25.api.dto.UserDto;
 import de.uniks.stp25.api.dto.UpdateUserDto;
 
-public interface PioneersApiService {
-    @POST("users")
-    Observable<User> createUser(@Body UserDto dto);
+public class PioneersApiService {
 
-    @GET("users")
-    Observable<List<User>> findAll();
+    interface ApiServices {
+        @POST("/api/v1/users")
+        Observable<Response<LoginResultDto>> signUp(@Body UserDto user);
 
-    @GET("users")
-    Observable<List<User>> findAll(@Query("ids") List<String> ids);
+        @POST("/api/v1/auth/login")
+        Observable<Response<LoginResultDto>> login(@Body UserDto user);
+        @POST("users")
+        Observable<User> createUser(@Body UserDto dto);
 
-    @GET("users/{id}")
-    Observable<User> findOne(@Path("id") String id);
+        @GET("users")
+        Observable<List<User>> findAll();
 
-    @PATCH("users/{id}")
-    Observable<User> update(@Path("id") String id, @Body UpdateUserDto dto);
+        @GET("users")
+        Observable<List<User>> findAll(@Query("ids") List<String> ids);
 
-    @DELETE("users/{id}")
-    Observable<User> delete(@Path("id") String id);
+        @GET("users/{id}")
+        Observable<User> findOne(@Path("id") String id);
+
+        @PATCH("users/{id}")
+        Observable<User> update(@Path("id") String id, @Body UpdateUserDto dto);
+
+        @DELETE("users/{id}")
+        Observable<User> delete(@Path("id") String id);
+    }
+
+    Retrofit retrofit = new Retrofit.Builder()
+            .baseUrl("https://pioneers.uniks.de")
+            .addConverterFactory(GsonConverterFactory.create())
+            .addCallAdapterFactory(RxJava3CallAdapterFactory.create())
+            .build();
+
+    ApiServices apiServices = retrofit.create(ApiServices.class);
+
+    public Observable<Response<LoginResultDto>> signUp(String username, String password) {
+        //---------------TODO----------------//
+        //add and connect the chosen avatar to the UserDto
+        //---------------TODO----------------//
+        UserDto newUser = new UserDto(username, password);
+
+        return apiServices.signUp(newUser);
+    }
+
+    public Observable<Response<LoginResultDto>> login(String username, String password) {
+        UserDto newUser = new UserDto(username, password);
+        return apiServices.login(newUser);
+    }
+
 }
+
+
+
+
