@@ -4,6 +4,7 @@ import de.uniks.stp25.Main;
 import de.uniks.stp25.controller.AuthController;
 import de.uniks.stp25.controller.Controller;
 import de.uniks.stp25.service.AuthService;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -73,21 +74,22 @@ public class SignUpSubController implements Controller {
             String repeatPassword = repeatPasswordField.getText();
             authService.signUp(username, password, repeatPassword);
             authService.getPublishSubject().subscribe(result -> {
-                Label label = new Label(result);
-                label.setTextFill(Color.RED);
-                if(result.equals("Password not repeated correctly\n")){
-                    PopOver pop = new PopOver(label);
-                    pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
-                    pop.setTitle("Sign Up Failed");
-                    pop.show(repeatPasswordField);
-                }else {
-                    PopOver pop = new PopOver(label);
-                    pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
-                    pop.setTitle("Sign Up Failed");
-                    pop.show(passwordField);
-                }
+                Platform.runLater(() -> {
+                    Label label = new Label(result);
+                    label.setTextFill(Color.RED);
+                    if(result.equals("Password not repeated correctly\n")){
+                        PopOver pop = new PopOver(label);
+                        pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
+                        pop.setTitle("Sign Up Failed");
+                        pop.show(repeatPasswordField);
+                    }else {
+                        PopOver pop = new PopOver(label);
+                        pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
+                        pop.setTitle("Sign Up Failed");
+                        pop.show(passwordField);
+                    }
+                });
             });
-
             //app.show(new MainController());
         });
         return parent;
