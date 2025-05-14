@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.ChoiceBox?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+<?import javafx.scene.text.Text?>
+
+<StackPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="235.0" prefWidth="451.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.controller.subController.GameListCreateGameController">
+   <children>
+      <VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="0.0" prefWidth="49.0" style="-fx-background-color: transparent; -fx-background-radius: 20; -fx-border-radius: 20;" />
+      <VBox maxHeight="-Infinity" maxWidth="-Infinity" prefHeight="204.0" prefWidth="307.0" style="-fx-border-color: #bd94d1; -fx-border-radius: 20; -fx-border-width: 3; -fx-background-radius: 20; -fx-background-color: #ead5f5;">
+         <children>
+            <AnchorPane minHeight="-Infinity" minWidth="-Infinity" prefHeight="198.0" prefWidth="350.0" style="-fx-background-color: transparent; -fx-background-radius: 20; -fx-border-radius: 20;">
+               <children>
+                  <VBox layoutX="4.0" layoutY="4.0" prefHeight="192.0" prefWidth="340.0" style="-fx-background-radius: 20; -fx-border-width: 3; -fx-border-color: #bd94d1; -fx-border-radius: 20;">
+                     <children>
+                        <AnchorPane prefHeight="171.0" prefWidth="334.0">
+                           <children>
+                              <Text fill="#b98ccf" layoutX="52.0" layoutY="30.0" strokeType="OUTSIDE" strokeWidth="0.0" text="game settings" textAlignment="CENTER" wrappingWidth="228.53668594360352">
+                                 <font>
+                                    <Font name="System Bold" size="22.0" />
+                                 </font>
+                              </Text>
+                              <Text fill="#615f5f" layoutX="158.0" layoutY="90.0" strokeType="OUTSIDE" strokeWidth="0.0" text="player count" textAlignment="CENTER" wrappingWidth="135.19993286132808">
+                                 <font>
+                                    <Font name="System Bold" size="14.0" />
+                                 </font>
+                              </Text>
+                              <TextField fx:id="gameNameField" layoutX="92.0" layoutY="45.0" promptText="enter game name" />
+                              <ChoiceBox fx:id="playerCount" layoutX="158.0" layoutY="95.0" prefWidth="150.0" />
+                              <Button fx:id="createGameButton" layoutX="223.0" layoutY="143.0" mnemonicParsing="false" onAction="#createGame" prefHeight="34.0" prefWidth="86.0" style="-fx-background-color: #f7bf79; -fx-border-color: #aba9a2; -fx-background-radius: 5; -fx-border-radius: 5;" text="create" textFill="WHITE">
+                                 <font>
+                                    <Font name="System Bold" size="15.0" />
+                                 </font>
+                              </Button>
+                              <Button fx:id="returnButton" layoutX="34.0" layoutY="143.0" mnemonicParsing="false" onAction="#returnToGameList" prefHeight="26.0" prefWidth="86.0" style="-fx-background-color: #bfbfbf; -fx-background-radius: 10; -fx-border-radius: 5; -fx-border-color: #aba9a2;" text="return" textFill="WHITE">
+                                 <font>
+                                    <Font name="System Bold" size="15.0" />
+                                 </font>
+                              </Button>
+                              <CheckBox fx:id="passwordCheckBox" layoutX="14.0" layoutY="79.0" mnemonicParsing="false" onAction="#handlePasswordCheck" text="Password" textFill="#615f5f">
+                                 <font>
+                                    <Font name="System Bold" size="14.0" />
+                                 </font>
+                              </CheckBox>
+                              <TextField fx:id="passwordField" layoutX="17.0" layoutY="108.0" prefHeight="26.0" prefWidth="136.0" promptText="password for new room" visible="false" />
+                           </children>
+                        </AnchorPane>
+                     </children>
+                  </VBox>
+               </children>
+            </AnchorPane>
+         </children>
+      </VBox>
+   </children>
+</StackPane>
