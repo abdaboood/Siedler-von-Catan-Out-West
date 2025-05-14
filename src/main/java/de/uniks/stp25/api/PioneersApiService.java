@@ -1,6 +1,7 @@
 package de.uniks.stp25.api;
 
 import de.uniks.stp25.api.dto.LoginResultDto;
+import de.uniks.stp25.api.dto.UserDto;
 import io.reactivex.rxjava3.core.Observable;
 import retrofit2.Response;
 import retrofit2.Retrofit;
@@ -17,24 +18,6 @@ public class PioneersApiService {
 
         @POST("/api/v1/auth/login")
         Observable<Response<LoginResultDto>> login(@Body UserDto user);
-      
-       @POST("users")
-       Observable<User> createUser(@Body UserDto dto);
-
-       @GET("users")
-      Observable<List<User>> findAll();
-
-       @GET("users")
-       Observable<List<User>> findAll(@Query("ids") List<String> ids);
-
-       @GET("users/{id}")
-       Observable<User> findOne(@Path("id") String id);
-
-       @PATCH("users/{id}")
-       Observable<User> update(@Path("id") String id, @Body UpdateUserDto dto);
-
-        @DELETE("users/{id}")
-        Observable<User> delete(@Path("id") String id);
     }
 
     Retrofit retrofit = new Retrofit.Builder()
@@ -55,8 +38,8 @@ public class PioneersApiService {
     }
 
     public Observable<Response<LoginResultDto>> login(String username, String password) {
-       UserDto newUser = new UserDto(username, password);
-       return apiServices.login(newUser);
+        UserDto newUser = new UserDto(username, password);
+        return apiServices.login(newUser);
     }
 
 }
