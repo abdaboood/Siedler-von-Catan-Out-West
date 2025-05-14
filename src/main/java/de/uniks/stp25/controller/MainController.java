@@ -3,6 +3,7 @@ package de.uniks.stp25.controller;
 import javafx.scene.Parent;
 
 public class MainController implements Controller{
+
     @Override
     public void init() {
 

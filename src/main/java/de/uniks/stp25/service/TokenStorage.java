@@ -1,4 +1,3 @@
-
 package de.uniks.stp25.service;
 
 import javax.inject.Inject;
