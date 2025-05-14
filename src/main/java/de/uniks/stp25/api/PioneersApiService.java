@@ -1,7 +1,6 @@
 package de.uniks.stp25.api;
 
 import de.uniks.stp25.api.dto.LoginResultDto;
-import de.uniks.stp25.api.dto.UserDto;
 import io.reactivex.rxjava3.core.Observable;
 import retrofit2.Response;
 import retrofit2.Retrofit;
