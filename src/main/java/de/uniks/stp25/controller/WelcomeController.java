@@ -7,7 +7,6 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
-
 import java.io.IOException;
 
 public class WelcomeController implements Controller {
@@ -32,6 +31,7 @@ public class WelcomeController implements Controller {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
+
     }
 
     @Override

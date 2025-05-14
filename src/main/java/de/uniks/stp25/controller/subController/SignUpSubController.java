@@ -1,16 +1,16 @@
 package de.uniks.stp25.controller.subController;
 
-import de.uniks.stp25.App;
 import de.uniks.stp25.Main;
 import de.uniks.stp25.controller.AuthController;
 import de.uniks.stp25.controller.Controller;
-import de.uniks.stp25.model.User;
+import de.uniks.stp25.service.AuthService;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
-
+import javafx.scene.paint.Color;
+import org.controlsfx.control.*;
 
 import java.io.IOException;
 
@@ -28,11 +28,8 @@ public class SignUpSubController implements Controller {
     @FXML
     public Button returnButton;
 
+    AuthService authService = new AuthService();
     private Parent parent;
-    private App app;
-
-    public SignUpSubController() {
-    }
 
     @Override
     public void init() {
@@ -74,8 +71,23 @@ public class SignUpSubController implements Controller {
             String username = usernameField.getText();
             String password = passwordField.getText();
             String repeatPassword = repeatPasswordField.getText();
-            User user = new User()
-                    .setName(username);
+            authService.signUp(username, password, repeatPassword);
+            authService.getPublishSubject().subscribe(result -> {
+                Label label = new Label(result);
+                label.setTextFill(Color.RED);
+                if(result.equals("Password not repeated correctly\n")){
+                    PopOver pop = new PopOver(label);
+                    pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
+                    pop.setTitle("Sign Up Failed");
+                    pop.show(repeatPasswordField);
+                }else {
+                    PopOver pop = new PopOver(label);
+                    pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
+                    pop.setTitle("Sign Up Failed");
+                    pop.show(passwordField);
+                }
+            });
+
             //app.show(new MainController());
         });
         return parent;

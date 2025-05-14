@@ -1,17 +1,20 @@
 package de.uniks.stp25.controller.subController;
 
-import de.uniks.stp25.App;
 import de.uniks.stp25.Main;
 import de.uniks.stp25.controller.AuthController;
 import de.uniks.stp25.controller.Controller;
-import de.uniks.stp25.model.User;
+import de.uniks.stp25.service.AuthService;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import org.controlsfx.control.*;
 
 import java.io.IOException;
 
@@ -27,9 +30,8 @@ public class LoginSubController implements Controller {
     @FXML
     public VBox container;
 
+    private final AuthService authService = new AuthService();
     private Parent parent;
-    private App app;
-
     @Override
     public String getTitle() {
         return "Out West - AuthScreen - Login";
@@ -48,7 +50,27 @@ public class LoginSubController implements Controller {
         loginButton.setOnAction(event -> {
             String username = usernameField.getText();
             String password = passwordField.getText();
-            User user = new User().setName(username);
+            authService.login(username, password);
+            authService.getPublishSubject().subscribe(result -> Platform.runLater(() -> {
+                Label label = new Label(result);
+                label.setTextFill(Color.RED);
+                if (usernameField.getText().isEmpty()) {
+                    PopOver pop = new PopOver(label);
+                    pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
+                    pop.setTitle("Login Failed");
+                    pop.show(usernameField);
+                } else if (passwordField.getText().isEmpty()) {
+                    PopOver pop = new PopOver(label);
+                    pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
+                    pop.setTitle("Login Failed");
+                    pop.show(passwordField);
+                } else {
+                    PopOver pop = new PopOver(label);
+                    pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
+                    pop.setTitle("Login Failed");
+                    pop.show(passwordField);
+                }
+            }));
             //app.show(new MainController());
         });
         return parent;
