@@ -10,6 +10,7 @@ import java.util.List;
 
 public interface LobbyApiService {
 
+
     @GET("games")
     Observable<List<GameDto>> findAll();
 

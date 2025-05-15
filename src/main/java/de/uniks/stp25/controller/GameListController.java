@@ -20,7 +20,7 @@ import javafx.scene.layout.VBox;
 import javax.inject.Inject;
 import java.io.IOException;
 
-public class GameListController implements Controller {
+public class GameListController  {
 
     @FXML
     VBox gameListContentBox;
@@ -42,15 +42,13 @@ public class GameListController implements Controller {
 
     private final ObservableList<GameDto> games = FXCollections.observableArrayList();
 
-    @Inject
-    public GameListController() {
-    }
+
 
     private Parent parent;
 
-    @Override
+    //@Override
     public void init() {
-        lobbyApiService.findAll().subscribe(this.games::setAll);
+        //lobbyApiService.findAll().subscribe(this.games::setAll);
 
         final FXMLLoader loader = new FXMLLoader(Main.class.getResource("view/GameList.fxml"));
         loader.setControllerFactory(c -> this);
@@ -61,7 +59,7 @@ public class GameListController implements Controller {
         }
     }
 
-    @Override
+    //@Override
     public Parent render() {
         gameList.setItems(games);
         return this.parent;
@@ -81,16 +79,16 @@ public class GameListController implements Controller {
         gameListJoinGameCon.render();
     }
 
-    @Override
+    //@Override
     public String getTitle() {
         return "";
     }
 
-    @Override
+    //@Override
     public void destroy() {
     }
 
-    @Override
+    //@Override
     public void setup() {
     }
 

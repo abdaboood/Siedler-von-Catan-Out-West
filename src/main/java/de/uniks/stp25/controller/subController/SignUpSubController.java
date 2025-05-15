@@ -68,7 +68,7 @@ public class SignUpSubController implements Controller {
         signInToggleButton.setOnAction(event -> {
             container.getChildren().clear();
             AuthController authController = new AuthController(app);
-            authController.init();
+            //authController.init();
             Parent render = authController.render();
             container.getChildren().add(render);
         });
