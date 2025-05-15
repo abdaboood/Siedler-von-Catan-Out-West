@@ -7,17 +7,16 @@ import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.stage.Stage;
-import org.fulib.fx.FulibFxApp;
 
 import java.io.IOException;
 
-public class App extends FulibFxApp {
+public class App extends Application {
     private Stage stage;
 
     private AuthController authCon;
     private GameRoomController gameRoomCon;
     private MainController mainCon;
-    private MainScreenController mainScreenCon;
+    private WelcomeController welcomeCon;
 
     //TODO Alle Dependencies muessen entsprechend gekennzeichnet werden
     // eventuell mit Dagger und Co optimieren -- alles eine Frage der Zeit
@@ -38,9 +37,7 @@ public class App extends FulibFxApp {
 
         // TODO In der Anfangsphase
         // Fuer lokale Tests anderer Screens - koennt Ihr hier euren jeweiligen Screen aufrufen
-        //this.showAuthScreen();
-        show("/mainScreen");
-        //this.showMainScreen();
+        this.showWelcomeScreen();
         this.stage.show();
     }
 
@@ -64,14 +61,21 @@ public class App extends FulibFxApp {
     }
 
     public void showAuthScreen() {
-        authCon = new AuthController(this);
+        authCon = new AuthController();
         show(authCon);
     }
 
-    public void showMainScreen() {
-        mainScreenCon = new MainScreenController();
+    public void showWelcomeScreen() {
+        welcomeCon = new WelcomeController(this);
+        show(welcomeCon);
+    }
 
-        show(mainScreenCon);
+    public void showMainScreen() {
+        //TODO
+        //MainScreenController implementieren
+
+        //mainCon = new MainController(this);
+        //show(mainCon);
     }
 
     public void showGameRoomScreen() {
@@ -106,6 +110,6 @@ public class App extends FulibFxApp {
             unirest.shutdown
             und alle websocket trennen
         */
-
+      
     }
 }
