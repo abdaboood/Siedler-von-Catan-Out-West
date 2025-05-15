@@ -1,6 +1,7 @@
 package de.uniks.stp25.controller;
 
 import de.uniks.stp25.App;
+import de.uniks.stp25.component.GameListComponent;
 import de.uniks.stp25.model.User;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.EventListener;
@@ -8,10 +9,14 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
+import javafx.scene.control.ListView;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import org.fulib.fx.annotation.controller.Component;
+import org.fulib.fx.annotation.controller.SubComponent;
+import org.fulib.fx.annotation.event.OnInit;
+import org.fulib.fx.annotation.event.OnRender;
 import org.fulib.fx.controller.Subscriber;
 
 import javax.inject.Inject;
@@ -20,6 +25,10 @@ import org.fulib.fx.annotation.controller.Controller;
 
 @Controller
 public class MainScreenController{
+    @FXML
+    ListView<User> onlineUsersList;
+    @FXML
+    StackPane stackPane;
     @FXML
     ScrollPane userScroll;
     @FXML
@@ -34,8 +43,7 @@ public class MainScreenController{
     Button sendMessageButton;
     @FXML
     Button logoutButton;
-    @FXML
-    VBox switchableBox;
+
 
     //@Inject
     //PioneersApiService pioneersApiService;
@@ -47,6 +55,9 @@ public class MainScreenController{
     EventListener eventListener;
     @Inject
     Subscriber subscriber;
+    @SubComponent
+    @Inject
+    GameListComponent gameListComponent;
 
 
 
@@ -90,6 +101,16 @@ public class MainScreenController{
         return this.parent;
 
     }*/
+
+
+    @OnRender
+    public Parent render() {
+        gameListComponent.stackPane = this.stackPane;
+        stackPane.getChildren().add(gameListComponent);
+        return this.parent;
+    }
+
+
 
     //@FXML
     public void logout(ActionEvent actionEvent) {

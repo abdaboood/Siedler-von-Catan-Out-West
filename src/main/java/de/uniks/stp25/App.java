@@ -2,13 +2,9 @@ package de.uniks.stp25;
 
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.controller.*;
-//import de.uniks.stp25.dagger.DaggerMainComponent;
 import de.uniks.stp25.dagger.DaggerMainComponent;
 import de.uniks.stp25.dagger.MainComponent;
 import de.uniks.stp25.service.*;
-import javafx.application.Application;
-import javafx.scene.Scene;
-import javafx.scene.control.Label;
 import javafx.scene.input.KeyCode;
 import javafx.stage.Stage;
 import org.fulib.fx.FulibFxApp;

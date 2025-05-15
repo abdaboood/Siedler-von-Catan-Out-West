@@ -1,6 +1,5 @@
-package de.uniks.stp25.controller;
+package de.uniks.stp25.component;
 
-import de.uniks.stp25.Main;
 import de.uniks.stp25.api.LobbyApiService;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.controller.subController.GameListCreateGameController;
@@ -9,18 +8,18 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.ListView;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import org.fulib.fx.annotation.controller.Component;
 
 import javax.inject.Inject;
-import java.io.IOException;
 
-public class GameListController  {
+@Component(view = "GameList.fxml")
+public class GameListComponent extends StackPane {
 
     @FXML
     VBox gameListContentBox;
@@ -39,6 +38,7 @@ public class GameListController  {
 
     @Inject
     LobbyApiService lobbyApiService;
+    public StackPane stackPane;
 
     private final ObservableList<GameDto> games = FXCollections.observableArrayList();
 
@@ -46,11 +46,15 @@ public class GameListController  {
 
     private Parent parent;
 
+    @Inject
+    public GameListComponent() {
+    }
+
     //@Override
-    public void init() {
+    /*public void init() {
         //lobbyApiService.findAll().subscribe(this.games::setAll);
 
-        final FXMLLoader loader = new FXMLLoader(Main.class.getResource("view/GameList.fxml"));
+        final FXMLLoader loader = new FXMLLoader(Main.class.getResource("controller/GameList.fxml"));
         loader.setControllerFactory(c -> this);
         try {
             this.parent = loader.load();
@@ -58,7 +62,7 @@ public class GameListController  {
             throw new RuntimeException(e);
         }
     }
-
+*/
     //@Override
     public Parent render() {
         gameList.setItems(games);

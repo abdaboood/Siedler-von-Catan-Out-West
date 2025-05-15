@@ -13,9 +13,7 @@ public class Routes {
     @Route("mainScreen")
     @Inject
     Provider<MainScreenController> mainScreen;
-    /*@Route("auth")
-    @Inject
-    Provider<AuthController> auth;*/
+
     @Inject
     public Routes() {
     }
