@@ -21,6 +21,7 @@ repositories {
 dependencies {
     implementation group: 'org.jetbrains', name: 'annotations', version: jetbrainsAnnotationsVersion
 
+
     //ControlFx
     implementation 'org.controlsfx:controlsfx:11.1.2'
 
