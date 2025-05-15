@@ -24,7 +24,7 @@ dependencies {
     implementation 'com.squareup.retrofit2:adapter-rxjava3:2.9.0'
     implementation 'io.reactivex.rxjava3:rxjava:3.1.8'
     //------------Retrofit-------------//
-    implementation'com.squareup.retrofit2:retrofit:2.11.0'
+    implementation 'com.squareup.retrofit2:retrofit:2.11.0'
     //------------Gson------------//
     implementation 'com.google.code.gson:gson:2.10.1'
     implementation 'com.squareup.retrofit2:converter-gson:2.9.0'
@@ -74,7 +74,6 @@ dependencies {
     implementation group: "org.fulib", name: "fulibFx", version: '0.6.0'
 
 
-
     /*
 
     annotationProcessor group: "org.fulib", name: "fulibFx-processor", version: '1.2.0'
@@ -90,7 +89,7 @@ java {
 
 javafx {
     version = '21'
-    modules = [ 'javafx.base', 'javafx.controls', 'javafx.graphics', 'javafx.fxml' ]
+    modules = ['javafx.base', 'javafx.controls', 'javafx.graphics', 'javafx.fxml']
 }
 
 application {
@@ -102,7 +101,7 @@ jacoco {
 }
 
 jacocoTestReport {
-	reports.xml.required = true
+    reports.xml.required = true
 }
 
 test {
@@ -114,14 +113,14 @@ test {
     }
 
     if (hasProperty('headless') || System.getenv('CI')) {
-		systemProperties = [
-				'java.awt.headless': 'true',
-				'testfx.robot': 'glass',
-				'testfx.headless': 'true',
-				'glass.platform': 'Monocle',
-				'monocle.platform': 'Headless',
-				'prism.order': 'sw',
-				'prism.text': 't2k',
-		]
-	}
+        systemProperties = [
+                'java.awt.headless': 'true',
+                'testfx.robot'     : 'glass',
+                'testfx.headless'  : 'true',
+                'glass.platform'   : 'Monocle',
+                'monocle.platform' : 'Headless',
+                'prism.order'      : 'sw',
+                'prism.text'       : 't2k',
+        ]
+    }
 }

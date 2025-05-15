@@ -27,6 +27,7 @@ public class AuthService {
         pioneersApiService = new PioneersApiService();
     }
 
+    //----------------------------------------isValid----------------------------------------//
     public boolean isValid(String user1, String password1, String password2) {
         errorMessage = "";
         //criteria for the password
@@ -84,6 +85,11 @@ public class AuthService {
                 errorMessage += "Password should contain one special character\n";
             }
         }
+
+        if(errorMessage != ""){
+            //broadcast the errorMessage for the controller
+            passwordErrorObserver.onNext(errorMessage);
+        }
         return false;
     }
 
@@ -108,16 +114,13 @@ public class AuthService {
             }, throwable -> {
                 throwable.printStackTrace();
             });
-        } else {
-            //in the case that the validation fails the errorMessage should be broadcast
-            passwordErrorObserver.onNext(errorMessage);
         }
     }
 
-    //----------------------------------------Login----------------------------------------//
-    //--------------TODO--------------//
-    //implement Remember-Me function
-    //--------------TODO--------------//
+//----------------------------------------Login----------------------------------------//
+//--------------TODO--------------//
+//implement Remember-Me function
+//--------------TODO--------------//
 
     public void login(String username, String password) {
         //check if username or password cannot be empty
