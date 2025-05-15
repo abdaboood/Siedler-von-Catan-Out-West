@@ -8,10 +8,7 @@ import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.PasswordField;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import org.controlsfx.control.PopOver;
@@ -29,6 +26,8 @@ public class LoginSubController implements Controller {
     public Button returnButton;
     @FXML
     public VBox container;
+    @FXML
+    public CheckBox rememberMeButton;
 
     private final AuthService authService = new AuthService();
     private Parent parent;
