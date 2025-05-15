@@ -4,6 +4,7 @@ import de.uniks.stp25.Main;
 import de.uniks.stp25.controller.AuthController;
 import de.uniks.stp25.controller.Controller;
 import de.uniks.stp25.service.AuthService;
+import de.uniks.stp25.service.TokenStorage;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -14,6 +15,7 @@ import javafx.scene.paint.Color;
 import org.controlsfx.control.PopOver;
 
 import java.io.IOException;
+import java.util.Objects;
 
 public class LoginSubController implements Controller {
     @FXML
@@ -29,6 +31,7 @@ public class LoginSubController implements Controller {
     @FXML
     public CheckBox rememberMeButton;
 
+    private TokenStorage tokenStorage = new TokenStorage();
     private final AuthService authService = new AuthService();
     private Parent parent;
 
@@ -39,6 +42,13 @@ public class LoginSubController implements Controller {
 
     @Override
     public Parent render() {
+        if(Objects.nonNull(tokenStorage.loadToken())){
+            //-------------TODO------------//
+            //leite an Main-Screen weiter wenn refresh-Token gespeichert ist
+            //also ohne jegliche Überprüfungen oder weiterleitungen
+            //-------------TODO------------//
+        }
+
         returnButton.setOnAction(event -> {
             container.getChildren().clear();
             AuthController authController = new AuthController();
@@ -50,7 +60,7 @@ public class LoginSubController implements Controller {
         loginButton.setOnAction(event -> {
             String username = usernameField.getText();
             String password = passwordField.getText();
-            authService.login(username, password);
+            authService.login(username, password,rememberMeButton.isSelected());
 
             authService.getPasswordErrorObserver().subscribe(result -> Platform.runLater(() -> {
                 Label label = new Label(result);

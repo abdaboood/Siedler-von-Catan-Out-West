@@ -122,7 +122,7 @@ public class AuthService {
 //implement Remember-Me function
 //--------------TODO--------------//
 
-    public void login(String username, String password) {
+    public void login(String username, String password, boolean rememberMe) {
         //check if username or password cannot be empty
         if (username.length() > 0 && password.length() > 0) {
             pioneersApiService.login(username, password).subscribe(response -> {
@@ -132,12 +132,14 @@ public class AuthService {
                     user.setAvatar(response.body().avatar());
                     user.setId(response.body()._id());
                     user.setStatus(response.body().status());
-
-                    //save the token
                     usernameObserver.onNext("Login successfully");
-                    tokenStorage = new TokenStorage();
-                    tokenStorage.setToken(response.body().accessToken());
-                    tokenStorage.setUserId(response.body()._id());
+
+                    //save the refresh-token for rememberMe function
+                    if (rememberMe) {
+                        tokenStorage = new TokenStorage();
+                        tokenStorage.saveToken(response.body().refreshToken());
+                    }
+
                 } else {
                     //in case of a failed login broadcast the server error-message
                     String errorMessage = response.errorBody().string();

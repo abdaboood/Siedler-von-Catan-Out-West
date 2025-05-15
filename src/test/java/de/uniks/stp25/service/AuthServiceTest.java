@@ -139,7 +139,7 @@ public class AuthServiceTest {
 
         when((apiService).login(anyString(), anyString())).thenReturn(observable);
 
-        authService.login("User1", "Password1#");
+        authService.login("User1", "Password1#", false);
 
         verify(apiService, times(1)).login(anyString(), anyString());
 
@@ -182,7 +182,7 @@ public class AuthServiceTest {
         when((apiService).login(anyString(), anyString())).thenReturn(observable);
 
         //call the login method
-        authService.login("User1", "Password1#");
+        authService.login("User1", "Password1#", false);
 
         verify(apiService, times(1)).login(anyString(), anyString());
         //since the sign-Up was not successful there should not be a new User
