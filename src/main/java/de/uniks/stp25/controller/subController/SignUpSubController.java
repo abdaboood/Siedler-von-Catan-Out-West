@@ -1,20 +1,21 @@
 package de.uniks.stp25.controller.subController;
 
-import de.uniks.stp25.App;
 import de.uniks.stp25.Main;
 import de.uniks.stp25.controller.AuthController;
 import de.uniks.stp25.controller.Controller;
+import de.uniks.stp25.service.AuthService;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
-
+import javafx.scene.paint.Color;
+import org.controlsfx.control.*;
 
 import java.io.IOException;
 
 public class SignUpSubController implements Controller {
-
     @FXML
     public TextField usernameField;
     @FXML
@@ -22,20 +23,14 @@ public class SignUpSubController implements Controller {
     @FXML
     public PasswordField repeatPasswordField;
     @FXML
-    public CheckBox rememberMeCheckBox;
-    @FXML
     public Button signUpButton;
     @FXML
-    public ToggleButton signInToggleButton;
-    @FXML
     public VBox container;
+    @FXML
+    public Button returnButton;
 
+    AuthService authService = new AuthService();
     private Parent parent;
-    private App app;
-
-    public SignUpSubController(App app) {
-        this.app = app;
-    }
 
     @Override
     public void init() {
@@ -60,17 +55,42 @@ public class SignUpSubController implements Controller {
 
     @Override
     public String getTitle() {
-        return "";
+        return "Out West - AuthScreen - Sign Up";
     }
 
     @Override
     public Parent render() {
-        signInToggleButton.setOnAction(event -> {
+        returnButton.setOnAction(event -> {
             container.getChildren().clear();
-            AuthController authController = new AuthController(app);
+            AuthController authController = new AuthController();
             authController.init();
             Parent render = authController.render();
             container.getChildren().add(render);
+        });
+
+        signUpButton.setOnAction(event -> {
+            String username = usernameField.getText();
+            String password = passwordField.getText();
+            String repeatPassword = repeatPasswordField.getText();
+            authService.signUp(username, password, repeatPassword);
+            authService.getPublishSubject().subscribe(result -> {
+                Platform.runLater(() -> {
+                    Label label = new Label(result);
+                    label.setTextFill(Color.RED);
+                    if(result.equals("Password not repeated correctly\n")){
+                        PopOver pop = new PopOver(label);
+                        pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
+                        pop.setTitle("Sign Up Failed");
+                        pop.show(repeatPasswordField);
+                    }else {
+                        PopOver pop = new PopOver(label);
+                        pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
+                        pop.setTitle("Sign Up Failed");
+                        pop.show(passwordField);
+                    }
+                });
+            });
+            //app.show(new MainController());
         });
         return parent;
     }
