@@ -13,7 +13,7 @@ public class AuthService {
     private static int minSizePassword = 8;
     private String errorMessage = "";
     private PioneersApiService pioneersApiService;
-    private TokenStorage tokenStorage;
+    private TokenStorage tokenStorage = new TokenStorage();
 
     //Broadcast the response code or error message for the controller for example#
     //therefore you should subscribe passwordErrorObserver through AuthService
@@ -134,7 +134,6 @@ public class AuthService {
 
                     //save the refresh-token for rememberMe function
                     if (rememberMe) {
-                        tokenStorage = new TokenStorage();
                         tokenStorage.saveToken(response.body().refreshToken());
                     }
                 } else {
