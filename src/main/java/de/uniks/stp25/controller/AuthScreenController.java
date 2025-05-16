@@ -1,5 +1,6 @@
 package de.uniks.stp25.controller;
 
+import de.uniks.stp25.App;
 import de.uniks.stp25.Main;
 import de.uniks.stp25.controller.subController.LoginSubController;
 import de.uniks.stp25.controller.subController.SignUpSubController;
@@ -8,10 +9,15 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.layout.VBox;
+import org.fulib.fx.annotation.controller.Controller;
+import org.fulib.fx.annotation.event.OnInit;
+import org.fulib.fx.annotation.event.OnRender;
 
+import javax.inject.Inject;
 import java.io.IOException;
 
-public class AuthController implements Controller {
+@Controller
+public class AuthScreenController{
     @FXML
     public Button loginButton;
     @FXML
@@ -20,17 +26,22 @@ public class AuthController implements Controller {
     public VBox container;
 
     private Parent parent;
+    private App app;
 
-    @Override
-    public String getTitle() {
-        return "Out West - AuthScreen";
+    @Inject
+    public AuthScreenController(App app){this.app = app;}
+
+
+    @OnInit
+    public void getTitle() {
+        app.stage().setTitle("Out West - AuthScreen");
     }
 
-    @Override
+    @OnRender
     public Parent render(){
         signUpButton.setOnAction(event -> {
             container.getChildren().clear();
-            SignUpSubController signUpSubController = new SignUpSubController();
+            SignUpSubController signUpSubController = new SignUpSubController(app);
             signUpSubController.init();
             Parent render = signUpSubController.render();
             container.getChildren().add(render);
@@ -38,7 +49,7 @@ public class AuthController implements Controller {
 
         loginButton.setOnAction(event -> {
             container.getChildren().clear();
-            LoginSubController loginSubController = new LoginSubController();
+            LoginSubController loginSubController = new LoginSubController(app);
             loginSubController.init();
             Parent render = loginSubController.render();
             container.getChildren().add(render);
@@ -46,9 +57,9 @@ public class AuthController implements Controller {
         return parent;
     }
 
-    @Override
+    @OnInit
     public void init() {
-        final FXMLLoader fxmlLoader = new FXMLLoader(Main.class.getResource("view/AuthScreenView.fxml"));
+        final FXMLLoader fxmlLoader = new FXMLLoader(Main.class.getResource("controller/AuthScreen.fxml"));
         fxmlLoader.setControllerFactory(c -> this);
         try {
             parent = fxmlLoader.load();
@@ -57,12 +68,10 @@ public class AuthController implements Controller {
         }
     }
 
-    @Override
     public void destroy() {
 
     }
 
-    @Override
     public void setup() {
 
     }

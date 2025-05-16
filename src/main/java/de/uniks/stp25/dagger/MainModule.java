@@ -1,3 +1,4 @@
+
 package de.uniks.stp25.dagger;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -5,11 +6,15 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import dagger.Module;
 import dagger.Provides;
+import de.uniks.stp25.App;
 import de.uniks.stp25.api.LobbyApiService;
 import de.uniks.stp25.util.Constants;
 import okhttp3.OkHttpClient;
+import org.fulib.fx.FulibFxApp;
 import retrofit2.Retrofit;
 import retrofit2.adapter.rxjava3.RxJava3CallAdapterFactory;
+//import retrofit2.converter.gson.GsonConverterFactory;
+//import retrofit2.converter.gson.GsonConverterFactory;
 import retrofit2.converter.jackson.JacksonConverterFactory;
 
 import javax.inject.Singleton;
@@ -38,7 +43,7 @@ public class MainModule {
         return new Retrofit.Builder()
                 .baseUrl(Constants.BASE_API_URL)
                 .client(client)
-                .addConverterFactory(JacksonConverterFactory.create(mapper))
+                //.addConverterFactory(GsonConverterFactory.create())
                 .addCallAdapterFactory(RxJava3CallAdapterFactory.create())
                 .build();
     }
@@ -47,5 +52,10 @@ public class MainModule {
     @Singleton
     public LobbyApiService lobbyApiService(Retrofit retrofit) {
         return retrofit.create(LobbyApiService.class);
+    }
+
+    @Provides
+    FulibFxApp fulibFxApp(App app) {
+        return app;
     }
 }
