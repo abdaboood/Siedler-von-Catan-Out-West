@@ -1,11 +1,9 @@
 package de.uniks.stp25.controller;
 
 import de.uniks.stp25.App;
-import de.uniks.stp25.Main;
-import de.uniks.stp25.controller.subController.LoginSubController;
-import de.uniks.stp25.controller.subController.SignUpSubController;
+import de.uniks.stp25.component.LoginSubController;
+import de.uniks.stp25.component.SignUpSubController;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.layout.VBox;
@@ -14,10 +12,9 @@ import org.fulib.fx.annotation.event.OnInit;
 import org.fulib.fx.annotation.event.OnRender;
 
 import javax.inject.Inject;
-import java.io.IOException;
 
 @Controller
-public class AuthScreenController{
+public class AuthScreenController {
     @FXML
     public Button loginButton;
     @FXML
@@ -26,10 +23,12 @@ public class AuthScreenController{
     public VBox container;
 
     private Parent parent;
-    private App app;
+    private final App app;
 
     @Inject
-    public AuthScreenController(App app){this.app = app;}
+    public AuthScreenController(App app) {
+        this.app = app;
+    }
 
 
     @OnInit
@@ -38,7 +37,7 @@ public class AuthScreenController{
     }
 
     @OnRender
-    public Parent render(){
+    public Parent render() {
         signUpButton.setOnAction(event -> {
             container.getChildren().clear();
             SignUpSubController signUpSubController = new SignUpSubController(app);

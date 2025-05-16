@@ -1,4 +1,4 @@
-package de.uniks.stp25.controller.subController;
+package de.uniks.stp25.component;
 
 import de.uniks.stp25.App;
 import de.uniks.stp25.Main;
