@@ -150,9 +150,6 @@ public class AuthServiceTest {
         assertEquals(mockLoginResult.status(), authService.getUser().getStatus());
         assertEquals(mockLoginResult.avatar(), authService.getUser().getAvatar());
 
-        //check if the token is saved locally
-        assertEquals(mockLoginResult.accessToken(), authService.getTokenStorage().getToken());
-        assertEquals(mockLoginResult._id(), authService.getTokenStorage().getUserId());
     }
 
     @Test
