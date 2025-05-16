@@ -27,27 +27,6 @@ public class WelcomeScreenController{
     @Inject
     public WelcomeScreenController(App app ) {this.app = app;}
 
-//
-//    @Override
-//    public void init() {
-//        final FXMLLoader fxmlLoader = new FXMLLoader(Main.class.getResource("view/WelcomeScreenView.fxml"));
-//        fxmlLoader.setControllerFactory(c -> this);
-//        try {
-//            parent = fxmlLoader.load();
-//        } catch (IOException e) {
-//            throw new RuntimeException(e);
-//        }
-//
-//    }
-
-    public void destroy() {
-
-    }
-
-    public void setup() {
-
-    }
-
     @OnInit
     public void getTitle() {
          app.stage().setTitle("Out West - WelcomeScreen");
