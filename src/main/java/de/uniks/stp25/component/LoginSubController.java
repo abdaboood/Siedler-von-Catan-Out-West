@@ -15,7 +15,6 @@ import javafx.scene.paint.Color;
 import org.controlsfx.control.PopOver;
 
 import java.io.IOException;
-import java.util.Objects;
 
 public class LoginSubController implements Controller {
     @FXML
@@ -47,10 +46,6 @@ public class LoginSubController implements Controller {
 
     @Override
     public Parent render() {
-        if (Objects.nonNull(tokenStorage.loadToken())) {
-            authService.login(null, null, false);
-        }
-
         returnButton.setOnAction(event -> {
             app.show("/authScreen");
         });
@@ -59,29 +54,29 @@ public class LoginSubController implements Controller {
             String username = usernameField.getText();
             String password = passwordField.getText();
             authService.login(username, password, rememberMeButton.isSelected());
-
-            authService.getPasswordErrorObserver().subscribe(result -> Platform.runLater(() -> {
-                Label label = new Label(result);
-                label.setTextFill(Color.RED);
-                PopOver pop = new PopOver(label);
-                pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
-                pop.setTitle("Login Failed");
-                pop.show(passwordField);
-            }));
-
-            authService.getUsernameObserver().subscribe(result -> Platform.runLater(() -> {
-                if (result.equals("Login successfully")) {
-                    app.show("/mainScreen");
-                }
-                Label label = new Label(result);
-                label.setTextFill(Color.RED);
-                PopOver pop = new PopOver(label);
-                pop.setArrowLocation(PopOver.ArrowLocation.RIGHT_CENTER);
-                pop.setTitle("Login Failed");
-                pop.show(usernameField);
-            }));
-
         });
+
+        authService.getPasswordErrorObserver().subscribe(result -> Platform.runLater(() -> {
+            Label label = new Label(result);
+            label.setTextFill(Color.RED);
+            PopOver pop = new PopOver(label);
+            pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
+            pop.setTitle("Login Failed");
+            pop.show(passwordField);
+        }));
+
+        authService.getUsernameObserver().subscribe(result -> Platform.runLater(() -> {
+            if (result.equals("Login successfully")) {
+                app.show("/mainScreen");
+            }
+            Label label = new Label(result);
+            label.setTextFill(Color.RED);
+            PopOver pop = new PopOver(label);
+            pop.setArrowLocation(PopOver.ArrowLocation.RIGHT_CENTER);
+            pop.setTitle("Login Failed");
+            pop.show(usernameField);
+        }));
+
         return parent;
     }
 

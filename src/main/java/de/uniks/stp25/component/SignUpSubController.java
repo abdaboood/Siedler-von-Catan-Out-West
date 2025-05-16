@@ -77,47 +77,44 @@ public class SignUpSubController implements Controller {
             String password = passwordField.getText();
             String repeatPassword = repeatPasswordField.getText();
             authService.signUp(username, password, repeatPassword);
-
-            //TODO Amir Fehlermeldungen nur bei Fehler anzeigen
-
-
-            authService.getPasswordErrorObserver().subscribe(result -> {
-                Platform.runLater(() -> {
-                    Label label = new Label(result);
-                    label.setTextFill(Color.RED);
-                    PopOver pop = new PopOver(label);
-                    pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
-                    pop.setTitle("Sign Up Failed");
-                    pop.show(passwordField);
-                });
-            });
-
-            authService.getUsernameObserver().subscribe(result -> {
-                Platform.runLater(() -> {
-                    if (result.equals("Sign-Up successfully")) {
-                        app.show("/mainScreen");
-                    }
-                    Label label = new Label(result);
-                    label.setTextFill(Color.RED);
-                    PopOver pop = new PopOver(label);
-                    pop.setArrowLocation(PopOver.ArrowLocation.RIGHT_CENTER);
-                    pop.setTitle("Sign Up Failed");
-                    pop.show(usernameField);
-                });
-            });
-
-            authService.getRepeatPasswordErrorObserver().subscribe(result -> {
-                Platform.runLater(() -> {
-                    Label label = new Label(result);
-                    label.setTextFill(Color.RED);
-                    PopOver pop = new PopOver(label);
-                    pop.setArrowLocation(PopOver.ArrowLocation.RIGHT_CENTER);
-                    pop.setTitle("Sign Up Failed");
-                    pop.show(repeatPasswordField);
-                });
-            });
-
         });
+
+        authService.getPasswordErrorObserver().subscribe(result -> {
+            Platform.runLater(() -> {
+                Label label = new Label(result);
+                label.setTextFill(Color.RED);
+                PopOver pop = new PopOver(label);
+                pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
+                pop.setTitle("Sign Up Failed");
+                pop.show(passwordField);
+            });
+        });
+
+        authService.getUsernameObserver().subscribe(result -> {
+            Platform.runLater(() -> {
+                if (result.equals("Sign-Up successfully")) {
+                    app.show("/mainScreen");
+                }
+                Label label = new Label(result);
+                label.setTextFill(Color.RED);
+                PopOver pop = new PopOver(label);
+                pop.setArrowLocation(PopOver.ArrowLocation.RIGHT_CENTER);
+                pop.setTitle("Sign Up Failed");
+                pop.show(usernameField);
+            });
+        });
+
+        authService.getRepeatPasswordErrorObserver().subscribe(result -> {
+            Platform.runLater(() -> {
+                Label label = new Label(result);
+                label.setTextFill(Color.RED);
+                PopOver pop = new PopOver(label);
+                pop.setArrowLocation(PopOver.ArrowLocation.RIGHT_CENTER);
+                pop.setTitle("Sign Up Failed");
+                pop.show(repeatPasswordField);
+            });
+        });
+
         return parent;
     }
 }

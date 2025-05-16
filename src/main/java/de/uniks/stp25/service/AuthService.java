@@ -122,7 +122,10 @@ public class AuthService {
 //----------------------------------------Login----------------------------------------//
     public void login(String username, String password, boolean rememberMe) {
         //check if username or password cannot be empty
-        if ((username.length() > 0 && password.length() > 0) | Objects.nonNull(tokenStorage.loadToken())) {
+        boolean isEmpty = !username.isEmpty() && !password.isEmpty();
+        boolean token = tokenStorage.loadToken() != null;
+
+        if (isEmpty || token) {
             pioneersApiService.login(username, password).subscribe(response -> {
                 if (response.isSuccessful()) {
                     user = new User();
