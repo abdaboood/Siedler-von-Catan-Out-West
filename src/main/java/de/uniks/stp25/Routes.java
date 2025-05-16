@@ -16,7 +16,7 @@ public class Routes {
 
     @Route("authScreen")
     @Inject
-    Provider<AuthScreenController> authscreenController;
+    Provider<AuthScreenController> authScreenController;
 
     @Inject
     public Routes() {

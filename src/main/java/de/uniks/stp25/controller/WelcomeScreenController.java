@@ -8,6 +8,7 @@ import javafx.scene.Parent;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 import org.fulib.fx.annotation.controller.Controller;
+import org.fulib.fx.annotation.event.OnInit;
 import org.fulib.fx.annotation.event.OnRender;
 
 import javax.inject.Inject;
@@ -47,8 +48,9 @@ public class WelcomeScreenController{
 
     }
 
-    public String getTitle() {
-        return "Out West - WelcomeScreen";
+    @OnInit
+    public void getTitle() {
+         app.stage().setTitle("Out West - WelcomeScreen");
     }
 
     @OnRender

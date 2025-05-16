@@ -1,5 +1,6 @@
 package de.uniks.stp25.controller;
 
+import de.uniks.stp25.App;
 import de.uniks.stp25.Main;
 import de.uniks.stp25.controller.subController.LoginSubController;
 import de.uniks.stp25.controller.subController.SignUpSubController;
@@ -25,20 +26,22 @@ public class AuthScreenController{
     public VBox container;
 
     private Parent parent;
+    private App app;
 
     @Inject
-    public AuthScreenController(){
-    }
+    public AuthScreenController(App app){this.app = app;}
 
-    public String getTitle() {
-        return "Out West - AuthScreen";
+
+    @OnInit
+    public void getTitle() {
+        app.stage().setTitle("Out West - AuthScreen");
     }
 
     @OnRender
     public Parent render(){
         signUpButton.setOnAction(event -> {
             container.getChildren().clear();
-            SignUpSubController signUpSubController = new SignUpSubController();
+            SignUpSubController signUpSubController = new SignUpSubController(app);
             signUpSubController.init();
             Parent render = signUpSubController.render();
             container.getChildren().add(render);
@@ -46,7 +49,7 @@ public class AuthScreenController{
 
         loginButton.setOnAction(event -> {
             container.getChildren().clear();
-            LoginSubController loginSubController = new LoginSubController();
+            LoginSubController loginSubController = new LoginSubController(app);
             loginSubController.init();
             Parent render = loginSubController.render();
             container.getChildren().add(render);

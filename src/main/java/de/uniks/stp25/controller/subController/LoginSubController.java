@@ -1,5 +1,6 @@
 package de.uniks.stp25.controller.subController;
 
+import de.uniks.stp25.App;
 import de.uniks.stp25.Main;
 import de.uniks.stp25.controller.AuthScreenController;
 import de.uniks.stp25.controller.Controller;
@@ -34,6 +35,9 @@ public class LoginSubController implements Controller {
     private TokenStorage tokenStorage = new TokenStorage();
     private final AuthService authService = new AuthService();
     private Parent parent;
+    private App app;
+
+    public LoginSubController(App app) {this.app = app;}
 
     @Override
     public String getTitle() {
@@ -50,11 +54,7 @@ public class LoginSubController implements Controller {
        }
 
         returnButton.setOnAction(event -> {
-            container.getChildren().clear();
-            AuthScreenController authController = new AuthScreenController();
-            authController.init();
-            Parent render = authController.render();
-            container.getChildren().add(render);
+            app.show("/authScreen");
         });
 
         loginButton.setOnAction(event -> {
