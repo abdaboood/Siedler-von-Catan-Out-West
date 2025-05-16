@@ -1,7 +1,8 @@
 package de.uniks.stp25.controller.subController;
 
+import de.uniks.stp25.App;
 import de.uniks.stp25.Main;
-import de.uniks.stp25.controller.AuthController;
+import de.uniks.stp25.controller.AuthScreenController;
 import de.uniks.stp25.controller.Controller;
 import de.uniks.stp25.service.AuthService;
 import de.uniks.stp25.service.TokenStorage;
@@ -34,6 +35,9 @@ public class LoginSubController implements Controller {
     private TokenStorage tokenStorage = new TokenStorage();
     private final AuthService authService = new AuthService();
     private Parent parent;
+    private App app;
+
+    public LoginSubController(App app) {this.app = app;}
 
     @Override
     public String getTitle() {
@@ -50,11 +54,7 @@ public class LoginSubController implements Controller {
        }
 
         returnButton.setOnAction(event -> {
-            container.getChildren().clear();
-            AuthController authController = new AuthController();
-            authController.init();
-            Parent render = authController.render();
-            container.getChildren().add(render);
+            app.show("/authScreen");
         });
 
         loginButton.setOnAction(event -> {
@@ -86,7 +86,7 @@ public class LoginSubController implements Controller {
 
     @Override
     public void init() {
-        final FXMLLoader fxmlLoader = new FXMLLoader(Main.class.getResource("subView/LoginSubView.fxml"));
+        final FXMLLoader fxmlLoader = new FXMLLoader(Main.class.getResource("subView/LoginSub.fxml"));
         fxmlLoader.setControllerFactory(c -> this);
         try {
             parent = fxmlLoader.load();
