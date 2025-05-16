@@ -46,7 +46,7 @@ public class AuthScreenController {
     }
 
     @OnRender
-    public Parent render() {
+    public void render() {
         signUpButton.setOnAction(event -> {
             container.getChildren().clear();
             signUpComponent.container = this.container;
@@ -54,9 +54,9 @@ public class AuthScreenController {
         });
 
         loginButton.setOnAction(event -> {
+            container.getChildren().clear();
             loginComponent.container = this.container;
             container.getChildren().add(loginComponent);
         });
-        return container;
     }
 }

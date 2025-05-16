@@ -11,6 +11,7 @@ import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import org.controlsfx.control.PopOver;
 import org.fulib.fx.annotation.controller.Component;
+import org.fulib.fx.annotation.event.OnRender;
 import javax.inject.Inject;
 import java.util.Objects;
 
@@ -35,7 +36,8 @@ public class LoginComponent extends VBox {
     AuthService authService;
 
     private Parent parent;
-    private App app;
+    @Inject
+    App app;
 
     @Inject
     public LoginComponent() {
@@ -45,14 +47,16 @@ public class LoginComponent extends VBox {
         return "";
     }
 
-    public Parent render() {
-        if (Objects.nonNull(tokenStorage.loadToken())) {
-            authService.login(null, null, false);
-        }
-
+    @OnRender
+    public void render() {
         returnButton.setOnAction(event -> {
             app.show("/authScreen");
         });
+
+        if (Objects.nonNull(tokenStorage.loadToken())) {
+            authService.login("", "", false);
+        }
+
 
         loginButton.setOnAction(event -> {
             String username = usernameField.getText();
@@ -71,28 +75,18 @@ public class LoginComponent extends VBox {
             authService.getUsernameObserver().subscribe(result -> Platform.runLater(() -> {
                 if (result.equals("Login successfully")) {
                     app.show("/mainScreen");
+                }else {
+                    Label label = new Label(result);
+                    label.setTextFill(Color.RED);
+                    PopOver pop = new PopOver(label);
+                    pop.setArrowLocation(PopOver.ArrowLocation.RIGHT_CENTER);
+                    pop.setTitle("Login Failed");
+                    pop.show(usernameField);
                 }
-                Label label = new Label(result);
-                label.setTextFill(Color.RED);
-                PopOver pop = new PopOver(label);
-                pop.setArrowLocation(PopOver.ArrowLocation.RIGHT_CENTER);
-                pop.setTitle("Login Failed");
-                pop.show(usernameField);
             }));
 
         });
-        return parent;
     }
-
-//    public void init() {
-//        final FXMLLoader fxmlLoader = new FXMLLoader(Main.class.getResource("subView/LoginSub.fxml"));
-//        fxmlLoader.setControllerFactory(c -> this);
-//        try {
-//            parent = fxmlLoader.load();
-//        } catch (IOException e) {
-//            throw new RuntimeException(e);
-//        }
-//    }
 
     public void destroy() {
 

@@ -40,20 +40,12 @@ public class SignUpComponent extends VBox {
     @Inject
     AuthService authService;
     private Parent parent;
-    private App app;
+    @Inject
+    App app;
 
     @Inject
     public SignUpComponent() {}
 
-//    public void init() {
-//        final FXMLLoader fxmlLoader = new FXMLLoader(Main.class.getResource("subView/SignUpSub.fxml"));
-//        fxmlLoader.setControllerFactory(c -> this);
-//        try {
-//            parent = fxmlLoader.load();
-//        } catch (IOException e) {
-//            throw new RuntimeException(e);
-//        }
-//    }
 
     public void destroy() {
     }
@@ -66,7 +58,7 @@ public class SignUpComponent extends VBox {
     }
 
     @OnRender
-    public Parent render() {
+    public void render() {
         returnButton.setOnAction(event -> {
             app.show("/authScreen");
         });
@@ -78,9 +70,6 @@ public class SignUpComponent extends VBox {
             authService.signUp(username, password, repeatPassword);
 
             authService.getPasswordErrorObserver().subscribe(result -> {
-                if (result.equals("Sign-Up successfully")){
-                    app.show("/mainScreen");
-                }
                 Platform.runLater(() -> {
                     Label label = new Label(result);
                     label.setTextFill(Color.RED);
@@ -93,12 +82,16 @@ public class SignUpComponent extends VBox {
 
             authService.getUsernameObserver().subscribe(result -> {
                 Platform.runLater(() -> {
-                    Label label = new Label(result);
-                    label.setTextFill(Color.RED);
-                    PopOver pop = new PopOver(label);
-                    pop.setArrowLocation(PopOver.ArrowLocation.RIGHT_CENTER);
-                    pop.setTitle("Sign Up Failed");
-                    pop.show(usernameField);
+                    if (result.equals("Sign-Up successfully")){
+                        app.show("/mainScreen");
+                    }else {
+                        Label label = new Label(result);
+                        label.setTextFill(Color.RED);
+                        PopOver pop = new PopOver(label);
+                        pop.setArrowLocation(PopOver.ArrowLocation.RIGHT_CENTER);
+                        pop.setTitle("Sign Up Failed");
+                        pop.show(usernameField);
+                    }
                 });
             });
 
@@ -113,6 +106,5 @@ public class SignUpComponent extends VBox {
                 });
             });
         });
-        return parent;
     }
 }
