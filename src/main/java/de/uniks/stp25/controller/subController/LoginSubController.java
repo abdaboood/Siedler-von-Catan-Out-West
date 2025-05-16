@@ -2,9 +2,7 @@ package de.uniks.stp25.controller.subController;
 
 import de.uniks.stp25.App;
 import de.uniks.stp25.Main;
-import de.uniks.stp25.controller.AuthScreenController;
 import de.uniks.stp25.controller.Controller;
-import de.uniks.stp25.controller.MainController;
 import de.uniks.stp25.service.AuthService;
 import de.uniks.stp25.service.TokenStorage;
 import javafx.application.Platform;
@@ -38,7 +36,9 @@ public class LoginSubController implements Controller {
     private Parent parent;
     private App app;
 
-    public LoginSubController(App app) {this.app = app;}
+    public LoginSubController(App app) {
+        this.app = app;
+    }
 
     @Override
     public String getTitle() {
@@ -47,9 +47,9 @@ public class LoginSubController implements Controller {
 
     @Override
     public Parent render() {
-       if(Objects.nonNull(tokenStorage.loadToken())){
-          authService.login(null,null,false);
-       }
+        if (Objects.nonNull(tokenStorage.loadToken())) {
+            authService.login(null, null, false);
+        }
 
         returnButton.setOnAction(event -> {
             app.show("/authScreen");
@@ -58,7 +58,7 @@ public class LoginSubController implements Controller {
         loginButton.setOnAction(event -> {
             String username = usernameField.getText();
             String password = passwordField.getText();
-            authService.login(username, password,rememberMeButton.isSelected());
+            authService.login(username, password, rememberMeButton.isSelected());
 
             authService.getPasswordErrorObserver().subscribe(result -> Platform.runLater(() -> {
                 Label label = new Label(result);
@@ -70,7 +70,7 @@ public class LoginSubController implements Controller {
             }));
 
             authService.getUsernameObserver().subscribe(result -> Platform.runLater(() -> {
-                if(result.equals("Login successfully")){
+                if (result.equals("Login successfully")) {
                     app.show("/mainScreen");
                 }
                 Label label = new Label(result);

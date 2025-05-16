@@ -36,7 +36,9 @@ public class SignUpSubController implements Controller {
     private Parent parent;
     private App app;
 
-    public SignUpSubController(App app) {this.app = app;}
+    public SignUpSubController(App app) {
+        this.app = app;
+    }
 
     @Override
     public void init() {
@@ -89,7 +91,7 @@ public class SignUpSubController implements Controller {
 
             authService.getUsernameObserver().subscribe(result -> {
                 Platform.runLater(() -> {
-                    if(result.equals("Sign-Up successfully")){
+                    if (result.equals("Sign-Up successfully")) {
                         app.show("/mainScreen");
                     }
                     Label label = new Label(result);
