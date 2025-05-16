@@ -8,12 +8,13 @@ import javafx.scene.input.KeyCode;
 import javafx.stage.Stage;
 import org.fulib.fx.FulibFxApp;
 
+import javax.inject.Inject;
 import java.nio.file.Path;
 
 import static javafx.scene.input.KeyEvent.KEY_PRESSED;
 
 public class App extends FulibFxApp {
-    private MainComponent mainComp;
+    private final MainComponent mainComp;
 
     //TODO Alle Dependencies muessen entsprechend gekennzeichnet werden
     // eventuell mit Dagger und Co optimieren -- alles eine Frage der Zeit
@@ -25,6 +26,7 @@ public class App extends FulibFxApp {
     private WebSocketService webSocketService;
     private PioneersApiService apiService;
 
+    @Inject
     public App() {
         super();
         this.mainComp = DaggerMainComponent.builder().mainApp(this).build();

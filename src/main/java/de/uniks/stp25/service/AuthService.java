@@ -6,12 +6,15 @@ import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.model.User;
 import io.reactivex.rxjava3.subjects.PublishSubject;
 
+import javax.inject.Inject;
+import java.util.Objects;
+
 public class AuthService {
     User user;
     private static int minSizePassword = 8;
     private String errorMessage = "";
     private PioneersApiService pioneersApiService;
-    private TokenStorage tokenStorage;
+    private TokenStorage tokenStorage = new TokenStorage();
 
     //Broadcast the response code or error message for the controller for example#
     //therefore you should subscribe passwordErrorObserver through AuthService
@@ -23,6 +26,7 @@ public class AuthService {
         this.pioneersApiService = pioneersApiService;
     }
 
+    @Inject
     public AuthService() {
         pioneersApiService = new PioneersApiService();
     }
@@ -118,13 +122,9 @@ public class AuthService {
     }
 
 //----------------------------------------Login----------------------------------------//
-//--------------TODO--------------//
-//implement Remember-Me function
-//--------------TODO--------------//
-
     public void login(String username, String password, boolean rememberMe) {
         //check if username or password cannot be empty
-        if (username.length() > 0 && password.length() > 0) {
+        if ((username.length() > 0 && password.length() > 0) | Objects.nonNull(tokenStorage.loadToken())) {
             pioneersApiService.login(username, password).subscribe(response -> {
                 if (response.isSuccessful()) {
                     user = new User();
@@ -136,7 +136,6 @@ public class AuthService {
 
                     //save the refresh-token for rememberMe function
                     if (rememberMe) {
-                        tokenStorage = new TokenStorage();
                         tokenStorage.saveToken(response.body().refreshToken());
                     }
                 } else {

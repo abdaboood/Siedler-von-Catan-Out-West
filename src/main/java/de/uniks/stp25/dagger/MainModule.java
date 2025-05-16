@@ -13,9 +13,7 @@ import okhttp3.OkHttpClient;
 import org.fulib.fx.FulibFxApp;
 import retrofit2.Retrofit;
 import retrofit2.adapter.rxjava3.RxJava3CallAdapterFactory;
-//import retrofit2.converter.gson.GsonConverterFactory;
-//import retrofit2.converter.gson.GsonConverterFactory;
-import retrofit2.converter.jackson.JacksonConverterFactory;
+import retrofit2.converter.gson.GsonConverterFactory;
 
 import javax.inject.Singleton;
 
@@ -43,7 +41,7 @@ public class MainModule {
         return new Retrofit.Builder()
                 .baseUrl(Constants.BASE_API_URL)
                 .client(client)
-                //.addConverterFactory(GsonConverterFactory.create())
+                .addConverterFactory(GsonConverterFactory.create())
                 .addCallAdapterFactory(RxJava3CallAdapterFactory.create())
                 .build();
     }
