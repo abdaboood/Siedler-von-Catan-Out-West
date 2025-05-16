@@ -36,7 +36,9 @@ public class LoginSubController implements Controller {
     private Parent parent;
     private App app;
 
-    public LoginSubController(App app) {this.app = app;}
+    public LoginSubController(App app) {
+        this.app = app;
+    }
 
     @Override
     public String getTitle() {
@@ -45,12 +47,9 @@ public class LoginSubController implements Controller {
 
     @Override
     public Parent render() {
-       if(Objects.nonNull(tokenStorage.loadToken())){
-           //-------------TODO------------//
-           //leite an Main-Screen weiter wenn refresh-Token gespeichert ist
-           //also ohne jegliche Überprüfungen oder weiterleitungen
-           //-------------TODO------------//
-       }
+        if (Objects.nonNull(tokenStorage.loadToken())) {
+            authService.login(null, null, false);
+        }
 
         returnButton.setOnAction(event -> {
             app.show("/authScreen");
@@ -59,7 +58,7 @@ public class LoginSubController implements Controller {
         loginButton.setOnAction(event -> {
             String username = usernameField.getText();
             String password = passwordField.getText();
-            authService.login(username, password,rememberMeButton.isSelected());
+            authService.login(username, password, rememberMeButton.isSelected());
 
             authService.getPasswordErrorObserver().subscribe(result -> Platform.runLater(() -> {
                 Label label = new Label(result);
@@ -71,6 +70,9 @@ public class LoginSubController implements Controller {
             }));
 
             authService.getUsernameObserver().subscribe(result -> Platform.runLater(() -> {
+                if (result.equals("Login successfully")) {
+                    app.show("/mainScreen");
+                }
                 Label label = new Label(result);
                 label.setTextFill(Color.RED);
                 PopOver pop = new PopOver(label);
@@ -78,7 +80,7 @@ public class LoginSubController implements Controller {
                 pop.setTitle("Login Failed");
                 pop.show(usernameField);
             }));
-            app.show("/mainScreen");
+
         });
         return parent;
     }
