@@ -51,5 +51,4 @@ public class PioneersApiService {
         UserDto newUser = new UserDto(username, password);
         return apiServices.login(newUser);
     }
-
 }

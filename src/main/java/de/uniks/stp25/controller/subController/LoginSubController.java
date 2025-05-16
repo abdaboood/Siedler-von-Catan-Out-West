@@ -42,12 +42,12 @@ public class LoginSubController implements Controller {
 
     @Override
     public Parent render() {
-        if(Objects.nonNull(tokenStorage.loadToken())){
-            //-------------TODO------------//
-            //leite an Main-Screen weiter wenn refresh-Token gespeichert ist
-            //also ohne jegliche Überprüfungen oder weiterleitungen
-            //-------------TODO------------//
-        }
+       if(Objects.nonNull(tokenStorage.loadToken())){
+           //-------------TODO------------//
+           //leite an Main-Screen weiter wenn refresh-Token gespeichert ist
+           //also ohne jegliche Überprüfungen oder weiterleitungen
+           //-------------TODO------------//
+       }
 
         returnButton.setOnAction(event -> {
             container.getChildren().clear();

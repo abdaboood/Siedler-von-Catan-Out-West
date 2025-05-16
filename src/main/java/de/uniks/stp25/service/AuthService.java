@@ -86,7 +86,7 @@ public class AuthService {
             }
         }
 
-        if(errorMessage != ""){
+        if (errorMessage != "") {
             //broadcast the errorMessage for the controller
             passwordErrorObserver.onNext(errorMessage);
         }
@@ -139,7 +139,6 @@ public class AuthService {
                         tokenStorage = new TokenStorage();
                         tokenStorage.saveToken(response.body().refreshToken());
                     }
-
                 } else {
                     //in case of a failed login broadcast the server error-message
                     String errorMessage = response.errorBody().string();

@@ -39,7 +39,9 @@ public class TokenStorage {
         Path fileName = Path.of(DATA_FOLDER_NAME + "/" + TOKEN_FILE_NAME);
         String refreshtoken = null;
         try {
-            refreshtoken = this.objectMapper.readValue(fileName.toFile(), String.class);
+            if (Files.exists(fileName)) {
+                refreshtoken = this.objectMapper.readValue(fileName.toFile(), String.class);
+            }
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
