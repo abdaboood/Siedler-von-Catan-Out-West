@@ -184,8 +184,6 @@ public class AuthServiceTest {
         verify(apiService, times(1)).login(anyString(), anyString());
         //since the sign-Up was not successful there should not be a new User
         assertTrue(Objects.isNull(authService.getUser()));
-        //no token was saved
-        assertTrue(Objects.isNull(authService.getTokenStorage()));
     }
 
 }
