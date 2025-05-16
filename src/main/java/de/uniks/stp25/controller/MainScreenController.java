@@ -27,7 +27,7 @@ import org.fulib.fx.annotation.controller.Controller;
 
 
 @Controller
-public class MainScreenController{
+public class MainScreenController {
     @FXML
     ListView<User> onlineUsersList;
     @FXML
@@ -65,15 +65,17 @@ public class MainScreenController{
     private User user;
 
     private final ObservableList<User> users = FXCollections.observableArrayList();
+
     @Inject
     public MainScreenController() {
 
     }
 
 
-
-    @OnInit
-    public void init() {
+    @OnRender
+    public void render() {
+        gameListComponent.stackPane = this.stackPane;
+        stackPane.getChildren().add(gameListComponent);
         System.out.println("onlineUsersList = " + onlineUsersList);
         // Setze die Items der ListView auf die ObservableList
         onlineUsersList.setItems(users);
@@ -107,43 +109,15 @@ public class MainScreenController{
                 }
             });
         });
+    }
+
+    public void sendMessage(ActionEvent actionEvent) {
+    }
+
+    public void logout(ActionEvent actionEvent) {
+    }
+
         /*
-
-
-
-
-
-        final FXMLLoader loader = new FXMLLoader(Main.class.getResource("view/MainScreen.fxml"));
-        loader.setControllerFactory(c -> this);
-        try {
-            this.parent = loader.load();
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-        // view for gameListController
-        GameListController gameListController = new GameListController();
-        gameListController.init();
-        switchableBox.getChildren().add(gameListController.render());
-         */
-
-    }
-
-
-   /* @OnRender
-    public Parent render() throws IOException {
-        return this.parent;
-
-    }*/
-
-
-    @OnRender
-    public Parent render() {
-        gameListComponent.stackPane = this.stackPane;
-        stackPane.getChildren().add(gameListComponent);
-        return this.parent;
-    }
-
-
 
     //@FXML
     public void logout(ActionEvent actionEvent) {
@@ -178,5 +152,5 @@ public class MainScreenController{
     public void destroy() {
 
     }
-
+*/
 }
