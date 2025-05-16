@@ -1,35 +1,51 @@
 package de.uniks.stp25.controller;
 
-import de.uniks.stp25.App;
 import de.uniks.stp25.Main;
+import de.uniks.stp25.controller.subController.LoginSubController;
 import de.uniks.stp25.controller.subController.SignUpSubController;
+import de.uniks.stp25.service.AuthService;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
-import javafx.scene.control.*;
+import javafx.scene.control.Button;
 import javafx.scene.layout.VBox;
 
 import java.io.IOException;
 
 public class AuthController implements Controller {
     @FXML
-    public TextField usernameField;
+    public Button loginButton;
     @FXML
-    public PasswordField passwordField;
-    @FXML
-    public CheckBox rememberMeCheckBox;
-    @FXML
-    public Button signInButton;
-    @FXML
-    public ToggleButton signUpToggleButton;
+    public Button signUpButton;
     @FXML
     public VBox container;
 
     private Parent parent;
-    private App app;
+    private AuthService authService;
 
-    public AuthController(App app) {
-        this.app = app;
+    @Override
+    public String getTitle() {
+        return "Out West - AuthScreen";
+    }
+
+    @Override
+    public Parent render(){
+        signUpButton.setOnAction(event -> {
+            container.getChildren().clear();
+            SignUpSubController signUpSubController = new SignUpSubController(authService);
+            signUpSubController.init();
+            Parent render = signUpSubController.render();
+            container.getChildren().add(render);
+        });
+
+        loginButton.setOnAction(event -> {
+            container.getChildren().clear();
+            LoginSubController loginSubController = new LoginSubController(authService);
+            loginSubController.init();
+            Parent render = loginSubController.render();
+            container.getChildren().add(render);
+        });
+        return parent;
     }
 
     @Override
@@ -51,22 +67,5 @@ public class AuthController implements Controller {
     @Override
     public void setup() {
 
-    }
-
-    @Override
-    public String getTitle() {
-        return "Out West - AuthScreen";
-    }
-
-    @Override
-    public Parent render() {
-        signUpToggleButton.setOnAction(actionEvent -> {
-            container.getChildren().clear();
-            SignUpSubController signUpController = new SignUpSubController(app);
-            signUpController.init();
-            Parent render = signUpController.render();
-            container.getChildren().add(render);
-        });
-        return parent;
     }
 }

@@ -32,7 +32,6 @@ public class App extends FulibFxApp {
     private MessageService messageService;
     private UserService userService;
     private WebSocketService webSocketService;
-
     private PioneersApiService apiService;
 
     public App() {
@@ -110,14 +109,14 @@ public class App extends FulibFxApp {
     }
 
     public void showAuthScreen() {
-        authCon = new AuthController(this);
+        authCon = new AuthController();
         show(authCon);
     }
 
     public void showMainScreen() {
-        mainScreenCon = new MainScreenController();
+        //mainScreenCon = new MainScreenController();
 
-        show(mainScreenCon);
+        show("/mainScreen");
     }
 
     public void showGameRoomScreen() {

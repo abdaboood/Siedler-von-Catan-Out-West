@@ -5,6 +5,8 @@ import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.controller.Controller;
 import de.uniks.stp25.model.User;
 import de.uniks.stp25.ws.EventListener;
+import io.reactivex.rxjava3.schedulers.Schedulers;
+import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -22,19 +24,20 @@ public class OnlineUsersSubController implements Controller {
     @FXML
     ListView<User> userListView;
 
-    @Inject
-    PioneersApiService pioneersApiService;
-    @Inject
-    Subscriber subscriber;
-    @Inject
-    EventListener eventListener;
+    private final PioneersApiService pioneersApiService;
+    private final Subscriber subscriber;
+    private final EventListener eventListener;
 
     private final ObservableList<User> users = FXCollections.observableArrayList();
 
-    @Inject
-    public void setPioneersApiService(PioneersApiService pioneersApiService) {
+    public OnlineUsersSubController(PioneersApiService pioneersApiService,
+                                    Subscriber subscriber,
+                                    EventListener eventListener) {
         this.pioneersApiService = pioneersApiService;
+        this.subscriber = subscriber;
+        this.eventListener = eventListener;
     }
+
 
     @Override
     public void init() {
@@ -46,11 +49,31 @@ public class OnlineUsersSubController implements Controller {
             throw new RuntimeException(e);
         }
 
-        // Lade die Nutzer
-        pioneersApiService.findAll().subscribe(users::setAll);
+
+        //pioneersApiService.findAll().subscribe(users::setAll);
+        // Lade die Nutzer (auf JavaFX-Thread setzen!)
+        pioneersApiService.findAll()
+                .subscribeOn(Schedulers.io())
+                .subscribe(
+                        list -> Platform.runLater(() -> users.setAll(list)),
+                        error -> {
+                            // Fehler behandeln, z.B. Loggen oder UI-Info anzeigen
+                            System.err.println("Fehler beim Laden der Nutzer: " + error.getMessage());
+                        }
+                );
+        if (userListView != null) {
+            userListView.setItems(users);
+            userListView.setCellFactory(param -> new ListCell<>() {
+                @Override
+                protected void updateItem(User item, boolean empty) {
+                    super.updateItem(item, empty);
+                    setText(empty || item == null ? null : item.getName());
+                }
+            });
+        }
 
         // Binde Liste an ListView
-        if (userListView != null) {
+        /*if (userListView != null) {
             userListView.setItems(users);
             userListView.setCellFactory(param -> new ListCell<>() {
                 @Override
@@ -63,7 +86,7 @@ public class OnlineUsersSubController implements Controller {
                     }
                 }
             });
-        }
+        }*/
 
         // Liste aktualisieren
         subscriber.subscribe(eventListener.listen("users.*.*", User.class),event->{
