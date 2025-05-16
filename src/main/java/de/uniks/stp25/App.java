@@ -74,62 +74,6 @@ public class App extends FulibFxApp {
             e.printStackTrace();
         }
     }
-
-//        this.stage = primaryStage;
-//        this.stage.setScene(new Scene(new Label("Loading...")));
-//        this.stage.setTitle("Out West");
-//
-//        // TODO In der Anfangsphase
-//        // Fuer lokale Tests anderer Screens - koennt Ihr hier euren jeweiligen Screen aufrufen
-//        this.showWelcomeScreen();
-//        this.stage.show();
-//    }
-
-    public void show(Controller controller) {
-        cleanUp();
-        controller.init();
-        try {
-            //TODO
-            // Im Moment wirft hier es eine Exception
-            // Implementiere esrstmal authService
-
-            stage.getScene().setRoot(controller.render());
-            stage.sizeToScene();
-
-        } catch (IOException ex) {
-            ex.printStackTrace();
-            return;
-        }
-        cleanUp();
-        stage.setTitle(controller.getTitle());
-    }
-
-    public void showAuthScreen() {
-      //  authCon = new AuthScreenController();
-       // show(authCon);
-    }
-
-    public void showWelcomeScreen() {
-        welcomeCon = new WelcomeScreenController(this);
-        show(welcomeCon);
-    }
-
-    public void showMainScreen() {
-        //TODO
-        //MainScreenController implementieren
-
-        //mainCon = new MainController(this);
-        //show(mainCon);
-    }
-
-    public void showGameRoomScreen() {
-        //TODO
-        //GameRoomController implementieren
-
-        // gameRoomCon = new GameRoomController(this);
-        // show(gameRoomCon);
-    }
-
     private void cleanUp() {
         if (authCon != null) {
             authCon.destroy();

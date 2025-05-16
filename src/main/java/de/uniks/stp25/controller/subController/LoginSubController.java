@@ -79,7 +79,7 @@ public class LoginSubController implements Controller {
                 pop.setTitle("Login Failed");
                 pop.show(usernameField);
             }));
-            //app.show(new MainController());
+            app.show("/mainScreen");
         });
         return parent;
     }
