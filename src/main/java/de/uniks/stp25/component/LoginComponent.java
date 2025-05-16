@@ -1,22 +1,21 @@
 package de.uniks.stp25.component;
 
 import de.uniks.stp25.App;
-import de.uniks.stp25.Main;
-import de.uniks.stp25.controller.Controller;
 import de.uniks.stp25.service.AuthService;
 import de.uniks.stp25.service.TokenStorage;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import org.controlsfx.control.PopOver;
+import org.fulib.fx.annotation.controller.Component;
+import org.fulib.fx.annotation.event.OnRender;
 
-import java.io.IOException;
+import javax.inject.Inject;
 
-public class LoginSubController implements Controller {
+@Component(view = "Login.fxml")
+public class LoginComponent extends VBox {
     @FXML
     public TextField usernameField;
     @FXML
@@ -30,32 +29,31 @@ public class LoginSubController implements Controller {
     @FXML
     public CheckBox rememberMeButton;
 
-    private TokenStorage tokenStorage = new TokenStorage();
-    private final AuthService authService = new AuthService();
-    private Parent parent;
-    private App app;
+    @Inject
+    TokenStorage tokenStorage;
+    @Inject
+    AuthService authService;
 
-    public LoginSubController(App app) {
-        this.app = app;
+    @Inject
+    App app;
+
+    @Inject
+    public LoginComponent() {
     }
 
-    @Override
     public String getTitle() {
-        return "Out West - AuthScreen - Login";
+        return "";
     }
 
-    @Override
-    public Parent render() {
-        returnButton.setOnAction(event -> {
-            app.show("/authScreen");
-        });
+    @OnRender
+    public void render() {
+        returnButton.setOnAction(event -> app.show("/authScreen"));
 
         loginButton.setOnAction(event -> {
             String username = usernameField.getText();
             String password = passwordField.getText();
             authService.login(username, password, rememberMeButton.isSelected());
         });
-
         authService.getPasswordErrorObserver().subscribe(result -> Platform.runLater(() -> {
             Label label = new Label(result);
             label.setTextFill(Color.RED);
@@ -68,36 +66,19 @@ public class LoginSubController implements Controller {
         authService.getUsernameObserver().subscribe(result -> Platform.runLater(() -> {
             if (result.equals("Login successfully")) {
                 app.show("/mainScreen");
+            } else {
+                Label label = new Label(result);
+                label.setTextFill(Color.RED);
+                PopOver pop = new PopOver(label);
+                pop.setArrowLocation(PopOver.ArrowLocation.RIGHT_CENTER);
+                pop.setTitle("Login Failed");
+                pop.show(usernameField);
             }
-            Label label = new Label(result);
-            label.setTextFill(Color.RED);
-            PopOver pop = new PopOver(label);
-            pop.setArrowLocation(PopOver.ArrowLocation.RIGHT_CENTER);
-            pop.setTitle("Login Failed");
-            pop.show(usernameField);
         }));
-
-        return parent;
     }
 
-    @Override
-    public void init() {
-        final FXMLLoader fxmlLoader = new FXMLLoader(Main.class.getResource("subView/LoginSub.fxml"));
-        fxmlLoader.setControllerFactory(c -> this);
-        try {
-            parent = fxmlLoader.load();
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-    }
-
-    @Override
     public void destroy() {
 
     }
 
-    @Override
-    public void setup() {
-
-    }
 }

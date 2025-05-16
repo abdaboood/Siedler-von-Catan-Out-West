@@ -68,10 +68,10 @@ public class MainScreenController {
     }
 
     public void logout() {
-        if (this.user == null) {
-            return;
-        }
-        //TODO: authService needed
+//        if (this.user == null) {
+//            return;
+//        }
+        app.show("/authScreen");
         System.out.println("Logout user: " + this.user.getName());
     }
 
