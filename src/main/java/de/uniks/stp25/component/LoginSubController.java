@@ -1,8 +1,7 @@
-package de.uniks.stp25.controller.subController;
+package de.uniks.stp25.component;
 
 import de.uniks.stp25.App;
 import de.uniks.stp25.Main;
-import de.uniks.stp25.controller.AuthScreenController;
 import de.uniks.stp25.controller.Controller;
 import de.uniks.stp25.service.AuthService;
 import de.uniks.stp25.service.TokenStorage;
