@@ -1,12 +1,16 @@
 package de.uniks.stp25.api;
 
+import de.uniks.stp25.api.dto.GameDto;
+import de.uniks.stp25.api.dto.LoginResultDto;
 import io.reactivex.rxjava3.core.Observable;
+import retrofit2.Response;
+import retrofit2.Retrofit;
+import retrofit2.adapter.rxjava3.RxJava3CallAdapterFactory;
+import retrofit2.converter.gson.GsonConverterFactory;
 import retrofit2.http.*;
 
 import java.util.List;
-import de.uniks.stp25.model.User;
 import de.uniks.stp25.api.dto.UserDto;
-import de.uniks.stp25.api.dto.UpdateUserDto;
 
 public class PioneersApiService {
 
@@ -16,23 +20,13 @@ public class PioneersApiService {
 
         @POST("/api/v1/auth/login")
         Observable<Response<LoginResultDto>> login(@Body UserDto user);
-        @POST("users")
-        Observable<User> createUser(@Body UserDto dto);
 
-        @GET("users")
-        Observable<List<User>> findAll();
+        @GET("/api/v1/users/{id}")
+        Observable<Response<UserDto>> getUser(@Header("Authorization") String accessToken, @Path("id") String userId);
 
-        @GET("users")
-        Observable<List<User>> findAll(@Query("ids") List<String> ids);
+        @GET("api/v1/games")
+        Observable<Response<List<GameDto>>> getAllGames(@Header("Authorization") String accessToken);
 
-        @GET("users/{id}")
-        Observable<User> findOne(@Path("id") String id);
-
-        @PATCH("users/{id}")
-        Observable<User> update(@Path("id") String id, @Body UpdateUserDto dto);
-
-        @DELETE("users/{id}")
-        Observable<User> delete(@Path("id") String id);
     }
 
     Retrofit retrofit = new Retrofit.Builder()
@@ -55,6 +49,16 @@ public class PioneersApiService {
     public Observable<Response<LoginResultDto>> login(String username, String password) {
         UserDto newUser = new UserDto(username, password);
         return apiServices.login(newUser);
+    }
+
+    public Observable<Response<List<GameDto>>> getAllGames(String accessToken) {
+        String token = "Bearer " + accessToken;
+        return apiServices.getAllGames(token);
+    }
+
+    public Observable<Response<UserDto>> getUser(String accessToken, String userId) {
+        String token = "Bearer " + accessToken;
+        return apiServices.getUser(token, userId);
     }
 
 }
