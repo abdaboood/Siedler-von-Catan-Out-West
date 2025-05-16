@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.testfx.framework.junit5.ApplicationTest;
 
+
 public class AppTest extends ApplicationTest {
     private App app;
     private Stage stage;
@@ -76,51 +77,85 @@ public class AppTest extends ApplicationTest {
     }
 
     public void testAuthScreen() {
+        //**************** WelcomeScreen ***************************
+        Assertions.assertEquals(stage.getTitle(), "Out West - WelcomeScreen");
+
+        Button pressAnyButton = lookup("#pressAnyButton").queryButton();
+        clickOn(pressAnyButton);
+
+        //**************** AuthScreen - Option ***************************
         Assertions.assertEquals(stage.getTitle(), "Out West - AuthScreen");
+        Button loginButton = lookup("#loginButton").queryButton();
+        clickOn(loginButton);
+
+        //**************** AuthScreen - LoginScreen ***************************
 
         TextField username = lookup("#usernameField").query();
         PasswordField password = lookup("#passwordField").query();
-        Button signIn = lookup("#signInButton").query();
-        ToggleButton signUp = lookup("#signUpToggleButton").query();
-        CheckBox rememberMe = lookup("#rememberMeCheckBox").query();
+        CheckBox rememberMe = lookup("#rememberMeButton").query();
+        Button login = lookup("#loginButton").queryButton();
+        Button returnButton = lookup("#returnButton").queryButton();
 
-        clickOn(username).write("userTest");
-        clickOn(password).write("passwordTest");
+        // 1. Fehlerhaften Login simulieren (um PopOver zu testen)
+        clickOn(username).write("wrongUser");
+        clickOn(password).write("wrongPassword");
 
-        Assertions.assertEquals("userTest", username.getText());
-        Assertions.assertEquals("passwordTest", password.getText());
-
-        clickOn(signIn);
-
+        // RememberMe anklicken
         clickOn(rememberMe);
-        Assertions.assertTrue(rememberMe.isSelected());
+        Assertions.assertTrue(rememberMe.isSelected(), "RememberMe Checkbox sollte aktiviert sein");
 
-        clickOn(signUp);
+        clickOn(login);
+        clickOn(login);
+        clickOn(login);
 
-        Assertions.assertEquals(stage.getTitle(), "Out West - AuthScreen");
+        // Auf PopOver warten
+        sleep(3000);
+
+        // PopOver prüfen - controlsfx PopOver hat StyleClass "popover"
+        boolean popOverVisible = lookup(".popover").tryQuery().isPresent();
+        Assertions.assertTrue(popOverVisible, "PopOver sollte bei fehlerhaftem Login sichtbar sein");
+
+        // Optional: Text im PopOver prüfen
+        Label popOverLabel = lookup(".popover .label").query();
+        Assertions.assertTrue(popOverLabel.getText().toLowerCase().contains("invalid"),
+                "PopOver-Text sollte Fehlernachricht enthalten");
+
+        // PopOver schließen oder zurück gehen
+        clickOn(returnButton);
+        clickOn(returnButton);
+        clickOn(returnButton);
+
+        //**************** AuthScreen - Option ***************************
+
+        // SignUp Test ebenfalls möglich:
+        Button signUpButton = lookup("#signUpButton").queryButton();
+        clickOn(signUpButton);
+
+        //**************** AuthScreen - SignUp ***************************
 
         username = lookup("#usernameField").query();
         password = lookup("#passwordField").query();
-        PasswordField password2 = lookup("#repeatPasswordField").query();
-        ToggleButton signIn2 = lookup("#signInToggleButton").query();
-        Button signUp2 = lookup("#signUpButton").query();
-        rememberMe = lookup("#rememberMeCheckBox").query();
+        PasswordField repeatPassword = lookup("#repeatPasswordField").query();
+        Button signUp = lookup("#signUpButton").queryButton();
+        returnButton = lookup("#returnButton").queryButton();
 
+        clickOn(username).write("newUser");
+        clickOn(password).write("newPassword");
+        clickOn(repeatPassword).write("newPassword");
 
-        clickOn(username).write("userTest");
-        clickOn(password).write("passwordTest");
-        clickOn(password2).write("passwordTest");
+        clickOn(signUp);
+        clickOn(signUp);
+        clickOn(signUp);
 
-        Assertions.assertEquals("userTest", username.getText());
-        Assertions.assertEquals("passwordTest", password.getText());
-        Assertions.assertEquals("passwordTest", password2.getText());
+        // PopOver prüfen - controlsfx PopOver hat StyleClass "popover"
+        var popOvers = lookup(".popover").queryAll();
+        Assertions.assertTrue(popOvers.size() >= 2, "Es sollten mindestens zwei PopOvers angezeigt werden");
+        sleep(5000);
 
-        clickOn(signUp2);
+        Assertions.assertTrue(popOverVisible, "PopOver sollte bei fehlerhaftem Login sichtbar sein");
 
-        clickOn(rememberMe);
-        Assertions.assertTrue(rememberMe.isSelected());
+        clickOn(returnButton);
 
-        clickOn(signIn2);
-
+        Assertions.assertEquals(stage.getTitle(), "Out West - AuthScreen");
     }
 }

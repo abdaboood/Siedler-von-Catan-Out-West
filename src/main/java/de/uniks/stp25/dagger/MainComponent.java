@@ -6,14 +6,12 @@ import de.uniks.stp25.App;
 import de.uniks.stp25.Routes;
 
 import javax.inject.Singleton;
-import java.util.ResourceBundle;
 
 
 @Component(modules = {MainModule.class})
 @Singleton
 public interface MainComponent {
     Routes routes();
-
 
     @Component.Builder
     interface Builder {

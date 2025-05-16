@@ -1,8 +1,7 @@
-package de.uniks.stp25.controller.subController;
+package de.uniks.stp25.component;
 
 import de.uniks.stp25.Main;
 import de.uniks.stp25.controller.Controller;
-import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Pos;

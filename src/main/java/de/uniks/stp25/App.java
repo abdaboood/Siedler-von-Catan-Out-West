@@ -1,7 +1,6 @@
 package de.uniks.stp25;
 
 import de.uniks.stp25.api.PioneersApiService;
-import de.uniks.stp25.controller.*;
 import de.uniks.stp25.dagger.DaggerMainComponent;
 import de.uniks.stp25.dagger.MainComponent;
 import de.uniks.stp25.service.*;
@@ -9,20 +8,13 @@ import javafx.scene.input.KeyCode;
 import javafx.stage.Stage;
 import org.fulib.fx.FulibFxApp;
 
-import java.io.IOException;
+import javax.inject.Inject;
 import java.nio.file.Path;
 
 import static javafx.scene.input.KeyEvent.KEY_PRESSED;
 
-
 public class App extends FulibFxApp {
-    private Stage stage;
-
-    private AuthController authCon;
-    private GameRoomController gameRoomCon;
-    private MainController mainCon;
-    private MainScreenController mainScreenCon;
-    private MainComponent component;
+    private final MainComponent mainComp;
 
     //TODO Alle Dependencies muessen entsprechend gekennzeichnet werden
     // eventuell mit Dagger und Co optimieren -- alles eine Frage der Zeit
@@ -34,9 +26,10 @@ public class App extends FulibFxApp {
     private WebSocketService webSocketService;
     private PioneersApiService apiService;
 
+    @Inject
     public App() {
         super();
-        this.component = DaggerMainComponent.builder().mainApp(this).build();
+        this.mainComp = DaggerMainComponent.builder().mainApp(this).build();
     }
 
     @Override
@@ -47,14 +40,14 @@ public class App extends FulibFxApp {
             super.start(primaryStage);
 
             // Registering the routes of the application. See Routing.java for more information.
-            registerRoutes(component.routes());
+            registerRoutes(mainComp.routes());
 
+            // TODO WHAT IS THIS?
             stage().addEventHandler(KEY_PRESSED, event -> {
                 if (event.getCode() == KeyCode.F5) {
                     this.refresh();
                 }
             });
-
 
             // Set default window size
             primaryStage.setWidth(1200);
@@ -66,91 +59,20 @@ public class App extends FulibFxApp {
             autoRefresher().setup(Path.of("src/main/resources/de/uniks/stp25"));
 
             primaryStage.setTitle("Out West");
-            show("/mainScreen");
-
-
+            show("/welcomeScreen");
         } catch (Exception e) {
             e.printStackTrace();
         }
-
-
     }
 
-    /*
-     this.stage = primaryStage;
-        this.stage.setScene(new Scene(new Label("Loading...")));
-        this.stage.setTitle("Out West");
-
-        // TODO In der Anfangsphase
-        // Fuer lokale Tests anderer Screens - koennt Ihr hier euren jeweiligen Screen aufrufen
-        //this.showAuthScreen();
-        show("/mainScreen");
-        //this.showMainScreen();
-        this.stage.show();
-     */
-
-    public void show(Controller controller) {
-        cleanUp();
-        controller.init();
-        try {
-            //TODO
-            // Im Moment wirft hier es eine Exception
-            // Implementiere esrstmal authService
-
-            stage.getScene().setRoot(controller.render());
-            stage.sizeToScene();
-
-        } catch (IOException ex) {
-            ex.printStackTrace();
-            return;
-        }
-        cleanUp();
-        stage.setTitle(controller.getTitle());
-    }
-
-    public void showAuthScreen() {
-        authCon = new AuthController();
-        show(authCon);
-    }
-
-    public void showMainScreen() {
-        //mainScreenCon = new MainScreenController();
-
-        show("/mainScreen");
-    }
-
-    public void showGameRoomScreen() {
-        //TODO
-        //GameRoomController implementieren
-
-        // gameRoomCon = new GameRoomController(this);
-        // show(gameRoomCon);
-    }
-
-    private void cleanUp() {
-        if (authCon != null) {
-            authCon.destroy();
-            authCon = null;
-        }
-        if (gameRoomCon != null) {
-            gameRoomCon.destroy();
-            gameRoomCon = null;
-        }
-        if (mainCon != null) {
-            mainCon.destroy();
-            mainCon = null;
-        }
-    }
 
     @Override
     public void stop() {
-
-        cleanUp();
         /*TODO Alle Services und Verbindungen abmelden
+            alle CONTROLLER Destroy
             also logout
             unirest.shutdown
             und alle websocket trennen
         */
-
     }
 }

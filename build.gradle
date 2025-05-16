@@ -9,11 +9,13 @@ plugins {
 
 group projectGroup
 version projectVersion
-mainClassName = 'de.uniks.stp24.Main'
+
+application {
+    mainClass = 'de.uniks.stp25.Main'
+}
 
 repositories {
     mavenCentral()
-
 }
 
 dependencies {
@@ -63,8 +65,6 @@ dependencies {
 
     // fulibScenarios
     fulibScenarios group: 'org.fulib', name: 'fulibScenarios', version: '1.7.0'
-
-
 }
 
 java {
@@ -101,6 +101,7 @@ test {
         exceptionFormat = 'full'
         showStackTraces = true
     }
+
     if (hasProperty('headless') || System.getenv('CI')) {
         systemProperties = [
                 'java.awt.headless': 'true',
