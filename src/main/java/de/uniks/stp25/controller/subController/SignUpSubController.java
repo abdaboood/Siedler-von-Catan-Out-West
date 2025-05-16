@@ -89,6 +89,9 @@ public class SignUpSubController implements Controller {
 
             authService.getUsernameObserver().subscribe(result -> {
                 Platform.runLater(() -> {
+                    if(result.equals("Sign-Up successfully")){
+                        app.show("/mainScreen");
+                    }
                     Label label = new Label(result);
                     label.setTextFill(Color.RED);
                     PopOver pop = new PopOver(label);
@@ -108,7 +111,6 @@ public class SignUpSubController implements Controller {
                     pop.show(repeatPasswordField);
                 });
             });
-            //app.show(new MainController());
         });
         return parent;
     }

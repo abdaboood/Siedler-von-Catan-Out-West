@@ -6,6 +6,8 @@ import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.model.User;
 import io.reactivex.rxjava3.subjects.PublishSubject;
 
+import java.util.Objects;
+
 public class AuthService {
     User user;
     private static int minSizePassword = 8;
@@ -118,13 +120,9 @@ public class AuthService {
     }
 
 //----------------------------------------Login----------------------------------------//
-//--------------TODO--------------//
-//implement Remember-Me function
-//--------------TODO--------------//
-
     public void login(String username, String password, boolean rememberMe) {
         //check if username or password cannot be empty
-        if (username.length() > 0 && password.length() > 0) {
+        if ((username.length() > 0 && password.length() > 0) | Objects.nonNull(tokenStorage.loadToken())) {
             pioneersApiService.login(username, password).subscribe(response -> {
                 if (response.isSuccessful()) {
                     user = new User();

@@ -4,6 +4,7 @@ import de.uniks.stp25.App;
 import de.uniks.stp25.Main;
 import de.uniks.stp25.controller.AuthScreenController;
 import de.uniks.stp25.controller.Controller;
+import de.uniks.stp25.controller.MainController;
 import de.uniks.stp25.service.AuthService;
 import de.uniks.stp25.service.TokenStorage;
 import javafx.application.Platform;
@@ -47,10 +48,7 @@ public class LoginSubController implements Controller {
     @Override
     public Parent render() {
        if(Objects.nonNull(tokenStorage.loadToken())){
-           //-------------TODO------------//
-           //leite an Main-Screen weiter wenn refresh-Token gespeichert ist
-           //also ohne jegliche Überprüfungen oder weiterleitungen
-           //-------------TODO------------//
+          authService.login(null,null,false);
        }
 
         returnButton.setOnAction(event -> {
@@ -72,6 +70,9 @@ public class LoginSubController implements Controller {
             }));
 
             authService.getUsernameObserver().subscribe(result -> Platform.runLater(() -> {
+                if(result.equals("Login successfully")){
+                    app.show("/mainScreen");
+                }
                 Label label = new Label(result);
                 label.setTextFill(Color.RED);
                 PopOver pop = new PopOver(label);
@@ -79,7 +80,6 @@ public class LoginSubController implements Controller {
                 pop.setTitle("Login Failed");
                 pop.show(usernameField);
             }));
-            //app.show(new MainController());
         });
         return parent;
     }
