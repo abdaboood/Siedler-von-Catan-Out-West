@@ -56,23 +56,4 @@ public class AuthScreenController{
         });
         return parent;
     }
-
-    @OnInit
-    public void init() {
-        final FXMLLoader fxmlLoader = new FXMLLoader(Main.class.getResource("controller/AuthScreen.fxml"));
-        fxmlLoader.setControllerFactory(c -> this);
-        try {
-            parent = fxmlLoader.load();
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-    }
-
-    public void destroy() {
-
-    }
-
-    public void setup() {
-
-    }
 }

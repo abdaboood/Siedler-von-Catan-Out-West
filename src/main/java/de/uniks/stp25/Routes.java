@@ -1,7 +1,6 @@
 package de.uniks.stp25;
 
 import de.uniks.stp25.controller.AuthScreenController;
-import de.uniks.stp25.controller.MainController;
 import de.uniks.stp25.controller.MainScreenController;
 import de.uniks.stp25.controller.WelcomeScreenController;
 import org.fulib.fx.annotation.Route;

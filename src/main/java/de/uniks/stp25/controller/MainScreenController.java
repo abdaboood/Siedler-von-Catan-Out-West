@@ -10,7 +10,6 @@ public class MainScreenController {
     @Inject
     public MainScreenController(){
 
-
     }
 
     public void logout(ActionEvent actionEvent) {

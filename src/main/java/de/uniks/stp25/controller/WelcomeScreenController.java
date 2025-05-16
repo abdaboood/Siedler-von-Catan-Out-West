@@ -27,14 +27,6 @@ public class WelcomeScreenController{
     @Inject
     public WelcomeScreenController(App app ) {this.app = app;}
 
-    public void destroy() {
-
-    }
-
-    public void setup() {
-
-    }
-
     @OnInit
     public void getTitle() {
          app.stage().setTitle("Out West - WelcomeScreen");
