@@ -2,8 +2,8 @@ package de.uniks.stp25.component;
 
 import de.uniks.stp25.App;
 import de.uniks.stp25.Main;
-import de.uniks.stp25.controller.Controller;
 import de.uniks.stp25.service.AuthService;
+import de.uniks.stp25.service.TokenStorage;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -15,10 +15,15 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import org.controlsfx.control.PopOver;
+import org.fulib.fx.annotation.controller.Component;
+import org.fulib.fx.annotation.controller.Controller;
+import org.fulib.fx.annotation.event.OnRender;
 
+import javax.inject.Inject;
 import java.io.IOException;
 
-public class SignUpSubController implements Controller {
+@Component(view = "SignUp.fxml")
+public class SignUpComponent extends VBox {
     @FXML
     public TextField usernameField;
     @FXML
@@ -32,41 +37,35 @@ public class SignUpSubController implements Controller {
     @FXML
     public Button returnButton;
 
-    AuthService authService = new AuthService();
+    @Inject
+    AuthService authService;
     private Parent parent;
     private App app;
 
-    public SignUpSubController(App app) {
-        this.app = app;
-    }
+    @Inject
+    public SignUpComponent() {}
 
-    @Override
-    public void init() {
-        final FXMLLoader fxmlLoader = new FXMLLoader(Main.class.getResource("subView/SignUpSub.fxml"));
-        fxmlLoader.setControllerFactory(c -> this);
-        try {
-            parent = fxmlLoader.load();
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-    }
+//    public void init() {
+//        final FXMLLoader fxmlLoader = new FXMLLoader(Main.class.getResource("subView/SignUpSub.fxml"));
+//        fxmlLoader.setControllerFactory(c -> this);
+//        try {
+//            parent = fxmlLoader.load();
+//        } catch (IOException e) {
+//            throw new RuntimeException(e);
+//        }
+//    }
 
-    @Override
     public void destroy() {
-
     }
 
-    @Override
     public void setup() {
-
     }
 
-    @Override
     public String getTitle() {
-        return "Out West - AuthScreen - Sign Up";
+        return "";
     }
 
-    @Override
+    @OnRender
     public Parent render() {
         returnButton.setOnAction(event -> {
             app.show("/authScreen");
@@ -78,10 +77,10 @@ public class SignUpSubController implements Controller {
             String repeatPassword = repeatPasswordField.getText();
             authService.signUp(username, password, repeatPassword);
 
-            //TODO Amir Fehlermeldungen nur bei Fehler anzeigen
-
-
             authService.getPasswordErrorObserver().subscribe(result -> {
+                if (result.equals("Sign-Up successfully")){
+                    app.show("/mainScreen");
+                }
                 Platform.runLater(() -> {
                     Label label = new Label(result);
                     label.setTextFill(Color.RED);
@@ -94,9 +93,6 @@ public class SignUpSubController implements Controller {
 
             authService.getUsernameObserver().subscribe(result -> {
                 Platform.runLater(() -> {
-                    if (result.equals("Sign-Up successfully")) {
-                        app.show("/mainScreen");
-                    }
                     Label label = new Label(result);
                     label.setTextFill(Color.RED);
                     PopOver pop = new PopOver(label);
@@ -116,7 +112,6 @@ public class SignUpSubController implements Controller {
                     pop.show(repeatPasswordField);
                 });
             });
-
         });
         return parent;
     }

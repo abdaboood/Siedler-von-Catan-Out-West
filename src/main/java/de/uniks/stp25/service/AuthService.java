@@ -6,6 +6,7 @@ import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.model.User;
 import io.reactivex.rxjava3.subjects.PublishSubject;
 
+import javax.inject.Inject;
 import java.util.Objects;
 
 public class AuthService {
@@ -25,6 +26,7 @@ public class AuthService {
         this.pioneersApiService = pioneersApiService;
     }
 
+    @Inject
     public AuthService() {
         pioneersApiService = new PioneersApiService();
     }

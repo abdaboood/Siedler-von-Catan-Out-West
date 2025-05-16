@@ -1,23 +1,21 @@
 package de.uniks.stp25.component;
 
 import de.uniks.stp25.App;
-import de.uniks.stp25.Main;
-import de.uniks.stp25.controller.Controller;
 import de.uniks.stp25.service.AuthService;
 import de.uniks.stp25.service.TokenStorage;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import org.controlsfx.control.PopOver;
-
-import java.io.IOException;
+import org.fulib.fx.annotation.controller.Component;
+import javax.inject.Inject;
 import java.util.Objects;
 
-public class LoginSubController implements Controller {
+@Component(view = "Login.fxml")
+public class LoginComponent extends VBox {
     @FXML
     public TextField usernameField;
     @FXML
@@ -31,21 +29,22 @@ public class LoginSubController implements Controller {
     @FXML
     public CheckBox rememberMeButton;
 
-    private TokenStorage tokenStorage = new TokenStorage();
-    private final AuthService authService = new AuthService();
+    @Inject
+    TokenStorage tokenStorage;
+    @Inject
+    AuthService authService;
+
     private Parent parent;
     private App app;
 
-    public LoginSubController(App app) {
-        this.app = app;
+    @Inject
+    public LoginComponent() {
     }
 
-    @Override
     public String getTitle() {
-        return "Out West - AuthScreen - Login";
+        return "";
     }
 
-    @Override
     public Parent render() {
         if (Objects.nonNull(tokenStorage.loadToken())) {
             authService.login(null, null, false);
@@ -85,23 +84,20 @@ public class LoginSubController implements Controller {
         return parent;
     }
 
-    @Override
-    public void init() {
-        final FXMLLoader fxmlLoader = new FXMLLoader(Main.class.getResource("subView/LoginSub.fxml"));
-        fxmlLoader.setControllerFactory(c -> this);
-        try {
-            parent = fxmlLoader.load();
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-    }
+//    public void init() {
+//        final FXMLLoader fxmlLoader = new FXMLLoader(Main.class.getResource("subView/LoginSub.fxml"));
+//        fxmlLoader.setControllerFactory(c -> this);
+//        try {
+//            parent = fxmlLoader.load();
+//        } catch (IOException e) {
+//            throw new RuntimeException(e);
+//        }
+//    }
 
-    @Override
     public void destroy() {
 
     }
 
-    @Override
     public void setup() {
 
     }
