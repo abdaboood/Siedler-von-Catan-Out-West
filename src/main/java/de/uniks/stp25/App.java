@@ -2,21 +2,26 @@ package de.uniks.stp25;
 
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.controller.*;
+import de.uniks.stp25.dagger.DaggerMainComponent;
+import de.uniks.stp25.dagger.MainComponent;
 import de.uniks.stp25.service.*;
-import javafx.application.Application;
-import javafx.scene.Scene;
-import javafx.scene.control.Label;
+import javafx.scene.input.KeyCode;
 import javafx.stage.Stage;
+import org.fulib.fx.FulibFxApp;
 
 import java.io.IOException;
+import java.nio.file.Path;
 
-public class App extends Application {
+import static javafx.scene.input.KeyEvent.KEY_PRESSED;
+
+public class App extends FulibFxApp {
     private Stage stage;
 
-    private AuthController authCon;
+    private AuthScreenController authCon;
     private GameRoomController gameRoomCon;
     private MainController mainCon;
-    private WelcomeController welcomeCon;
+    private WelcomeScreenController welcomeCon;
+    private MainComponent mainComp;
 
     //TODO Alle Dependencies muessen entsprechend gekennzeichnet werden
     // eventuell mit Dagger und Co optimieren -- alles eine Frage der Zeit
@@ -29,17 +34,56 @@ public class App extends Application {
 
     private PioneersApiService apiService;
 
-    @Override
-    public void start(Stage primaryStage) throws Exception {
-        this.stage = primaryStage;
-        this.stage.setScene(new Scene(new Label("Loading...")));
-        this.stage.setTitle("Out West");
-
-        // TODO In der Anfangsphase
-        // Fuer lokale Tests anderer Screens - koennt Ihr hier euren jeweiligen Screen aufrufen
-        this.showWelcomeScreen();
-        this.stage.show();
+    public App(){
+        super();
+        this.mainComp = DaggerMainComponent.builder().mainApp(this).build();
     }
+
+    @Override
+    public void start(Stage primaryStage){
+
+        try {
+
+            // Starting the framework, initializes all the necessary components
+            super.start(primaryStage);
+
+            // Registering the routes of the application. See Routing.java for more information.
+            registerRoutes(mainComp.routes());
+
+            stage().addEventHandler(KEY_PRESSED, event -> {
+                if (event.getCode() == KeyCode.F5) {
+                    this.refresh();
+                }
+            });
+
+
+            // Set default window size
+            primaryStage.setWidth(1200);
+            primaryStage.setHeight(800);
+
+            // Set minimal window size
+            primaryStage.setMinWidth(720);
+            primaryStage.setMinHeight(480);
+            autoRefresher().setup(Path.of("src/main/resources/de/uniks/stp25"));
+
+            primaryStage.setTitle("Out West");
+            show("/welcomeScreen");
+
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+//        this.stage = primaryStage;
+//        this.stage.setScene(new Scene(new Label("Loading...")));
+//        this.stage.setTitle("Out West");
+//
+//        // TODO In der Anfangsphase
+//        // Fuer lokale Tests anderer Screens - koennt Ihr hier euren jeweiligen Screen aufrufen
+//        this.showWelcomeScreen();
+//        this.stage.show();
+//    }
 
     public void show(Controller controller) {
         cleanUp();
@@ -61,12 +105,12 @@ public class App extends Application {
     }
 
     public void showAuthScreen() {
-        authCon = new AuthController();
-        show(authCon);
+      //  authCon = new AuthScreenController();
+       // show(authCon);
     }
 
     public void showWelcomeScreen() {
-        welcomeCon = new WelcomeController(this);
+        welcomeCon = new WelcomeScreenController(this);
         show(welcomeCon);
     }
 
