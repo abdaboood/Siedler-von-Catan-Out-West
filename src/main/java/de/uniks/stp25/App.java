@@ -14,7 +14,7 @@ import java.nio.file.Path;
 import static javafx.scene.input.KeyEvent.KEY_PRESSED;
 
 public class App extends FulibFxApp {
-    private MainComponent mainComp;
+    private final MainComponent mainComp;
 
     //TODO Alle Dependencies muessen entsprechend gekennzeichnet werden
     // eventuell mit Dagger und Co optimieren -- alles eine Frage der Zeit

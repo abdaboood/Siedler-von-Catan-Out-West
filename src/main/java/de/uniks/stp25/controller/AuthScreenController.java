@@ -4,7 +4,6 @@ import de.uniks.stp25.App;
 import de.uniks.stp25.component.LoginComponent;
 import de.uniks.stp25.component.SignUpComponent;
 import javafx.fxml.FXML;
-import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.layout.VBox;
 import org.fulib.fx.annotation.controller.Controller;
@@ -31,7 +30,6 @@ public class AuthScreenController {
     @Inject
     SignUpComponent signUpComponent;
 
-    private Parent parent;
     private final App app;
 
     @Inject
