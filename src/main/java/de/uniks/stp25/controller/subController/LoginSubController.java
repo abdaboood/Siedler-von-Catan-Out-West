@@ -80,6 +80,7 @@ public class LoginSubController implements Controller {
                 pop.setTitle("Login Failed");
                 pop.show(usernameField);
             }));
+
         });
         return parent;
     }

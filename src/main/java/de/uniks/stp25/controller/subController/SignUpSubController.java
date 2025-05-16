@@ -76,6 +76,9 @@ public class SignUpSubController implements Controller {
             String repeatPassword = repeatPasswordField.getText();
             authService.signUp(username, password, repeatPassword);
 
+            //TODO Amir Fehlermeldungen nur bei Fehler anzeigen
+
+
             authService.getPasswordErrorObserver().subscribe(result -> {
                 Platform.runLater(() -> {
                     Label label = new Label(result);
@@ -111,6 +114,7 @@ public class SignUpSubController implements Controller {
                     pop.show(repeatPasswordField);
                 });
             });
+
         });
         return parent;
     }
