@@ -1,7 +1,7 @@
 package de.uniks.stp25.controller.subController;
 
 import de.uniks.stp25.Main;
-import de.uniks.stp25.controller.AuthController;
+import de.uniks.stp25.controller.AuthScreenController;
 import de.uniks.stp25.controller.Controller;
 import de.uniks.stp25.service.AuthService;
 import javafx.application.Platform;
@@ -37,7 +37,7 @@ public class SignUpSubController implements Controller {
 
     @Override
     public void init() {
-        final FXMLLoader fxmlLoader = new FXMLLoader(Main.class.getResource("subView/SignUpSubView.fxml"));
+        final FXMLLoader fxmlLoader = new FXMLLoader(Main.class.getResource("subView/SignUpSub.fxml"));
         fxmlLoader.setControllerFactory(c -> this);
         try {
             parent = fxmlLoader.load();
@@ -65,7 +65,7 @@ public class SignUpSubController implements Controller {
     public Parent render() {
         returnButton.setOnAction(event -> {
             container.getChildren().clear();
-            AuthController authController = new AuthController();
+            AuthScreenController authController = new AuthScreenController();
             authController.init();
             Parent render = authController.render();
             container.getChildren().add(render);

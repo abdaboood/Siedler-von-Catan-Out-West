@@ -8,10 +8,15 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.layout.VBox;
+import org.fulib.fx.annotation.controller.Controller;
+import org.fulib.fx.annotation.event.OnInit;
+import org.fulib.fx.annotation.event.OnRender;
 
+import javax.inject.Inject;
 import java.io.IOException;
 
-public class AuthController implements Controller {
+@Controller
+public class AuthScreenController{
     @FXML
     public Button loginButton;
     @FXML
@@ -21,12 +26,15 @@ public class AuthController implements Controller {
 
     private Parent parent;
 
-    @Override
+    @Inject
+    public AuthScreenController(){
+    }
+
     public String getTitle() {
         return "Out West - AuthScreen";
     }
 
-    @Override
+    @OnRender
     public Parent render(){
         signUpButton.setOnAction(event -> {
             container.getChildren().clear();
@@ -46,9 +54,9 @@ public class AuthController implements Controller {
         return parent;
     }
 
-    @Override
+    @OnInit
     public void init() {
-        final FXMLLoader fxmlLoader = new FXMLLoader(Main.class.getResource("view/AuthScreenView.fxml"));
+        final FXMLLoader fxmlLoader = new FXMLLoader(Main.class.getResource("controller/AuthScreen.fxml"));
         fxmlLoader.setControllerFactory(c -> this);
         try {
             parent = fxmlLoader.load();
@@ -57,12 +65,10 @@ public class AuthController implements Controller {
         }
     }
 
-    @Override
     public void destroy() {
 
     }
 
-    @Override
     public void setup() {
 
     }
