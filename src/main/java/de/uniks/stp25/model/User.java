@@ -10,6 +10,17 @@ public class User{
     private String status; // "ONLINE" oder "OFFLINE"
     private String avatar;
 
+    public User(String id, String name, String status, String avatar){
+        this.id = id;
+        this.name = name;
+        this.status = status;
+        this.avatar = avatar;
+    }
+
+    public User(){
+
+    }
+
     // Beziehungen
     private final List<Game> ownedGames = new ArrayList<>();
     private final List<Member> memberships = new ArrayList<>();

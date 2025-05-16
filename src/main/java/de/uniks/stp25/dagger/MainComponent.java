@@ -12,6 +12,7 @@ import javax.inject.Singleton;
 @Singleton
 public interface MainComponent {
     Routes routes();
+    void inject(App app);
 
     @Component.Builder
     interface Builder {

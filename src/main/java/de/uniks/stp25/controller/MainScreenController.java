@@ -1,11 +1,17 @@
 package de.uniks.stp25.controller;
 
 import de.uniks.stp25.App;
+import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.component.GameListComponent;
 import de.uniks.stp25.model.User;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.EventListener;
+import io.reactivex.rxjava3.schedulers.Schedulers;
+import javafx.application.Platform;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
@@ -45,6 +51,8 @@ public class MainScreenController {
     EventListener eventListener;
     @Inject
     Subscriber subscriber;
+    @Inject
+    PioneersApiService pioneersApiService;
 
     //// SubComponents
     @SubComponent
@@ -53,6 +61,8 @@ public class MainScreenController {
 
     //// Model
     private User user;
+
+    private final ObservableList<User> users = FXCollections.observableArrayList();
 
 
     @Inject
@@ -65,6 +75,40 @@ public class MainScreenController {
         System.out.println("stackPane = " + stackPane);
 
         stackPane.getChildren().add(gameListComponent);
+
+        System.out.println("onlineUsersList = " + onlineUsersList);
+        // Setze die Items der ListView auf die ObservableList
+        onlineUsersList.setItems(users);
+
+        // Setze eine CellFactory, um User-Namen anzuzeigen
+        onlineUsersList.setCellFactory(param -> new ListCell<>() {
+            @Override
+            protected void updateItem(User item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? null : item.getName());
+            }
+        });
+
+        // Lade initial die User von API (auf JavaFX Thread!)
+        pioneersApiService.findAll()
+                .subscribeOn(Schedulers.io())
+                .subscribe(
+                        list -> Platform.runLater(() -> users.setAll(list)),
+                        error -> System.err.println("Fehler beim Laden der Nutzer: " + error.getMessage())
+                );
+
+        // Abonniere Events, um die Liste dynamisch zu aktualisieren
+        subscriber.subscribe(eventListener.listen("users.*.*", User.class), event -> {
+            Platform.runLater(() -> {
+                switch (event.suffix()) {
+                    case "created" -> users.add(event.data());
+                    case "updated" -> {
+                        users.replaceAll(user -> user.getId().equals(event.data().getId()) ? event.data() : user);
+                    }
+                    case "deleted" -> users.removeIf(user -> user.getId().equals(event.data().getId()));
+                }
+            });
+        });
     }
 
     public void logout() {

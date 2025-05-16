@@ -14,9 +14,9 @@ import retrofit2.converter.jackson.JacksonConverterFactory;
 
 import javax.inject.Singleton;
 
-//@Module
+@Module
 public class HttpModule {
-   /* @Provides
+    @Provides
     @Singleton
     static OkHttpClient client(TokenStorage tokenStorage) {
         return new OkHttpClient.Builder()
@@ -50,6 +50,6 @@ public class HttpModule {
                 .addConverterFactory(JacksonConverterFactory.create(mapper))
                 .addCallAdapterFactory(RxJava3CallAdapterFactory.create())
                 .build();
-    }*/
+    }
 
 }

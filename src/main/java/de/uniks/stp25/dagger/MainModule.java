@@ -8,6 +8,9 @@ import dagger.Module;
 import dagger.Provides;
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.LobbyApiService;
+import de.uniks.stp25.api.PioneersApiService;
+import de.uniks.stp25.service.AuthService;
+import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.util.Constants;
 import okhttp3.OkHttpClient;
 import org.fulib.fx.FulibFxApp;
@@ -55,5 +58,23 @@ public class MainModule {
     @Provides
     FulibFxApp fulibFxApp(App app) {
         return app;
+    }
+
+    @Provides
+    @Singleton
+    public TokenStorage provideTokenStorage() {
+        return new TokenStorage();
+    }
+
+    @Provides
+    @Singleton
+    public PioneersApiService providePioneersApiService(TokenStorage tokenStorage, Retrofit retrofit) {
+        return new PioneersApiService(tokenStorage, retrofit);
+    }
+
+    @Provides
+    @Singleton
+    public AuthService provideAuthService(PioneersApiService pioneersApiService, TokenStorage tokenStorage) {
+        return new AuthService(pioneersApiService, tokenStorage);
     }
 }
