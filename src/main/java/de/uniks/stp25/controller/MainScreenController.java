@@ -2,6 +2,7 @@ package de.uniks.stp25.controller;
 
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.PioneersApiService;
+import de.uniks.stp25.api.dto.UpdateUserDto;
 import de.uniks.stp25.component.GameListComponent;
 import de.uniks.stp25.model.User;
 import de.uniks.stp25.service.TokenStorage;
@@ -23,6 +24,9 @@ import org.fulib.fx.annotation.event.OnRender;
 import org.fulib.fx.controller.Subscriber;
 
 import javax.inject.Inject;
+import java.util.List;
+import java.util.stream.Collectors;
+
 
 
 @Controller
@@ -69,6 +73,7 @@ public class MainScreenController {
     public MainScreenController() {
     }
 
+
     @OnRender
     void render() {
         gameListComponent.stackPane = this.stackPane;
@@ -76,28 +81,33 @@ public class MainScreenController {
 
         stackPane.getChildren().add(gameListComponent);
 
-        System.out.println("onlineUsersList = " + onlineUsersList);
-        // Setze die Items der ListView auf die ObservableList
-        onlineUsersList.setItems(users);
+        String accessToken = tokenStorage.getAccessToken();
+        System.out.println("AccessToken = " + accessToken);
 
-        // Setze eine CellFactory, um User-Namen anzuzeigen
+        pioneersApiService.getUsers(accessToken).subscribe(response -> {
+            if (response.isSuccessful()) {
+                List<User> userList = response.body().stream()
+                        .map(dto -> new User().setName(dto.name()))
+                        .collect(Collectors.toList());
+
+                Platform.runLater(() -> users.setAll(userList));
+            } else {
+                System.out.println("Fehler beim Laden der User: " + response.code());
+            }
+        }, throwable -> {
+            throwable.printStackTrace();
+        });
+
+        onlineUsersList.setItems(users);
         onlineUsersList.setCellFactory(param -> new ListCell<>() {
             @Override
-            protected void updateItem(User item, boolean empty) {
-                super.updateItem(item, empty);
-                setText(empty || item == null ? null : item.getName());
+            protected void updateItem(User user, boolean empty) {
+                super.updateItem(user, empty);
+                setText(empty || user == null ? null : user.getName());
             }
         });
 
-        // Lade initial die User von API (auf JavaFX Thread!)
-        pioneersApiService.findAll()
-                .subscribeOn(Schedulers.io())
-                .subscribe(
-                        list -> Platform.runLater(() -> users.setAll(list)),
-                        error -> System.err.println("Fehler beim Laden der Nutzer: " + error.getMessage())
-                );
-
-        // Abonniere Events, um die Liste dynamisch zu aktualisieren
+        // EventListener (nur falls nötig)
         subscriber.subscribe(eventListener.listen("users.*.*", User.class), event -> {
             Platform.runLater(() -> {
                 switch (event.suffix()) {
@@ -111,12 +121,15 @@ public class MainScreenController {
         });
     }
 
+
+
+
     public void logout() {
 //        if (this.user == null) {
 //            return;
 //        }
         app.show("/authScreen");
-        System.out.println("Logout user: " + this.user.getName());
+        //System.out.println("Logout user: " + this.user.getName());
     }
 
     public void sendMessage() {

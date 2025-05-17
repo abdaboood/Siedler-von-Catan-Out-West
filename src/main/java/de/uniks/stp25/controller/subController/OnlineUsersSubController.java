@@ -49,54 +49,6 @@ public class OnlineUsersSubController implements Controller {
             throw new RuntimeException(e);
         }
 
-
-        //pioneersApiService.findAll().subscribe(users::setAll);
-        // Lade die Nutzer (auf JavaFX-Thread setzen!)
-        pioneersApiService.findAll()
-                .subscribeOn(Schedulers.io())
-                .subscribe(
-                        list -> Platform.runLater(() -> users.setAll(list)),
-                        error -> {
-                            // Fehler behandeln, z.B. Loggen oder UI-Info anzeigen
-                            System.err.println("Fehler beim Laden der Nutzer: " + error.getMessage());
-                        }
-                );
-        if (userListView != null) {
-            userListView.setItems(users);
-            userListView.setCellFactory(param -> new ListCell<>() {
-                @Override
-                protected void updateItem(User item, boolean empty) {
-                    super.updateItem(item, empty);
-                    setText(empty || item == null ? null : item.getName());
-                }
-            });
-        }
-
-        // Binde Liste an ListView
-        /*if (userListView != null) {
-            userListView.setItems(users);
-            userListView.setCellFactory(param -> new ListCell<>() {
-                @Override
-                protected void updateItem(User item, boolean empty) {
-                    super.updateItem(item, empty);
-                    if (empty || item == null) {
-                        setText(null);
-                    } else {
-                        setText(item.getName());
-                    }
-                }
-            });
-        }*/
-
-        // Liste aktualisieren
-        subscriber.subscribe(eventListener.listen("users.*.*", User.class),event->{
-            switch (event.suffix()){
-                case "created"->users.add(event.data());
-                case "updated"->users.replaceAll(user->user.getId().equals(event.data().getId())?event.data():user);
-                case "deleted"->users.removeIf(user->user.getId().equals(event.data().getId()));
-            }
-        });
-
     }
 
     @Override

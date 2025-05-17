@@ -18,6 +18,7 @@ public class TokenStorage {
     private static final Path DATA_FOLDER = Paths.get(DATA_FOLDER_NAME);
     private static final String TOKEN_FILE_NAME = "token.json";
     private final ObjectMapper objectMapper = new ObjectMapper();
+    private String accessToken;
 
     @Inject
     public TokenStorage() {
@@ -71,5 +72,12 @@ public class TokenStorage {
 
     public void setUserId(String userId) {
         this.userId = userId;
+    }
+    public String getAccessToken() {
+        return accessToken;
+    }
+
+    public void setAccessToken(String accessToken) {
+        this.accessToken = accessToken;
     }
 }

@@ -1,9 +1,6 @@
 package de.uniks.stp25.api;
 
-import de.uniks.stp25.api.dto.LoginResultDto;
-import de.uniks.stp25.api.dto.RefreshDto;
-import de.uniks.stp25.api.dto.UserDto;
-import de.uniks.stp25.api.dto.UserNewDto;
+import de.uniks.stp25.api.dto.*;
 import de.uniks.stp25.model.User;
 import de.uniks.stp25.service.TokenStorage;
 import io.reactivex.rxjava3.core.Observable;
@@ -24,7 +21,7 @@ import java.util.stream.Collectors;
 
 @Singleton
 public class PioneersApiService {
-    TokenStorage tokenStorage = new TokenStorage();
+    TokenStorage tokenStorage ;
 
     @Inject
     public PioneersApiService(TokenStorage tokenStorage, Retrofit retrofit) {
@@ -43,7 +40,8 @@ public class PioneersApiService {
         Observable<Response<LoginResultDto>> refresh(@Body RefreshDto refresh);
 
         @GET("/api/v1/users")
-        Observable<Response<List<UserNewDto>>> findAll(@Header("Authorization") String accessToken);
+        Observable<Response<List<UpdateUserDto>>> getUsers(@Header("Authorization") String accessToken);
+
     }
 
     Retrofit retrofit = new Retrofit.Builder()
@@ -70,21 +68,8 @@ public class PioneersApiService {
         return apiServices.login(newUser);
     }
 
-    public Observable<List<User>> findAll() {
-        String token = tokenStorage.loadToken();
-        if (token == null) {
-            return Observable.error(new IllegalStateException("Kein Token vorhanden"));
-        }
-
-        return apiServices.findAll("Bearer " + token)
-                .map(response -> {
-                    if (response.isSuccessful() && response.body() != null) {
-                        return response.body().stream()
-                                .map(dto -> new User(dto._id(), dto.name(), dto.status(), dto.avatar()))
-                                .collect(Collectors.toList());
-                    } else {
-                        throw new RuntimeException("Fehler beim Abrufen der Benutzer: " + response.code());
-                    }
-                });
+    public Observable<Response<List<UpdateUserDto>>> getUsers(String accessToken) {
+        String token = "Bearer " + accessToken;
+        return apiServices.getUsers(token);
     }
 }

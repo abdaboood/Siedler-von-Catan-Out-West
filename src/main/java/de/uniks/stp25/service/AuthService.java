@@ -3,6 +3,7 @@ package de.uniks.stp25.service;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import de.uniks.stp25.api.PioneersApiService;
+import de.uniks.stp25.api.dto.UpdateUserDto;
 import de.uniks.stp25.model.User;
 import io.reactivex.rxjava3.subjects.PublishSubject;
 
@@ -13,8 +14,10 @@ public class AuthService {
     User user;
     private static int minSizePassword = 8;
     private String errorMessage = "";
-    private PioneersApiService pioneersApiService;
-    private TokenStorage tokenStorage ;
+    @Inject
+     PioneersApiService pioneersApiService;
+    @Inject
+    TokenStorage tokenStorage;
 
     //Broadcast the response code or error message for the controller for example#
     //therefore you should subscribe passwordErrorObserver through AuthService
@@ -23,10 +26,11 @@ public class AuthService {
     private PublishSubject<String> usernameObserver = PublishSubject.create();
 
     @Inject
-    public AuthService(PioneersApiService pioneersApiService, TokenStorage tokenStorage) {
+    public AuthService(PioneersApiService pioneersApiService) {
         this.pioneersApiService = pioneersApiService;
-        this.tokenStorage = tokenStorage;
     }
+
+
 
     //----------------------------------------isValid----------------------------------------//
     public boolean isValid(String user1, String password1, String password2) {
@@ -118,10 +122,13 @@ public class AuthService {
         }
     }
 
-//----------------------------------------Login----------------------------------------//
+    //----------------------------------------Login----------------------------------------//
     public void login(String username, String password, boolean rememberMe) {
         //check if username or password cannot be empty
-        if ((username.length() > 0 && password.length() > 0) | Objects.nonNull(tokenStorage.loadToken())) {
+        boolean isEmpty = !username.isEmpty() && !password.isEmpty();
+        boolean token = tokenStorage.loadToken() != null;
+
+        if (isEmpty || token) {
             pioneersApiService.login(username, password).subscribe(response -> {
                 if (response.isSuccessful()) {
                     user = new User();
@@ -130,7 +137,16 @@ public class AuthService {
                     user.setId(response.body()._id());
                     user.setStatus(response.body().status());
                     usernameObserver.onNext("Login successfully");
+                    // HIER wird der Access-Token gespeichert
+                    tokenStorage.setAccessToken(response.body().accessToken());
 
+                    //--------------------------getUser------------------------//
+                    pioneersApiService.getUsers(response.body().accessToken()).subscribe(response2 -> {
+                        for (UpdateUserDto dto : response2.body()){
+                            System.out.println(dto.name() + "\n");
+                        }
+                    });
+                    //--------------------------getUser------------------------//
                     //save the refresh-token for rememberMe function
                     if (rememberMe) {
                         tokenStorage.saveToken(response.body().refreshToken());
@@ -175,7 +191,4 @@ public class AuthService {
 
     public PublishSubject<String> getUsernameObserver() {
         return usernameObserver;
-    }
-
-
-}
+    }}
