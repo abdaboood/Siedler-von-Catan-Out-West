@@ -43,7 +43,7 @@ public class PioneersApiService {
 
     public Observable<Response<LoginResultDto>> login(String username, String password) {
 
-        String token = tokenStorage.loadToken();
+        String token = tokenStorage.loadRefreshToken();
         if (Objects.nonNull(token)) {
             RefreshDto newRefresh = new RefreshDto(token);
             return apiServices.refresh(newRefresh);
