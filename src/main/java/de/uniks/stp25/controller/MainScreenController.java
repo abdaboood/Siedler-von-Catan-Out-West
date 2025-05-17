@@ -107,7 +107,7 @@ public class MainScreenController {
             }
         });
 
-        // EventListener (nur falls nötig)
+        // EventListener für user updates
         subscriber.subscribe(eventListener.listen("users.*.*", User.class), event -> {
             Platform.runLater(() -> {
                 switch (event.suffix()) {
