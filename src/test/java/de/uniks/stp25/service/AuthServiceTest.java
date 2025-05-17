@@ -87,7 +87,7 @@ public class AuthServiceTest {
 
         //check if accessToken is saved
         assertEquals("accessToken", tokenStorage.getAccessToken());
-
+        assertEquals("123", tokenStorage.getUserId());
     }
 
     @Test
@@ -147,7 +147,7 @@ public class AuthServiceTest {
 
         //check if accessToken is saved
         assertEquals("accessToken", tokenStorage.getAccessToken());
-
+        assertEquals("123", tokenStorage.getUserId());
     }
 
     @Test

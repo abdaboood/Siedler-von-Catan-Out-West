@@ -104,7 +104,10 @@ public class AuthService {
             pioneersApiService.signUp(username, password1).subscribe(response -> {
                 if (response.isSuccessful()) {
                     usernameObserver.onNext("Sign-Up successfully");
+
+                    //save accessToken
                     tokenStorage.setAccessToken(response.body().accessToken());
+                    tokenStorage.setUserId(response.body()._id());
                 } else {
                     //in case of a failed sign-up broadcast the server error-message
                     String errorMessage = response.errorBody().string();
@@ -127,7 +130,10 @@ public class AuthService {
         if (isEmpty || token) {
             pioneersApiService.login(username, password).subscribe(response -> {
                 if (response.isSuccessful()) {
+                    //save accessToken
                     tokenStorage.setAccessToken(response.body().accessToken());
+                    tokenStorage.setUserId(response.body()._id());
+
                     usernameObserver.onNext("Login successfully");
 
                     //save the refresh-token for rememberMe function
