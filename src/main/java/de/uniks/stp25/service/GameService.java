@@ -17,16 +17,33 @@ public class GameService {
         this.pioneersApiService = pioneersApiService;
     }
 
-    int minLength = 1;
     int maxLength = 32;
 
     private PublishSubject<String> createGameErrorObserver = PublishSubject.create();
 
-    public void createGame(String name, String password) {
-        boolean min = name.length() >= minLength;
+    public boolean isValid(String name, String password) {
         boolean max = name.length() <= maxLength;
 
-        if (!name.isEmpty() && !password.isEmpty() && min && max) {
+        if (!name.isEmpty() && !password.isEmpty() && max) {
+            return true;
+        } else {
+            //error messages
+            if (name.length() > maxLength) {
+                createGameErrorObserver.onNext("Game name has to be less than " + maxLength + " characters\n");
+            }
+            if (name.isEmpty()) {
+                createGameErrorObserver.onNext("Game name cannot be empty\n");
+            }
+            if (password.isEmpty()) {
+                createGameErrorObserver.onNext("Game password cannot be empty\n");
+            }
+            return false;
+        }
+    }
+
+    public void createGame(String name, String password) {
+
+        if (isValid(name, password)) {
             pioneersApiService.createGame(name, password).subscribe(response -> {
                 if (response.isSuccessful()) {
                     host = response.body().owner();
@@ -39,21 +56,6 @@ public class GameService {
                     createGameErrorObserver.onNext(message);
                 }
             });
-
-        } else {
-            //error messages
-            if (name.length() < minLength) {
-                createGameErrorObserver.onNext("Game name has to be at least " + minLength + " characters");
-            }
-            if (name.length() > maxLength) {
-                createGameErrorObserver.onNext("Game name has to be less than " + maxLength + " characters");
-            }
-            if (name.isEmpty()) {
-                createGameErrorObserver.onNext("Game name cannot be empty");
-            }
-            if (password.isEmpty()) {
-                createGameErrorObserver.onNext("Game password cannot be empty");
-            }
         }
     }
 
