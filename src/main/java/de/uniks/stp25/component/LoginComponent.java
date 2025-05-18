@@ -2,7 +2,6 @@ package de.uniks.stp25.component;
 
 import de.uniks.stp25.App;
 import de.uniks.stp25.service.AuthService;
-import de.uniks.stp25.service.GameService;
 import de.uniks.stp25.service.TokenStorage;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
@@ -34,8 +33,6 @@ public class LoginComponent extends VBox {
     TokenStorage tokenStorage;
     @Inject
     AuthService authService;
-    @Inject
-    GameService gameService;
 
     @Inject
     App app;
@@ -68,12 +65,6 @@ public class LoginComponent extends VBox {
 
         authService.getUsernameObserver().subscribe(result -> Platform.runLater(() -> {
             if (result.equals("Login successfully")) {
-
-                gameService.createGame("test12312321", "üasasdsad");
-                gameService.getCreateGameErrorObserver().subscribe(result2 -> {
-                    System.out.println(result2);
-                });
-
                 app.show("/mainScreen");
             } else {
                 Label label = new Label(result);
