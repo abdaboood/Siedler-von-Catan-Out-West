@@ -26,7 +26,7 @@ public class MainScreenController {
     @FXML
     ListView<User> onlineUsersList;
     @FXML
-    StackPane stackPane;
+    StackPane container;
     @FXML
     ScrollPane userScroll;
     @FXML
@@ -49,10 +49,8 @@ public class MainScreenController {
     //// SubComponents
     @SubComponent
     @Inject
-    GameListComponent gameListComponent;
-
-    //// Model
-    private User user;
+    public GameListComponent
+            gameListComponent;
 
 
     @Inject
@@ -60,19 +58,13 @@ public class MainScreenController {
     }
 
     @OnRender
-    void render() {
-        gameListComponent.stackPane = this.stackPane;
-        System.out.println("stackPane = " + stackPane);
-
-        stackPane.getChildren().add(gameListComponent);
+    public void render() {
+        gameListComponent.container = this.container;
+        this.container.getChildren().add(gameListComponent);
     }
 
     public void logout() {
-//        if (this.user == null) {
-//            return;
-//        }
         app.show("/authScreen");
-        System.out.println("Logout user: " + this.user.getName());
     }
 
     public void sendMessage() {
