@@ -3,6 +3,9 @@ package de.uniks.stp25.controller;
 import de.uniks.stp25.App;
 import de.uniks.stp25.component.LoginComponent;
 import de.uniks.stp25.component.SignUpComponent;
+import de.uniks.stp25.service.AuthService;
+import de.uniks.stp25.service.TokenStorage;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.layout.VBox;
@@ -31,6 +34,10 @@ public class AuthScreenController {
     SignUpComponent signUpComponent;
 
     private final App app;
+    @Inject
+    TokenStorage tokenStorage;
+    @Inject
+    AuthService authService;
 
     @Inject
     public AuthScreenController(App app) {
@@ -51,10 +58,22 @@ public class AuthScreenController {
             container.getChildren().add(signUpComponent);
         });
 
+        //if a refreshToken exists then change directly to the mainScreen
+        authService.getUsernameObserver().subscribe(result -> Platform.runLater(() -> {
+            if (result.equals("Login successfully")) {
+                app.show("/mainScreen");
+            }
+        }));
+
         loginButton.setOnAction(event -> {
-            container.getChildren().clear();
-            loginComponent.container = this.container;
-            container.getChildren().add(loginComponent);
+            //check for refreshToken
+            if(tokenStorage.loadRefreshToken() != null) {
+                authService.login("","", false);
+            }else {
+                container.getChildren().clear();
+                loginComponent.container = this.container;
+                container.getChildren().add(loginComponent);
+            }
         });
     }
 }
