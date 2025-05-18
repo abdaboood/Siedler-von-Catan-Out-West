@@ -7,14 +7,14 @@ import de.uniks.stp25.model.User;
 import io.reactivex.rxjava3.subjects.PublishSubject;
 
 import javax.inject.Inject;
-import java.util.Objects;
 
 public class AuthService {
     User user;
     private static int minSizePassword = 8;
     private String errorMessage = "";
+
     private PioneersApiService pioneersApiService;
-    private TokenStorage tokenStorage = new TokenStorage();
+    TokenStorage tokenStorage;
 
     //Broadcast the response code or error message for the controller for example#
     //therefore you should subscribe passwordErrorObserver through AuthService
@@ -22,13 +22,15 @@ public class AuthService {
     private PublishSubject<String> repeatPasswordErrorObserver = PublishSubject.create();
     private PublishSubject<String> usernameObserver = PublishSubject.create();
 
-    public AuthService(PioneersApiService pioneersApiService) {
+    @Inject
+    public AuthService(PioneersApiService pioneersApiService, TokenStorage tokenStorage) {
         this.pioneersApiService = pioneersApiService;
+        this.tokenStorage = tokenStorage;
     }
 
-    @Inject
     public AuthService() {
-        pioneersApiService = new PioneersApiService();
+        this.tokenStorage = new TokenStorage();
+        this.pioneersApiService = new PioneersApiService(tokenStorage);
     }
 
     //----------------------------------------isValid----------------------------------------//
@@ -102,12 +104,11 @@ public class AuthService {
         if (isValid(username, password1, password2)) {
             pioneersApiService.signUp(username, password1).subscribe(response -> {
                 if (response.isSuccessful()) {
+                    //save accessToken
+                    tokenStorage.setAccessToken(response.body().accessToken());
+                    tokenStorage.setUserId(response.body()._id());
                     usernameObserver.onNext("Sign-Up successfully");
-                    user = new User();
-                    user.setName(response.body().name());
-                    user.setAvatar(response.body().avatar());
-                    user.setId(response.body()._id());
-                    user.setStatus(response.body().status());
+
                 } else {
                     //in case of a failed sign-up broadcast the server error-message
                     String errorMessage = response.errorBody().string();
@@ -121,25 +122,23 @@ public class AuthService {
         }
     }
 
-//----------------------------------------Login----------------------------------------//
+    //----------------------------------------Login----------------------------------------//
     public void login(String username, String password, boolean rememberMe) {
         //check if username or password cannot be empty
         boolean isEmpty = !username.isEmpty() && !password.isEmpty();
-        boolean token = tokenStorage.loadToken() != null;
+        boolean token = tokenStorage.loadRefreshToken() != null;
 
         if (isEmpty || token) {
             pioneersApiService.login(username, password).subscribe(response -> {
                 if (response.isSuccessful()) {
-                    user = new User();
-                    user.setName(response.body().name());
-                    user.setAvatar(response.body().avatar());
-                    user.setId(response.body()._id());
-                    user.setStatus(response.body().status());
+                    //save accessToken
+                    tokenStorage.setAccessToken(response.body().accessToken());
+                    tokenStorage.setUserId(response.body()._id());
                     usernameObserver.onNext("Login successfully");
 
                     //save the refresh-token for rememberMe function
                     if (rememberMe) {
-                        tokenStorage.saveToken(response.body().refreshToken());
+                        tokenStorage.saveRefreshToken(response.body().refreshToken());
                     }
                 } else {
                     //in case of a failed login broadcast the server error-message
@@ -161,10 +160,6 @@ public class AuthService {
                 passwordErrorObserver.onNext("Password cannot be empty");
             }
         }
-    }
-
-    public TokenStorage getTokenStorage() {
-        return tokenStorage;
     }
 
     public User getUser() {

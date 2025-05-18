@@ -16,12 +16,13 @@ import static org.mockito.Mockito.*;
 
 public class AuthServiceTest {
 
-    private AuthService authService = new AuthService();
 
     //----------------------------------------Password-validation----------------------------------------//
+    public AuthService authService = new AuthService();
+
     @Test
-    public void emptyUsernameTest(){
-        assertFalse(authService.isValid("","Password-12", "Password-12"));
+    public void emptyUsernameTest() {
+        assertFalse(authService.isValid("", "Password-12", "Password-12"));
     }
 
     @Test
@@ -71,9 +72,10 @@ public class AuthServiceTest {
     @Test
     public void signUpTest() {
         PioneersApiService apiService = mock(PioneersApiService.class);
-        AuthService authService = new AuthService(apiService);
+        TokenStorage tokenStorage = new TokenStorage();
+        AuthService authService = new AuthService(apiService, tokenStorage);
 
-        LoginResultDto mockLoginResult = new LoginResultDto(null, null, "123", "User1", "online", "avatarUrl", null, null, null);
+        LoginResultDto mockLoginResult = new LoginResultDto(null, null, "123", "User1", "online", "avatarUrl", null, "accessToken", null);
 
         Response<LoginResultDto> mockResponse = Response.success(201, mockLoginResult);
         Observable<Response<LoginResultDto>> observable = Observable.just(mockResponse);
@@ -84,18 +86,16 @@ public class AuthServiceTest {
 
         verify(apiService, times(1)).signUp(anyString(), anyString());
 
-        //check if authservice created a new User and if the response body is used to initialise the attributes
-        assertTrue(Objects.nonNull(authService.getUser()));
-        assertEquals(mockLoginResult.name(), authService.getUser().getName());
-        assertEquals(mockLoginResult._id(), authService.getUser().getId());
-        assertEquals(mockLoginResult.status(), authService.getUser().getStatus());
-        assertEquals(mockLoginResult.avatar(), authService.getUser().getAvatar());
+        //check if accessToken is saved
+        assertEquals("accessToken", tokenStorage.getAccessToken());
+        assertEquals("123", tokenStorage.getUserId());
     }
 
     @Test
     public void signUpFailedTest() {
         PioneersApiService apiService = mock(PioneersApiService.class);
-        AuthService authService = new AuthService(apiService);
+        TokenStorage tokenStorage = new TokenStorage();
+        AuthService authService = new AuthService(apiService, tokenStorage);
 
         //create an error response
         Response<LoginResultDto> mockResponse = Response.error(409, new ResponseBody() {
@@ -122,17 +122,20 @@ public class AuthServiceTest {
         authService.signUp("User1", "Password1#", "Password1#");
 
         verify(apiService, times(1)).signUp(anyString(), anyString());
-        //since the sign-Up was not successful there should not be a new User
-        assertTrue(Objects.isNull(authService.getUser()));
+
+        //check that no accessToken was saved
+        assertTrue(Objects.isNull(tokenStorage.getAccessToken()));
+
     }
 
     //----------------------------------------Login----------------------------------------//
     @Test
     public void loginTest() {
         PioneersApiService apiService = mock(PioneersApiService.class);
-        AuthService authService = new AuthService(apiService);
+        TokenStorage tokenStorage = new TokenStorage();
+        AuthService authService = new AuthService(apiService, tokenStorage);
 
-        LoginResultDto mockLoginResult = new LoginResultDto(null, null, "123", "User1", "online", "avatarUrl", null, "token", null);
+        LoginResultDto mockLoginResult = new LoginResultDto(null, null, "123", "User1", "online", "avatarUrl", null, "accessToken", null);
 
         Response<LoginResultDto> mockResponse = Response.success(201, mockLoginResult);
         Observable<Response<LoginResultDto>> observable = Observable.just(mockResponse);
@@ -143,19 +146,16 @@ public class AuthServiceTest {
 
         verify(apiService, times(1)).login(anyString(), anyString());
 
-        //check if authservice created a new User and if the response body is used to initialise the attributes
-        assertTrue(Objects.nonNull(authService.getUser()));
-        assertEquals(mockLoginResult.name(), authService.getUser().getName());
-        assertEquals(mockLoginResult._id(), authService.getUser().getId());
-        assertEquals(mockLoginResult.status(), authService.getUser().getStatus());
-        assertEquals(mockLoginResult.avatar(), authService.getUser().getAvatar());
-
+        //check if accessToken is saved
+        assertEquals("accessToken", tokenStorage.getAccessToken());
+        assertEquals("123", tokenStorage.getUserId());
     }
 
     @Test
     public void loginFailedTest() {
         PioneersApiService apiService = mock(PioneersApiService.class);
-        AuthService authService = new AuthService(apiService);
+        TokenStorage tokenStorage = new TokenStorage();
+        AuthService authService = new AuthService(apiService, tokenStorage);
 
         //create an error response
         Response<LoginResultDto> mockResponse = Response.error(409, new ResponseBody() {
@@ -182,8 +182,9 @@ public class AuthServiceTest {
         authService.login("User1", "Password1#", false);
 
         verify(apiService, times(1)).login(anyString(), anyString());
-        //since the sign-Up was not successful there should not be a new User
-        assertTrue(Objects.isNull(authService.getUser()));
+
+        //check that no accessToken was saved
+        assertTrue(Objects.isNull(tokenStorage.getAccessToken()));
     }
 
 }

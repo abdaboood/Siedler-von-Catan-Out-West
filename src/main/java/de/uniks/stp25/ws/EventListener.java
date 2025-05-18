@@ -3,7 +3,6 @@ package de.uniks.stp25.ws;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import de.uniks.stp25.Main;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.service.WebSocketService;
 import io.reactivex.rxjava3.core.Observable;
@@ -36,7 +35,7 @@ public class EventListener {
 
         final URI endpointURI;
         try{
-            endpointURI= new URI(WebSocketService.WS_URL+"/events?authToken="+tokenStorage.getToken());
+            endpointURI= new URI(WebSocketService.WS_URL+"/events?authToken="+tokenStorage.getAccessToken());
         }catch(URISyntaxException e){
             throw new RuntimeException(e);
         }

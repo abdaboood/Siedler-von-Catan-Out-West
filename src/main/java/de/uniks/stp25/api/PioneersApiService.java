@@ -1,8 +1,6 @@
 package de.uniks.stp25.api;
 
-import de.uniks.stp25.api.dto.LoginResultDto;
-import de.uniks.stp25.api.dto.RefreshDto;
-import de.uniks.stp25.api.dto.UserDto;
+import de.uniks.stp25.api.dto.*;
 import de.uniks.stp25.service.TokenStorage;
 import io.reactivex.rxjava3.core.Observable;
 import retrofit2.Response;
@@ -10,12 +8,20 @@ import retrofit2.Retrofit;
 import retrofit2.adapter.rxjava3.RxJava3CallAdapterFactory;
 import retrofit2.converter.gson.GsonConverterFactory;
 import retrofit2.http.Body;
+import retrofit2.http.Header;
 import retrofit2.http.POST;
 
+import javax.inject.Inject;
 import java.util.Objects;
 
 public class PioneersApiService {
-    TokenStorage tokenStorage = new TokenStorage();
+    TokenStorage tokenStorage;
+
+
+    @Inject
+    public PioneersApiService(TokenStorage tokenStorage) {
+        this.tokenStorage = tokenStorage;
+    }
 
     interface ApiServices {
         @POST("/api/v1/users")
@@ -26,6 +32,9 @@ public class PioneersApiService {
 
         @POST("/api/v1/auth/refresh")
         Observable<Response<LoginResultDto>> refresh(@Body RefreshDto refresh);
+
+        @POST("/api/v1/games")
+        Observable<Response<GameDto>> createGame(@Header("Authorization") String accessToken, @Body CreateGameDto game);
     }
 
     Retrofit retrofit = new Retrofit.Builder()
@@ -43,12 +52,18 @@ public class PioneersApiService {
 
     public Observable<Response<LoginResultDto>> login(String username, String password) {
 
-        String token = tokenStorage.loadToken();
+        String token = tokenStorage.loadRefreshToken();
         if (Objects.nonNull(token)) {
             RefreshDto newRefresh = new RefreshDto(token);
             return apiServices.refresh(newRefresh);
         }
         UserDto newUser = new UserDto(username, password);
         return apiServices.login(newUser);
+    }
+
+    public Observable<Response<GameDto>> createGame(String name, String password) {
+        CreateGameDto newGame = new CreateGameDto(name, password);
+        String token = "Bearer " + tokenStorage.getAccessToken();
+        return apiServices.createGame(token, newGame);
     }
 }

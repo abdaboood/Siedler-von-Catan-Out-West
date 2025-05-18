@@ -33,6 +33,7 @@ public class SignUpComponent extends VBox {
 
     @Inject
     AuthService authService;
+
     @Inject
     App app;
 
