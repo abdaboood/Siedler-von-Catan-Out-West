@@ -7,6 +7,8 @@ import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.controller.subController.GameListCreateGameController;
 import de.uniks.stp25.controller.subController.GameListJoinGameController;
+import de.uniks.stp25.service.TokenStorage;
+import de.uniks.stp25.ws.EventListener;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
@@ -17,8 +19,10 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import org.fulib.fx.annotation.controller.Component;
+import org.fulib.fx.annotation.event.OnDestroy;
 import org.fulib.fx.annotation.event.OnInit;
 import org.fulib.fx.annotation.event.OnRender;
+import org.fulib.fx.controller.Subscriber;
 
 import javax.inject.Inject;
 import java.util.HashMap;
@@ -39,26 +43,32 @@ public class GameListComponent extends StackPane {
     ScrollPane gameScroll;
     @FXML
     StackPane rootPane;
+    @FXML
+    public StackPane stackPane;
+    @FXML
+    public ListView<GameDto> gameList;
 
     @Inject
     App app;
 
-    @FXML
-    public StackPane stackPane;
-
-    @FXML
-    ListView<GameDto> gameList;
+    @Inject
+    EventListener eventListener;
 
     private final ObservableList<GameDto> games = FXCollections.observableArrayList();
 
-    private PioneersApiService pioneersApiService = new PioneersApiService();
+    @Inject
+    public PioneersApiService pioneersApiService;
 
     private Parent parent;
 
+    @Inject
+    Subscriber subscriber;
+
     private Map<String,String> ownerIdToName = new HashMap<>();
 
-    // TODO get Token from tokenStorage !!!!
-    private String token ="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2ODFiM2FhNzljMDljYmViNGQ2ZTU5OGYiLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJzdHJpbmciLCJpYXQiOjE3NDc0MDA5NDksImV4cCI6MTc0NzQwNDU0OX0.qVJ8GyG1itNfqGINkkDS8evIVxbIfTL9Hex_RV2z154";
+    @Inject
+    TokenStorage token;
+
 
     @Inject
     public GameListComponent() {
@@ -68,15 +78,16 @@ public class GameListComponent extends StackPane {
     @OnInit
     public void init() {
 
-        pioneersApiService.getAllGames(token).subscribe(response -> {
+        // get all games from server
+        pioneersApiService.getAllGames(token.getAccessToken()).subscribe(response -> {
             if (response.isSuccessful()) {
                 this.games.setAll(response.body());
 
-                // Get ownerName with ownerId
+                // get ownerName with ownerId
                 for (GameDto gameDto : this.games) {
                     String ownerId = gameDto.owner();
                     if (!ownerIdToName.containsKey(ownerId)) {
-                        pioneersApiService.getUser(token, ownerId).subscribe(userResponse -> {
+                        pioneersApiService.getUser(token.getAccessToken(), ownerId).subscribe(userResponse -> {
                             if (userResponse.isSuccessful()) {
                                 ownerIdToName.put(ownerId, userResponse.body().name());
                             }
@@ -95,6 +106,16 @@ public class GameListComponent extends StackPane {
         }, throwable -> {
             throwable.printStackTrace();
         });
+
+        // connect webSocket
+        subscriber.subscribe(eventListener.listen("games.*.*", GameDto.class), event -> {
+            switch (event.suffix()) {
+                case "created" -> games.add(event.data());
+                case "updated" -> games.replaceAll(g -> g._id().equals(event.data()._id()) ? event.data() : g);
+                case "deleted" -> games.removeIf(g -> g._id().equals(event.data()._id()));
+            }
+        });
+
     }
 
     //@Override
@@ -102,6 +123,8 @@ public class GameListComponent extends StackPane {
     public Parent render() {
         gameList.setItems(games);
         gameList.setCellFactory(param -> new ListCell<>() {
+
+            // show gameList
             protected void updateItem(GameDto game, boolean empty) {
                 super.updateItem(game, empty);
                 if (empty || game == null) {
@@ -112,7 +135,6 @@ public class GameListComponent extends StackPane {
                     Label ownerLabel = new Label(ownerIdToName.get(game.owner()));
                     Label membersLabel = new Label(String.valueOf(game.members()));
 
-                    // Optional: Styling / Abstand
                     nameLabel.setMinWidth(200);
                     ownerLabel.setMinWidth(150);
                     membersLabel.setMinWidth(50);
@@ -146,7 +168,9 @@ public class GameListComponent extends StackPane {
     }
 
     //@Override
+    @OnDestroy
     public void destroy() {
+        subscriber.dispose();
     }
 
     //@Override
