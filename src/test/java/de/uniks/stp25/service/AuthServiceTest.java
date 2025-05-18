@@ -16,9 +16,10 @@ import static org.mockito.Mockito.*;
 
 public class AuthServiceTest {
 
-    private AuthService authService = new AuthService();
 
     //----------------------------------------Password-validation----------------------------------------//
+    public AuthService authService = new AuthService();
+
     @Test
     public void emptyUsernameTest() {
         assertFalse(authService.isValid("", "Password-12", "Password-12"));

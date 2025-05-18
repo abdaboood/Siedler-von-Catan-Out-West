@@ -2,6 +2,7 @@ package de.uniks.stp25.component;
 
 import de.uniks.stp25.App;
 import de.uniks.stp25.service.AuthService;
+import de.uniks.stp25.service.TokenStorage;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -33,6 +34,9 @@ public class SignUpComponent extends VBox {
 
     @Inject
     AuthService authService;
+    @Inject
+    TokenStorage tokenStorage;
+
     @Inject
     App app;
 

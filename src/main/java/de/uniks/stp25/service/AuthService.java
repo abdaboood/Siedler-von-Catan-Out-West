@@ -12,8 +12,9 @@ public class AuthService {
     User user;
     private static int minSizePassword = 8;
     private String errorMessage = "";
+
     private PioneersApiService pioneersApiService;
-    private TokenStorage tokenStorage;
+    TokenStorage tokenStorage;
 
     //Broadcast the response code or error message for the controller for example#
     //therefore you should subscribe passwordErrorObserver through AuthService
@@ -21,15 +22,15 @@ public class AuthService {
     private PublishSubject<String> repeatPasswordErrorObserver = PublishSubject.create();
     private PublishSubject<String> usernameObserver = PublishSubject.create();
 
+    @Inject
     public AuthService(PioneersApiService pioneersApiService, TokenStorage tokenStorage) {
         this.pioneersApiService = pioneersApiService;
         this.tokenStorage = tokenStorage;
     }
 
-    @Inject
     public AuthService() {
-        pioneersApiService = new PioneersApiService();
-        tokenStorage = new TokenStorage();
+        this.tokenStorage = new TokenStorage();
+        this.pioneersApiService = new PioneersApiService(tokenStorage);
     }
 
     //----------------------------------------isValid----------------------------------------//
@@ -103,11 +104,11 @@ public class AuthService {
         if (isValid(username, password1, password2)) {
             pioneersApiService.signUp(username, password1).subscribe(response -> {
                 if (response.isSuccessful()) {
-                    usernameObserver.onNext("Sign-Up successfully");
-
                     //save accessToken
                     tokenStorage.setAccessToken(response.body().accessToken());
                     tokenStorage.setUserId(response.body()._id());
+                    usernameObserver.onNext("Sign-Up successfully");
+
                 } else {
                     //in case of a failed sign-up broadcast the server error-message
                     String errorMessage = response.errorBody().string();
@@ -133,7 +134,6 @@ public class AuthService {
                     //save accessToken
                     tokenStorage.setAccessToken(response.body().accessToken());
                     tokenStorage.setUserId(response.body()._id());
-
                     usernameObserver.onNext("Login successfully");
 
                     //save the refresh-token for rememberMe function
