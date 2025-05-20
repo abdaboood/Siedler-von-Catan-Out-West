@@ -60,7 +60,7 @@ public class AuthScreenController {
                 BackgroundPosition.CENTER,
                 new BackgroundSize(BackgroundSize.AUTO, BackgroundSize.AUTO, false, false, false, false)
         )));
-
+            tokenStorage.removeRefreshToken();
         signUpButton.setOnAction(event -> {
             container.getChildren().clear();
             signUpComponent.container = this.container;
