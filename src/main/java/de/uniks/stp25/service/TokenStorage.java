@@ -1,23 +1,41 @@
 package de.uniks.stp25.service;
 
+import de.uniks.stp25.Main;
+
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import java.util.prefs.Preferences;
 
 @Singleton
 public class TokenStorage {
-    private String token;
+    private String accessToken;
     private String userId;
+    private final Preferences prefs = Preferences.userNodeForPackage(Main.class);
 
     @Inject
     public TokenStorage() {
     }
 
-    public String getAccessToken() {
-        return token;
+    //------------------RefreshToken------------------//
+    public String loadRefreshToken() {
+        return prefs.get("refreshToken", null);
     }
 
-    public void setAccessToken(String token) {
-        this.token = token;
+    public void saveRefreshToken(String token) {
+        prefs.put("refreshToken", token);
+    }
+
+    public void removeRefreshToken() {
+        prefs.remove("refreshToken");
+    }
+
+    //------------------AccessToken------------------//
+    public String getAccessToken() {
+        return accessToken;
+    }
+
+    public void setAccessToken(String accessToken) {
+        this.accessToken = accessToken;
     }
 
     public String getUserId() {
@@ -27,4 +45,5 @@ public class TokenStorage {
     public void setUserId(String userId) {
         this.userId = userId;
     }
+
 }

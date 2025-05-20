@@ -1,7 +1,8 @@
 package de.uniks.stp25;
 
-import de.uniks.stp25.controller.AuthController;
+import de.uniks.stp25.controller.AuthScreenController;
 import de.uniks.stp25.controller.MainScreenController;
+import de.uniks.stp25.controller.WelcomeScreenController;
 import org.fulib.fx.annotation.Route;
 
 import javax.inject.Inject;
@@ -10,9 +11,17 @@ import javax.inject.Singleton;
 
 @Singleton
 public class Routes {
+    @Route("welcomeScreen")
+    @Inject
+    Provider<WelcomeScreenController> welcomeController;
+
+    @Route("authScreen")
+    @Inject
+    Provider<AuthScreenController> authScreenController;
+
     @Route("mainScreen")
     @Inject
-    Provider<MainScreenController> mainScreen;
+    Provider<MainScreenController> mainScreenController;
 
     @Inject
     public Routes() {
