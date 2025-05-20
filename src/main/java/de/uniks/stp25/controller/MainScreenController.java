@@ -20,6 +20,7 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import org.fulib.fx.annotation.controller.Controller;
 import org.fulib.fx.annotation.controller.SubComponent;
+import org.fulib.fx.annotation.event.OnDestroy;
 import org.fulib.fx.annotation.event.OnRender;
 import org.fulib.fx.controller.Subscriber;
 
@@ -77,16 +78,14 @@ public class MainScreenController {
     @OnRender
     void render() {
         gameListComponent.stackPane = this.stackPane;
-        System.out.println("stackPane = " + stackPane);
-
         stackPane.getChildren().add(gameListComponent);
 
         String accessToken = tokenStorage.getAccessToken();
-        System.out.println("AccessToken = " + accessToken);
 
         pioneersApiService.getUsers(accessToken).subscribe(response -> {
             if (response.isSuccessful()) {
                 List<User> userList = response.body().stream()
+                        .filter(dto -> "online".equalsIgnoreCase(dto.status()))
                         .map(dto -> new User().setName(dto.name()))
                         .collect(Collectors.toList());
 
@@ -107,7 +106,7 @@ public class MainScreenController {
             }
         });
 
-        // EventListener für user updates
+        // EventListener for user updates
         subscriber.subscribe(eventListener.listen("users.*.*", User.class), event -> {
             Platform.runLater(() -> {
                 switch (event.suffix()) {
@@ -149,7 +148,9 @@ public class MainScreenController {
     public void setup() {
     }
 
+    @OnDestroy
     public void destroy() {
+        subscriber.dispose();
     }
 
 }
