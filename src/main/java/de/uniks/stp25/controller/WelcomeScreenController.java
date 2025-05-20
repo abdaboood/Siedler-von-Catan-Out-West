@@ -37,6 +37,9 @@ public class WelcomeScreenController{
         pressAnyButton.setOnAction(actionEvent -> {
             app.show("/authScreen");
         });
+        pressAnyButton.setOnKeyPressed(keyEvent -> {
+            app.show("/authScreen");
+        });
         return parent;
     }
 }
