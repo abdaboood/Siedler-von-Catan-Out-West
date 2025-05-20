@@ -71,12 +71,5 @@ public class MainModule {
     public PioneersApiService providePioneersApiService(TokenStorage tokenStorage, Retrofit retrofit) {
         return new PioneersApiService(tokenStorage, retrofit);
     }
-/*
-    @Provides
-    @Singleton
-    public AuthService provideAuthService(PioneersApiService pioneersApiService, TokenStorage tokenStorage) {
-        return new AuthService(pioneersApiService, tokenStorage);
     }
 
- */
-}

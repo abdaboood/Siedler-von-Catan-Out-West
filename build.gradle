@@ -16,6 +16,7 @@ application {
 
 repositories {
     mavenCentral()
+
 }
 
 dependencies {
@@ -78,6 +79,9 @@ dependencies {
 
     // fulibScenarios
     fulibScenarios group: 'org.fulib', name: 'fulibScenarios', version: '1.7.0'
+
+    testImplementation 'org.mockito:mockito-core:5.11.0'
+
 }
 
 java {
