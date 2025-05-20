@@ -5,10 +5,11 @@ import de.uniks.stp25.component.LoginComponent;
 import de.uniks.stp25.component.SignUpComponent;
 import de.uniks.stp25.service.AuthService;
 import de.uniks.stp25.service.TokenStorage;
+import de.uniks.stp25.util.Constants;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
-import javafx.scene.layout.VBox;
+import javafx.scene.layout.*;
 import org.fulib.fx.annotation.controller.Controller;
 import org.fulib.fx.annotation.controller.SubComponent;
 import org.fulib.fx.annotation.event.OnInit;
@@ -52,6 +53,14 @@ public class AuthScreenController {
 
     @OnRender
     public void render() {
+        container.setBackground(new Background(new BackgroundImage(
+                Constants.BACKGROUND_IMAGE,
+                BackgroundRepeat.NO_REPEAT,
+                BackgroundRepeat.NO_REPEAT,
+                BackgroundPosition.CENTER,
+                new BackgroundSize(BackgroundSize.AUTO, BackgroundSize.AUTO, false, false, false, false)
+        )));
+
         signUpButton.setOnAction(event -> {
             container.getChildren().clear();
             signUpComponent.container = this.container;

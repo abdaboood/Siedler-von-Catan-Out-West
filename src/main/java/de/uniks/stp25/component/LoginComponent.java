@@ -3,10 +3,11 @@ package de.uniks.stp25.component;
 import de.uniks.stp25.App;
 import de.uniks.stp25.service.AuthService;
 import de.uniks.stp25.service.TokenStorage;
+import de.uniks.stp25.util.Constants;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
-import javafx.scene.layout.VBox;
+import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import org.controlsfx.control.PopOver;
 import org.fulib.fx.annotation.controller.Component;
@@ -47,6 +48,13 @@ public class LoginComponent extends VBox {
 
     @OnRender
     public void render() {
+        container.setBackground(new Background(new BackgroundImage(
+                Constants.BACKGROUND_IMAGE,
+                BackgroundRepeat.NO_REPEAT,
+                BackgroundRepeat.NO_REPEAT,
+                BackgroundPosition.CENTER,
+                new BackgroundSize(BackgroundSize.AUTO, BackgroundSize.AUTO, false, false, false, false)
+        )));
         returnButton.setOnAction(event -> app.show("/authScreen"));
 
         loginButton.setOnAction(event -> {

@@ -5,6 +5,7 @@ import de.uniks.stp25.dagger.DaggerMainComponent;
 import de.uniks.stp25.dagger.MainComponent;
 import de.uniks.stp25.service.*;
 import javafx.scene.input.KeyCode;
+import javafx.scene.text.Font;
 import javafx.stage.Stage;
 import org.fulib.fx.FulibFxApp;
 
@@ -25,6 +26,7 @@ public class App extends FulibFxApp {
     private UserService userService;
     private WebSocketService webSocketService;
     private PioneersApiService apiService;
+    private int count;
 
     @Inject
     public App() {
@@ -65,6 +67,18 @@ public class App extends FulibFxApp {
         }
     }
 
+    public void show(String route, int count) {
+        setCount(count);
+        show(route);
+    }
+
+    public void setCount(int count) {
+        this.count = count;
+    }
+
+    public int getCount() {
+        return count;
+    }
 
     @Override
     public void stop() {
