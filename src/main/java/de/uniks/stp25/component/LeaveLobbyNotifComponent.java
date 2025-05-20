@@ -13,16 +13,10 @@ public class LeaveLobbyNotifComponent extends StackPane {
     public VBox lobbyBox;
     public StackPane container;
 
-    /*@SubComponent
-    @Inject
-    GameListComponent
-            gameListCom;*/
-
 
 
     @Inject
-    public LeaveLobbyNotifComponent() {
-    }
+    public LeaveLobbyNotifComponent() {}
 
 
     public void returnToLobby() {

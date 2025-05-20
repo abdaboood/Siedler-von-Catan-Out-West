@@ -37,49 +37,23 @@ public class GameListComponent extends StackPane {
     @SubComponent
     @Inject
     GameListCreateGameComponent gameListCreateGameCom;
-    @SubComponent
-    @Inject
-    GameListJoinGameComponent
-            gameListJoinGameCom;
 
     ///// Observables
     private final ObservableList<GameDto> games = FXCollections.observableArrayList();
 
 
     @Inject
-    public GameListComponent() {
-    }
+    public GameListComponent() {}
 
-    public void showGameList() {
-        this.container.getChildren().clear();
-        this.container.getChildren().add(this);
-    }
-
-    public void newGame() {
+    public void createGame() {
         gameListCreateGameCom.rootPane = this.rootPane;
         gameListCreateGameCom.gameBox = this.gameBox;
+        // pass the container to the gameListCreateGameCom
+        gameListCreateGameCom.container = this.container;
+
         gameBox.setDisable(true);
         gameBox.setEffect(new BoxBlur());
         rootPane.getChildren().add(gameListCreateGameCom);
-    }
-
-    public void joinGame() {
-        gameListJoinGameCom.rootPane = this.rootPane;
-        gameListJoinGameCom.gameBox = this.gameBox;
-        gameListJoinGameCom.container = this.container;
-        gameBox.setDisable(true);
-        gameBox.setEffect(new BoxBlur());
-        rootPane.getChildren().add(gameListJoinGameCom);
-    }
-
-    public String getTitle() {
-        return "";
-    }
-
-    public void destroy() {
-    }
-
-    public void setup() {
     }
 
 }

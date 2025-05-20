@@ -35,12 +35,7 @@
                         <ListView fx:id="gameList" prefHeight="374.0" prefWidth="494.0" />
                      </content>
                   </ScrollPane>
-                  <Button layoutX="82.0" layoutY="428.0" mnemonicParsing="false" onAction="#newGame" prefHeight="46.0" prefWidth="132.0" style="-fx-border-radius: 10; -fx-background-radius: 10; -fx-background-color: #bfbfbf; -fx-border-color: #aba9a2;" text="New Game" textFill="WHITE">
-                     <font>
-                        <Font name="System Bold" size="16.0" />
-                     </font>
-                  </Button>
-                  <Button layoutX="266.0" layoutY="428.0" mnemonicParsing="false" onAction="#joinGame" prefHeight="46.0" prefWidth="132.0" style="-fx-border-radius: 10; -fx-background-radius: 10; -fx-background-color: #f7bf79; -fx-border-color: #aba9a2;" text="Join Game" textFill="WHITE">
+                  <Button layoutX="185.0" layoutY="431.0" mnemonicParsing="false" onAction="#createGame" prefHeight="46.0" prefWidth="132.0" style="-fx-border-radius: 10; -fx-background-radius: 10; -fx-background-color: #bfbfbf; -fx-border-color: #aba9a2;" text="create game" textFill="WHITE">
                      <font>
                         <Font name="System Bold" size="16.0" />
                      </font>
