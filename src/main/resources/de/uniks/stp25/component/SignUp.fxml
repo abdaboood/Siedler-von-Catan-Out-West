@@ -12,7 +12,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<fx:root fx:id="container" alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="2000.0" prefWidth="3000.0" type="VBox" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.SignUpComponent">
+<fx:root fx:id="container" alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="800.0" prefWidth="1600.0" type="VBox" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.SignUpComponent">
    <Label alignment="CENTER" contentDisplay="CENTER" styleClass="Cowboy Movie" text="Out West">
       <font>
          <Font name="Ravie" size="100.0" />
@@ -121,31 +121,50 @@
          <Insets left="-240.0" />
       </VBox.margin>
    </HBox>
-   <HBox alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="44.0" prefWidth="654.0">
-      <Button fx:id="signUpButton" defaultButton="true" mnemonicParsing="false" prefHeight="70.0" prefWidth="329.0" style="-fx-background-color: transparent; -fx-border-radius: 10; -fx-background-radius: 10;" text="Sign up" textFill="WHITE">
-         <cursor>
-            <Cursor fx:constant="HAND" />
-         </cursor>
-         <HBox.margin>
-            <Insets right="50.0" top="20.0" />
-         </HBox.margin>
-         <font>
-            <Font name="Ravie" size="36.0" />
-         </font>
-      </Button>
-      <Button fx:id="returnButton" mnemonicParsing="false" prefHeight="70.0" prefWidth="294.0" style="-fx-background-color: transparent; -fx-border-radius: 10; -fx-background-radius: 10;" text="Return" textFill="WHITE">
-         <cursor>
-            <Cursor fx:constant="HAND" />
-         </cursor>
-         <font>
-            <Font name="Ravie" size="36.0" />
-         </font>
-         <HBox.margin>
-            <Insets top="20.0" />
-         </HBox.margin>
-      </Button>
+   <VBox prefHeight="90.0" prefWidth="1600.0">
+      <children>
+         <HBox alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="90.0" prefWidth="1600.0">
+            <Button fx:id="signUpButton" defaultButton="true" mnemonicParsing="false" prefHeight="70.0" prefWidth="329.0" style="-fx-background-color: transparent; -fx-border-radius: 10; -fx-background-radius: 10;" text="Sign up" textFill="WHITE">
+               <cursor>
+                  <Cursor fx:constant="HAND" />
+               </cursor>
+               <HBox.margin>
+                  <Insets right="50.0" top="20.0" />
+               </HBox.margin>
+               <font>
+                  <Font name="Ravie" size="36.0" />
+               </font>
+            </Button>
+            <Button fx:id="returnButton" mnemonicParsing="false" prefHeight="70.0" prefWidth="294.0" style="-fx-background-color: transparent; -fx-border-radius: 10; -fx-background-radius: 10;" text="Return" textFill="WHITE">
+               <cursor>
+                  <Cursor fx:constant="HAND" />
+               </cursor>
+               <font>
+                  <Font name="Ravie" size="36.0" />
+               </font>
+               <HBox.margin>
+                  <Insets top="20.0" />
+               </HBox.margin>
+            </Button>
+            <VBox.margin>
+               <Insets bottom="-50.0" left="10.0" />
+            </VBox.margin>
+         </HBox>
+      </children>
+   </VBox>
+   <HBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="6.0" prefWidth="1600.0">
+      <children>
+         <ImageView fitHeight="150.0" fitWidth="200.0" pickOnBounds="true" preserveRatio="true">
+            <HBox.margin>
+               <Insets left="1425.0" />
+            </HBox.margin>
+            <image>
+               <Image url="@../icons/BlackFoot.png" />
+            </image>
+         </ImageView>
+      </children>
       <VBox.margin>
-         <Insets bottom="-50.0" left="10.0" />
+         <Insets />
       </VBox.margin>
    </HBox>
 </fx:root>

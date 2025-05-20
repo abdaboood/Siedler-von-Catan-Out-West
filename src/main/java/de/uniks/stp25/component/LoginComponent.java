@@ -48,13 +48,9 @@ public class LoginComponent extends VBox {
 
     @OnRender
     public void render() {
-        container.setBackground(new Background(new BackgroundImage(
-                Constants.BACKGROUND_IMAGE,
-                BackgroundRepeat.NO_REPEAT,
-                BackgroundRepeat.NO_REPEAT,
-                BackgroundPosition.CENTER,
-                new BackgroundSize(BackgroundSize.AUTO, BackgroundSize.AUTO, false, false, false, false)
-        )));
+        backgroundHandler();
+        underlineHandler();
+
         returnButton.setOnAction(event -> app.show("/authScreen"));
 
         loginButton.setOnAction(event -> {
@@ -83,6 +79,31 @@ public class LoginComponent extends VBox {
                 pop.show(usernameField);
             }
         }));
+    }
+
+    private void backgroundHandler() {
+        container.setBackground(new Background(new BackgroundImage(
+                Constants.BACKGROUND_IMAGE,
+                BackgroundRepeat.NO_REPEAT,
+                BackgroundRepeat.NO_REPEAT,
+                BackgroundPosition.CENTER,
+                new BackgroundSize(BackgroundSize.AUTO, BackgroundSize.AUTO, false, false, false, false)
+        )));
+    }
+
+    private void underlineHandler() {
+        loginButton.setOnMouseEntered(mouseEvent -> {
+            loginButton.setUnderline(true);
+        });
+        loginButton.setOnMouseExited(mouseEvent -> {
+            loginButton.setUnderline(false);
+        });
+        returnButton.setOnMouseEntered(mouseEvent -> {
+            returnButton.setUnderline(true);
+        });
+        returnButton.setOnMouseExited(mouseEvent -> {
+            returnButton.setUnderline(false);
+        });
     }
 
     public void destroy() {

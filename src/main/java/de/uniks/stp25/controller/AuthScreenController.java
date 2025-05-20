@@ -53,14 +53,23 @@ public class AuthScreenController {
 
     @OnRender
     public void render() {
-        container.setBackground(new Background(new BackgroundImage(
-                Constants.BACKGROUND_IMAGE,
-                BackgroundRepeat.NO_REPEAT,
-                BackgroundRepeat.NO_REPEAT,
-                BackgroundPosition.CENTER,
-                new BackgroundSize(BackgroundSize.AUTO, BackgroundSize.AUTO, false, false, false, false)
-        )));
-            tokenStorage.removeRefreshToken();
+        backgroundHandler();
+
+
+        signUpButton.setOnMouseEntered(event -> {
+            signUpButton.setUnderline(true);
+        });
+        signUpButton.setOnMouseExited(event -> {
+            signUpButton.setUnderline(false);
+        });
+
+        loginButton.setOnMouseEntered(event -> {
+            loginButton.setUnderline(true);
+        });
+        loginButton.setOnMouseExited(event -> {
+            loginButton.setUnderline(false);
+        });
+
         signUpButton.setOnAction(event -> {
             container.getChildren().clear();
             signUpComponent.container = this.container;
@@ -84,5 +93,15 @@ public class AuthScreenController {
                 container.getChildren().add(loginComponent);
             }
         });
+    }
+
+    private void backgroundHandler() {
+        container.setBackground(new Background(new BackgroundImage(
+                Constants.BACKGROUND_IMAGE,
+                BackgroundRepeat.NO_REPEAT,
+                BackgroundRepeat.NO_REPEAT,
+                BackgroundPosition.CENTER,
+                new BackgroundSize(BackgroundSize.AUTO, BackgroundSize.AUTO, false, false, false, false)
+        )));
     }
 }

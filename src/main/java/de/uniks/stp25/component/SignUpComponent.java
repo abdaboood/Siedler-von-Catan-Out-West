@@ -66,13 +66,8 @@ public class SignUpComponent extends VBox {
 
     @OnRender
     public void setAvatarImageView() {
-        container.setBackground(new Background(new BackgroundImage(
-                Constants.BACKGROUND_IMAGE,
-                BackgroundRepeat.NO_REPEAT,
-                BackgroundRepeat.NO_REPEAT,
-                BackgroundPosition.CENTER,
-                new BackgroundSize(BackgroundSize.AUTO, BackgroundSize.AUTO, false, false, false, false)
-        )));
+        backgroundHandler();
+
         leftLabel.setOnMouseClicked(event -> {
             if (count > 1) {
                 count = count - 1;
@@ -93,6 +88,8 @@ public class SignUpComponent extends VBox {
 
     @OnRender
     public void render() {
+        underlineHandler();
+
         returnButton.setOnAction(event -> app.show("/authScreen"));
 
         signUpButton.setOnAction(event -> {
@@ -134,4 +131,32 @@ public class SignUpComponent extends VBox {
             pop.show(repeatPasswordField);
         }));
     }
+
+
+    private void underlineHandler() {
+        signUpButton.setOnMouseEntered(mouseEvent -> {
+            signUpButton.setUnderline(true);
+        });
+        signUpButton.setOnMouseExited(mouseEvent -> {
+            signUpButton.setUnderline(false);
+        });
+        returnButton.setOnMouseEntered(mouseEvent -> {
+            returnButton.setUnderline(true);
+        });
+        returnButton.setOnMouseExited(mouseEvent -> {
+            returnButton.setUnderline(false);
+        });
+    }
+
+    private void backgroundHandler() {
+        container.setBackground(new Background(new BackgroundImage(
+                Constants.BACKGROUND_IMAGE,
+                BackgroundRepeat.NO_REPEAT,
+                BackgroundRepeat.NO_REPEAT,
+                BackgroundPosition.CENTER,
+                new BackgroundSize(BackgroundSize.AUTO, BackgroundSize.AUTO, false, false, false, false)
+        )));
+    }
+
+
 }

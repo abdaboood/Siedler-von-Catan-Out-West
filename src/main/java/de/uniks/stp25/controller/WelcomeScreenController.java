@@ -35,13 +35,8 @@ public class WelcomeScreenController{
 
     @OnRender
     public Parent render() {
-        container.setBackground(new Background(new BackgroundImage(
-                Constants.BACKGROUND_IMAGE,
-                BackgroundRepeat.NO_REPEAT,
-                BackgroundRepeat.NO_REPEAT,
-                BackgroundPosition.CENTER,
-                new BackgroundSize(BackgroundSize.AUTO, BackgroundSize.AUTO, false, false, false, false)
-        )));
+        backgroundHandler();
+
         pressAnyButton.setOnAction(actionEvent -> {
             app.show("/authScreen");
         });
@@ -49,5 +44,15 @@ public class WelcomeScreenController{
             app.show("/authScreen");
         });
         return parent;
+    }
+
+    private void backgroundHandler() {
+        container.setBackground(new Background(new BackgroundImage(
+                Constants.BACKGROUND_IMAGE,
+                BackgroundRepeat.NO_REPEAT,
+                BackgroundRepeat.NO_REPEAT,
+                BackgroundPosition.CENTER,
+                new BackgroundSize(BackgroundSize.AUTO, BackgroundSize.AUTO, false, false, false, false)
+        )));
     }
 }
