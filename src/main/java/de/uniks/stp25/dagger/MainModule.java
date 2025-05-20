@@ -23,15 +23,5 @@ public class MainModule {
         return app;
     }
 
-    @Provides
-    PioneersApiService apiService(TokenStorage tokenStorage) {
-        return new PioneersApiService(tokenStorage);
-    }
-
-    @Singleton
-    @Provides
-    TokenStorage tokenStorage() {
-        return new TokenStorage();
-    }
 
 }

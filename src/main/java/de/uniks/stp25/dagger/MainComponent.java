@@ -8,7 +8,7 @@ import de.uniks.stp25.Routes;
 import javax.inject.Singleton;
 
 
-@Component(modules = {MainModule.class})
+@Component(modules = {MainModule.class, HttpModule.class})
 @Singleton
 public interface MainComponent {
     Routes routes();

@@ -12,11 +12,11 @@ public class TokenStorage {
     public TokenStorage() {
     }
 
-    public String getToken() {
+    public String getAccessToken() {
         return token;
     }
 
-    public void setToken(String token) {
+    public void setAccessToken(String token) {
         this.token = token;
     }
 

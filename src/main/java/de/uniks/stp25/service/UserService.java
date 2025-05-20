@@ -10,13 +10,4 @@ import javax.inject.Inject;
 
 public class UserService {
 
-    @Inject
-    PioneersApiService pioneersApiService;
-
-    @Inject
-    UserService(){};
-
-    public Observable<User> signup(String username, String password) {
-        return pioneersApiService.createUser(new UserDto(username, password));
-    }
 }

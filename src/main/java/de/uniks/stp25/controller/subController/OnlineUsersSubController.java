@@ -4,7 +4,6 @@ import de.uniks.stp25.Main;
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.controller.Controller;
 import de.uniks.stp25.model.User;
-import de.uniks.stp25.ws.EventListener;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -26,8 +25,7 @@ public class OnlineUsersSubController implements Controller {
     PioneersApiService pioneersApiService;
     @Inject
     Subscriber subscriber;
-    @Inject
-    EventListener eventListener;
+
 
     private final ObservableList<User> users = FXCollections.observableArrayList();
 
@@ -47,7 +45,7 @@ public class OnlineUsersSubController implements Controller {
         }
 
         // Lade die Nutzer
-        pioneersApiService.findAll().subscribe(users::setAll);
+        //pioneersApiService.findAll().subscribe(users::setAll);
 
         // Binde Liste an ListView
         if (userListView != null) {
@@ -65,14 +63,14 @@ public class OnlineUsersSubController implements Controller {
             });
         }
 
-        // Liste aktualisieren
-        subscriber.subscribe(eventListener.listen("users.*.*", User.class),event->{
-            switch (event.suffix()){
-                case "created"->users.add(event.data());
-                case "updated"->users.replaceAll(user->user.getId().equals(event.data().getId())?event.data():user);
-                case "deleted"->users.removeIf(user->user.getId().equals(event.data().getId()));
-            }
-        });
+//        // Liste aktualisieren
+//        subscriber.subscribe(eventListener.listen("users.*.*", User.class),event->{
+//            switch (event.suffix()){
+//                case "created"->users.add(event.data());
+//                case "updated"->users.replaceAll(user->user.getId().equals(event.data().getId())?event.data():user);
+//                case "deleted"->users.removeIf(user->user.getId().equals(event.data().getId()));
+//            }
+//        });
 
     }
 
