@@ -3,6 +3,7 @@ package de.uniks.stp25.controller;
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.UpdateUserDto;
+import de.uniks.stp25.api.dto.UserDto;
 import de.uniks.stp25.component.GameListComponent;
 import de.uniks.stp25.model.User;
 import de.uniks.stp25.service.TokenStorage;
@@ -80,13 +81,14 @@ public class MainScreenController {
         gameListComponent.stackPane = this.stackPane;
         stackPane.getChildren().add(gameListComponent);
 
-        String accessToken = tokenStorage.getAccessToken();
-
-        pioneersApiService.getUsers(accessToken).subscribe(response -> {
+        pioneersApiService.getUsers(tokenStorage.getAccessToken()).subscribe(response -> {
             if (response.isSuccessful()) {
+                // Debug-Ausgabe: Alle User mit Status ausgeben
+                //response.body().forEach(user ->
+                //        System.out.println("User: " + user.name() + " | Status: " + user.status())
+                //);
                 List<User> userList = response.body().stream()
-                        .filter(dto -> "online".equalsIgnoreCase(dto.status()))
-                        .map(dto -> new User().setName(dto.name()))
+                        .filter(user -> "online".equalsIgnoreCase(user.status()))
                         .collect(Collectors.toList());
 
                 Platform.runLater(() -> users.setAll(userList));
@@ -102,22 +104,25 @@ public class MainScreenController {
             @Override
             protected void updateItem(User user, boolean empty) {
                 super.updateItem(user, empty);
-                setText(empty || user == null ? null : user.getName());
+                setText(empty || user == null ? null : user.name());
             }
         });
 
-        // EventListener for user updates
+
+
         subscriber.subscribe(eventListener.listen("users.*.*", User.class), event -> {
-            Platform.runLater(() -> {
-                switch (event.suffix()) {
-                    case "created" -> users.add(event.data());
-                    case "updated" -> {
-                        users.replaceAll(user -> user.getId().equals(event.data().getId()) ? event.data() : user);
-                    }
-                    case "deleted" -> users.removeIf(user -> user.getId().equals(event.data().getId()));
+            switch (event.suffix()) {
+                case "created" -> users.add(event.data());
+                case "updated" -> {
+                    System.out.println("Update user: " + event.data().name() + " | Status: " + event.data().status() + " | ID: " + event.data()._id());
+                    users.replaceAll(user -> user._id().equals(event.data()._id()) ? event.data() : user);
+                    users.removeIf(user -> user.status().equals("offline"));
                 }
-            });
+                case "deleted" -> users.removeIf(user -> user._id().equals(event.data()._id()));
+            }
         });
+
+
     }
 
 

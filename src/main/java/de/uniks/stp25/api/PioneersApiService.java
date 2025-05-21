@@ -40,7 +40,7 @@ public class PioneersApiService {
         Observable<Response<LoginResultDto>> refresh(@Body RefreshDto refresh);
 
         @GET("/api/v1/users")
-        Observable<Response<List<UpdateUserDto>>> getUsers(@Header("Authorization") String accessToken);
+        Observable<Response<List<User>>> getUsers(@Header("Authorization") String accessToken);
 
     }
 
@@ -68,7 +68,7 @@ public class PioneersApiService {
         return apiServices.login(newUser);
     }
 
-    public Observable<Response<List<UpdateUserDto>>> getUsers(String accessToken) {
+    public Observable<Response<List<User>>> getUsers(String accessToken) {
         String token = "Bearer " + accessToken;
         return apiServices.getUsers(token);
     }
