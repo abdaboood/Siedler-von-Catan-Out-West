@@ -45,7 +45,7 @@
          <Image url="@../icons/BlackFoot.png" />
       </image>
       <VBox.margin>
-         <Insets left="1400.0" top="120.0" />
+         <Insets left="1400.0" top="166.0" />
       </VBox.margin>
    </ImageView>
 </VBox>

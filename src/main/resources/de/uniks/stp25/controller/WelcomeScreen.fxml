@@ -18,7 +18,7 @@
    </Label>
    <HBox alignment="CENTER" prefHeight="38.0" prefWidth="600.0">
       <VBox.margin>
-         <Insets top="400.0" />
+         <Insets top="360.0" />
       </VBox.margin>
       <Button fx:id="pressAnyButton" contentDisplay="CENTER" defaultButton="true" mnemonicParsing="false" prefHeight="96.0" prefWidth="922.0" style="-fx-border-radius: 25; -fx-background-radius: 25; -fx-background-color: transparent;" text="press any button" textFill="WHITE">
          <font>
@@ -34,7 +34,7 @@
    </HBox>
    <ImageView fitHeight="150.0" fitWidth="200.0" pickOnBounds="true" preserveRatio="true">
       <VBox.margin>
-         <Insets left="1400.0" top="52.0" />
+         <Insets left="1400.0" top="80.0" />
       </VBox.margin>
       <image>
          <Image url="@../icons/BlackFoot.png" />

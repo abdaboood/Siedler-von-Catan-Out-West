@@ -108,7 +108,7 @@
                <Image url="@../icons/BlackFoot.png" />
             </image>
             <HBox.margin>
-               <Insets left="1425.0" top="30.0" />
+               <Insets left="1425.0" top="25.0" />
             </HBox.margin>
          </ImageView>
       </children>
