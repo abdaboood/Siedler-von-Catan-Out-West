@@ -2,6 +2,7 @@ package de.uniks.stp25.component;
 
 import de.uniks.stp25.App;
 import de.uniks.stp25.service.AuthService;
+import de.uniks.stp25.util.Constants;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -15,6 +16,8 @@ import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.event.OnRender;
 
 import javax.inject.Inject;
+
+import static de.uniks.stp25.util.Constants.LOGIN_SUCCESSFUL;
 
 @Component(view = "SignUp.fxml")
 public class SignUpComponent extends VBox {
@@ -71,7 +74,7 @@ public class SignUpComponent extends VBox {
         }));
 
         authService.getUsernameObserver().subscribe(result -> Platform.runLater(() -> {
-            if (result.equals("Login successfully")) {
+            if (result.equals(LOGIN_SUCCESSFUL)) {
                 app.show("/mainScreen");
             } else {
                 Label label = new Label(result);

@@ -10,6 +10,7 @@ import io.reactivex.rxjava3.subjects.PublishSubject;
 import javax.inject.Inject;
 
 import static de.uniks.stp25.util.Constants.LOGIN_SUCCESSFUL;
+import static de.uniks.stp25.util.Constants.ONLINE;
 
 public class AuthService {
     User user;
@@ -137,7 +138,7 @@ public class AuthService {
                     usernameObserver.onNext(LOGIN_SUCCESSFUL);
 
                     //set online status on "online"
-                    pioneersApiService.patchUser(response.body()._id(), "online");
+                    pioneersApiService.patchUser(response.body()._id(), null, ONLINE, null, null);
 
                     //save the refresh-token for rememberMe function
                     if (rememberMe) {
