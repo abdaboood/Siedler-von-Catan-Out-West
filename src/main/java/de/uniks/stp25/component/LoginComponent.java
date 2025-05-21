@@ -3,12 +3,11 @@ package de.uniks.stp25.component;
 import de.uniks.stp25.App;
 import de.uniks.stp25.service.AuthService;
 import de.uniks.stp25.service.TokenStorage;
-import de.uniks.stp25.util.Constants;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
-import javafx.scene.image.ImageView;
-import javafx.scene.layout.*;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import org.controlsfx.control.PopOver;
 import org.fulib.fx.annotation.controller.Component;
@@ -30,10 +29,6 @@ public class LoginComponent extends StackPane {
     public VBox container;
     @FXML
     public CheckBox rememberMeButton;
-    @FXML
-    private StackPane root;
-    @FXML
-    private ImageView background;
 
     @Inject
     TokenStorage tokenStorage;

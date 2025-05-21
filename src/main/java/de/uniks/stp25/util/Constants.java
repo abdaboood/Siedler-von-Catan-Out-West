@@ -20,12 +20,12 @@ public class Constants {
     static {
         try {
             BACKGROUND_IMAGE = new Image(new FileInputStream("src/main/resources/de/uniks/stp25/icons/background.jpg"),
-                    1600, 800, // max width & height
-                    false,      // keep ratio
-                    true       // smooth scaling
+                    1600, 800,
+                    false,
+                    true
             );
         } catch (FileNotFoundException e) {
-            e.printStackTrace(); // oder logge es
+            e.printStackTrace();
         }
     }
 }

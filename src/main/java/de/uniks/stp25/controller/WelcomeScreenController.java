@@ -44,13 +44,4 @@ public class WelcomeScreenController{
         pressAnyButton.setOnKeyPressed(keyEvent -> app.show("/authScreen"));
     }
 
-    private void backgroundHandler() {
-        container.setBackground(new Background(new BackgroundImage(
-                Constants.BACKGROUND_IMAGE,
-                BackgroundRepeat.NO_REPEAT,
-                BackgroundRepeat.NO_REPEAT,
-                BackgroundPosition.CENTER,
-                new BackgroundSize(BackgroundSize.AUTO, BackgroundSize.AUTO, false, false, false, false)
-        )));
-    }
 }
