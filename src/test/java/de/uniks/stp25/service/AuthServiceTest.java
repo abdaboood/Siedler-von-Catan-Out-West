@@ -86,9 +86,8 @@ public class AuthServiceTest {
 
         verify(apiService, times(1)).signUp(anyString(), anyString());
 
-        //check if accessToken is saved
-        assertEquals("accessToken", tokenStorage.getAccessToken());
-        assertEquals("123", tokenStorage.getUserId());
+        //after the registration it should login with the given username and password
+        verify(apiService, times(1)).login(anyString(), anyString());
     }
 
     @Test
@@ -123,9 +122,8 @@ public class AuthServiceTest {
 
         verify(apiService, times(1)).signUp(anyString(), anyString());
 
-        //check that no accessToken was saved
-        assertTrue(Objects.isNull(tokenStorage.getAccessToken()));
-
+        //since the registration was not successful there is no login
+        verify(apiService, times(0)).login(anyString(), anyString());
     }
 
     //----------------------------------------Login----------------------------------------//

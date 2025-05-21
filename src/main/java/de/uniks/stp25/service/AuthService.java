@@ -4,9 +4,12 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.model.User;
+import de.uniks.stp25.util.Constants;
 import io.reactivex.rxjava3.subjects.PublishSubject;
 
 import javax.inject.Inject;
+
+import static de.uniks.stp25.util.Constants.LOGIN_SUCCESSFUL;
 
 public class AuthService {
     User user;
@@ -131,7 +134,7 @@ public class AuthService {
                     //save accessToken
                     tokenStorage.setAccessToken(response.body().accessToken());
                     tokenStorage.setUserId(response.body()._id());
-                    usernameObserver.onNext("Login successfully");
+                    usernameObserver.onNext(LOGIN_SUCCESSFUL);
 
                     //set online status on "online"
                     pioneersApiService.patchUser(response.body()._id(), "online");
