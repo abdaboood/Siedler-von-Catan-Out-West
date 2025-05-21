@@ -11,6 +11,7 @@ import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import org.controlsfx.control.PopOver;
@@ -20,7 +21,7 @@ import org.fulib.fx.annotation.event.OnRender;
 import javax.inject.Inject;
 
 @Component(view = "SignUp.fxml")
-public class SignUpComponent extends HBox {
+public class SignUpComponent extends StackPane {
     @FXML
     public TextField usernameField;
     @FXML
@@ -39,7 +40,6 @@ public class SignUpComponent extends HBox {
     public ImageView avatarImageView;
     @FXML
     public Label rightLabel;
-
 
     @Inject
     AuthService authService;

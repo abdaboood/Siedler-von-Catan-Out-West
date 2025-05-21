@@ -17,7 +17,7 @@
    <ImageView fx:id="background" mouseTransparent="true" />
 
    <VBox fx:id="container" alignment="CENTER" prefHeight="385.0" prefWidth="1600.0" spacing="30.0">
-      <HBox alignment="TOP_CENTER" prefHeight="15.0" prefWidth="1600.0">
+      <HBox alignment="TOP_CENTER" prefHeight="59.0" prefWidth="1600.0">
          <children>
             <Label alignment="TOP_CENTER" text="Out West">
                <font>
@@ -26,7 +26,7 @@
             </Label>
          </children>
       </HBox>
-      <HBox alignment="BOTTOM_CENTER" prefHeight="650.0" prefWidth="1600.0">
+      <HBox alignment="BOTTOM_CENTER" prefHeight="612.0" prefWidth="1600.0">
          <VBox.margin>
             <Insets />
          </VBox.margin>

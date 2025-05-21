@@ -63,11 +63,7 @@ public class AuthScreenController {
         background.fitHeightProperty().bind(root.heightProperty());
         background.setPreserveRatio(false);
 
-        signUpButton.setOnMouseEntered(event -> signUpButton.setUnderline(true));
-        signUpButton.setOnMouseExited(event -> signUpButton.setUnderline(false));
-
-        loginButton.setOnMouseEntered(event -> loginButton.setUnderline(true));
-        loginButton.setOnMouseExited(event -> loginButton.setUnderline(false));
+        setUnderline();
 
         signUpButton.setOnAction(event -> {
             container.getChildren().clear();
@@ -92,6 +88,14 @@ public class AuthScreenController {
                 container.getChildren().add(loginComponent);
             }
         });
+    }
+
+    private void setUnderline() {
+        signUpButton.setOnMouseEntered(event -> signUpButton.setUnderline(true));
+        signUpButton.setOnMouseExited(event -> signUpButton.setUnderline(false));
+
+        loginButton.setOnMouseEntered(event -> loginButton.setUnderline(true));
+        loginButton.setOnMouseExited(event -> loginButton.setUnderline(false));
     }
 
 }
