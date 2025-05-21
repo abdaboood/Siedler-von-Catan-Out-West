@@ -4,7 +4,7 @@ import java.time.LocalDateTime;
 import java.util.Objects;
 
 public class Message {/*
-    private String id;
+    /*private String id;
     private String body;
     private LocalDateTime createdAt;
     private User sender;

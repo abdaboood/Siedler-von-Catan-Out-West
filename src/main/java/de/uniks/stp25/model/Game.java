@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Objects;
 
 public class Game {/*
-    private String id;
+    /*private String id;
     private String name;
     private User owner;
     private boolean hasPassword;
