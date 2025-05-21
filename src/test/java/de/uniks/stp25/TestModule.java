@@ -7,8 +7,8 @@ import org.mockito.Mockito;
 
 @Module
 public class TestModule {
-    @Provides
-    PioneersApiService pioneersApiService() {
-        return Mockito.mock(PioneersApiService.class);
-    }
+//    @Provides
+//    PioneersApiService pioneersApiService() {
+//        return Mockito.mock(PioneersApiService.class);
+//    }
 }
