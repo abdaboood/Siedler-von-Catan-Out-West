@@ -61,9 +61,9 @@ public class MainScreenController {
 
     @OnRender
     void render() {
-        gameListComponent.stackPane = this.stackPane;
-
-        stackPane.getChildren().add(gameListComponent);
+        //gameListComponent.stackPane = this.stackPane;
+//
+        //stackPane.getChildren().add(gameListComponent);
     }
 
     public void logout() {
