@@ -72,7 +72,6 @@ public class MainScreenController {
 //            return;
 //        }
         app.show("/authScreen");
-        System.out.println("Logout user: " + this.user.getName());
     }
 
     public void sendMessage() {
