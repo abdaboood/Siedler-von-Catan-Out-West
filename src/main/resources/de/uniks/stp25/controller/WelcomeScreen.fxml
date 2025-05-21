@@ -13,16 +13,16 @@
 <VBox fx:id="container" alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="800.0" prefWidth="1600.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.controller.WelcomeScreenController">
    <Label alignment="CENTER" contentDisplay="CENTER" text="Out West">
       <font>
-         <Font name="Ravie" size="100.0" />
+         <Font name="Ravie" size="48.0" />
       </font>
    </Label>
-   <HBox alignment="CENTER" prefHeight="38.0" prefWidth="600.0">
+   <HBox alignment="TOP_RIGHT" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="89.0" prefWidth="1600.0">
       <VBox.margin>
-         <Insets top="360.0" />
+         <Insets bottom="-280.0" top="360.0" />
       </VBox.margin>
-      <Button fx:id="pressAnyButton" contentDisplay="CENTER" defaultButton="true" mnemonicParsing="false" prefHeight="165.0" prefWidth="922.0" style="-fx-border-radius: 25; -fx-background-radius: 25; -fx-background-color: transparent;" text="press any button" textFill="WHITE">
+      <Button fx:id="pressAnyButton" contentDisplay="CENTER" defaultButton="true" mnemonicParsing="false" prefHeight="46.0" prefWidth="331.0" style="-fx-border-radius: 25; -fx-background-radius: 25; -fx-background-color: transparent;" text="press any button" textFill="WHITE">
          <font>
-            <Font name="Ravie" size="50.0" />
+            <Font name="Ravie" size="24.0" />
          </font>
          <HBox.margin>
             <Insets />
@@ -31,11 +31,11 @@
             <Cursor fx:constant="HAND" />
          </cursor>
       </Button>
+      <ImageView fitHeight="80.0" fitWidth="80.0" pickOnBounds="true" preserveRatio="true">
+         <Image url="@../icons/BlackFoot.png" />
+         <HBox.margin>
+            <Insets left="520.0" right="30.0" top="7.0" />
+         </HBox.margin>
+      </ImageView>
    </HBox>
-   <ImageView fitHeight="150.0" fitWidth="200.0" pickOnBounds="true" preserveRatio="true">
-      <VBox.margin>
-         <Insets bottom="-80.0" left="1400.0" />
-      </VBox.margin>
-      <Image url="@../icons/BlackFoot.png" />
-   </ImageView>
 </VBox>
