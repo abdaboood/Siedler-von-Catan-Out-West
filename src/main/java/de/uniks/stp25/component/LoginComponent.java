@@ -7,6 +7,7 @@ import de.uniks.stp25.util.Constants;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import org.controlsfx.control.PopOver;
@@ -14,9 +15,10 @@ import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.event.OnRender;
 
 import javax.inject.Inject;
+import java.util.Stack;
 
 @Component(view = "Login.fxml")
-public class LoginComponent extends VBox {
+public class LoginComponent extends StackPane {
     @FXML
     public TextField usernameField;
     @FXML
@@ -29,6 +31,10 @@ public class LoginComponent extends VBox {
     public VBox container;
     @FXML
     public CheckBox rememberMeButton;
+    @FXML
+    private StackPane root;
+    @FXML
+    private ImageView background;
 
     @Inject
     TokenStorage tokenStorage;
@@ -48,7 +54,11 @@ public class LoginComponent extends VBox {
 
     @OnRender
     public void render() {
-        backgroundHandler();
+        background.setImage(Constants.BACKGROUND_IMAGE);
+        background.fitWidthProperty().bind(root.widthProperty());
+        background.fitHeightProperty().bind(root.heightProperty());
+        background.setPreserveRatio(false);
+
         underlineHandler();
 
         returnButton.setOnAction(event -> app.show("/authScreen"));

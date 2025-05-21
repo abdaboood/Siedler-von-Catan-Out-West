@@ -9,6 +9,7 @@ import de.uniks.stp25.util.Constants;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import org.fulib.fx.annotation.controller.Controller;
 import org.fulib.fx.annotation.controller.SubComponent;
@@ -25,6 +26,10 @@ public class AuthScreenController {
     public Button signUpButton;
     @FXML
     public VBox container;
+    @FXML
+    private StackPane root;
+    @FXML
+    private ImageView background;
 
     @SubComponent
     @Inject
@@ -53,8 +58,10 @@ public class AuthScreenController {
 
     @OnRender
     public void render() {
-        backgroundHandler();
-
+        background.setImage(Constants.BACKGROUND_IMAGE);
+        background.fitWidthProperty().bind(root.widthProperty());
+        background.fitHeightProperty().bind(root.heightProperty());
+        background.setPreserveRatio(false);
 
         signUpButton.setOnMouseEntered(event -> signUpButton.setUnderline(true));
         signUpButton.setOnMouseExited(event -> signUpButton.setUnderline(false));

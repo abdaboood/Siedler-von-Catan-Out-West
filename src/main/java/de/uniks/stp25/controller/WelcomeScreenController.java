@@ -4,6 +4,7 @@ import de.uniks.stp25.App;
 import de.uniks.stp25.util.Constants;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import org.fulib.fx.annotation.controller.Controller;
 import org.fulib.fx.annotation.event.OnInit;
@@ -17,6 +18,10 @@ public class WelcomeScreenController{
     public Button pressAnyButton;
     @FXML
     public VBox container;
+    @FXML
+    private StackPane root;
+    @FXML
+    private ImageView background;
 
     private final App app;
 
@@ -30,7 +35,10 @@ public class WelcomeScreenController{
 
     @OnRender
     public void render() {
-        backgroundHandler();
+        background.setImage(Constants.BACKGROUND_IMAGE);
+        background.fitWidthProperty().bind(root.widthProperty());
+        background.fitHeightProperty().bind(root.heightProperty());
+        background.setPreserveRatio(false);
 
         pressAnyButton.setOnAction(actionEvent -> app.show("/authScreen"));
         pressAnyButton.setOnKeyPressed(keyEvent -> app.show("/authScreen"));

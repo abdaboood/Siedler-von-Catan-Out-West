@@ -10,32 +10,43 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<VBox fx:id="container" alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="800.0" prefWidth="1600.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.controller.WelcomeScreenController">
-   <Label alignment="CENTER" contentDisplay="CENTER" text="Out West">
-      <font>
-         <Font name="Ravie" size="48.0" />
-      </font>
-   </Label>
-   <HBox alignment="TOP_RIGHT" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="89.0" prefWidth="1600.0">
-      <VBox.margin>
-         <Insets bottom="-280.0" top="360.0" />
-      </VBox.margin>
-      <Button fx:id="pressAnyButton" contentDisplay="CENTER" defaultButton="true" mnemonicParsing="false" prefHeight="46.0" prefWidth="331.0" style="-fx-border-radius: 25; -fx-background-radius: 25; -fx-background-color: transparent;" text="press any button" textFill="WHITE">
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.AnchorPane?>
+<StackPane fx:id="root" xmlns="http://javafx.com/javafx/23.0.1"
+           xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="de.uniks.stp25.controller.WelcomeScreenController"
+           prefHeight="800.0" prefWidth="1600.0">
+
+   <!-- Hintergrund -->
+   <ImageView fx:id="background" preserveRatio="false" pickOnBounds="false" mouseTransparent="true" />
+
+   <!-- Inhalt: Titel und Button (zentriert) -->
+   <VBox fx:id="container" alignment="CENTER" spacing="30.0">
+      <Label text="Out West">
+         <font>
+            <Font name="Ravie" size="48.0" />
+         </font>
+      </Label>
+
+      <Button fx:id="pressAnyButton"
+              text="press any button"
+              textFill="WHITE"
+              style="-fx-border-radius: 25; -fx-background-radius: 25; -fx-background-color: transparent;"
+              prefHeight="46.0" prefWidth="331.0">
          <font>
             <Font name="Ravie" size="24.0" />
          </font>
-         <HBox.margin>
-            <Insets />
-         </HBox.margin>
          <cursor>
             <Cursor fx:constant="HAND" />
          </cursor>
       </Button>
-      <ImageView fitHeight="80.0" fitWidth="80.0" pickOnBounds="true" preserveRatio="true">
+   </VBox>
+
+   <!-- Fixiertes Logo unten rechts -->
+   <AnchorPane pickOnBounds="false">
+      <ImageView fitHeight="80.0" fitWidth="80.0" preserveRatio="true"
+                 AnchorPane.bottomAnchor="20.0" AnchorPane.rightAnchor="30.0">
          <Image url="@../icons/BlackFoot.png" />
-         <HBox.margin>
-            <Insets left="520.0" right="30.0" top="7.0" />
-         </HBox.margin>
       </ImageView>
-   </HBox>
-</VBox>
+   </AnchorPane>
+</StackPane>

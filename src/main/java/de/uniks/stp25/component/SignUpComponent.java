@@ -20,7 +20,7 @@ import org.fulib.fx.annotation.event.OnRender;
 import javax.inject.Inject;
 
 @Component(view = "SignUp.fxml")
-public class SignUpComponent extends VBox {
+public class SignUpComponent extends StackPane {
     @FXML
     public TextField usernameField;
     @FXML
@@ -39,6 +39,10 @@ public class SignUpComponent extends VBox {
     public ImageView avatarImageView;
     @FXML
     public Label rightLabel;
+    @FXML
+    private StackPane root;
+    @FXML
+    private ImageView background;
 
     @Inject
     AuthService authService;
@@ -63,8 +67,6 @@ public class SignUpComponent extends VBox {
 
     @OnRender
     public void setAvatarImageView() {
-        backgroundHandler();
-
         leftLabel.setOnMouseClicked(event -> {
             if (count > 1) {
                 count = count - 1;
@@ -85,6 +87,11 @@ public class SignUpComponent extends VBox {
 
     @OnRender
     public void render() {
+        background.setImage(Constants.BACKGROUND_IMAGE);
+        background.fitWidthProperty().bind(root.widthProperty());
+        background.fitHeightProperty().bind(root.heightProperty());
+        background.setPreserveRatio(false);
+
         underlineHandler();
 
         returnButton.setOnAction(event -> app.show("/authScreen"));
