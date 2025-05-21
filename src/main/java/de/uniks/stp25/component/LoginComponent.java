@@ -15,7 +15,6 @@ import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.event.OnRender;
 
 import javax.inject.Inject;
-import java.util.Stack;
 
 @Component(view = "Login.fxml")
 public class LoginComponent extends StackPane {
@@ -54,10 +53,6 @@ public class LoginComponent extends StackPane {
 
     @OnRender
     public void render() {
-        background.setImage(Constants.BACKGROUND_IMAGE);
-        background.fitWidthProperty().bind(root.widthProperty());
-        background.fitHeightProperty().bind(root.heightProperty());
-        background.setPreserveRatio(false);
 
         underlineHandler();
 
@@ -89,16 +84,6 @@ public class LoginComponent extends StackPane {
                 pop.show(usernameField);
             }
         }));
-    }
-
-    private void backgroundHandler() {
-        container.setBackground(new Background(new BackgroundImage(
-                Constants.BACKGROUND_IMAGE,
-                BackgroundRepeat.NO_REPEAT,
-                BackgroundRepeat.NO_REPEAT,
-                BackgroundPosition.CENTER,
-                new BackgroundSize(BackgroundSize.AUTO, BackgroundSize.AUTO, false, false, false, false)
-        )));
     }
 
     private void underlineHandler() {

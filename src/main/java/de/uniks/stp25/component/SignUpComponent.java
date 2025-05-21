@@ -20,7 +20,7 @@ import org.fulib.fx.annotation.event.OnRender;
 import javax.inject.Inject;
 
 @Component(view = "SignUp.fxml")
-public class SignUpComponent extends StackPane {
+public class SignUpComponent extends HBox {
     @FXML
     public TextField usernameField;
     @FXML
@@ -56,42 +56,8 @@ public class SignUpComponent extends StackPane {
     }
 
 
-    public void destroy() {
-    }
-
-
-    public String getTitle() {
-
-        return "";
-    }
-
-    @OnRender
-    public void setAvatarImageView() {
-        leftLabel.setOnMouseClicked(event -> {
-            if (count > 1) {
-                count = count - 1;
-            }else {
-                count = 5;
-            }
-            avatarImageView.setImage(ResourceService.loadPlayerAvatar(String.valueOf(count)));
-        });
-        rightLabel.setOnMouseClicked(event -> {
-            if (count < 5) {
-                count = count + 1;
-            }else {
-                count = 1;
-            }
-            avatarImageView.setImage(ResourceService.loadPlayerAvatar(String.valueOf(count)));
-        });
-    }
-
     @OnRender
     public void render() {
-        background.setImage(Constants.BACKGROUND_IMAGE);
-        background.fitWidthProperty().bind(root.widthProperty());
-        background.fitHeightProperty().bind(root.heightProperty());
-        background.setPreserveRatio(false);
-
         underlineHandler();
 
         returnButton.setOnAction(event -> app.show("/authScreen"));
@@ -136,23 +102,34 @@ public class SignUpComponent extends StackPane {
         }));
     }
 
+    @OnRender
+    public void setAvatarImageView() {
+        leftLabel.setOnMouseClicked(event -> {
+            if (count > 1) {
+                count = count - 1;
+            }else {
+                count = 5;
+            }
+            avatarImageView.setImage(ResourceService.loadPlayerAvatar(String.valueOf(count)));
+        });
+        rightLabel.setOnMouseClicked(event -> {
+            if (count < 5) {
+                count = count + 1;
+            }else {
+                count = 1;
+            }
+            avatarImageView.setImage(ResourceService.loadPlayerAvatar(String.valueOf(count)));
+        });
+    }
 
     private void underlineHandler() {
         signUpButton.setOnMouseEntered(mouseEvent -> signUpButton.setUnderline(true));
         signUpButton.setOnMouseExited(mouseEvent -> signUpButton.setUnderline(false));
         returnButton.setOnMouseEntered(mouseEvent -> returnButton.setUnderline(true));
         returnButton.setOnMouseExited(mouseEvent -> returnButton.setUnderline(false));
+        leftLabel.setOnMouseEntered(mouseEvent -> leftLabel.setUnderline(true));
+        leftLabel.setOnMouseExited(mouseEvent -> leftLabel.setUnderline(false));
+        rightLabel.setOnMouseEntered(mouseEvent -> rightLabel.setUnderline(true));
+        rightLabel.setOnMouseExited(mouseEvent -> rightLabel.setUnderline(false));
     }
-
-    private void backgroundHandler() {
-        container.setBackground(new Background(new BackgroundImage(
-                Constants.BACKGROUND_IMAGE,
-                BackgroundRepeat.NO_REPEAT,
-                BackgroundRepeat.NO_REPEAT,
-                BackgroundPosition.CENTER,
-                new BackgroundSize(BackgroundSize.AUTO, BackgroundSize.AUTO, false, false, false, false)
-        )));
-    }
-
-
 }
