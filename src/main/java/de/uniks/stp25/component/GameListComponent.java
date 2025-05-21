@@ -5,8 +5,8 @@ import com.google.gson.JsonParser;
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.GameDto;
-import de.uniks.stp25.controller.subController.GameListCreateGameController;
-import de.uniks.stp25.controller.subController.GameListJoinGameController;
+//import de.uniks.stp25.controller.subController.GameListCreateGameController;
+//import de.uniks.stp25.controller.subController.GameListJoinGameController;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.EventListener;
 import javafx.collections.FXCollections;
@@ -150,16 +150,16 @@ public class GameListComponent extends StackPane {
 
     @FXML
     private void newGame(ActionEvent actionEvent) {
-        GameListCreateGameController gameListCreateGameCon = new GameListCreateGameController(this.rootPane);
-        gameListCreateGameCon.init();
-        gameListCreateGameCon.render();
+//        GameListCreateGameController gameListCreateGameCon = new GameListCreateGameController(this.rootPane);
+//        gameListCreateGameCon.init();
+//        gameListCreateGameCon.render();
     }
 
     @FXML
     private void joinGame(ActionEvent actionEvent) {
-        GameListJoinGameController gameListJoinGameCon = new GameListJoinGameController(this.rootPane);
-        gameListJoinGameCon.init();
-        gameListJoinGameCon.render();
+//        GameListJoinGameController gameListJoinGameCon = new GameListJoinGameController(this.rootPane);
+//        gameListJoinGameCon.init();
+//        gameListJoinGameCon.render();
     }
 
     //@Override
