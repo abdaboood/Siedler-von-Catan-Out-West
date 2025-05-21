@@ -1,19 +1,15 @@
 package de.uniks.stp25.controller;
 
 import de.uniks.stp25.App;
-import de.uniks.stp25.Main;
 import de.uniks.stp25.util.Constants;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
-import javafx.scene.control.*;
+import javafx.scene.control.Button;
 import javafx.scene.layout.*;
 import org.fulib.fx.annotation.controller.Controller;
 import org.fulib.fx.annotation.event.OnInit;
 import org.fulib.fx.annotation.event.OnRender;
 
 import javax.inject.Inject;
-import java.io.IOException;
 
 @Controller
 public class WelcomeScreenController{
@@ -22,8 +18,7 @@ public class WelcomeScreenController{
     @FXML
     public VBox container;
 
-    private Parent parent;
-    private App app;
+    private final App app;
 
     @Inject
     public WelcomeScreenController(App app ) {this.app = app;}
@@ -34,16 +29,11 @@ public class WelcomeScreenController{
     }
 
     @OnRender
-    public Parent render() {
+    public void render() {
         backgroundHandler();
 
-        pressAnyButton.setOnAction(actionEvent -> {
-            app.show("/authScreen");
-        });
-        pressAnyButton.setOnKeyPressed(keyEvent -> {
-            app.show("/authScreen");
-        });
-        return parent;
+        pressAnyButton.setOnAction(actionEvent -> app.show("/authScreen"));
+        pressAnyButton.setOnKeyPressed(keyEvent -> app.show("/authScreen"));
     }
 
     private void backgroundHandler() {

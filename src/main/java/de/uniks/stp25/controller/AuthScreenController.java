@@ -56,19 +56,11 @@ public class AuthScreenController {
         backgroundHandler();
 
 
-        signUpButton.setOnMouseEntered(event -> {
-            signUpButton.setUnderline(true);
-        });
-        signUpButton.setOnMouseExited(event -> {
-            signUpButton.setUnderline(false);
-        });
+        signUpButton.setOnMouseEntered(event -> signUpButton.setUnderline(true));
+        signUpButton.setOnMouseExited(event -> signUpButton.setUnderline(false));
 
-        loginButton.setOnMouseEntered(event -> {
-            loginButton.setUnderline(true);
-        });
-        loginButton.setOnMouseExited(event -> {
-            loginButton.setUnderline(false);
-        });
+        loginButton.setOnMouseEntered(event -> loginButton.setUnderline(true));
+        loginButton.setOnMouseExited(event -> loginButton.setUnderline(false));
 
         signUpButton.setOnAction(event -> {
             container.getChildren().clear();

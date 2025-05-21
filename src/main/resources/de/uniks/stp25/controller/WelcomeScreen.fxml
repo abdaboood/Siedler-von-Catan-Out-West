@@ -20,7 +20,7 @@
       <VBox.margin>
          <Insets top="360.0" />
       </VBox.margin>
-      <Button fx:id="pressAnyButton" contentDisplay="CENTER" defaultButton="true" mnemonicParsing="false" prefHeight="96.0" prefWidth="922.0" style="-fx-border-radius: 25; -fx-background-radius: 25; -fx-background-color: transparent;" text="press any button" textFill="WHITE">
+      <Button fx:id="pressAnyButton" contentDisplay="CENTER" defaultButton="true" mnemonicParsing="false" prefHeight="165.0" prefWidth="922.0" style="-fx-border-radius: 25; -fx-background-radius: 25; -fx-background-color: transparent;" text="press any button" textFill="WHITE">
          <font>
             <Font name="Ravie" size="50.0" />
          </font>
@@ -34,10 +34,8 @@
    </HBox>
    <ImageView fitHeight="150.0" fitWidth="200.0" pickOnBounds="true" preserveRatio="true">
       <VBox.margin>
-         <Insets left="1400.0" top="80.0" />
+         <Insets bottom="-80.0" left="1400.0" />
       </VBox.margin>
-      <image>
-         <Image url="@../icons/BlackFoot.png" />
-      </image>
+      <Image url="@../icons/BlackFoot.png" />
    </ImageView>
 </VBox>

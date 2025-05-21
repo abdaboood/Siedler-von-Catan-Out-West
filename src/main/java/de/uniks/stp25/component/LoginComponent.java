@@ -92,18 +92,10 @@ public class LoginComponent extends VBox {
     }
 
     private void underlineHandler() {
-        loginButton.setOnMouseEntered(mouseEvent -> {
-            loginButton.setUnderline(true);
-        });
-        loginButton.setOnMouseExited(mouseEvent -> {
-            loginButton.setUnderline(false);
-        });
-        returnButton.setOnMouseEntered(mouseEvent -> {
-            returnButton.setUnderline(true);
-        });
-        returnButton.setOnMouseExited(mouseEvent -> {
-            returnButton.setUnderline(false);
-        });
+        loginButton.setOnMouseEntered(mouseEvent -> loginButton.setUnderline(true));
+        loginButton.setOnMouseExited(mouseEvent -> loginButton.setUnderline(false));
+        returnButton.setOnMouseEntered(mouseEvent -> returnButton.setUnderline(true));
+        returnButton.setOnMouseExited(mouseEvent -> returnButton.setUnderline(false));
     }
 
     public void destroy() {

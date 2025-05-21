@@ -2,6 +2,7 @@ package de.uniks.stp25.component;
 
 import de.uniks.stp25.App;
 import de.uniks.stp25.service.AuthService;
+import de.uniks.stp25.service.ResourceService;
 import de.uniks.stp25.util.Constants;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
@@ -9,18 +10,14 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
-import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import org.controlsfx.control.PopOver;
 import org.fulib.fx.annotation.controller.Component;
-import org.fulib.fx.annotation.event.OnInit;
 import org.fulib.fx.annotation.event.OnRender;
-import de.uniks.stp25.service.ResourceService;
+
 import javax.inject.Inject;
-import java.io.FileInputStream;
-import java.io.FileNotFoundException;
 
 @Component(view = "SignUp.fxml")
 public class SignUpComponent extends VBox {
@@ -134,18 +131,10 @@ public class SignUpComponent extends VBox {
 
 
     private void underlineHandler() {
-        signUpButton.setOnMouseEntered(mouseEvent -> {
-            signUpButton.setUnderline(true);
-        });
-        signUpButton.setOnMouseExited(mouseEvent -> {
-            signUpButton.setUnderline(false);
-        });
-        returnButton.setOnMouseEntered(mouseEvent -> {
-            returnButton.setUnderline(true);
-        });
-        returnButton.setOnMouseExited(mouseEvent -> {
-            returnButton.setUnderline(false);
-        });
+        signUpButton.setOnMouseEntered(mouseEvent -> signUpButton.setUnderline(true));
+        signUpButton.setOnMouseExited(mouseEvent -> signUpButton.setUnderline(false));
+        returnButton.setOnMouseEntered(mouseEvent -> returnButton.setUnderline(true));
+        returnButton.setOnMouseExited(mouseEvent -> returnButton.setUnderline(false));
     }
 
     private void backgroundHandler() {

@@ -19,7 +19,7 @@
          <Font name="Ravie" size="100.0" />
       </font>
    </Label>
-   <VBox fx:id="container1" alignment="TOP_CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="274.0" prefWidth="579.0" style="-fx-border-color: #000000; -fx-background-color: transparent;">
+   <VBox alignment="TOP_CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="274.0" prefWidth="579.0" style="-fx-border-color: #000000; -fx-background-color: transparent;">
       <Label text="Account">
          <VBox.margin>
             <Insets right="200.0" top="10.0" />
@@ -71,49 +71,43 @@
       </VBox.margin>
    </VBox>
    <VBox prefHeight="90.0" prefWidth="1600.0">
-      <children>
-         <HBox alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="90.0" prefWidth="1600.0">
-             <Button fx:id="loginButton" defaultButton="true" mnemonicParsing="false" prefHeight="83.0" prefWidth="176.0" style="-fx-background-color: transparent; -fx-border-radius: 10; -fx-background-radius: 10;" text="Login" textFill="WHITE">
-               <cursor>
-                  <Cursor fx:constant="HAND" />
-               </cursor>
-               <HBox.margin>
-                  <Insets right="150.0" top="20.0" />
-               </HBox.margin>
-               <font>
-                  <Font name="Ravie" size="36.0" />
-               </font>
-            </Button>
-            <Button fx:id="returnButton" mnemonicParsing="false" prefHeight="70.0" prefWidth="271.0" style="-fx-background-color: transparent; -fx-border-radius: 10; -fx-background-radius: 10;" text="Return" textFill="WHITE">
-               <cursor>
-                  <Cursor fx:constant="HAND" />
-               </cursor>
-               <font>
-                  <Font name="Ravie" size="36.0" />
-               </font>
-               <HBox.margin>
-                  <Insets top="20.0" />
-               </HBox.margin>
-            </Button>
-            <VBox.margin>
-               <Insets bottom="-50.0" />
-            </VBox.margin>
-         </HBox>
-      </children>
+      <HBox alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="90.0" prefWidth="1600.0">
+         <Button fx:id="loginButton" defaultButton="true" mnemonicParsing="false" prefHeight="83.0" prefWidth="176.0" style="-fx-background-color: transparent; -fx-border-radius: 10; -fx-background-radius: 10;" text="Login" textFill="WHITE">
+            <cursor>
+               <Cursor fx:constant="HAND" />
+            </cursor>
+            <HBox.margin>
+               <Insets right="150.0" top="20.0" />
+            </HBox.margin>
+            <font>
+               <Font name="Ravie" size="36.0" />
+            </font>
+         </Button>
+         <Button fx:id="returnButton" mnemonicParsing="false" prefHeight="70.0" prefWidth="271.0" style="-fx-background-color: transparent; -fx-border-radius: 10; -fx-background-radius: 10;" text="Return" textFill="WHITE">
+            <cursor>
+               <Cursor fx:constant="HAND" />
+            </cursor>
+            <font>
+               <Font name="Ravie" size="36.0" />
+            </font>
+            <HBox.margin>
+               <Insets top="20.0" />
+            </HBox.margin>
+         </Button>
+         <VBox.margin>
+            <Insets bottom="-50.0" />
+         </VBox.margin>
+      </HBox>
    </VBox>
    <HBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="34.0" prefWidth="1600.0">
-      <children>
-         <ImageView fitHeight="150.0" fitWidth="200.0" pickOnBounds="true" preserveRatio="true">
-            <image>
-               <Image url="@../icons/BlackFoot.png" />
-            </image>
-            <HBox.margin>
-               <Insets left="1425.0" top="25.0" />
-            </HBox.margin>
-         </ImageView>
-      </children>
       <VBox.margin>
          <Insets />
       </VBox.margin>
+      <ImageView fitHeight="150.0" fitWidth="200.0" pickOnBounds="true" preserveRatio="true">
+         <HBox.margin>
+            <Insets left="1425.0" top="25.0" />
+         </HBox.margin>
+         <Image url="@../icons/BlackFoot.png" />
+      </ImageView>
    </HBox>
 </fx:root>

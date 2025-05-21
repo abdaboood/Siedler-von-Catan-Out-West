@@ -1,11 +1,8 @@
 package de.uniks.stp25;
 
-import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.dagger.DaggerMainComponent;
 import de.uniks.stp25.dagger.MainComponent;
-import de.uniks.stp25.service.*;
 import javafx.scene.input.KeyCode;
-import javafx.scene.text.Font;
 import javafx.stage.Stage;
 import org.fulib.fx.FulibFxApp;
 
@@ -20,12 +17,6 @@ public class App extends FulibFxApp {
     //TODO Alle Dependencies muessen entsprechend gekennzeichnet werden
     // eventuell mit Dagger und Co optimieren -- alles eine Frage der Zeit
 
-    private AuthService authService;
-    private GameService gameService;
-    private MessageService messageService;
-    private UserService userService;
-    private WebSocketService webSocketService;
-    private PioneersApiService apiService;
     private int count;
 
     @Inject
