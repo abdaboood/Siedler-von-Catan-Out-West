@@ -1,47 +1,30 @@
 # [Titel des Pull Requests]
 
-## Zweck
+## Kurze Zusammenfassung des Tasks  
+[Eine kurze, prägnante Beschreibung, was das Ziel dieses Pull Requests ist.]
 
-- [] Feature
-- [] Bugfix
-- [] Refactoring
-- [] Test
-- [] Dependency Update
-- [] Enhancement
+----
+## Beschreibung der Änderungen  
+  - Was wurde geändert oder implementiert?
+  
+  - Warum war die Änderung nötig?
 
-## Zusammenfassung
+----
+## Zeitaufwand  
+|                         | Zeit          |  
+|-------------------------|---------------|  
+| **Geschätzt**           | [z. B. 4 h]   |  
+| **Tatsächlich**         | [z. B. 5 h]   |  
 
-[Kurze Zusammenfassung des Zwecks des Pull Requests]
+**Hinweis:** *Falls die Abweichung groß ist, begründen, warum mehr Zeit nötig war.*  
 
-## Verweis auf Issues
 
-[Verweis auf das zugehörige Issue]
 
-## Beschreibung der Änderungen
+----
+## Tests  
+**Durchgeführte Tests und Ergebnisse:**  
 
-- **Was** hast du geändert?
-- **Warum** war die Änderung notwendig?
-- **Wie** hast du die Änderung umgesetzt?
-- **Was** sind die Auswirkungen der Änderung?
 
-## Tests
+----
+## Zusätzliche Informationen *(optional)*  
 
-* [Beschreibung der durchgeführten Tests]
-* [Ergebnisse der Tests]
-
-## Zusätzliche Informationen
-
-[Zusätzliche Informationen, die für den Reviewer wichtig sein könnten]
-
-## ✅ Checkliste
-
-- [ ] Code entspricht den Coding-Conventions und Clean-Code-Prinzipien  
-  (z. B. aussagekräftige Namen, Single Responsibility)
-- [ ] Code ist gut strukturiert und modularisiert
-- [ ] Code-Review-Punkte (aus vorherigen Reviews) umgesetzt
-
-## 📷 Screenshots / Demos (falls UI-Änderungen)
-
-|              Vorher               |              Nachher              |
-|:---------------------------------:|:---------------------------------:|
-| ![alt vorher](path/to/before.png) | ![alt nachher](path/to/after.png) |

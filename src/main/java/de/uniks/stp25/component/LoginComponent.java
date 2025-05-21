@@ -14,6 +14,8 @@ import org.fulib.fx.annotation.event.OnRender;
 
 import javax.inject.Inject;
 
+import static de.uniks.stp25.util.Constants.LOGIN_SUCCESSFUL;
+
 @Component(view = "Login.fxml")
 public class LoginComponent extends VBox {
     @FXML
@@ -64,7 +66,7 @@ public class LoginComponent extends VBox {
         }));
 
         authService.getUsernameObserver().subscribe(result -> Platform.runLater(() -> {
-            if (result.equals("Login successfully")) {
+            if (result.equals(LOGIN_SUCCESSFUL)) {
                 app.show("/mainScreen");
             } else {
                 Label label = new Label(result);
