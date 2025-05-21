@@ -1,8 +1,10 @@
 package de.uniks.stp25.controller;
 
 import de.uniks.stp25.App;
+import de.uniks.stp25.api.dto.Message;
 import de.uniks.stp25.component.GameListComponent;
 import de.uniks.stp25.component.MainScreenSettingsComponent;
+
 import de.uniks.stp25.model.User;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.EventListener;
@@ -11,7 +13,6 @@ import javafx.scene.control.ListView;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
 import javafx.scene.effect.BoxBlur;
-import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import org.fulib.fx.annotation.controller.Controller;
@@ -40,7 +41,7 @@ public class MainScreenController {
     @FXML
     ScrollPane messageScroll;
     @FXML
-    VBox messageBox;
+    ListView<Message> messageList;
     @FXML
     TextField messageField;
 
@@ -66,7 +67,8 @@ public class MainScreenController {
 
 
     @Inject
-    public MainScreenController() {}
+    public MainScreenController() {
+    }
 
     @OnRender
     public void render() {
@@ -77,6 +79,7 @@ public class MainScreenController {
     public void logout() {
         app.show("/authScreen");
     }
+
     public void headToSettings() {
         mainScreenSettingsCom.rootPane = this.rootPane;
         mainScreenSettingsCom.mainBox = this.mainBox;
