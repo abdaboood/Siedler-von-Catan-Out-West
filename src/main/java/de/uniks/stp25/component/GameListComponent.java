@@ -107,6 +107,8 @@ public class GameListComponent extends StackPane {
             throwable.printStackTrace();
         });
 
+
+
         // connect webSocket
         subscriber.subscribe(eventListener.listen("games.*.*", GameDto.class), event -> {
             switch (event.suffix()) {

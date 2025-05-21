@@ -29,7 +29,7 @@ public class WelcomeScreenController{
 
     @OnInit
     public void getTitle() {
-         app.stage().setTitle("Out West - WelcomeScreen");
+        app.stage().setTitle("Out West - WelcomeScreen");
     }
 
     @OnRender
