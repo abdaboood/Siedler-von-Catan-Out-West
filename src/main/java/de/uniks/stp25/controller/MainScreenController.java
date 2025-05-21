@@ -108,8 +108,6 @@ public class MainScreenController {
             }
         });
 
-
-
         subscriber.subscribe(eventListener.listen("users.*.*", User.class), event -> {
             switch (event.suffix()) {
                 case "created" -> users.add(event.data());
@@ -124,9 +122,6 @@ public class MainScreenController {
 
 
     }
-
-
-
 
     public void logout() {
 //        if (this.user == null) {
