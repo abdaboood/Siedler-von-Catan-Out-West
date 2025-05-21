@@ -18,28 +18,26 @@
 
    <VBox fx:id="container" alignment="CENTER" prefHeight="385.0" prefWidth="1600.0" spacing="30.0">
       <HBox alignment="TOP_CENTER" prefHeight="59.0" prefWidth="1600.0">
-         <children>
-            <Label alignment="TOP_CENTER" text="Out West">
-               <font>
-                  <Font name="Ravie" size="48.0" />
-               </font>
-            </Label>
-         </children>
+         <Label alignment="TOP_CENTER" text="Out West">
+            <font>
+               <Font name="Ravie" size="48.0"/>
+            </font>
+         </Label>
       </HBox>
       <HBox alignment="BOTTOM_CENTER" prefHeight="612.0" prefWidth="1600.0">
          <VBox.margin>
-            <Insets />
+            <Insets/>
          </VBox.margin>
-         <children>
-            <Button fx:id="pressAnyButton" alignment="CENTER" contentDisplay="CENTER" prefHeight="46.0" style="-fx-border-radius: 25; -fx-background-radius: 25; -fx-background-color: transparent;" text="press any button" textFill="WHITE">
-               <font>
-                  <Font name="Ravie" size="24.0" />
-               </font>
-               <cursor>
-                  <Cursor fx:constant="HAND" />
-               </cursor>
-            </Button>
-         </children>
+         <Button fx:id="pressAnyButton" alignment="CENTER" contentDisplay="CENTER" prefHeight="46.0"
+                 style="-fx-border-radius: 25; -fx-background-radius: 25; -fx-background-color: transparent;"
+                 text="press any button" textFill="WHITE">
+            <font>
+               <Font name="Ravie" size="24.0"/>
+            </font>
+            <cursor>
+               <Cursor fx:constant="HAND"/>
+            </cursor>
+         </Button>
       </HBox>
    </VBox>
 
