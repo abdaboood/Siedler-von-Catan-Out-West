@@ -3,9 +3,8 @@ package de.uniks.stp25.ws;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import de.uniks.stp25.Main;
 import de.uniks.stp25.service.TokenStorage;
-import de.uniks.stp25.service.WebSocketService;
+import de.uniks.stp25.util.Constants;
 import io.reactivex.rxjava3.core.Observable;
 import io.reactivex.rxjava3.core.ObservableEmitter;
 import io.reactivex.rxjava3.functions.Consumer;
@@ -19,38 +18,40 @@ import java.util.regex.Pattern;
 
 @Singleton
 public class EventListener {
-    private final TokenStorage tokenStorage;
+    @Inject
+    TokenStorage tokenStorage;
+
     private final ObjectMapper mapper;
     private ClientEndpoint endpoint;
 
     @Inject
-    public EventListener(TokenStorage tokenStorage, ObjectMapper mapper){
-        this.tokenStorage=tokenStorage;
-        this.mapper=mapper;
+    public EventListener(TokenStorage tokenStorage, ObjectMapper mapper) {
+        this.tokenStorage = tokenStorage;
+        this.mapper = mapper;
     }
 
-    private void ensureOpen(){
-        if(endpoint!=null && endpoint.isOpen()){
+    private void ensureOpen() {
+        if (endpoint != null && endpoint.isOpen()) {
             return;
         }
 
         final URI endpointURI;
-        try{
-            endpointURI= new URI(WebSocketService.WS_URL+"/events?authToken="+tokenStorage.getToken());
-        }catch(URISyntaxException e){
+        try {
+            endpointURI = new URI(Constants.WS_URL + "/events?authToken=" + tokenStorage.getAccessToken());
+        } catch (URISyntaxException e) {
             throw new RuntimeException(e);
         }
-        endpoint= new ClientEndpoint(endpointURI);
+        endpoint = new ClientEndpoint(endpointURI);
         endpoint.open();
     }
 
-    public <T> Observable<Event<T>> listen(String pattern, Class<T> type){
+    public <T> Observable<Event<T>> listen(String pattern, Class<T> type) {
         return Observable.create(emitter -> {
             this.ensureOpen();
-            send(Map.of("event","subscribe","data", pattern));
-            final Consumer<String> handler= createPatternHandler(mapper,pattern,type,emitter);
+            send(Map.of("event", "subscribe", "data", pattern));
+            final Consumer<String> handler = createPatternHandler(mapper, pattern, type, emitter);
             endpoint.addMessageHandler(handler);
-            emitter.setCancellable(()-> removeEventHandler(pattern, handler));
+            emitter.setCancellable(() -> removeEventHandler(pattern, handler));
         });
     }
 
