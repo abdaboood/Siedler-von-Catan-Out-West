@@ -71,7 +71,7 @@ public class SignUpComponent extends VBox {
         }));
 
         authService.getUsernameObserver().subscribe(result -> Platform.runLater(() -> {
-            if (result.equals("Sign-Up successfully")) {
+            if (result.equals("Login successfully")) {
                 app.show("/mainScreen");
             } else {
                 Label label = new Label(result);

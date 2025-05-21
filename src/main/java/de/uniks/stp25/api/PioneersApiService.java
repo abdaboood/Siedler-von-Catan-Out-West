@@ -7,9 +7,7 @@ import retrofit2.Response;
 import retrofit2.Retrofit;
 import retrofit2.adapter.rxjava3.RxJava3CallAdapterFactory;
 import retrofit2.converter.gson.GsonConverterFactory;
-import retrofit2.http.Body;
-import retrofit2.http.Header;
-import retrofit2.http.POST;
+import retrofit2.http.*;
 
 import javax.inject.Inject;
 import java.util.Objects;
@@ -35,6 +33,10 @@ public class PioneersApiService {
 
         @POST("/api/v1/games")
         Observable<Response<GameDto>> createGame(@Header("Authorization") String accessToken, @Body CreateGameDto game);
+
+        @PATCH("/api/v1/users/{id}")
+        Observable<Response<LoginResultDto>> patchUser(@Header("Authorization") String accessToken,@Path("id")String id, @Body UpdateUserDto status);
+
     }
 
     Retrofit retrofit = new Retrofit.Builder()
@@ -65,5 +67,11 @@ public class PioneersApiService {
         CreateGameDto newGame = new CreateGameDto(name, password);
         String token = "Bearer " + tokenStorage.getAccessToken();
         return apiServices.createGame(token, newGame);
+    }
+
+    public Observable<Response<LoginResultDto>> patchUser(String id, String status) {
+        UpdateUserDto updatedUser = new UpdateUserDto(null,"online", null, null);
+        String token = "Bearer " + tokenStorage.getAccessToken();
+        return apiServices.patchUser(token, id, updatedUser);
     }
 }
