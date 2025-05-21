@@ -45,7 +45,7 @@
             </AnchorPane>
          </children>
       </VBox>
-      <StackPane fx:id="stackPane" layoutX="653.0" layoutY="171.0" prefHeight="496.0" prefWidth="500.0" style="-fx-border-color: #aba9a2; -fx-background-color: WHITE;" />
+      <StackPane fx:id="container" layoutX="653.0" layoutY="171.0" prefHeight="496.0" prefWidth="500.0" style="-fx-border-color: #aba9a2; -fx-background-color: WHITE;" />
       <Label alignment="CENTER" layoutX="339.0" layoutY="14.0" prefHeight="98.0" prefWidth="526.0" style="-fx-background-radius: 10; -fx-background-color: WHITE; -fx-border-radius: 10; -fx-border-color: BLACK;" text="Out West">
          <font>
             <Font name="System Bold" size="43.0" />

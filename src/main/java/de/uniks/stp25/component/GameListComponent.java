@@ -27,7 +27,7 @@ public class GameListComponent extends StackPane {
     StackPane rootPane;
     @FXML
     ListView<GameDto> gameList;
-    public StackPane stackPane;
+    public StackPane container;
 
     //// Injections
     @Inject
@@ -37,10 +37,10 @@ public class GameListComponent extends StackPane {
     @SubComponent
     @Inject
     GameListCreateGameComponent gameListCreateGameCom;
-
     @SubComponent
     @Inject
-    GameListJoinGameComponent gameListJoinGameCom;
+    GameListJoinGameComponent
+            gameListJoinGameCom;
 
     ///// Observables
     private final ObservableList<GameDto> games = FXCollections.observableArrayList();
@@ -48,6 +48,11 @@ public class GameListComponent extends StackPane {
 
     @Inject
     public GameListComponent() {
+    }
+
+    public void showGameList() {
+        this.container.getChildren().clear();
+        this.container.getChildren().add(this);
     }
 
     public void newGame() {
@@ -61,6 +66,7 @@ public class GameListComponent extends StackPane {
     public void joinGame() {
         gameListJoinGameCom.rootPane = this.rootPane;
         gameListJoinGameCom.gameBox = this.gameBox;
+        gameListJoinGameCom.container = this.container;
         gameBox.setDisable(true);
         gameBox.setEffect(new BoxBlur());
         rootPane.getChildren().add(gameListJoinGameCom);
