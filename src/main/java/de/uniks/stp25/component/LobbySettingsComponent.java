@@ -27,8 +27,7 @@ public class LobbySettingsComponent extends StackPane {
 
 
     @Inject
-    public LobbySettingsComponent() {
-    }
+    public LobbySettingsComponent() {}
 
     public void showPassword() {
         boolean show = showPasswordCheckBox.isSelected();

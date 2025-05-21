@@ -10,6 +10,7 @@ import retrofit2.converter.gson.GsonConverterFactory;
 import retrofit2.http.*;
 
 import javax.inject.Inject;
+import java.util.List;
 import java.util.Objects;
 
 import static de.uniks.stp25.util.Constants.*;
@@ -35,9 +36,20 @@ public class PioneersApiService {
 
         @POST(GAMES_URL)
         Observable<Response<GameDto>> createGame(@Header("Authorization") String accessToken, @Body CreateGameDto game);
-
+      
         @PATCH(PATCH_URL)
         Observable<Response<LoginResultDto>> patchUser(@Header("Authorization") String accessToken, @Path("id") String id, @Body UpdateUserDto status);
+
+
+        @POST("/api/v1/{namespace}/{parent}/messages")
+        Observable<Message> createMessage(@Header("Authorization") String accessToken,@Path("namespace") String namespace, @Path("parent") String parent, @Body CreateMessageDto message);
+        @GET("/api/v1/{namespace}/{parent}/messages/{id}")
+        Observable<List<Message>> getMessages(@Header("Authorization") String accessToken,@Path("namespace") String namespace, @Path("parent") String parent, @Path("id") String id);
+        @POST("/api/v1/groups")
+        Observable<Group> createGroup(@Header("Authorization") String accessToken, @Body CreateGroupDto group);
+        @GET("/api/v1/groups/{id}")
+        Observable<Group> getGroup(@Header("Authorization") String accessToken, @Path("id") String id);
+
 
     }
 
@@ -71,9 +83,30 @@ public class PioneersApiService {
         return apiServices.createGame(token, newGame);
     }
 
+
+    public Observable<Message> createMessage(String namespace, String parent, String text) {
+        CreateMessageDto newMessage = new CreateMessageDto(text);
+        String token = "Bearer " + tokenStorage.getAccessToken();
+        return apiServices.createMessage(namespace, parent, token, newMessage);
+    }
+    public Observable<Group> createGroup(String name, List<String> members) {
+        CreateGroupDto newGroup = new CreateGroupDto(name, members);
+        String token = "Bearer " + tokenStorage.getAccessToken();
+        return apiServices.createGroup(token, newGroup);
+    }
+    public Observable<Group> getGroup(String id) {
+        String token = "Bearer " + tokenStorage.getAccessToken();
+        return apiServices.getGroup(token, id);
+    }
+    public Observable<List<Message>> getMessage(String namespace, String parent, String id) {
+        String token = "Bearer " + tokenStorage.getAccessToken();
+        return apiServices.getMessages(token, namespace, parent, id);
+    }
+
     public Observable<Response<LoginResultDto>> patchUser(String id, String name, String status, String avatar, String password) {
         UpdateUserDto updatedUser = new UpdateUserDto(name, status, avatar, password);
         String token = "Bearer " + tokenStorage.getAccessToken();
         return apiServices.patchUser(token, id, updatedUser);
     }
+
 }
