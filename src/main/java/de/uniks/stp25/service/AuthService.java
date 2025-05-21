@@ -12,8 +12,10 @@ public class AuthService {
     User user;
     private static int minSizePassword = 8;
     private String errorMessage = "";
-    private PioneersApiService pioneersApiService;
-    private TokenStorage tokenStorage;
+    @Inject
+    PioneersApiService pioneersApiService;
+    @Inject
+    TokenStorage tokenStorage;
 
     //Broadcast the response code or error message for the controller for example#
     //therefore you should subscribe passwordErrorObserver through AuthService
@@ -21,15 +23,13 @@ public class AuthService {
     private PublishSubject<String> repeatPasswordErrorObserver = PublishSubject.create();
     private PublishSubject<String> usernameObserver = PublishSubject.create();
 
-    @Inject
     public AuthService(PioneersApiService pioneersApiService, TokenStorage tokenStorage) {
         this.pioneersApiService = pioneersApiService;
         this.tokenStorage = tokenStorage;
     }
 
+    @Inject
     public AuthService() {
-        pioneersApiService = new PioneersApiService(tokenStorage);
-        tokenStorage = new TokenStorage();
     }
 
     //----------------------------------------isValid----------------------------------------//
