@@ -13,6 +13,8 @@ import javax.inject.Inject;
 import java.util.List;
 import java.util.Objects;
 
+import static de.uniks.stp25.util.Constants.*;
+
 public class PioneersApiService {
     TokenStorage tokenStorage;
 
@@ -23,17 +25,20 @@ public class PioneersApiService {
     }
 
     interface ApiServices {
-        @POST("/api/v1/users")
+        @POST(USERS_URL)
         Observable<Response<LoginResultDto>> signUp(@Body UserDto user);
 
-        @POST("/api/v1/auth/login")
+        @POST(LOGIN_URL)
         Observable<Response<LoginResultDto>> login(@Body UserDto user);
 
-        @POST("/api/v1/auth/refresh")
+        @POST(REFRESH_URL)
         Observable<Response<LoginResultDto>> refresh(@Body RefreshDto refresh);
 
-        @POST("/api/v1/games")
+        @POST(GAMES_URL)
         Observable<Response<GameDto>> createGame(@Header("Authorization") String accessToken, @Body CreateGameDto game);
+      
+        @PATCH(PATCH_URL)
+        Observable<Response<LoginResultDto>> patchUser(@Header("Authorization") String accessToken, @Path("id") String id, @Body UpdateUserDto status);
 
 
         @POST("/api/v1/{namespace}/{parent}/messages")
@@ -45,10 +50,11 @@ public class PioneersApiService {
         @GET("/api/v1/groups/{id}")
         Observable<Group> getGroup(@Header("Authorization") String accessToken, @Path("id") String id);
 
+
     }
 
     Retrofit retrofit = new Retrofit.Builder()
-            .baseUrl("https://pioneers.uniks.de")
+            .baseUrl(BASE_URL)
             .addConverterFactory(GsonConverterFactory.create())
             .addCallAdapterFactory(RxJava3CallAdapterFactory.create())
             .build();
@@ -77,6 +83,7 @@ public class PioneersApiService {
         return apiServices.createGame(token, newGame);
     }
 
+
     public Observable<Message> createMessage(String namespace, String parent, String text) {
         CreateMessageDto newMessage = new CreateMessageDto(text);
         String token = "Bearer " + tokenStorage.getAccessToken();
@@ -94,6 +101,12 @@ public class PioneersApiService {
     public Observable<List<Message>> getMessage(String namespace, String parent, String id) {
         String token = "Bearer " + tokenStorage.getAccessToken();
         return apiServices.getMessages(token, namespace, parent, id);
+    }
+
+    public Observable<Response<LoginResultDto>> patchUser(String id, String name, String status, String avatar, String password) {
+        UpdateUserDto updatedUser = new UpdateUserDto(name, status, avatar, password);
+        String token = "Bearer " + tokenStorage.getAccessToken();
+        return apiServices.patchUser(token, id, updatedUser);
     }
 
 }
