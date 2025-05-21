@@ -1,20 +1,22 @@
 package de.uniks.stp25;
 
 import de.uniks.stp25.api.PioneersApiService;
-import de.uniks.stp25.dagger.DaggerMainComponent;
-import de.uniks.stp25.dagger.MainComponent;
+import de.uniks.stp25.controller.*;
 import de.uniks.stp25.service.*;
-import javafx.scene.input.KeyCode;
+import javafx.application.Application;
+import javafx.scene.Scene;
+import javafx.scene.control.Label;
 import javafx.stage.Stage;
-import org.fulib.fx.FulibFxApp;
 
-import javax.inject.Inject;
-import java.nio.file.Path;
+import java.io.IOException;
 
-import static javafx.scene.input.KeyEvent.KEY_PRESSED;
+public class App extends Application {
+    private Stage stage;
 
-public class App extends FulibFxApp {
-    private MainComponent mainComp;
+    private AuthController authCon;
+    private GameRoomController gameRoomCon;
+    private MainController mainCon;
+    private WelcomeController welcomeCon;
 
     //TODO Alle Dependencies muessen entsprechend gekennzeichnet werden
     // eventuell mit Dagger und Co optimieren -- alles eine Frage der Zeit
@@ -24,60 +26,90 @@ public class App extends FulibFxApp {
     private MessageService messageService;
     private UserService userService;
     private WebSocketService webSocketService;
+
     private PioneersApiService apiService;
-
-    @Inject
-    public App() {
-        super();
-        this.mainComp = DaggerMainComponent.builder().mainApp(this).build();
-    }
-
-    // for testing
-    void setComponent(MainComponent mainComponent) {
-        this.mainComp = mainComponent;
-    }
 
     @Override
     public void start(Stage primaryStage) {
+        this.stage = primaryStage;
+        this.stage.setScene(new Scene(new Label("Loading...")));
+        this.stage.setTitle("Out West");
+
+        // TODO In der Anfangsphase
+        // Fuer lokale Tests anderer Screens - koennt Ihr hier euren jeweiligen Screen aufrufen
+        this.showWelcomeScreen();
+        this.stage.show();
+    }
+
+    public void show(Controller controller) {
+        cleanUp();
+        controller.init();
         try {
+            //TODO
+            // Im Moment wirft hier es eine Exception
+            // Implementiere esrstmal authService
 
-            // Starting the framework, initializes all the necessary components
-            super.start(primaryStage);
+            stage.getScene().setRoot(controller.render());
+            stage.sizeToScene();
 
-            // Registering the routes of the application. See Routing.java for more information.
-            registerRoutes(mainComp.routes());
+        } catch (IOException ex) {
+            ex.printStackTrace();
+            return;
+        }
+        cleanUp();
+        stage.setTitle(controller.getTitle());
+    }
 
-            // TODO WHAT IS THIS?
-            stage().addEventHandler(KEY_PRESSED, event -> {
-                if (event.getCode() == KeyCode.F5) {
-                    this.refresh();
-                }
-            });
+    public void showAuthScreen() {
+        authCon = new AuthController();
+        show(authCon);
+    }
 
-            // Set default window size
-            primaryStage.setWidth(1200);
-            primaryStage.setHeight(800);
+    public void showWelcomeScreen() {
+        welcomeCon = new WelcomeController(this);
+        show(welcomeCon);
+    }
 
-            // Set minimal window size
-            primaryStage.setMinWidth(720);
-            primaryStage.setMinHeight(480);
-            autoRefresher().setup(Path.of("src/main/resources/de/uniks/stp25"));
+    public void showMainScreen() {
+        //TODO
+        //MainScreenController implementieren
 
-            primaryStage.setTitle("Out West");
-            show("/welcomeScreen");
-        } catch (Exception e) {
-            e.printStackTrace();
+        //mainCon = new MainController(this);
+        //show(mainCon);
+    }
+
+    public void showGameRoomScreen() {
+        //TODO
+        //GameRoomController implementieren
+
+        // gameRoomCon = new GameRoomController(this);
+        // show(gameRoomCon);
+    }
+
+    private void cleanUp() {
+        if (authCon != null) {
+            authCon.destroy();
+            authCon = null;
+        }
+        if (gameRoomCon != null) {
+            gameRoomCon.destroy();
+            gameRoomCon = null;
+        }
+        if (mainCon != null) {
+            mainCon.destroy();
+            mainCon = null;
         }
     }
 
-
     @Override
     public void stop() {
+
+        cleanUp();
         /*TODO Alle Services und Verbindungen abmelden
-            alle CONTROLLER Destroy
             also logout
             unirest.shutdown
             und alle websocket trennen
         */
+      
     }
 }
