@@ -5,7 +5,7 @@ import dagger.Module;
 import dagger.Provides;
 import de.uniks.stp25.App;
 
-import de.uniks.stp25.api.LobbyApiService;
+//import de.uniks.stp25.api.LobbyApiService;
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.service.AuthService;
 import de.uniks.stp25.service.GameService;
