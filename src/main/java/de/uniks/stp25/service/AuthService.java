@@ -38,7 +38,6 @@ public class AuthService {
     public AuthService() {
         this.tokenStorage = new TokenStorage();
         this.pioneersApiService = new PioneersApiService(tokenStorage);
-
     }
 
     //----------------------------------------isValid----------------------------------------//

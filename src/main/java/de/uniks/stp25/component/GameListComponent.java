@@ -9,6 +9,7 @@ import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.EventListener;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Parent;
 import javafx.scene.control.*;
@@ -18,10 +19,10 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.controller.SubComponent;
+import org.fulib.fx.annotation.event.OnDestroy;
 import org.fulib.fx.annotation.event.OnInit;
 import org.fulib.fx.annotation.event.OnRender;
 import org.fulib.fx.controller.Subscriber;
-
 import javax.inject.Inject;
 import java.util.HashMap;
 import java.util.Map;
@@ -42,10 +43,10 @@ public class GameListComponent extends StackPane {
     @FXML
     StackPane rootPane;
     @FXML
+
     public ListView<GameDto> gameList;
     public StackPane container;
-
-
+  
     @Inject
     App app;
 
@@ -62,7 +63,7 @@ public class GameListComponent extends StackPane {
     @Inject
     Subscriber subscriber;
 
-    private Map<String, String> ownerIdToName = new HashMap<>();
+    private Map<String,String> ownerIdToName = new HashMap<>();
 
     @Inject
     TokenStorage token;
@@ -75,6 +76,7 @@ public class GameListComponent extends StackPane {
     @Inject
     public GameListComponent() {
     }
+
 
     public void createGame() {
         gameListCreateGameCom.rootPane = this.rootPane;
@@ -160,6 +162,21 @@ public class GameListComponent extends StackPane {
             }
         });
         return this.parent;
+    }
+
+    //@Override
+    public String getTitle() {
+        return "";
+    }
+
+    //@Override
+    @OnDestroy
+    public void destroy() {
+        subscriber.dispose();
+    }
+
+    //@Override
+    public void setup() {
     }
 
 

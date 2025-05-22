@@ -15,5 +15,4 @@ public class Constants {
     public static final String LOGIN_SUCCESSFUL = "Login successfully";
     public static final String ONLINE = "online";
     public static final String OFFLINE = "offline";
-
 }

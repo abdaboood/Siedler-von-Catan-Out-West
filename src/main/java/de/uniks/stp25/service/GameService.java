@@ -1,9 +1,11 @@
 package de.uniks.stp25.service;
 
+
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import de.uniks.stp25.api.PioneersApiService;
 import io.reactivex.rxjava3.subjects.PublishSubject;
+
 
 import javax.inject.Inject;
 
@@ -66,6 +68,5 @@ public class GameService {
     public String getHost() {
         return host;
     }
-
 
 }

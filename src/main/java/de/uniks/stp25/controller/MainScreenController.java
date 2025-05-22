@@ -65,6 +65,7 @@ public class MainScreenController {
             mainScreenSettingsCom;
 
 
+
     @Inject
     public MainScreenController() {
     }
@@ -72,10 +73,7 @@ public class MainScreenController {
     @OnRender
     void render() {
         gameListComponent.container = this.container;
-
-
         this.container.getChildren().add(gameListComponent);
-
     }
 
     public void logout() {

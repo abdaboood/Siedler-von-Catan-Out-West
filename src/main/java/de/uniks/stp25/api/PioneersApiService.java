@@ -8,11 +8,9 @@ import retrofit2.Retrofit;
 import retrofit2.adapter.rxjava3.RxJava3CallAdapterFactory;
 import retrofit2.converter.gson.GsonConverterFactory;
 import retrofit2.http.*;
-
 import javax.inject.Inject;
 import java.util.List;
 import java.util.Objects;
-
 import static de.uniks.stp25.util.Constants.*;
 
 public class PioneersApiService {
