@@ -156,7 +156,6 @@ public class AppTest extends ApplicationTest {
 
 
 
-
     public void testMainScreen() {
         Assertions.assertEquals(stage.getTitle(), "Out West - MainScreen");
 
