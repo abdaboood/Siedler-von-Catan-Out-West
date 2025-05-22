@@ -17,7 +17,10 @@ public class AppTest extends ApplicationTest {
         this.stage = stage;
         App app = new App();
         try {
-            stage.setFullScreen(true);
+            stage.setMaximized(true);
+// oder
+            stage.setWidth(1280);
+            stage.setHeight(720);
             app.start(stage);
         } catch (Exception e) {
             e.printStackTrace();
