@@ -1,5 +1,6 @@
 package de.uniks.stp25.api;
 
+import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.LoginResultDto;
 import de.uniks.stp25.api.dto.RefreshDto;
 import de.uniks.stp25.api.dto.UserDto;
@@ -9,13 +10,19 @@ import retrofit2.Response;
 import retrofit2.Retrofit;
 import retrofit2.adapter.rxjava3.RxJava3CallAdapterFactory;
 import retrofit2.converter.gson.GsonConverterFactory;
-import retrofit2.http.Body;
-import retrofit2.http.POST;
+import retrofit2.http.*;
 
+import javax.inject.Inject;
+import java.util.List;
 import java.util.Objects;
 
 public class PioneersApiService {
-    TokenStorage tokenStorage = new TokenStorage();
+    TokenStorage tokenStorage;
+
+    @Inject
+    public PioneersApiService(TokenStorage tokenStorage) {
+        this.tokenStorage = tokenStorage;
+    }
 
     interface ApiServices {
         @POST("/api/v1/users")
@@ -26,6 +33,12 @@ public class PioneersApiService {
 
         @POST("/api/v1/auth/refresh")
         Observable<Response<LoginResultDto>> refresh(@Body RefreshDto refresh);
+
+        @GET("/api/v1/users/{id}")
+        Observable<Response<UserDto>> getUser(@Header("Authorization") String accessToken, @Path("id") String userId);
+
+        @GET("api/v1/games")
+        Observable<Response<List<GameDto>>> getAllGames(@Header("Authorization") String accessToken);
     }
 
     Retrofit retrofit = new Retrofit.Builder()
@@ -50,5 +63,15 @@ public class PioneersApiService {
         }
         UserDto newUser = new UserDto(username, avatar, password);
         return apiServices.login(newUser);
+    }
+
+    public Observable<Response<List<GameDto>>> getAllGames(String accessToken) {
+        String token = "Bearer " + accessToken;
+        return apiServices.getAllGames(token);
+    }
+
+    public Observable<Response<UserDto>> getUser(String accessToken, String userId) {
+        String token = "Bearer " + accessToken;
+        return apiServices.getUser(token, userId);
     }
 }

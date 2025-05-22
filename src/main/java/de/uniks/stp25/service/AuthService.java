@@ -22,14 +22,14 @@ public class AuthService {
     private PublishSubject<String> usernameObserver = PublishSubject.create();
     private PublishSubject<String> avatarObserver = PublishSubject.create();
 
+    @Inject
     public AuthService(PioneersApiService pioneersApiService, TokenStorage tokenStorage) {
         this.pioneersApiService = pioneersApiService;
         this.tokenStorage = tokenStorage;
     }
 
-    @Inject
     public AuthService() {
-        pioneersApiService = new PioneersApiService();
+        pioneersApiService = new PioneersApiService(tokenStorage);
         tokenStorage = new TokenStorage();
     }
 

@@ -1,6 +1,5 @@
 package de.uniks.stp25.controller;
 
-import de.uniks.stp25.App;
 import javafx.scene.Parent;
 
 import java.io.IOException;

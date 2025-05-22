@@ -12,7 +12,7 @@ import java.nio.file.Path;
 import static javafx.scene.input.KeyEvent.KEY_PRESSED;
 
 public class App extends FulibFxApp {
-    private final MainComponent mainComp;
+    private MainComponent mainComp;
 
     //TODO Alle Dependencies muessen entsprechend gekennzeichnet werden
     // eventuell mit Dagger und Co optimieren -- alles eine Frage der Zeit
@@ -23,6 +23,11 @@ public class App extends FulibFxApp {
     public App() {
         super();
         this.mainComp = DaggerMainComponent.builder().mainApp(this).build();
+    }
+
+    // for testing
+    void setComponent(MainComponent mainComponent) {
+        this.mainComp = mainComponent;
     }
 
     @Override

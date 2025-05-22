@@ -8,6 +8,10 @@ import java.io.FileNotFoundException;
 public class Constants {
     public static final String WS_URL = "wss://pioneers.uniks.de/ws/v1/events";
     public static final String BASE_API_URL = "https://pioneers.uniks.de/api/v1/#/";
+    public static final String WS_URL = "wss://pioneers.uniks.de/ws/v1";
+    public static final String BASE_API_URL = "https://pioneers.uniks.de/api/v1";
+    public static final String WS_URL = "wss://pioneers.uniks.de/ws/v1";
+    public static final String BASE_API_URL = "https://pioneers.uniks.de/api/v1";
     public static final String B_PATH = "https://i.ibb.co/4ZCKZp8f/black-hair-woman.jpg";
     public static final String F_PATH = "https://i.ibb.co/BH2Dx9Vw/fat-gun.jpg";
     public static final String L_PATH = "https://i.ibb.co/fGvQ9q8P/lara-croft.jpg";
