@@ -34,9 +34,13 @@ public class PioneersApiService {
         @POST(REFRESH_URL)
         Observable<Response<LoginResultDto>> refresh(@Body RefreshDto refresh);
 
+         @GET("/api/v1/users/{id}")
+        Observable<Response<UserDto>> getUser(@Header("Authorization") String accessToken, @Path("id") String userId);
+
+        @GET("api/v1/games")
+        Observable<Response<List<GameDto>>> getAllGames(@Header("Authorization") String accessToken);
         @POST(GAMES_URL)
         Observable<Response<GameDto>> createGame(@Header("Authorization") String accessToken, @Body CreateGameDto game);
-      
         @PATCH(PATCH_URL)
         Observable<Response<LoginResultDto>> patchUser(@Header("Authorization") String accessToken, @Path("id") String id, @Body UpdateUserDto status);
 
@@ -75,6 +79,16 @@ public class PioneersApiService {
         }
         UserDto newUser = new UserDto(username, password);
         return apiServices.login(newUser);
+    }
+
+    public Observable<Response<List<GameDto>>> getAllGames(String accessToken) {
+        String token = "Bearer " + accessToken;
+        return apiServices.getAllGames(token);
+    }
+
+    public Observable<Response<UserDto>> getUser(String accessToken, String userId) {
+        String token = "Bearer " + accessToken;
+        return apiServices.getUser(token, userId);
     }
 
     public Observable<Response<GameDto>> createGame(String name, String password) {
