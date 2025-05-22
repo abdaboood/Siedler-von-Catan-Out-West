@@ -9,40 +9,42 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<fx:root fx:id="rootPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="500.0" prefWidth="500.0" type="StackPane" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.GameListComponent">
-   <children>
-      <VBox fx:id="gameBox" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="503.0" prefWidth="502.0">
-         <children>
-            <AnchorPane prefHeight="507.0" prefWidth="500.0">
-               <children>
-                  <Label alignment="CENTER" layoutY="-1.0" prefHeight="45.0" prefWidth="197.0" style="-fx-border-color: #aba9a2;" text="Lobby Name" underline="true">
-                     <font>
-                        <Font name="System Bold" size="16.0" />
-                     </font>
-                  </Label>
-                  <Label alignment="CENTER" layoutX="197.0" prefHeight="45.0" prefWidth="151.0" style="-fx-border-color: #aba9a2;" text="Host" underline="true">
-                     <font>
-                        <Font name="System Bold" size="16.0" />
-                     </font>
-                  </Label>
-                  <Label alignment="CENTER" layoutX="348.0" layoutY="-1.0" prefHeight="46.0" prefWidth="153.0" style="-fx-border-color: #aba9a2;" text="Player Count" underline="true">
-                     <font>
-                        <Font name="System Bold" size="16.0" />
-                     </font>
-                  </Label>
-                  <ScrollPane fx:id="gameScroll" layoutY="41.0" prefHeight="375.0" prefWidth="500.0">
-                     <content>
-                        <ListView fx:id="gameList" prefHeight="374.0" prefWidth="494.0" />
-                     </content>
-                  </ScrollPane>
-                  <Button fx:id="createGameButton" layoutX="185.0" layoutY="431.0" mnemonicParsing="false" onAction="#createGame" prefHeight="46.0" prefWidth="132.0" style="-fx-border-radius: 10; -fx-background-radius: 10; -fx-background-color: #bfbfbf; -fx-border-color: #aba9a2;" text="create game" textFill="WHITE">
-                     <font>
-                        <Font name="System Bold" size="16.0" />
-                     </font>
-                  </Button>
-               </children>
-            </AnchorPane>
-         </children>
-      </VBox>
-   </children>
+<fx:root fx:id="rootPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity"
+         prefHeight="500.0" prefWidth="500.0" type="StackPane" xmlns="http://javafx.com/javafx/21"
+         xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.GameListComponent">
+   <VBox fx:id="gameListContentBox" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity"
+         minWidth="-Infinity" prefHeight="503.0" prefWidth="502.0">
+      <AnchorPane prefHeight="507.0" prefWidth="500.0">
+         <Label alignment="CENTER" layoutY="-1.0" prefHeight="45.0" prefWidth="197.0"
+                style="-fx-border-color: #aba9a2;" text="Lobby Name" underline="true">
+            <font>
+               <Font name="System Bold" size="16.0"/>
+            </font>
+         </Label>
+         <Label alignment="CENTER" layoutX="197.0" prefHeight="45.0" prefWidth="151.0"
+                style="-fx-border-color: #aba9a2;" text="Host" underline="true">
+            <font>
+               <Font name="System Bold" size="16.0"/>
+            </font>
+         </Label>
+         <Label alignment="CENTER" layoutX="348.0" layoutY="-1.0" prefHeight="46.0" prefWidth="153.0"
+                style="-fx-border-color: #aba9a2;" text="Player Count" underline="true">
+            <font>
+               <Font name="System Bold" size="16.0"/>
+            </font>
+         </Label>
+         <ScrollPane fx:id="gameScroll" layoutY="41.0" prefHeight="375.0" prefWidth="500.0">
+            <ListView fx:id="gameList" prefHeight="374.0" prefWidth="494.0"/>
+         </ScrollPane>
+         <Button fx:id="createGameButton" layoutX="185.0" layoutY="431.0" mnemonicParsing="false"
+                 onAction="#createGame" prefHeight="46.0" prefWidth="132.0"
+                 style="-fx-border-radius: 10; -fx-background-radius: 10; -fx-background-color: #bfbfbf; -fx-border-color: #aba9a2;"
+                 text="create game" textFill="WHITE">
+
+            <font>
+               <Font name="System Bold" size="16.0"/>
+            </font>
+         </Button>
+      </AnchorPane>
+   </VBox>
 </fx:root>

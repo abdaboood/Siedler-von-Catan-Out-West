@@ -4,7 +4,6 @@ import de.uniks.stp25.App;
 import de.uniks.stp25.api.dto.Message;
 import de.uniks.stp25.component.GameListComponent;
 import de.uniks.stp25.component.MainScreenSettingsComponent;
-
 import de.uniks.stp25.model.User;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.EventListener;
@@ -72,9 +71,11 @@ public class MainScreenController {
 
     @OnRender
     void render() {
-        //gameListComponent.stackPane = this.stackPane;
-//
-        //stackPane.getChildren().add(gameListComponent);
+        gameListComponent.container = this.container;
+
+
+        this.container.getChildren().add(gameListComponent);
+
     }
 
     public void logout() {
@@ -87,6 +88,7 @@ public class MainScreenController {
         mainBox.setDisable(true);
         mainBox.setEffect(new BoxBlur());
         rootPane.getChildren().add(mainScreenSettingsCom);
+
     }
 
     public void sendMessage() {
