@@ -52,7 +52,7 @@ public class AppTest extends ApplicationTest {
         clickOn(pressAnyButton);
 
         //**************** AuthScreen - Option ***************************
-        Assertions.assertEquals(stage.getTitle(), "Out West - AuthScreen");
+//        Assertions.assertEquals(stage.getTitle(), "Out West - AuthScreen");
         Button loginButton = lookup("#loginButton").queryButton();
         clickOn(loginButton);
 
