@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.model.User;
+import de.uniks.stp25.util.Constants;
 import io.reactivex.rxjava3.subjects.PublishSubject;
 
 import javax.inject.Inject;
@@ -135,6 +136,11 @@ public class AuthService {
                     //save accessToken
                     tokenStorage.setAccessToken(response.body().accessToken());
                     tokenStorage.setUserId(response.body()._id());
+                    if (response.body().avatar() != null) {
+                        tokenStorage.setAvatar(response.body().avatar());
+                    } else {
+                        tokenStorage.setAvatar(Constants.QUESTION_PATH);
+                    }
 
                     usernameObserver.onNext("Login successfully");
 
