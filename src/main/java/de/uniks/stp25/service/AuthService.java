@@ -20,6 +20,7 @@ public class AuthService {
     private PublishSubject<String> passwordErrorObserver = PublishSubject.create();
     private PublishSubject<String> repeatPasswordErrorObserver = PublishSubject.create();
     private PublishSubject<String> usernameObserver = PublishSubject.create();
+    private PublishSubject<String> avatarObserver = PublishSubject.create();
 
     public AuthService(PioneersApiService pioneersApiService, TokenStorage tokenStorage) {
         this.pioneersApiService = pioneersApiService;
@@ -101,13 +102,14 @@ public class AuthService {
     //----------------------------------------Sign-Up----------------------------------------//
     public void signUp(String username, String password1, String password2, String avatar) {
         if (isValid(username, password1, password2)) {
-            pioneersApiService.signUp(username,avatar, password1).subscribe(response -> {
+            pioneersApiService.signUp(username, avatar, password1).subscribe(response -> {
                 if (response.isSuccessful()) {
                     usernameObserver.onNext("Sign-Up successfully");
 
                     //save accessToken
                     tokenStorage.setAccessToken(response.body().accessToken());
                     tokenStorage.setUserId(response.body()._id());
+                    tokenStorage.setAvatar(response.body().avatar());
                 } else {
                     //in case of a failed sign-up broadcast the server error-message
                     String errorMessage = response.errorBody().string();
@@ -177,6 +179,8 @@ public class AuthService {
     public PublishSubject<String> getUsernameObserver() {
         return usernameObserver;
     }
+
+    public PublishSubject<String> getAvatarObserver(){return avatarObserver;}
 
 
 }
