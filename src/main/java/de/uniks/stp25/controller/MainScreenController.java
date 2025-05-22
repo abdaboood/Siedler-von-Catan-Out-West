@@ -49,7 +49,7 @@ public class MainScreenController {
     //// SubComponents
     @SubComponent
     @Inject
-    GameListComponent gameListComponent;
+    public GameListComponent gameListComponent;
 
     //// Model
     private User user;
@@ -62,7 +62,7 @@ public class MainScreenController {
     @OnRender
     void render() {
         gameListComponent.stackPane = this.stackPane;
-        System.out.println("stackPane = " + stackPane);
+        //System.out.println("stackPane = " + stackPane);
 
         stackPane.getChildren().add(gameListComponent);
     }
@@ -72,7 +72,6 @@ public class MainScreenController {
 //            return;
 //        }
         app.show("/authScreen");
-        System.out.println("Logout user: " + this.user.getName());
     }
 
     public void sendMessage() {
