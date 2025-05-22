@@ -25,6 +25,7 @@ public class AppTest extends ApplicationTest {
         this.stage = stage;
         app = new App();
         try {
+            stage.setFullScreen(true);
             app.start(stage);
         } catch (Exception e) {
             e.printStackTrace();
@@ -54,7 +55,7 @@ public class AppTest extends ApplicationTest {
 
         //exampleTest();
 
-//        testAuthScreen();
+        testAuthScreen();
         //testMainScreen();
     }
 
@@ -124,6 +125,7 @@ public class AppTest extends ApplicationTest {
 
         clickOn(username).write("newUasser");
         clickOn(password).write("newpassword");
+        clickOn(repeatPassword).write("newpassword");
 
         clickOn(signUp);
 
@@ -137,8 +139,8 @@ public class AppTest extends ApplicationTest {
         // Optional: Text im PopOver prüfen
         popOverLabel = lookup(".popover .label").query();
         Assertions.assertEquals(popOverLabel.getText(),"Password should contain one letter in Uppercase\n" +
-                        "Password should contain one digit\n" +
-                        "Password should contain one special character\n");
+                "Password should contain one digit\n" +
+                "Password should contain one special character\n");
 
         doubleClickOn(password);
         doubleClickOn(password);
@@ -152,14 +154,21 @@ public class AppTest extends ApplicationTest {
         Assertions.assertTrue(popOver, "PopOver sollte aktiviert sein");
         popOverLabel = lookup(".popover .label").query();
         Assertions.assertEquals(popOverLabel.getText(),"Password not repeated correctly\n");
-        doubleClickOn(repeatPassword).write("@Password123");
+        doubleClickOn(repeatPassword).write("Password123");
+
+        Label left = lookup("#leftLabel").query();
+        Label right = lookup("#rightLabel").query();
+
+        clickOn(right);
+        clickOn(left);
+
         clickOn(signUp);
         clickOn(signUp);
         clickOn(signUp);
 
-//        clickOn(returnButton);
+        clickOn(returnButton);
 
-//        Assertions.assertEquals(stage.getTitle(), "Out West - AuthScreen");
+        Assertions.assertEquals(stage.getTitle(), "Out West - AuthScreen");
     }
 
 

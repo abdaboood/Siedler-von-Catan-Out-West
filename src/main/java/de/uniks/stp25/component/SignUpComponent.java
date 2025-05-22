@@ -13,6 +13,7 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
+import org.controlsfx.control.Notifications;
 import org.controlsfx.control.PopOver;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.event.OnRender;
@@ -78,6 +79,10 @@ public class SignUpComponent extends StackPane {
 
         authService.getUsernameObserver().subscribe(result -> Platform.runLater(() -> {
             if (result.equals("Sign-Up successfully")) {
+                Notifications.create()
+                        .title("SignUp Successful")
+                        .text(usernameField.getText() + " Welcome to OUT WEST")
+                        .showConfirm();
                 app.show("/mainScreen",count);
             } else {
                 Label label = new Label(result);
