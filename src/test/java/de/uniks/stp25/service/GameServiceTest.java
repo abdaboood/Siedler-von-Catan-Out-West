@@ -78,7 +78,7 @@ public class GameServiceTest {
     public void createGameTest() {
         TestObserver<String> testObserver = gameService.getCreateGameErrorObserver().test();
 
-        GameDto mockGameDto = new GameDto("123", "Test-Game", "User1", 1);
+        GameDto mockGameDto = new GameDto("10:00", "11:00","123", "Test-Game", "User1", 1);
         Response<GameDto> mockResponse = Response.success(mockGameDto);
         Observable<Response<GameDto>> observable = Observable.just(mockResponse);
 
