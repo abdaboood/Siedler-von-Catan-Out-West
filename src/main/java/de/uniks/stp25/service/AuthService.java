@@ -3,25 +3,20 @@ package de.uniks.stp25.service;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import de.uniks.stp25.api.PioneersApiService;
-import de.uniks.stp25.model.User;
 import de.uniks.stp25.util.Constants;
 import io.reactivex.rxjava3.subjects.PublishSubject;
 
 import javax.inject.Inject;
 
 public class AuthService {
-    User user;
-    private static int minSizePassword = 8;
-    private String errorMessage = "";
-    private PioneersApiService pioneersApiService;
-    private TokenStorage tokenStorage;
+    private final PioneersApiService pioneersApiService;
+    private final TokenStorage tokenStorage;
 
     //Broadcast the response code or error message for the controller for example#
     //therefore you should subscribe passwordErrorObserver through AuthService
-    private PublishSubject<String> passwordErrorObserver = PublishSubject.create();
-    private PublishSubject<String> repeatPasswordErrorObserver = PublishSubject.create();
-    private PublishSubject<String> usernameObserver = PublishSubject.create();
-    private PublishSubject<String> avatarObserver = PublishSubject.create();
+    private final PublishSubject<String> passwordErrorObserver = PublishSubject.create();
+    private final PublishSubject<String> repeatPasswordErrorObserver = PublishSubject.create();
+    private final PublishSubject<String> usernameObserver = PublishSubject.create();
 
     @Inject
     public AuthService(PioneersApiService pioneersApiService, TokenStorage tokenStorage) {
@@ -30,13 +25,13 @@ public class AuthService {
     }
 
     public AuthService() {
-        pioneersApiService = new PioneersApiService(tokenStorage);
+        pioneersApiService = new PioneersApiService(null);
         tokenStorage = new TokenStorage();
     }
 
     //----------------------------------------isValid----------------------------------------//
     public boolean isValid(String user1, String password1, String password2) {
-        errorMessage = "";
+        String errorMessage = "";
         //criteria for the password
         boolean emptyUsername = true;
         boolean uppercase = false;
@@ -47,7 +42,7 @@ public class AuthService {
         boolean repeatPassword = true;
 
         //check if username is empty
-        if (user1.length() == 0) {
+        if (user1.isEmpty()) {
             emptyUsername = false;
             usernameObserver.onNext("Username cannot be empty\n");
         }
@@ -57,6 +52,7 @@ public class AuthService {
             repeatPasswordErrorObserver.onNext("Password not repeated correctly\n");
         }
         //check for minimum size of password
+        int minSizePassword = 8;
         if (password1.length() < minSizePassword) {
             minSize = false;
             errorMessage += "Password should be at least " + minSizePassword + " characters\n";
@@ -93,7 +89,7 @@ public class AuthService {
             }
         }
 
-        if (errorMessage != "") {
+        if (!errorMessage.isEmpty()) {
             //broadcast the errorMessage for the controller
             passwordErrorObserver.onNext(errorMessage);
         }
@@ -108,19 +104,19 @@ public class AuthService {
                     usernameObserver.onNext("Sign-Up successfully");
 
                     //save accessToken
+                    assert response.body() != null;
                     tokenStorage.setAccessToken(response.body().accessToken());
                     tokenStorage.setUserId(response.body()._id());
                     tokenStorage.setAvatar(response.body().avatar());
                 } else {
                     //in case of a failed sign-up broadcast the server error-message
+                    assert response.errorBody() != null;
                     String errorMessage = response.errorBody().string();
-                    JsonObject error = new JsonParser().parseString(errorMessage).getAsJsonObject();
+                    JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
                     String message = error.get("message").getAsString();
                     passwordErrorObserver.onNext(message);
                 }
-            }, throwable -> {
-                throwable.printStackTrace();
-            });
+            }, Throwable::printStackTrace);
         }
     }
 
@@ -134,6 +130,7 @@ public class AuthService {
             pioneersApiService.login(username, avatar, password).subscribe(response -> {
                 if (response.isSuccessful()) {
                     //save accessToken
+                    assert response.body() != null;
                     tokenStorage.setAccessToken(response.body().accessToken());
                     tokenStorage.setUserId(response.body()._id());
                     if (response.body().avatar() != null) {
@@ -150,28 +147,23 @@ public class AuthService {
                     }
                 } else {
                     //in case of a failed login broadcast the server error-message
+                    assert response.errorBody() != null;
                     String errorMessage = response.errorBody().string();
-                    JsonObject error = new JsonParser().parseString(errorMessage).getAsJsonObject();
+                    JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
                     String message = error.get("message").getAsString();
                     passwordErrorObserver.onNext(message);
                 }
-            }, throwable -> {
-                throwable.printStackTrace();
-            });
+            }, Throwable::printStackTrace);
 
         } else {
             //if the username or password is empty then broadcast the error-message
-            if (username.length() == 0) {
+            if (username.isEmpty()) {
                 usernameObserver.onNext("Username cannot be empty\n");
             }
-            if (password.length() == 0) {
+            if (password.isEmpty()) {
                 passwordErrorObserver.onNext("Password cannot be empty");
             }
         }
-    }
-
-    public User getUser() {
-        return user;
     }
 
     public PublishSubject<String> getPasswordErrorObserver() {
@@ -185,8 +177,6 @@ public class AuthService {
     public PublishSubject<String> getUsernameObserver() {
         return usernameObserver;
     }
-
-    public PublishSubject<String> getAvatarObserver(){return avatarObserver;}
 
 
 }
