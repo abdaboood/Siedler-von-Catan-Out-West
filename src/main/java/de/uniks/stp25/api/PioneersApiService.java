@@ -33,10 +33,10 @@ public class PioneersApiService {
         Observable<Response<LoginResultDto>> refresh(@Body RefreshDto refresh);
 
 
-        @GET("/api/v1/users/{id}")
+        @GET(PATCH_URL)
         Observable<Response<UserDto>> getUser(@Header("Authorization") String accessToken, @Path("id") String userId);
 
-        @GET("api/v1/games")
+        @GET(GAMES_URL)
         Observable<Response<List<GameDto>>> getAllGames(@Header("Authorization") String accessToken);
 
         @POST(GAMES_URL)
