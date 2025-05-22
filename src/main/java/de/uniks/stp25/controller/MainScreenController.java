@@ -70,6 +70,7 @@ public class MainScreenController {
     }
 
     public void logout() {
+        tokenStorage.removeRefreshToken();
         app.show("/authScreen");
     }
 
