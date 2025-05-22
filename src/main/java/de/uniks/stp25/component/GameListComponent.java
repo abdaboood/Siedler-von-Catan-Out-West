@@ -31,12 +31,6 @@ import java.util.Map;
 public class GameListComponent extends StackPane {
 
     @FXML
-    VBox gameListContentBox;
-    @FXML
-    Button joinGameButton;
-    @FXML
-    Button newGameButton;
-    @FXML
     VBox gameBox;
     @FXML
     ScrollPane gameScroll;
