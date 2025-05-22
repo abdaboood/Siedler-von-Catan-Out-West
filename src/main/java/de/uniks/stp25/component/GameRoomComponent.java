@@ -39,8 +39,7 @@ public class GameRoomComponent extends StackPane {
 
 
     @Inject
-    public GameRoomComponent() {
-    }
+    public GameRoomComponent() {}
 
     public void headToSettings() {
         lobbySettingsCom.rootPane = this.rootPane;
@@ -53,7 +52,9 @@ public class GameRoomComponent extends StackPane {
     public void leaveLobby() {
         leaveLobbyNotifCom.rootPane = this.rootPane;
         leaveLobbyNotifCom.lobbyBox = this.lobbyBox;
+        // pass the container to the leaveLobbyNotifCom
         leaveLobbyNotifCom.container = this.container;
+
         lobbyBox.setDisable(true);
         lobbyBox.setEffect(new BoxBlur());
         rootPane.getChildren().add(leaveLobbyNotifCom);

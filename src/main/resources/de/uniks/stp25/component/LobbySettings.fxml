@@ -1,16 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.control.CheckBox?>
-<?import javafx.scene.control.PasswordField?>
-<?import javafx.scene.control.TextField?>
-<?import javafx.scene.layout.AnchorPane?>
-<?import javafx.scene.layout.StackPane?>
-<?import javafx.scene.layout.VBox?>
-<?import javafx.scene.text.Font?>
-<?import javafx.scene.text.Text?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
 
-<fx:root maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="235.0" prefWidth="451.0" type="StackPane" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.LobbySettingsComponent">
+<fx:root maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="235.0" prefWidth="451.0" type="StackPane" xmlns="http://javafx.com/javafx/17.0.2-ea" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.LobbySettingsComponent">
    <children>
       <VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="0.0" prefWidth="49.0" style="-fx-background-color: transparent; -fx-background-radius: 20; -fx-border-radius: 20;" />
       <VBox maxHeight="-Infinity" maxWidth="-Infinity" prefHeight="204.0" prefWidth="307.0" style="-fx-border-color: #bd94d1; -fx-border-radius: 20; -fx-border-width: 3; -fx-background-radius: 20; -fx-background-color: #ead5f5;">
@@ -33,12 +27,12 @@
                                  </children>
                               </StackPane>
                               <TextField fx:id="gameNameField" layoutX="92.0" layoutY="45.0" promptText="change game name" />
-                              <Button layoutX="223.0" layoutY="143.0" mnemonicParsing="false" onAction="#applyChanges" prefHeight="34.0" prefWidth="86.0" style="-fx-background-color: #f7bf79; -fx-border-color: #aba9a2; -fx-background-radius: 5; -fx-border-radius: 5;" text="apply" textFill="WHITE">
+                              <Button fx:id="applyButton" layoutX="223.0" layoutY="143.0" mnemonicParsing="false" onAction="#applyChanges" prefHeight="34.0" prefWidth="86.0" style="-fx-background-color: #f7bf79; -fx-border-color: #aba9a2; -fx-background-radius: 5; -fx-border-radius: 5;" text="apply" textFill="WHITE">
                                  <font>
                                     <Font name="System Bold" size="15.0" />
                                  </font>
                               </Button>
-                              <Button layoutX="34.0" layoutY="143.0" mnemonicParsing="false" onAction="#discardChanges" prefHeight="26.0" prefWidth="86.0" style="-fx-background-color: #bfbfbf; -fx-background-radius: 10; -fx-border-radius: 5; -fx-border-color: #aba9a2;" text="discard" textFill="WHITE">
+                              <Button fx:id="discardButton" layoutX="34.0" layoutY="143.0" mnemonicParsing="false" onAction="#discardChanges" prefHeight="26.0" prefWidth="86.0" style="-fx-background-color: #bfbfbf; -fx-background-radius: 10; -fx-border-radius: 5; -fx-border-color: #aba9a2;" text="discard" textFill="WHITE">
                                  <font>
                                     <Font name="System Bold" size="15.0" />
                                  </font>
