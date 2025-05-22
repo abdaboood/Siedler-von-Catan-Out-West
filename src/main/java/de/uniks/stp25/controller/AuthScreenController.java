@@ -5,10 +5,12 @@ import de.uniks.stp25.component.LoginComponent;
 import de.uniks.stp25.component.SignUpComponent;
 import de.uniks.stp25.service.AuthService;
 import de.uniks.stp25.service.TokenStorage;
+import de.uniks.stp25.util.Constants;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
-import javafx.scene.layout.VBox;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.*;
 import org.fulib.fx.annotation.controller.Controller;
 import org.fulib.fx.annotation.controller.SubComponent;
 import org.fulib.fx.annotation.event.OnInit;
@@ -24,6 +26,10 @@ public class AuthScreenController {
     public Button signUpButton;
     @FXML
     public VBox container;
+    @FXML
+    private StackPane root;
+    @FXML
+    private ImageView background;
 
     @SubComponent
     @Inject
@@ -52,6 +58,13 @@ public class AuthScreenController {
 
     @OnRender
     public void render() {
+        background.setImage(Constants.BACKGROUND_IMAGE);
+        background.fitWidthProperty().bind(root.widthProperty());
+        background.fitHeightProperty().bind(root.heightProperty());
+        background.setPreserveRatio(false);
+
+        setUnderline();
+
         signUpButton.setOnAction(event -> {
             container.getChildren().clear();
             signUpComponent.container = this.container;
@@ -76,4 +89,13 @@ public class AuthScreenController {
             }
         });
     }
+
+    private void setUnderline() {
+        signUpButton.setOnMouseEntered(event -> signUpButton.setUnderline(true));
+        signUpButton.setOnMouseExited(event -> signUpButton.setUnderline(false));
+
+        loginButton.setOnMouseEntered(event -> loginButton.setUnderline(true));
+        loginButton.setOnMouseExited(event -> loginButton.setUnderline(false));
+    }
+
 }

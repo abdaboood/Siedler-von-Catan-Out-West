@@ -6,6 +6,7 @@ import de.uniks.stp25.service.TokenStorage;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import org.controlsfx.control.PopOver;
@@ -15,7 +16,7 @@ import org.fulib.fx.annotation.event.OnRender;
 import javax.inject.Inject;
 
 @Component(view = "Login.fxml")
-public class LoginComponent extends VBox {
+public class LoginComponent extends StackPane {
     @FXML
     public TextField usernameField;
     @FXML
@@ -47,6 +48,9 @@ public class LoginComponent extends VBox {
 
     @OnRender
     public void render() {
+
+        underlineHandler();
+
         returnButton.setOnAction(event -> app.show("/authScreen"));
 
         loginButton.setOnAction(event -> {
@@ -75,6 +79,13 @@ public class LoginComponent extends VBox {
                 pop.show(usernameField);
             }
         }));
+    }
+
+    private void underlineHandler() {
+        loginButton.setOnMouseEntered(mouseEvent -> loginButton.setUnderline(true));
+        loginButton.setOnMouseExited(mouseEvent -> loginButton.setUnderline(false));
+        returnButton.setOnMouseEntered(mouseEvent -> returnButton.setUnderline(true));
+        returnButton.setOnMouseExited(mouseEvent -> returnButton.setUnderline(false));
     }
 
     public void destroy() {
