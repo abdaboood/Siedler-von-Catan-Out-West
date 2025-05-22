@@ -25,12 +25,12 @@ import javax.inject.Singleton;
 @Module
 public class MainModule {
 
-    /*@Provides
+    @Provides
     @Singleton
     public ObjectMapper provideObjectMapper() {
         return new ObjectMapper();
-    }*/
-    @Provides
+    }
+   /* @Provides
     @Singleton
     ObjectMapper mapper() {
         return new ObjectMapper()
@@ -54,7 +54,7 @@ public class MainModule {
                 .addConverterFactory(GsonConverterFactory.create())
                 .addCallAdapterFactory(RxJava3CallAdapterFactory.create())
                 .build();
-    }
+    }*/
     @Provides
     FulibFxApp fulibFxApp(App app) {
         return app;
