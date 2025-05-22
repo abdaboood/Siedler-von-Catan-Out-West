@@ -55,7 +55,6 @@ public class AppTest extends ApplicationTest {
         //exampleTest();
 
 //        testAuthScreen();
-
         //testMainScreen();
     }
 
