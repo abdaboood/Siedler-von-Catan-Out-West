@@ -45,6 +45,7 @@ public class SignUpComponent extends StackPane {
     @Inject
     App app;
 
+    private String avatar;
     private int count = 0;
 
     @Inject
@@ -62,7 +63,7 @@ public class SignUpComponent extends StackPane {
             String username = usernameField.getText();
             String password = passwordField.getText();
             String repeatPassword = repeatPasswordField.getText();
-            authService.signUp(username, password, repeatPassword);
+            authService.signUp(username, password, repeatPassword, avatar);
 
         });
 
@@ -107,6 +108,7 @@ public class SignUpComponent extends StackPane {
                 count = 5;
             }
             avatarImageView.setImage(ResourceService.loadPlayerAvatar(String.valueOf(count)));
+            avatar = ResourceService.loadPlayerAvatar(String.valueOf(count)).getUrl();
         });
         rightLabel.setOnMouseClicked(event -> {
             if (count < 5) {
@@ -115,6 +117,7 @@ public class SignUpComponent extends StackPane {
                 count = 1;
             }
             avatarImageView.setImage(ResourceService.loadPlayerAvatar(String.valueOf(count)));
+            avatar = ResourceService.loadPlayerAvatar(String.valueOf(count)).getUrl();
         });
     }
 

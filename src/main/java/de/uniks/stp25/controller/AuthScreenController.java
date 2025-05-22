@@ -81,7 +81,7 @@ public class AuthScreenController {
         loginButton.setOnAction(event -> {
             //check for refreshToken
             if(tokenStorage.loadRefreshToken() != null) {
-                authService.login("","", false);
+                authService.login("","", false, "");
             }else {
                 container.getChildren().clear();
                 loginComponent.container = this.container;

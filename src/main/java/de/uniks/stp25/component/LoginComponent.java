@@ -42,13 +42,8 @@ public class LoginComponent extends StackPane {
     public LoginComponent() {
     }
 
-    public String getTitle() {
-        return "";
-    }
-
     @OnRender
     public void render() {
-
         underlineHandler();
 
         returnButton.setOnAction(event -> app.show("/authScreen"));
@@ -56,7 +51,7 @@ public class LoginComponent extends StackPane {
         loginButton.setOnAction(event -> {
             String username = usernameField.getText();
             String password = passwordField.getText();
-            authService.login(username, password, rememberMeButton.isSelected());
+            authService.login(username, password, rememberMeButton.isSelected(), "");
         });
         authService.getPasswordErrorObserver().subscribe(result -> Platform.runLater(() -> {
             Label label = new Label(result);
@@ -89,7 +84,6 @@ public class LoginComponent extends StackPane {
     }
 
     public void destroy() {
-
     }
 
 }

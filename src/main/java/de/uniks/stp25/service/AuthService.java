@@ -99,9 +99,9 @@ public class AuthService {
     }
 
     //----------------------------------------Sign-Up----------------------------------------//
-    public void signUp(String username, String password1, String password2) {
+    public void signUp(String username, String password1, String password2, String avatar) {
         if (isValid(username, password1, password2)) {
-            pioneersApiService.signUp(username, password1).subscribe(response -> {
+            pioneersApiService.signUp(username,avatar, password1).subscribe(response -> {
                 if (response.isSuccessful()) {
                     usernameObserver.onNext("Sign-Up successfully");
 
@@ -122,13 +122,13 @@ public class AuthService {
     }
 
     //----------------------------------------Login----------------------------------------//
-    public void login(String username, String password, boolean rememberMe) {
+    public void login(String username, String password, boolean rememberMe, String avatar) {
         //check if username or password cannot be empty
         boolean isEmpty = !username.isEmpty() && !password.isEmpty();
         boolean token = tokenStorage.loadRefreshToken() != null;
 
         if (isEmpty || token) {
-            pioneersApiService.login(username, password).subscribe(response -> {
+            pioneersApiService.login(username, avatar, password).subscribe(response -> {
                 if (response.isSuccessful()) {
                     //save accessToken
                     tokenStorage.setAccessToken(response.body().accessToken());
