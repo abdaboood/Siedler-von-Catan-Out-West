@@ -9,15 +9,15 @@ import javax.inject.Singleton;
 
 @Module
 public class HttpModule {
-    @Provides
+   /* @Provides
     PioneersApiService apiService(TokenStorage tokenStorage) {
         return new PioneersApiService(tokenStorage);
-    }
+    }*/
 
-    @Singleton
+    /*@Singleton
     @Provides
     TokenStorage tokenStorage() {
         return new TokenStorage();
-    }
+    }*/
 
 }
