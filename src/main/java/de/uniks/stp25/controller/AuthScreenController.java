@@ -77,15 +77,20 @@ public class AuthScreenController {
         //if a refreshToken exists then change directly to the mainScreen
         authService.getUsernameObserver().subscribe(result -> Platform.runLater(() -> {
             if (result.equals("Login successfully")) {
-                ImageView imageView = new ImageView(new Image(tokenStorage.getAvatar()));
-                imageView.setFitHeight(70);
-                imageView.setFitWidth(70);
+                ImageView avatar;
+                if (tokenStorage.getAvatar() != null) {
+                    avatar = new ImageView(new Image(tokenStorage.getAvatar()));
+                } else {
+                    avatar = new ImageView(new Image(Constants.QUESTION_PATH));
+                }
+                avatar.setFitHeight(70);
+                avatar.setFitWidth(70);
                 Notifications.create()
                         .darkStyle()
                         .title("Yeehaw, Partner!")
                         .text("Welcome to Out West")
                         .hideAfter(Duration.seconds(4))
-                        .graphic(imageView)
+                        .graphic(avatar)
                         .show();
                 app.show("/mainScreen");
             }
