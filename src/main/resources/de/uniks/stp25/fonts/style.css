@@ -3,7 +3,14 @@
     src: url("Ravie.ttf");
 }
 
-.label {
+.errorMessage {
+    -fx-font-family: "Ravie";
+    -fx-font-size: 10px;
+    -fx-text-fill: red;
+}
+
+
+.labels {
     -fx-font-family: "Ravie";
     -fx-font-size: 48;
     -fx-text-fill: black;
@@ -27,14 +34,5 @@
 .label.subtitle {
     -fx-font-family: "Ravie";
     -fx-font-size: 14;
-    -fx-text-fill: white;
-}
-
-.button {
-    -fx-font-family: "Ravie";
-    -fx-font-size: 24;
-    -fx-background-color: transparent;
-    -fx-border-radius: 10;
-    -fx-background-radius: 10;
     -fx-text-fill: white;
 }
