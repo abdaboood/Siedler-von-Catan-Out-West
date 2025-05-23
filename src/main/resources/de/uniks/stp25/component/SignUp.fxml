@@ -13,7 +13,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<fx:root nodeOrientation="LEFT_TO_RIGHT" type="StackPane" xmlns="http://javafx.com/javafx/23.0.1"
+<fx:root nodeOrientation="LEFT_TO_RIGHT" type="StackPane" xmlns="http://javafx.com/javafx/17.0.2-ea"
          xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.SignUpComponent">
    <ImageView fitHeight="348.0" fitWidth="660.0" pickOnBounds="true">
       <Image url="@../icons/board.png"/>
