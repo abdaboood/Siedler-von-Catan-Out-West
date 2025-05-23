@@ -58,7 +58,8 @@ public class LoginComponent extends StackPane {
         });
         authService.getPasswordErrorObserver().subscribe(result -> Platform.runLater(() -> {
             Label label = new Label(result);
-            label.setTextFill(Color.RED);
+            label.getStylesheets().add("de/uniks/stp25/fonts/style.css");
+            label.getStyleClass().add("errorMessage");
             PopOver pop = new PopOver(label);
             pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
             pop.setTitle("Login Failed");
@@ -70,8 +71,8 @@ public class LoginComponent extends StackPane {
                 app.show("/mainScreen");
             } else {
                 Label label = new Label(result);
-                label.setTextFill(Color.RED);
-                PopOver pop = new PopOver(label);
+                label.getStylesheets().add("de/uniks/stp25/fonts/style.css");
+                label.getStyleClass().add("errorMessage");                PopOver pop = new PopOver(label);
                 pop.setArrowLocation(PopOver.ArrowLocation.RIGHT_CENTER);
                 pop.setTitle("Login Failed");
                 pop.show(usernameField);
