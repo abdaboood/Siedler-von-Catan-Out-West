@@ -70,11 +70,15 @@ public class MainScreenSettingsComponent extends StackPane {
 
         avatarPreview.setImage(new Image(currentAvatarPath));
 
-        for (Map.Entry<String, String> entry : avatarMap.entrySet()) {
-            if (entry.getValue().equals(currentAvatarPath)) {
-                avatarComboBox.getSelectionModel().select(entry.getKey());
-                break;
+        if (currentAvatarPath != null) {
+            for (Map.Entry<String, String> entry : avatarMap.entrySet()) {
+                if (entry.getValue().equals(currentAvatarPath)) {
+                    avatarComboBox.getSelectionModel().select(entry.getKey());
+                    break;
+                }
             }
+        } else {
+            avatarPreview.setImage(new Image(QUESTION_PATH));
         }
         // Set the default selected item
 //        avatarComboBox.getSelectionModel().selectFirst();
@@ -106,7 +110,7 @@ public class MainScreenSettingsComponent extends StackPane {
         String avatar = avatarComboBox.getValue();
         String avatarPath = avatarMap.get(avatar);
         // Check if the password fields are not empty and match
-        boolean validEntry =  authService.isValid(username, firstPassword, secondPassword);
+        boolean validEntry = authService.isValid(username, firstPassword, secondPassword);
         if (avatarPath != null && validEntry) {
             System.out.println("Valid entries");
             //authService.updateUser(username, firstPassword, secondPassword, avatarPath);
