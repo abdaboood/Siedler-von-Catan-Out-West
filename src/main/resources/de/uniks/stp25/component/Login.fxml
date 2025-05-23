@@ -14,16 +14,16 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<fx:root prefHeight="309.0" prefWidth="544.0" type="StackPane" xmlns="http://javafx.com/javafx/17.0.2-ea" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.LoginComponent">
+<fx:root prefHeight="309.0" prefWidth="544.0" type="StackPane" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.LoginComponent">
    <ImageView fitHeight="311.0" fitWidth="552.0">
-      <Image url="@../icons/board.png"/>
+      <Image url="@../icons/board.png" />
    </ImageView>
    <VBox fx:id="container" alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="309.6" prefWidth="544.0">
       <VBox alignment="TOP_CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="200.0" prefWidth="400.0" style="-fx-background-color: transparent;">
          <VBox.margin>
             <Insets />
          </VBox.margin>
-         <Label text="Account" textFill="WHITE">
+         <Label styleClass="title" stylesheets="@../fonts/style.css" text="Account" textFill="WHITE">
             <VBox.margin>
                <Insets right="200.0" top="10.0" />
             </VBox.margin>
@@ -41,7 +41,7 @@
          </TextField>
          <Label text="*" textFill="RED">
             <graphic>
-               <Label text="Password" textFill="WHITE">
+               <Label styleClass="title" stylesheets="@../fonts/style.css" text="Password" textFill="WHITE">
                   <font>
                      <Font name="Ravie" size="18.0" />
                   </font>
@@ -62,7 +62,7 @@
                <Cursor fx:constant="TEXT" />
             </cursor>
          </PasswordField>
-         <CheckBox fx:id="rememberMeButton" mnemonicParsing="false" text="Remember Me" textFill="WHITE">
+         <CheckBox fx:id="rememberMeButton" mnemonicParsing="false" styleClass="title" stylesheets="@../fonts/style.css" text="Remember Me" textFill="WHITE">
             <VBox.margin>
                <Insets left="-140.0" />
             </VBox.margin>
@@ -75,7 +75,7 @@
          <VBox.margin>
             <Insets bottom="-50.0" />
          </VBox.margin>
-         <Button fx:id="loginButton" defaultButton="true" mnemonicParsing="false" prefHeight="54.0" prefWidth="123.0" style="-fx-background-color: transparent; -fx-border-radius: 10; -fx-background-radius: 10;" text="Login" textFill="WHITE">
+         <Button fx:id="loginButton" defaultButton="true" mnemonicParsing="false" prefHeight="54.0" prefWidth="123.0" style="-fx-background-color: transparent; -fx-border-radius: 10; -fx-background-radius: 10;" stylesheets="@../fonts/style.css" text="Login" textFill="WHITE">
             <cursor>
                <Cursor fx:constant="HAND" />
             </cursor>
@@ -86,7 +86,7 @@
                <Font name="Ravie" size="24.0" />
             </font>
          </Button>
-         <Button fx:id="returnButton" mnemonicParsing="false" prefHeight="50.0" prefWidth="154.0" style="-fx-background-color: transparent; -fx-border-radius: 10; -fx-background-radius: 10;" text="Return" textFill="WHITE">
+         <Button fx:id="returnButton" mnemonicParsing="false" prefHeight="50.0" prefWidth="154.0" style="-fx-background-color: transparent; -fx-border-radius: 10; -fx-background-radius: 10;" stylesheets="@../fonts/style.css" text="Return" textFill="WHITE">
             <cursor>
                <Cursor fx:constant="HAND" />
             </cursor>
