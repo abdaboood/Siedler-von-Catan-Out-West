@@ -16,6 +16,8 @@ import org.fulib.fx.annotation.event.OnRender;
 
 import javax.inject.Inject;
 
+import static de.uniks.stp25.util.Constants.LOGIN_SUCCESSFUL;
+
 @Component(view = "Login.fxml")
 public class LoginComponent extends StackPane {
     @FXML
@@ -64,7 +66,7 @@ public class LoginComponent extends StackPane {
         }));
 
         authService.getUsernameObserver().subscribe(result -> Platform.runLater(() -> {
-            if (result.equals("Login successfully")) {
+            if (result.equals(LOGIN_SUCCESSFUL)) {
                 Notifications.create()
                         .title("Login Successful")
                         .text(usernameField.getText() + " Welcome to OUT WEST")
