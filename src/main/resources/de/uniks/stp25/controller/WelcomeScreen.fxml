@@ -10,30 +10,32 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
-<?import javafx.scene.text.Font?>
 
-<StackPane fx:id="root" prefHeight="800.0" prefWidth="1600.0" xmlns="http://javafx.com/javafx/17.0.2-ea" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.controller.WelcomeScreenController">
+<StackPane fx:id="root"
+           prefHeight="800.0"
+           prefWidth="1600.0"
+           xmlns="http://javafx.com/javafx/17.0.2-ea"
+           xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="de.uniks.stp25.controller.WelcomeScreenController"
+           stylesheets="@/de/uniks/stp25/fonts/style.css">
 
    <ImageView fx:id="background" mouseTransparent="true" />
 
    <VBox fx:id="container" alignment="CENTER" prefHeight="385.0" prefWidth="1600.0" spacing="30.0">
       <HBox alignment="TOP_CENTER" prefHeight="59.0" prefWidth="1600.0">
-         <Label alignment="TOP_CENTER" text="Out West">
-            <font>
-               <Font name="Ravie" size="48.0"/>
-            </font>
-         </Label>
+         <Label alignment="TOP_CENTER" text="Out West" styleClass="label"/>
       </HBox>
       <HBox alignment="BOTTOM_CENTER" prefHeight="612.0" prefWidth="1600.0">
          <VBox.margin>
             <Insets/>
          </VBox.margin>
-         <Button fx:id="pressAnyButton" alignment="CENTER" contentDisplay="CENTER" prefHeight="46.0"
-                 style="-fx-border-radius: 25; -fx-background-radius: 25; -fx-background-color: transparent;"
-                 text="press any button" textFill="WHITE">
-            <font>
-               <Font name="Ravie" size="24.0"/>
-            </font>
+         <Button fx:id="pressAnyButton"
+                 alignment="CENTER"
+                 contentDisplay="CENTER"
+                 prefHeight="46.0"
+                 text="press any button"
+                 textFill="WHITE"
+                 styleClass="button">
             <cursor>
                <Cursor fx:constant="HAND"/>
             </cursor>
@@ -41,7 +43,7 @@
       </HBox>
    </VBox>
 
-               <AnchorPane pickOnBounds="false">
+   <AnchorPane pickOnBounds="false">
       <ImageView fitHeight="80.0" fitWidth="80.0" preserveRatio="true" AnchorPane.bottomAnchor="0.0" AnchorPane.rightAnchor="30.0">
          <Image url="@../icons/BlackFoot.png" />
       </ImageView>
