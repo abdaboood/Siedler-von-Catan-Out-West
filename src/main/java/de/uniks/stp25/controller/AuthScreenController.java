@@ -9,8 +9,11 @@ import de.uniks.stp25.util.Constants;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
+import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
+import javafx.util.Duration;
+import org.controlsfx.control.Notifications;
 import org.fulib.fx.annotation.controller.Controller;
 import org.fulib.fx.annotation.controller.SubComponent;
 import org.fulib.fx.annotation.event.OnInit;
@@ -74,6 +77,16 @@ public class AuthScreenController {
         //if a refreshToken exists then change directly to the mainScreen
         authService.getUsernameObserver().subscribe(result -> Platform.runLater(() -> {
             if (result.equals("Login successfully")) {
+                ImageView imageView = new ImageView(new Image(tokenStorage.getAvatar()));
+                imageView.setFitHeight(50);
+                imageView.setFitWidth(70);
+                Notifications.create()
+                        .darkStyle()
+                        .title("Yeehaw, Partner!")
+                        .text("Welcome to Out West")
+                        .hideAfter(Duration.seconds(4))
+                        .graphic(imageView)
+                        .show();
                 app.show("/mainScreen");
             }
         }));

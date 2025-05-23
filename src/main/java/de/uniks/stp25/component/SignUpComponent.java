@@ -82,10 +82,6 @@ public class SignUpComponent extends StackPane {
 
         authService.getUsernameObserver().subscribe(result -> Platform.runLater(() -> {
             if (result.equals(LOGIN_SUCCESSFUL)) {
-                Notifications.create()
-                        .title("SignUp Successful")
-                        .text(usernameField.getText() + " Welcome to OUT WEST")
-                        .showConfirm();
                 app.show("/mainScreen");
             } else {
                 Label label = new Label(result);
