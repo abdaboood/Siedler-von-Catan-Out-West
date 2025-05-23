@@ -14,7 +14,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<fx:root prefHeight="309.0" prefWidth="544.0" type="StackPane" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.LoginComponent">
+<fx:root prefHeight="309.0" prefWidth="544.0" type="StackPane" xmlns="http://javafx.com/javafx/17.0.2-ea" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.LoginComponent">
    <ImageView fitHeight="311.0" fitWidth="552.0">
       <Image url="@../icons/board.png"/>
    </ImageView>
