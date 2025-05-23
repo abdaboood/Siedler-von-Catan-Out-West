@@ -2,6 +2,7 @@ package de.uniks.stp25.service;
 
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.LoginResultDto;
+import de.uniks.stp25.util.Constants;
 import io.reactivex.rxjava3.core.Observable;
 import okhttp3.MediaType;
 import okhttp3.ResponseBody;
@@ -11,14 +12,16 @@ import retrofit2.Response;
 
 import java.util.Objects;
 
+import static de.uniks.stp25.util.Constants.ONLINE;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 public class AuthServiceTest {
 
-    private AuthService authService = new AuthService();
 
     //----------------------------------------Password-validation----------------------------------------//
+    public AuthService authService = new AuthService();
+
     @Test
     public void emptyUsernameTest() {
         assertFalse(authService.isValid("", "Password-12", "Password-12"));
@@ -85,9 +88,10 @@ public class AuthServiceTest {
 
         verify(apiService, times(1)).signUp(anyString(), anyString(), anyString());
 
-        //check if accessToken is saved
-        assertEquals("accessToken", tokenStorage.getAccessToken());
-        assertEquals("123", tokenStorage.getUserId());
+
+        //after the registration it should login with the given username and password
+        verify(apiService, times(1)).login(anyString(), anyString());
+
     }
 
     @Test
@@ -122,8 +126,9 @@ public class AuthServiceTest {
 
         verify(apiService, times(1)).signUp(anyString(), anyString(), anyString());
 
-        //check that no accessToken was saved
-        assertTrue(Objects.isNull(tokenStorage.getAccessToken()));
+
+        //since the registration was not successful there is no login
+        verify(apiService, times(0)).login(anyString(), anyString());
 
     }
 
@@ -134,7 +139,9 @@ public class AuthServiceTest {
         TokenStorage tokenStorage = new TokenStorage();
         AuthService authService = new AuthService(apiService, tokenStorage);
 
-        LoginResultDto mockLoginResult = new LoginResultDto(null, null, "123", "User1", "online", "avatarUrl", null, "accessToken", null);
+
+        LoginResultDto mockLoginResult = new LoginResultDto(null, null, "123", "User1", ONLINE, "avatarUrl", null, "accessToken", null);
+
 
         Response<LoginResultDto> mockResponse = Response.success(201, mockLoginResult);
         Observable<Response<LoginResultDto>> observable = Observable.just(mockResponse);

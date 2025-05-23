@@ -3,6 +3,7 @@ package de.uniks.stp25.component;
 import de.uniks.stp25.App;
 import de.uniks.stp25.service.AuthService;
 import de.uniks.stp25.service.ResourceService;
+import de.uniks.stp25.util.Constants;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -19,6 +20,8 @@ import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.event.OnRender;
 
 import javax.inject.Inject;
+
+import static de.uniks.stp25.util.Constants.LOGIN_SUCCESSFUL;
 
 @Component(view = "SignUp.fxml")
 public class SignUpComponent extends StackPane {
@@ -78,12 +81,12 @@ public class SignUpComponent extends StackPane {
         }));
 
         authService.getUsernameObserver().subscribe(result -> Platform.runLater(() -> {
-            if (result.equals("Sign-Up successfully")) {
+            if (result.equals(LOGIN_SUCCESSFUL)) {
                 Notifications.create()
                         .title("SignUp Successful")
                         .text(usernameField.getText() + " Welcome to OUT WEST")
                         .showConfirm();
-                app.show("/mainScreen",count);
+                app.show("/mainScreen");
             } else {
                 Label label = new Label(result);
                 label.setTextFill(Color.RED);

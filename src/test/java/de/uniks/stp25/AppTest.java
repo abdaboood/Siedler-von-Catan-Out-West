@@ -168,25 +168,36 @@ public class AppTest extends ApplicationTest {
         clickOn("#sendMessageButton");
 
         //// Create-Game Test
-        clickOn("#newGameButton");
-        clickOn("#gameNameField").write("TestGame");
-        clickOn("#playerCount").clickOn("2");
-        clickOn("#playerCount").clickOn("1");
-        Assertions.assertFalse(lookup("#passwordField").query().isVisible());
-        clickOn("#playerCount").clickOn("2");
-        clickOn("#passwordCheckBox");
-        Assertions.assertTrue(lookup("#passwordField").query().isVisible());
-        clickOn("#passwordField").write("TestPassword");
         clickOn("#createGameButton");
-        clickOn("#passwordCheckBox");
-        Assertions.assertFalse(lookup("#passwordField").query().isVisible());
+        clickOn("#gameNameField").write("TestGame");
+        clickOn("#passwordField").write("TestPassword");
+        Assertions.assertFalse(lookup("#visiblePasswordField").query().isVisible());
+        clickOn("#showPasswordCheckBox");
+        Assertions.assertTrue(lookup("#visiblePasswordField").query().isVisible());
+
+        TextField passwordField = lookup("#passwordField").query();
+        Assertions.assertEquals("TestPassword", passwordField.getText());
         clickOn("#returnButton");
 
-        //// Join-Game Test
-        clickOn("#joinGameButton");
-        clickOn("#lobbyPasswordField").write("TestPassword");
-        clickOn("#joinButton");
-        clickOn("#returnButton");
+        //// Main Settings -Game Test
+        clickOn("#settingsButton");
+        TextField userNameField = lookup("#usernameField").query();
+        clickOn(userNameField).write("TestName");
+        Assertions.assertEquals("TestName", userNameField.getText());
+        clickOn("#firstPasswordField").write("TestPassword");
+        clickOn("#secondPasswordField").write("TestPassword");
+        Assertions.assertTrue(lookup("#firstPasswordField").query().isVisible());
+        Assertions.assertTrue(lookup("#secondPasswordField").query().isVisible());
+        Assertions.assertFalse(lookup("#stVisiblePasswordField").query().isVisible());
+        Assertions.assertFalse(lookup("#ndVisiblePasswordField").query().isVisible());
+
+        clickOn("#showPasswordCheckBox");
+        Assertions.assertFalse(lookup("#firstPasswordField").query().isVisible());
+        Assertions.assertFalse(lookup("#secondPasswordField").query().isVisible());
+        Assertions.assertTrue(lookup("#stVisiblePasswordField").query().isVisible());
+        Assertions.assertTrue(lookup("#ndVisiblePasswordField").query().isVisible());
+
+        clickOn("#discardButton");
 
         Assertions.assertEquals(stage.getTitle(), "Out West - MainScreen");
     }
