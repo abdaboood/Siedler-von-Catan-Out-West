@@ -10,15 +10,8 @@ import javax.inject.Singleton;
 
 @Module
 public class TestModule {
-    @Provides
-    @Singleton
-    PioneersApiService pioneersApiService() {
-        return Mockito.mock(PioneersApiService.class);
-    }
-
-    @Provides
-    @Singleton
-    TokenStorage tokenStorage() {
-        return Mockito.mock(TokenStorage.class);
-    }
+    //    @Provides
+//    PioneersApiService pioneersApiService() {
+//        return Mockito.mock(PioneersApiService.class);
+//    }
 }

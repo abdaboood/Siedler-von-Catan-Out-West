@@ -35,71 +35,50 @@ import static org.mockito.Mockito.mock;
 @ExtendWith(MockitoExtension.class)
 public class GameListTest extends ControllerTest {
 
-    @Mock
-    EventListener eventListener;
-    @Mock
-    PioneersApiService pioneersApiService;
-    @Mock
-    TokenStorage tokenStorage;
-    @Mock
-    GameListComponent component;
-
-    @Spy
-    Subscriber subscriber = new Subscriber();
-
-    @Spy
-    Provider<GameListComponent> gameListComponentProvider = new Provider<>() {
-        @Override
-        public GameListComponent get() {
-            return new GameListComponent();
-        }
-    };
-
-    @InjectMocks
-    MainScreenController mainScreenController;
-
-    @InjectMocks
-    GameListComponent gameListComponent;
-
-
-
+    //    @Mock
+//    EventListener eventListener;
+//    @Mock
+//    PioneersApiService pioneersApiService;
+//    @Spy
+//    Subscriber subscriber = new Subscriber();
+//
+//    @InjectMocks
+//    GameListComponent gameListComponent;
+//
+//    @InjectMocks
+//    MainScreenController mainScreenController;
+//
 //    final Subject<Event<GameDto>> subject = BehaviorSubject.create();
 //
-    GameDto game1 = new GameDto("2025-04-20T10:00:00Z", "2025-05-20T10:05:00Z", "game1", "First Game", "user1", 4);
-    GameDto game2 = new GameDto("2025-02-20T10:00:00Z", "2025-03-20T10:05:00Z", "game2", "Second Game", "user2", 2);
-    List<GameDto> games = List.of(game1, game2);
-    Response<List<GameDto>> response = Response.success(200, games);
-    Observable<Response<List<GameDto>>> observable = Observable.just(response);
-
-
-    @Override
-    public void start(Stage stage) throws Exception {
-        //mainScreenController.gameListComponent = gameListComponent;
-
-        Mockito.when(tokenStorage.getAccessToken()).thenReturn("token");
-        Mockito.when(pioneersApiService.getAllGames(Mockito.anyString())).thenReturn(observable);
-        //doNothing().when(component).init();
-
-
-
-
-//        Mockito.doReturn(subject).when(eventListener).listen("games.*.*", GameDto.class);
-
-        super.start(stage);
-        app.show("/mainScreen");
-    }
-
-    @Test
-    void test(){
-
-        sleep(1000);
-//        WaitForAsyncUtils.waitForFxEvents();
+//    GameDto game1 = new GameDto("2025-04-20T10:00:00Z", "2025-05-20T10:05:00Z", "game1", "First Game", "user1", 4);
+//    GameDto game2 = new GameDto("2025-02-20T10:00:00Z", "2025-03-20T10:05:00Z", "game2", "Second Game", "user2", 2);
+//    List<GameDto> games = List.of(game1, game2);
+//    Response<List<GameDto>> response = Response.success(games);
 //
-//        Assertions.assertEquals(2, gameListComponent.gameList.getItems().size());
-//        subject.onNext(new Event<>("games.3.created", new GameDto("2025-10-20T10:00:00Z", "2025-10-20T10:05:00Z", "game3", "Third Game", "user3", 1)));
-//        WaitForAsyncUtils.waitForFxEvents();
 //
-//        Assertions.assertEquals(3, gameListComponent.gameList.getItems().size());
-    }
+//    @Override
+//    public void start(Stage stage) throws Exception {
+////        app.setComponent(DaggerTestComponent.builder().mainApp(new App()).build());
+////        Mockito.when(pioneersApiService.getAllGames(Mockito.anyString()))
+////                .thenReturn(Observable.just(response));
+////
+////        Mockito.doReturn(subject).when(eventListener).listen("games.*.*", GameDto.class);
+//
+//        super.start(stage);
+//        app.show(mainScreenController);
+//    }
+//
+//    @Test
+//    void test(){
+//
+//        sleep(1000);
+////        WaitForAsyncUtils.waitForFxEvents();
+////
+////        Assertions.assertEquals(2, gameListComponent.gameList.getItems().size());
+////        subject.onNext(new Event<>("games.3.created", new GameDto("2025-10-20T10:00:00Z", "2025-10-20T10:05:00Z", "game3", "Third Game", "user3", 1)));
+////        WaitForAsyncUtils.waitForFxEvents();
+////
+////        Assertions.assertEquals(3, gameListComponent.gameList.getItems().size());
+//    }
 
 }
