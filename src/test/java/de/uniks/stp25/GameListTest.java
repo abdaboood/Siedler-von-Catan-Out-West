@@ -5,6 +5,7 @@ import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.component.GameListComponent;
 import de.uniks.stp25.controller.MainScreenController;
 import de.uniks.stp25.service.TokenStorage;
+import de.uniks.stp25.ws.ClientEndpoint;
 import de.uniks.stp25.ws.Event;
 import de.uniks.stp25.ws.EventListener;
 import io.reactivex.rxjava3.core.Observable;
@@ -25,12 +26,16 @@ import org.testfx.util.WaitForAsyncUtils;
 import retrofit2.Response;
 
 import javax.inject.Inject;
+import javax.inject.Provider;
 import java.util.List;
+
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.mock;
 
 @ExtendWith(MockitoExtension.class)
 public class GameListTest extends ControllerTest {
 
-//    @Mock
+    //    @Mock
 //    EventListener eventListener;
 //    @Mock
 //    PioneersApiService pioneersApiService;
