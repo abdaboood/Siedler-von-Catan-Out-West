@@ -78,7 +78,7 @@ public class AuthScreenController {
         authService.getUsernameObserver().subscribe(result -> Platform.runLater(() -> {
             if (result.equals("Login successfully")) {
                 ImageView imageView = new ImageView(new Image(tokenStorage.getAvatar()));
-                imageView.setFitHeight(50);
+                imageView.setFitHeight(70);
                 imageView.setFitWidth(70);
                 Notifications.create()
                         .darkStyle()
