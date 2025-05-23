@@ -9,6 +9,7 @@ import javafx.scene.control.*;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
+import org.controlsfx.control.Notifications;
 import org.controlsfx.control.PopOver;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.event.OnRender;
@@ -42,13 +43,8 @@ public class LoginComponent extends StackPane {
     public LoginComponent() {
     }
 
-    public String getTitle() {
-        return "";
-    }
-
     @OnRender
     public void render() {
-
         underlineHandler();
 
         returnButton.setOnAction(event -> app.show("/authScreen"));
@@ -56,7 +52,7 @@ public class LoginComponent extends StackPane {
         loginButton.setOnAction(event -> {
             String username = usernameField.getText();
             String password = passwordField.getText();
-            authService.login(username, password, rememberMeButton.isSelected());
+            authService.login(username, password, rememberMeButton.isSelected(), "");
         });
         authService.getPasswordErrorObserver().subscribe(result -> Platform.runLater(() -> {
             Label label = new Label(result);
@@ -69,6 +65,10 @@ public class LoginComponent extends StackPane {
 
         authService.getUsernameObserver().subscribe(result -> Platform.runLater(() -> {
             if (result.equals("Login successfully")) {
+                Notifications.create()
+                        .title("Login Successful")
+                        .text(usernameField.getText() + " Welcome to OUT WEST")
+                        .showConfirm();
                 app.show("/mainScreen");
             } else {
                 Label label = new Label(result);
@@ -89,7 +89,6 @@ public class LoginComponent extends StackPane {
     }
 
     public void destroy() {
-
     }
 
 }
