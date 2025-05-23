@@ -77,6 +77,7 @@ public class MainScreenController {
     }
 
     public void logout() {
+        tokenStorage.removeRefreshToken();
         app.show("/authScreen");
     }
 
@@ -94,7 +95,6 @@ public class MainScreenController {
             return;
         }
         //TODO: messageService needed
-        System.out.println("Send message: " + messageField.getText());
         messageField.clear();
     }
 

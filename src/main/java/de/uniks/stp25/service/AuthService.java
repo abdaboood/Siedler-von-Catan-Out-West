@@ -8,26 +8,22 @@ import de.uniks.stp25.util.Constants;
 import io.reactivex.rxjava3.subjects.PublishSubject;
 
 import javax.inject.Inject;
+
 import static de.uniks.stp25.util.Constants.LOGIN_SUCCESSFUL;
 import static de.uniks.stp25.util.Constants.ONLINE;
-
 
 public class AuthService {
     User user;
     private static int minSizePassword = 8;
     private String errorMessage = "";
-
     private PioneersApiService pioneersApiService;
-
-    TokenStorage tokenStorage;
-
+    private TokenStorage tokenStorage;
 
     //Broadcast the response code or error message for the controller for example#
     //therefore you should subscribe passwordErrorObserver through AuthService
     private PublishSubject<String> passwordErrorObserver = PublishSubject.create();
     private PublishSubject<String> repeatPasswordErrorObserver = PublishSubject.create();
     private PublishSubject<String> usernameObserver = PublishSubject.create();
-
 
     @Inject
     public AuthService(PioneersApiService pioneersApiService, TokenStorage tokenStorage) {
@@ -36,8 +32,8 @@ public class AuthService {
     }
 
     public AuthService() {
-        this.tokenStorage = new TokenStorage();
-        this.pioneersApiService = new PioneersApiService(tokenStorage);
+        pioneersApiService = new PioneersApiService(tokenStorage);
+        tokenStorage = new TokenStorage();
     }
 
     //----------------------------------------isValid----------------------------------------//
@@ -107,13 +103,16 @@ public class AuthService {
     }
 
     //----------------------------------------Sign-Up----------------------------------------//
-    public void signUp(String username, String password1, String password2) {
+    public void signUp(String username, String password1, String password2, String avatar) {
         if (isValid(username, password1, password2)) {
-            pioneersApiService.signUp(username, password1).subscribe(response -> {
+            pioneersApiService.signUp(username, avatar, password1).subscribe(response -> {
                 if (response.isSuccessful()) {
                     //login with the new username and password
-                    login(username,password1,false);
+                    login(username, password1,false, avatar);
 
+                    //save accessToken
+                    tokenStorage.setAccessToken(response.body().accessToken());
+                    tokenStorage.setUserId(response.body()._id());
                 } else {
                     //in case of a failed sign-up broadcast the server error-message
                     String errorMessage = response.errorBody().string();
@@ -128,17 +127,22 @@ public class AuthService {
     }
 
     //----------------------------------------Login----------------------------------------//
-    public void login(String username, String password, boolean rememberMe) {
+    public void login(String username, String password, boolean rememberMe, String avatar) {
         //check if username or password cannot be empty
         boolean isEmpty = !username.isEmpty() && !password.isEmpty();
         boolean token = tokenStorage.loadRefreshToken() != null;
 
         if (isEmpty || token) {
-            pioneersApiService.login(username, password).subscribe(response -> {
+            pioneersApiService.login(username, avatar, password).subscribe(response -> {
                 if (response.isSuccessful()) {
                     //save accessToken
                     tokenStorage.setAccessToken(response.body().accessToken());
                     tokenStorage.setUserId(response.body()._id());
+                    if (response.body().avatar() != null) {
+                        tokenStorage.setAvatar(response.body().avatar());
+                    } else {
+                        tokenStorage.setAvatar(Constants.QUESTION_PATH);
+                    }
 
                     usernameObserver.onNext(LOGIN_SUCCESSFUL);
 

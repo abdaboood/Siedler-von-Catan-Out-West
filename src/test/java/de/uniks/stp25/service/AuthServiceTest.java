@@ -82,15 +82,15 @@ public class AuthServiceTest {
         Response<LoginResultDto> mockResponse = Response.success(201, mockLoginResult);
         Observable<Response<LoginResultDto>> observable = Observable.just(mockResponse);
 
-        when((apiService).signUp(anyString(), anyString())).thenReturn(observable);
+        when((apiService).signUp(anyString(), anyString(), anyString())).thenReturn(observable);
 
-        authService.signUp("User1", "Password1#", "Password1#");
+        authService.signUp("User1", "Password1#", "Password1#", "");
 
-        verify(apiService, times(1)).signUp(anyString(), anyString());
+        verify(apiService, times(1)).signUp(anyString(), anyString(), anyString());
 
 
         //after the registration it should login with the given username and password
-        verify(apiService, times(1)).login(anyString(), anyString());
+        verify(apiService, times(1)).login(anyString(), anyString(), anyString());
 
     }
 
@@ -119,16 +119,16 @@ public class AuthServiceTest {
         });
 
         Observable<Response<LoginResultDto>> observable = Observable.just(mockResponse);
-        when((apiService).signUp(anyString(), anyString())).thenReturn(observable);
+        when((apiService).signUp(anyString(), anyString(), anyString())).thenReturn(observable);
 
         //call the sign-up method
-        authService.signUp("User1", "Password1#", "Password1#");
+        authService.signUp("User1", "Password1#", "Password1#", "");
 
-        verify(apiService, times(1)).signUp(anyString(), anyString());
+        verify(apiService, times(1)).signUp(anyString(), anyString(), anyString());
 
 
         //since the registration was not successful there is no login
-        verify(apiService, times(0)).login(anyString(), anyString());
+        verify(apiService, times(0)).login(anyString(), anyString(), anyString());
 
     }
 
@@ -146,11 +146,11 @@ public class AuthServiceTest {
         Response<LoginResultDto> mockResponse = Response.success(201, mockLoginResult);
         Observable<Response<LoginResultDto>> observable = Observable.just(mockResponse);
 
-        when((apiService).login(anyString(), anyString())).thenReturn(observable);
+        when((apiService).login(anyString(), anyString(), anyString())).thenReturn(observable);
 
-        authService.login("User1", "Password1#", false);
+        authService.login("User1", "Password1#", false, "");
 
-        verify(apiService, times(1)).login(anyString(), anyString());
+        verify(apiService, times(1)).login(anyString(), anyString(), anyString());
 
         //check if accessToken is saved
         assertEquals("accessToken", tokenStorage.getAccessToken());
@@ -182,12 +182,12 @@ public class AuthServiceTest {
         });
 
         Observable<Response<LoginResultDto>> observable = Observable.just(mockResponse);
-        when((apiService).login(anyString(), anyString())).thenReturn(observable);
+        when((apiService).login(anyString(), anyString(), anyString())).thenReturn(observable);
 
         //call the login method
-        authService.login("User1", "Password1#", false);
+        authService.login("User1", "Password1#", false,"");
 
-        verify(apiService, times(1)).login(anyString(), anyString());
+        verify(apiService, times(1)).login(anyString(), anyString(), anyString());
 
         //check that no accessToken was saved
         assertTrue(Objects.isNull(tokenStorage.getAccessToken()));

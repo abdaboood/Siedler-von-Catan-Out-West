@@ -68,19 +68,19 @@ public class PioneersApiService {
 
     ApiServices apiServices = retrofit.create(ApiServices.class);
 
-    public Observable<Response<LoginResultDto>> signUp(String username, String password) {
-        UserDto newUser = new UserDto(username, password);
+    public Observable<Response<LoginResultDto>> signUp(String username, String avatar, String password) {
+        UserDto newUser = new UserDto(username, avatar, password);
         return apiServices.signUp(newUser);
     }
 
-    public Observable<Response<LoginResultDto>> login(String username, String password) {
+    public Observable<Response<LoginResultDto>> login(String username, String avatar, String password) {
 
         String token = tokenStorage.loadRefreshToken();
         if (Objects.nonNull(token)) {
             RefreshDto newRefresh = new RefreshDto(token);
             return apiServices.refresh(newRefresh);
         }
-        UserDto newUser = new UserDto(username, password);
+        UserDto newUser = new UserDto(username, avatar, password);
         return apiServices.login(newUser);
     }
 
