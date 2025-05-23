@@ -16,7 +16,6 @@ import static de.uniks.stp25.util.Constants.*;
 public class PioneersApiService {
     TokenStorage tokenStorage;
 
-
     @Inject
     public PioneersApiService(TokenStorage tokenStorage) {
         this.tokenStorage = tokenStorage;
