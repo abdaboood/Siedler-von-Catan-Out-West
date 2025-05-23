@@ -8,11 +8,15 @@ import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
 import javafx.scene.text.Text;
+import org.fulib.fx.annotation.controller.Component;
 
+import javax.inject.Inject;
 import java.io.IOException;
 
-public class MessageSubController implements Controller {
+@Component(view = "Message.fxml")
+public class MessageComponent extends VBox {
     @FXML
     HBox messageBubble;
     @FXML
@@ -21,22 +25,9 @@ public class MessageSubController implements Controller {
     Text textBody;
     @FXML
     Text timeLabel;
-    private Parent parent;
-    @Override
-    public void init() {
-        final FXMLLoader loader = new FXMLLoader(Main.class.getResource("subView/MessageSub.fxml"));
-        loader.setControllerFactory(c -> this);
-        try {
-            this.parent = loader.load();
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-    }
 
-    @Override
-    public Parent render() {
-        return this.parent;
-    }
+    @Inject
+    public MessageComponent(){}
 
     public void setMessage(String text, boolean ownMessage) {
         textBody.setText(text);
@@ -50,18 +41,4 @@ public class MessageSubController implements Controller {
         }
     }
 
-    @Override
-    public String getTitle() {
-        return "";
-    }
-
-    @Override
-    public void destroy() {
-
-    }
-
-    @Override
-    public void setup() {
-
-    }
 }
