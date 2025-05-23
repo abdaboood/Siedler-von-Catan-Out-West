@@ -33,7 +33,7 @@ public class App extends FulibFxApp {
 
     @Override
     public void start(Stage primaryStage) {
-        Font.loadFont(getClass().getResourceAsStream("/icons/Ravie.ttf"), 12);
+        Font.loadFont(getClass().getResourceAsStream("/icons/Ravie Regular.ttf"), 12);
 
         try {
 
