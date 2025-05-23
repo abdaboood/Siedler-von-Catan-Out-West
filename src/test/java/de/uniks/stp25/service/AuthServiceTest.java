@@ -90,7 +90,7 @@ public class AuthServiceTest {
 
 
         //after the registration it should login with the given username and password
-        verify(apiService, times(1)).login(anyString(), anyString());
+        verify(apiService, times(1)).login(anyString(), anyString(), anyString());
 
     }
 
@@ -128,7 +128,7 @@ public class AuthServiceTest {
 
 
         //since the registration was not successful there is no login
-        verify(apiService, times(0)).login(anyString(), anyString());
+        verify(apiService, times(0)).login(anyString(), anyString(), anyString());
 
     }
 
