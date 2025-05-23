@@ -4,22 +4,30 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.model.User;
+import de.uniks.stp25.util.Constants;
 import io.reactivex.rxjava3.subjects.PublishSubject;
 
 import javax.inject.Inject;
+import static de.uniks.stp25.util.Constants.LOGIN_SUCCESSFUL;
+import static de.uniks.stp25.util.Constants.ONLINE;
+
 
 public class AuthService {
     User user;
     private static int minSizePassword = 8;
     private String errorMessage = "";
+
     private PioneersApiService pioneersApiService;
-    private TokenStorage tokenStorage;
+
+    TokenStorage tokenStorage;
+
 
     //Broadcast the response code or error message for the controller for example#
     //therefore you should subscribe passwordErrorObserver through AuthService
     private PublishSubject<String> passwordErrorObserver = PublishSubject.create();
     private PublishSubject<String> repeatPasswordErrorObserver = PublishSubject.create();
     private PublishSubject<String> usernameObserver = PublishSubject.create();
+
 
     @Inject
     public AuthService(PioneersApiService pioneersApiService, TokenStorage tokenStorage) {
@@ -28,8 +36,8 @@ public class AuthService {
     }
 
     public AuthService() {
-        pioneersApiService = new PioneersApiService(tokenStorage);
-        tokenStorage = new TokenStorage();
+        this.tokenStorage = new TokenStorage();
+        this.pioneersApiService = new PioneersApiService(tokenStorage);
     }
 
     //----------------------------------------isValid----------------------------------------//
@@ -103,11 +111,9 @@ public class AuthService {
         if (isValid(username, password1, password2)) {
             pioneersApiService.signUp(username, password1).subscribe(response -> {
                 if (response.isSuccessful()) {
-                    usernameObserver.onNext("Sign-Up successfully");
+                    //login with the new username and password
+                    login(username,password1,false);
 
-                    //save accessToken
-                    tokenStorage.setAccessToken(response.body().accessToken());
-                    tokenStorage.setUserId(response.body()._id());
                 } else {
                     //in case of a failed sign-up broadcast the server error-message
                     String errorMessage = response.errorBody().string();
@@ -134,7 +140,11 @@ public class AuthService {
                     tokenStorage.setAccessToken(response.body().accessToken());
                     tokenStorage.setUserId(response.body()._id());
 
-                    usernameObserver.onNext("Login successfully");
+                    usernameObserver.onNext(LOGIN_SUCCESSFUL);
+
+                    //set online status on "online"
+                    pioneersApiService.patchUser(response.body()._id(), null, ONLINE, null, null);
+
 
                     //save the refresh-token for rememberMe function
                     if (rememberMe) {
