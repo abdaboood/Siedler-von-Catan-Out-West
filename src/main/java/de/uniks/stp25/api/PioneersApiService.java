@@ -1,9 +1,6 @@
 package de.uniks.stp25.api;
 
-import de.uniks.stp25.api.dto.GameDto;
-import de.uniks.stp25.api.dto.LoginResultDto;
-import de.uniks.stp25.api.dto.RefreshDto;
-import de.uniks.stp25.api.dto.UserDto;
+import de.uniks.stp25.api.dto.*;
 import de.uniks.stp25.service.TokenStorage;
 import io.reactivex.rxjava3.core.Observable;
 import retrofit2.Response;
@@ -39,6 +36,9 @@ public class PioneersApiService {
 
         @GET("api/v1/games")
         Observable<Response<List<GameDto>>> getAllGames(@Header("Authorization") String accessToken);
+
+        @GET("/api/v1/users")
+        Observable<Response<List<UserNewDto>>> getUsers(@Header("Authorization") String accessToken);
     }
 
     Retrofit retrofit = new Retrofit.Builder()
@@ -73,5 +73,9 @@ public class PioneersApiService {
     public Observable<Response<UserDto>> getUser(String accessToken, String userId) {
         String token = "Bearer " + accessToken;
         return apiServices.getUser(token, userId);
+    }
+    public Observable<Response<List<UserNewDto>>> getUsers(String accessToken) {
+        String token = "Bearer " + accessToken;
+        return apiServices.getUsers(token);
     }
 }
