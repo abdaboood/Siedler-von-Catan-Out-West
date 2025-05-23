@@ -67,10 +67,6 @@ public class LoginComponent extends StackPane {
 
         authService.getUsernameObserver().subscribe(result -> Platform.runLater(() -> {
             if (result.equals(LOGIN_SUCCESSFUL)) {
-                Notifications.create()
-                        .title("Login Successful")
-                        .text(usernameField.getText() + " Welcome to OUT WEST")
-                        .showConfirm();
                 app.show("/mainScreen");
             } else {
                 Label label = new Label(result);

@@ -1,6 +1,7 @@
 package de.uniks.stp25.component;
 
 import de.uniks.stp25.service.AuthService;
+import de.uniks.stp25.service.TokenStorage;
 import javafx.fxml.FXML;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
@@ -12,10 +13,13 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.event.OnRender;
+import de.uniks.stp25.util.Constants.*;
 
 import javax.inject.Inject;
 import java.util.Map;
 import java.util.Objects;
+
+import static de.uniks.stp25.util.Constants.*;
 
 @Component(view = "MainScreenSettings.fxml")
 public class MainScreenSettingsComponent extends StackPane {
@@ -42,10 +46,15 @@ public class MainScreenSettingsComponent extends StackPane {
     @Inject
     AuthService authService;
 
+    @Inject
+    TokenStorage tokenStorage;
 
     private final Map<String, String> avatarMap = Map.of(
-            "Avatar 1", "/de/uniks/stp25/icons/avatar1.jpg",
-            "Avatar 2", "/de/uniks/stp25/icons/Avatar2.jpg"
+            "Avatar 1", B_PATH,
+            "Avatar 2", F_PATH,
+            "Avatar 3", L_PATH,
+            "Avatar 4", R_PATH,
+            "Avatar 5", U_ICON
     );
 
     @Inject
@@ -56,17 +65,32 @@ public class MainScreenSettingsComponent extends StackPane {
     public void render() {
         // Initialize the avatar combo box with the keys from the avatarMap
         avatarComboBox.getItems().addAll(avatarMap.keySet());
-        // Set the default selected item
-        avatarComboBox.getSelectionModel().selectFirst();
-        // Set the initial avatar preview
-        String defaultPath = avatarMap.get(avatarComboBox.
-                getSelectionModel().
-                getSelectedItem());
-        if (defaultPath != null) {
-            avatarPreview.setImage(new Image(Objects.
-                    requireNonNull(getClass().
-                            getResourceAsStream(defaultPath))));
+
+        String currentAvatarPath = tokenStorage.getAvatar();
+
+        avatarPreview.setImage(new Image(currentAvatarPath));
+
+        if (currentAvatarPath != null) {
+            for (Map.Entry<String, String> entry : avatarMap.entrySet()) {
+                if (entry.getValue().equals(currentAvatarPath)) {
+                    avatarComboBox.getSelectionModel().select(entry.getKey());
+                    break;
+                }
+            }
+        } else {
+            avatarPreview.setImage(new Image(QUESTION_PATH));
         }
+        // Set the default selected item
+//        avatarComboBox.getSelectionModel().selectFirst();
+//        // Set the initial avatar preview
+//        String defaultPath = avatarMap.get(avatarComboBox.
+//                getSelectionModel().
+//                getSelectedItem());
+//        if (defaultPath != null) {
+//            avatarPreview.setImage(new Image(Objects.
+//                    requireNonNull(getClass().
+//                            getResourceAsStream(defaultPath))));
+//        }
     }
 
     public void updateAvatarPrev() {
@@ -74,9 +98,7 @@ public class MainScreenSettingsComponent extends StackPane {
         if (selected != null) {
             String path = avatarMap.get(selected);
             if (path != null) {
-                avatarPreview.setImage(new Image(Objects.
-                        requireNonNull(getClass().
-                                getResourceAsStream(path))));
+                avatarPreview.setImage(new Image(path));
             }
         }
     }
@@ -88,7 +110,7 @@ public class MainScreenSettingsComponent extends StackPane {
         String avatar = avatarComboBox.getValue();
         String avatarPath = avatarMap.get(avatar);
         // Check if the password fields are not empty and match
-        boolean validEntry =  authService.isValid(username, firstPassword, secondPassword);
+        boolean validEntry = authService.isValid(username, firstPassword, secondPassword);
         if (avatarPath != null && validEntry) {
             System.out.println("Valid entries");
             //authService.updateUser(username, firstPassword, secondPassword, avatarPath);
