@@ -35,7 +35,7 @@ public class EventListener {
 
         final URI endpointURI;
         try{
-            endpointURI= new URI("wss://pioneers.uniks.de/ws/v1"+"/events?authToken="+tokenStorage.getAccessToken());
+            endpointURI= new URI(WebSocketService.WS_URL+"/events?authToken="+tokenStorage.getAccessToken());
         }catch(URISyntaxException e){
             throw new RuntimeException(e);
         }

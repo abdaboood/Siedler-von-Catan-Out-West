@@ -6,16 +6,20 @@ import de.uniks.stp25.service.TokenStorage;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
+import org.controlsfx.control.Notifications;
 import org.controlsfx.control.PopOver;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.event.OnRender;
 
 import javax.inject.Inject;
 
+import static de.uniks.stp25.util.Constants.LOGIN_SUCCESSFUL;
+
 @Component(view = "Login.fxml")
-public class LoginComponent extends VBox {
+public class LoginComponent extends StackPane {
     @FXML
     public TextField usernameField;
     @FXML
@@ -41,18 +45,16 @@ public class LoginComponent extends VBox {
     public LoginComponent() {
     }
 
-    public String getTitle() {
-        return "";
-    }
-
     @OnRender
     public void render() {
+        underlineHandler();
+
         returnButton.setOnAction(event -> app.show("/authScreen"));
 
         loginButton.setOnAction(event -> {
             String username = usernameField.getText();
             String password = passwordField.getText();
-            authService.login(username, password, rememberMeButton.isSelected());
+            authService.login(username, password, rememberMeButton.isSelected(), "");
         });
         authService.getPasswordErrorObserver().subscribe(result -> Platform.runLater(() -> {
             Label label = new Label(result);
@@ -64,7 +66,11 @@ public class LoginComponent extends VBox {
         }));
 
         authService.getUsernameObserver().subscribe(result -> Platform.runLater(() -> {
-            if (result.equals("Login successfully")) {
+            if (result.equals(LOGIN_SUCCESSFUL)) {
+                Notifications.create()
+                        .title("Login Successful")
+                        .text(usernameField.getText() + " Welcome to OUT WEST")
+                        .showConfirm();
                 app.show("/mainScreen");
             } else {
                 Label label = new Label(result);
@@ -77,8 +83,14 @@ public class LoginComponent extends VBox {
         }));
     }
 
-    public void destroy() {
+    private void underlineHandler() {
+        loginButton.setOnMouseEntered(mouseEvent -> loginButton.setUnderline(true));
+        loginButton.setOnMouseExited(mouseEvent -> loginButton.setUnderline(false));
+        returnButton.setOnMouseEntered(mouseEvent -> returnButton.setUnderline(true));
+        returnButton.setOnMouseExited(mouseEvent -> returnButton.setUnderline(false));
+    }
 
+    public void destroy() {
     }
 
 }

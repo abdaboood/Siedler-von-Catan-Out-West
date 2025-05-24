@@ -2,13 +2,13 @@ package de.uniks.stp25.controller;
 
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.PioneersApiService;
-import de.uniks.stp25.api.dto.UpdateUserDto;
-import de.uniks.stp25.api.dto.UserDto;
+import de.uniks.stp25.api.dto.UserNewDto;
+import de.uniks.stp25.api.dto.Message;
 import de.uniks.stp25.component.GameListComponent;
+import de.uniks.stp25.component.MainScreenSettingsComponent;
 import de.uniks.stp25.model.User;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.EventListener;
-import io.reactivex.rxjava3.schedulers.Schedulers;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -17,11 +17,12 @@ import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
+import javafx.scene.effect.BoxBlur;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import org.fulib.fx.annotation.controller.Controller;
 import org.fulib.fx.annotation.controller.SubComponent;
-import org.fulib.fx.annotation.event.OnDestroy;
+import org.fulib.fx.annotation.controller.Title;
 import org.fulib.fx.annotation.event.OnRender;
 import org.fulib.fx.controller.Subscriber;
 
@@ -30,21 +31,24 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 
-
 @Controller
+@Title("Out West - MainScreen")
 public class MainScreenController {
-
     //// FXML fields
     @FXML
-    ListView<User> onlineUsersList;
+    StackPane rootPane;
     @FXML
-    StackPane stackPane;
+    VBox mainBox;
+    @FXML
+    ListView<UserNewDto> onlineUsersList;
+    @FXML
+    StackPane container;
     @FXML
     ScrollPane userScroll;
     @FXML
     ScrollPane messageScroll;
     @FXML
-    VBox messageBox;
+    ListView<Message> messageList;
     @FXML
     TextField messageField;
 
@@ -63,31 +67,34 @@ public class MainScreenController {
     //// SubComponents
     @SubComponent
     @Inject
-    GameListComponent gameListComponent;
+    public GameListComponent gameListComponent;
+    @SubComponent
+    @Inject
+    public MainScreenSettingsComponent
+            mainScreenSettingsCom;
 
     //// Model
-    private User user;
+    private UserNewDto user;
 
-    private final ObservableList<User> users = FXCollections.observableArrayList();
+    private final ObservableList<UserNewDto> users = FXCollections.observableArrayList();
 
 
     @Inject
     public MainScreenController() {
     }
 
-
     @OnRender
     void render() {
-        gameListComponent.stackPane = this.stackPane;
-        stackPane.getChildren().add(gameListComponent);
-
+        gameListComponent.container = this.container;
+        this.container.getChildren().add(gameListComponent);
+        
         pioneersApiService.getUsers(tokenStorage.getAccessToken()).subscribe(response -> {
             if (response.isSuccessful()) {
                 // Debug-Ausgabe: Alle User mit Status ausgeben
                 //response.body().forEach(user ->
                 //        System.out.println("User: " + user.name() + " | Status: " + user.status())
                 //);
-                List<User> userList = response.body().stream()
+                List<UserNewDto> userList = response.body().stream()
                         .filter(user -> "online".equalsIgnoreCase(user.status()))
                         .collect(Collectors.toList());
 
@@ -102,33 +109,45 @@ public class MainScreenController {
         onlineUsersList.setItems(users);
         onlineUsersList.setCellFactory(param -> new ListCell<>() {
             @Override
-            protected void updateItem(User user, boolean empty) {
+            protected void updateItem(UserNewDto user, boolean empty) {
                 super.updateItem(user, empty);
                 setText(empty || user == null ? null : user.name());
             }
         });
 
-        subscriber.subscribe(eventListener.listen("users.*.*", User.class), event -> {
+        subscriber.subscribe(eventListener.listen("users.*.*", UserNewDto.class), event -> {
             switch (event.suffix()) {
                 case "created" -> users.add(event.data());
                 case "updated" -> {
                     System.out.println("Update user: " + event.data().name() + " | Status: " + event.data().status() + " | ID: " + event.data()._id());
+                    // If the user does not exist, add it
+                    if (users.stream().noneMatch(user -> user._id().equals(event.data()._id()))) {
+                        users.add(event.data());
+                    }
                     users.replaceAll(user -> user._id().equals(event.data()._id()) ? event.data() : user);
+                    // Filter out offline users
                     users.removeIf(user -> user.status().equals("offline"));
+
+
                 }
                 case "deleted" -> users.removeIf(user -> user._id().equals(event.data()._id()));
             }
         });
 
-
     }
 
     public void logout() {
-//        if (this.user == null) {
-//            return;
-//        }
+        tokenStorage.removeRefreshToken();
         app.show("/authScreen");
-        //System.out.println("Logout user: " + this.user.getName());
+    }
+
+    public void headToSettings() {
+        mainScreenSettingsCom.rootPane = this.rootPane;
+        mainScreenSettingsCom.mainBox = this.mainBox;
+        mainBox.setDisable(true);
+        mainBox.setEffect(new BoxBlur());
+        rootPane.getChildren().add(mainScreenSettingsCom);
+
     }
 
     public void sendMessage() {
@@ -136,21 +155,7 @@ public class MainScreenController {
             return;
         }
         //TODO: messageService needed
-        System.out.println("Send message: " + messageField.getText());
         messageField.clear();
-    }
-
-    public String getTitle() {
-        return "Out West - MainScreen";
-    }
-
-
-    public void setup() {
-    }
-
-    @OnDestroy
-    public void destroy() {
-        subscriber.dispose();
     }
 
 }

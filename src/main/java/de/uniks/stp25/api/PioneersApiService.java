@@ -1,75 +1,139 @@
 package de.uniks.stp25.api;
 
 import de.uniks.stp25.api.dto.*;
-import de.uniks.stp25.model.User;
 import de.uniks.stp25.service.TokenStorage;
 import io.reactivex.rxjava3.core.Observable;
 import retrofit2.Response;
 import retrofit2.Retrofit;
 import retrofit2.adapter.rxjava3.RxJava3CallAdapterFactory;
 import retrofit2.converter.gson.GsonConverterFactory;
-import retrofit2.http.Body;
-import retrofit2.http.GET;
-import retrofit2.http.Header;
-import retrofit2.http.POST;
-
+import retrofit2.http.*;
 import javax.inject.Inject;
-import javax.inject.Singleton;
 import java.util.List;
 import java.util.Objects;
-import java.util.stream.Collectors;
+import static de.uniks.stp25.util.Constants.*;
 
-@Singleton
 public class PioneersApiService {
-    TokenStorage tokenStorage ;
+    TokenStorage tokenStorage;
 
     @Inject
-    public PioneersApiService(TokenStorage tokenStorage, Retrofit retrofit) {
+    public PioneersApiService(TokenStorage tokenStorage) {
         this.tokenStorage = tokenStorage;
-        this.apiServices = retrofit.create(ApiServices.class);
     }
 
     interface ApiServices {
-        @POST("/api/v1/users")
+        @POST(USERS_URL)
         Observable<Response<LoginResultDto>> signUp(@Body UserDto user);
 
-        @POST("/api/v1/auth/login")
+        @POST(LOGIN_URL)
         Observable<Response<LoginResultDto>> login(@Body UserDto user);
 
-        @POST("/api/v1/auth/refresh")
+        @POST(REFRESH_URL)
         Observable<Response<LoginResultDto>> refresh(@Body RefreshDto refresh);
 
+
+        @GET(PATCH_URL)
+        Observable<Response<UserDto>> getUser(@Header("Authorization") String accessToken, @Path("id") String userId);
+
+        @GET(GAMES_URL)
+        Observable<Response<List<GameDto>>> getAllGames(@Header("Authorization") String accessToken);
+
         @GET("/api/v1/users")
-        Observable<Response<List<User>>> getUsers(@Header("Authorization") String accessToken);
+        Observable<Response<List<UserNewDto>>> getUsers(@Header("Authorization") String accessToken);
+
+        @POST(GAMES_URL)
+        Observable<Response<GameDto>> createGame(@Header("Authorization") String accessToken, @Body CreateGameDto game);
+
+        @PATCH(PATCH_URL)
+        Observable<Response<LoginResultDto>> patchUser(@Header("Authorization") String accessToken, @Path("id") String id, @Body UpdateUserDto status);
+
+
+        @POST("/api/v1/{namespace}/{parent}/messages")
+        Observable<Message> createMessage(@Header("Authorization") String accessToken, @Path("namespace") String namespace, @Path("parent") String parent, @Body CreateMessageDto message);
+
+        @GET("/api/v1/{namespace}/{parent}/messages/{id}")
+        Observable<List<Message>> getMessages(@Header("Authorization") String accessToken, @Path("namespace") String namespace, @Path("parent") String parent, @Path("id") String id);
+
+        @POST("/api/v1/groups")
+        Observable<Group> createGroup(@Header("Authorization") String accessToken, @Body CreateGroupDto group);
+
+        @GET("/api/v1/groups/{id}")
+        Observable<Group> getGroup(@Header("Authorization") String accessToken, @Path("id") String id);
 
     }
 
     Retrofit retrofit = new Retrofit.Builder()
-            .baseUrl("https://pioneers.uniks.de")
+            .baseUrl(BASE_URL)
             .addConverterFactory(GsonConverterFactory.create())
             .addCallAdapterFactory(RxJava3CallAdapterFactory.create())
             .build();
 
     ApiServices apiServices = retrofit.create(ApiServices.class);
 
-    public Observable<Response<LoginResultDto>> signUp(String username, String password) {
-        UserDto newUser = new UserDto(username, password);
+    public Observable<Response<LoginResultDto>> signUp(String username, String avatar, String password) {
+        UserDto newUser = new UserDto(username, avatar, password);
         return apiServices.signUp(newUser);
     }
 
-    public Observable<Response<LoginResultDto>> login(String username, String password) {
+    public Observable<Response<LoginResultDto>> login(String username, String avatar, String password) {
 
         String token = tokenStorage.loadRefreshToken();
         if (Objects.nonNull(token)) {
             RefreshDto newRefresh = new RefreshDto(token);
             return apiServices.refresh(newRefresh);
         }
-        UserDto newUser = new UserDto(username, password);
+        UserDto newUser = new UserDto(username, avatar, password);
         return apiServices.login(newUser);
     }
 
-    public Observable<Response<List<User>>> getUsers(String accessToken) {
+    public Observable<Response<List<GameDto>>> getAllGames(String accessToken) {
+        String token = "Bearer " + accessToken;
+        return apiServices.getAllGames(token);
+    }
+
+    public Observable<Response<UserDto>> getUser(String accessToken, String userId) {
+        String token = "Bearer " + accessToken;
+        return apiServices.getUser(token, userId);
+    }
+    public Observable<Response<List<UserNewDto>>> getUsers(String accessToken) {
         String token = "Bearer " + accessToken;
         return apiServices.getUsers(token);
     }
+
+
+    public Observable<Response<GameDto>> createGame(String name, String password) {
+        CreateGameDto newGame = new CreateGameDto(name, password);
+        String token = "Bearer " + tokenStorage.getAccessToken();
+        return apiServices.createGame(token, newGame);
+    }
+
+
+    public Observable<Message> createMessage(String namespace, String parent, String text) {
+        CreateMessageDto newMessage = new CreateMessageDto(text);
+        String token = "Bearer " + tokenStorage.getAccessToken();
+        return apiServices.createMessage(namespace, parent, token, newMessage);
+    }
+
+    public Observable<Group> createGroup(String name, List<String> members) {
+        CreateGroupDto newGroup = new CreateGroupDto(name, members);
+        String token = "Bearer " + tokenStorage.getAccessToken();
+        return apiServices.createGroup(token, newGroup);
+    }
+
+    public Observable<Group> getGroup(String id) {
+        String token = "Bearer " + tokenStorage.getAccessToken();
+        return apiServices.getGroup(token, id);
+    }
+
+    public Observable<List<Message>> getMessage(String namespace, String parent, String id) {
+        String token = "Bearer " + tokenStorage.getAccessToken();
+        return apiServices.getMessages(token, namespace, parent, id);
+    }
+
+    public Observable<Response<LoginResultDto>> patchUser(String id, String name, String status, String avatar, String password) {
+        UpdateUserDto updatedUser = new UpdateUserDto(name, status, avatar, password);
+        String token = "Bearer " + tokenStorage.getAccessToken();
+        return apiServices.patchUser(token, id, updatedUser);
+    }
+
 }

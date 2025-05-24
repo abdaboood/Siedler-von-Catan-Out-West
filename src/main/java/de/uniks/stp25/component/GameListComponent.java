@@ -5,8 +5,6 @@ import com.google.gson.JsonParser;
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.GameDto;
-//import de.uniks.stp25.controller.subController.GameListCreateGameController;
-//import de.uniks.stp25.controller.subController.GameListJoinGameController;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.EventListener;
 import javafx.collections.FXCollections;
@@ -15,15 +13,16 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Parent;
 import javafx.scene.control.*;
+import javafx.scene.effect.BoxBlur;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import org.fulib.fx.annotation.controller.Component;
+import org.fulib.fx.annotation.controller.SubComponent;
 import org.fulib.fx.annotation.event.OnDestroy;
 import org.fulib.fx.annotation.event.OnInit;
 import org.fulib.fx.annotation.event.OnRender;
 import org.fulib.fx.controller.Subscriber;
-
 import javax.inject.Inject;
 import java.util.HashMap;
 import java.util.Map;
@@ -32,22 +31,16 @@ import java.util.Map;
 public class GameListComponent extends StackPane {
 
     @FXML
-    VBox gameListContentBox;
-    @FXML
-    Button joinGameButton;
-    @FXML
-    Button newGameButton;
-    @FXML
     VBox gameBox;
     @FXML
     ScrollPane gameScroll;
     @FXML
     StackPane rootPane;
     @FXML
-    public StackPane stackPane;
-    @FXML
-    public ListView<GameDto> gameList;
 
+    public ListView<GameDto> gameList;
+    public StackPane container;
+  
     @Inject
     App app;
 
@@ -69,9 +62,25 @@ public class GameListComponent extends StackPane {
     @Inject
     TokenStorage token;
 
+    @SubComponent
+    @Inject
+    GameListCreateGameComponent gameListCreateGameCom;
+
 
     @Inject
     public GameListComponent() {
+    }
+
+
+    public void createGame() {
+        gameListCreateGameCom.rootPane = this.rootPane;
+        gameListCreateGameCom.gameBox = this.gameBox;
+        // pass the container to the gameListCreateGameCom
+        gameListCreateGameCom.container = this.container;
+
+        gameBox.setDisable(true);
+        gameBox.setEffect(new BoxBlur());
+        rootPane.getChildren().add(gameListCreateGameCom);
     }
 
     //@Override
@@ -106,7 +115,6 @@ public class GameListComponent extends StackPane {
         }, throwable -> {
             throwable.printStackTrace();
         });
-
 
 
         // connect webSocket
@@ -150,20 +158,6 @@ public class GameListComponent extends StackPane {
         return this.parent;
     }
 
-    @FXML
-    private void newGame(ActionEvent actionEvent) {
-//        GameListCreateGameController gameListCreateGameCon = new GameListCreateGameController(this.rootPane);
-//        gameListCreateGameCon.init();
-//        gameListCreateGameCon.render();
-    }
-
-    @FXML
-    private void joinGame(ActionEvent actionEvent) {
-//        GameListJoinGameController gameListJoinGameCon = new GameListJoinGameController(this.rootPane);
-//        gameListJoinGameCon.init();
-//        gameListJoinGameCon.render();
-    }
-
     //@Override
     public String getTitle() {
         return "";
@@ -178,5 +172,6 @@ public class GameListComponent extends StackPane {
     //@Override
     public void setup() {
     }
+
 
 }
