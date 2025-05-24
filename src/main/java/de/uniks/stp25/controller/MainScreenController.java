@@ -40,14 +40,10 @@ public class MainScreenController {
     @FXML
     VBox mainBox;
     @FXML
-    StackPane rootPane;
-    @FXML
-    VBox mainBox;
-    @FXML
     StackPane container;
+
+    @FXML
     ListView<UserNewDto> onlineUsersList;
-    @FXML
-    StackPane container;
     @FXML
     ScrollPane userScroll;
     @FXML
@@ -73,17 +69,10 @@ public class MainScreenController {
     //// SubComponents
     @SubComponent
     @Inject
-    public GameListComponent
-            gameListComponent;
-    @SubComponent
-    @Inject
     public GameListComponent gameListComponent;
     @SubComponent
     @Inject
-    public MainScreenSettingsComponent
-            mainScreenSettingsCom;
-    public MainScreenSettingsComponent
-            mainScreenSettingsCom;
+    public MainScreenSettingsComponent mainScreenSettingsCom;
 
     //// Model
     private UserNewDto user;
@@ -131,7 +120,6 @@ public class MainScreenController {
             switch (event.suffix()) {
                 case "created" -> users.add(event.data());
                 case "updated" -> {
-                    System.out.println("Update user: " + event.data().name() + " | Status: " + event.data().status() + " | ID: " + event.data()._id());
                     // If the user does not exist, add it
                     if (users.stream().noneMatch(user -> user._id().equals(event.data()._id()))) {
                         users.add(event.data());
