@@ -12,13 +12,9 @@ import javax.inject.Singleton;
 @Singleton
 public interface TestComponent extends MainComponent {
 
-    PioneersApiService pioneersApiService();
-
-    TokenStorage tokenStorage();
-
-    @Component.Builder
-    interface Builder extends MainComponent.Builder {
-        @Override
-        TestComponent build();
-    }
+    //    @Component.Builder
+//    interface Builder extends MainComponent.Builder {
+//        @Override
+//        TestComponent build();
+//    }
 }
