@@ -30,46 +30,10 @@ public class MainModule {
     public ObjectMapper provideObjectMapper() {
         return new ObjectMapper();
     }
-   /* @Provides
-    @Singleton
-    ObjectMapper mapper() {
-        return new ObjectMapper()
-                .enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
-                .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
-                .setSerializationInclusion(JsonInclude.Include.NON_ABSENT);
-    }
 
-    @Provides
-    @Singleton
-    public OkHttpClient provideOkHttpClient() {
-        return new OkHttpClient.Builder().build();
-    }
-
-    @Provides
-    @Singleton
-    Retrofit retrofit(OkHttpClient client, ObjectMapper mapper) {
-        return new Retrofit.Builder()
-                .baseUrl(Constants.BASE_API_URL)
-                .client(client)
-                .addConverterFactory(GsonConverterFactory.create())
-                .addCallAdapterFactory(RxJava3CallAdapterFactory.create())
-                .build();
-    }*/
     @Provides
     FulibFxApp fulibFxApp(App app) {
         return app;
-    }
-
-    @Provides
-    @Singleton
-    public TokenStorage tokenStorage() {
-        return new TokenStorage();
-    }
-
-    @Provides
-    @Singleton
-    public PioneersApiService apiService(TokenStorage tokenStorage) {
-        return new PioneersApiService(tokenStorage);
     }
 
     @Provides
