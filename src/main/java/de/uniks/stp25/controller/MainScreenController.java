@@ -5,6 +5,7 @@ import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.UserNewDto;
 import de.uniks.stp25.api.dto.Message;
 import de.uniks.stp25.component.GameListComponent;
+import de.uniks.stp25.component.LogoutComponent;
 import de.uniks.stp25.component.MainScreenSettingsComponent;
 import de.uniks.stp25.model.User;
 import de.uniks.stp25.service.TokenStorage;
@@ -72,6 +73,9 @@ public class MainScreenController {
     @Inject
     public MainScreenSettingsComponent
             mainScreenSettingsCom;
+    @SubComponent
+    @Inject
+    public LogoutComponent logoutComponent;
 
     //// Model
     private UserNewDto user;
@@ -137,8 +141,15 @@ public class MainScreenController {
     }
 
     public void logout() {
-        tokenStorage.removeRefreshToken();
-        app.show("/authScreen");
+        logoutComponent.parentPane = this.rootPane;
+        logoutComponent.mainRoot = this.mainBox;
+        mainBox.setDisable(true);
+        mainBox.setEffect(new BoxBlur());
+        rootPane.getChildren().add(logoutComponent);
+
+        logoutComponent.setPrefSize(320, 240);
+        logoutComponent.setMaxSize(320, 240);
+        logoutComponent.setMinSize(320, 240);
     }
 
     public void headToSettings() {
