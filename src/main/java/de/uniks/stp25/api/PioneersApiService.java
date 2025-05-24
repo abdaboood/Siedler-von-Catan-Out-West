@@ -16,6 +16,7 @@ import static de.uniks.stp25.util.Constants.*;
 public class PioneersApiService {
     TokenStorage tokenStorage;
 
+
     @Inject
     public PioneersApiService(TokenStorage tokenStorage) {
         this.tokenStorage = tokenStorage;
@@ -94,10 +95,6 @@ public class PioneersApiService {
     public Observable<Response<UserDto>> getUser(String accessToken, String userId) {
         String token = "Bearer " + accessToken;
         return apiServices.getUser(token, userId);
-    }
-    public Observable<Response<List<UserNewDto>>> getUsers(String accessToken) {
-        String token = "Bearer " + accessToken;
-        return apiServices.getUsers(token);
     }
 
 

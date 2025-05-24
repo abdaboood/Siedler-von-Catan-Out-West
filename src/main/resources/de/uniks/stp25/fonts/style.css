@@ -1,0 +1,38 @@
+@font-face {
+    font-family: "Ravie";
+    src: url("Ravie.ttf");
+}
+
+.errorMessage {
+    -fx-font-family: "Ravie";
+    -fx-font-size: 10px;
+    -fx-text-fill: red;
+}
+
+
+.labels {
+    -fx-font-family: "Ravie";
+    -fx-font-size: 48;
+    -fx-text-fill: black;
+}
+
+.button {
+    -fx-font-family: "Ravie";
+    -fx-font-size: 24;
+    -fx-background-color: transparent;
+    -fx-text-fill: white;
+    -fx-background-radius: 25;
+    -fx-border-radius: 25;
+}
+
+.label.title {
+    -fx-font-family: "Ravie";
+    -fx-font-size: 18;
+    -fx-text-fill: white;
+}
+
+.label.subtitle {
+    -fx-font-family: "Ravie";
+    -fx-font-size: 14;
+    -fx-text-fill: white;
+}

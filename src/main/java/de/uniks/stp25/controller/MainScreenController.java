@@ -40,6 +40,11 @@ public class MainScreenController {
     @FXML
     VBox mainBox;
     @FXML
+    StackPane rootPane;
+    @FXML
+    VBox mainBox;
+    @FXML
+    StackPane container;
     ListView<UserNewDto> onlineUsersList;
     @FXML
     StackPane container;
@@ -60,16 +65,23 @@ public class MainScreenController {
     @Inject
     EventListener eventListener;
     @Inject
-    Subscriber subscriber;
-    @Inject
     PioneersApiService pioneersApiService;
 
+    @Inject
+    Subscriber subscriber;
+
     //// SubComponents
+    @SubComponent
+    @Inject
+    public GameListComponent
+            gameListComponent;
     @SubComponent
     @Inject
     public GameListComponent gameListComponent;
     @SubComponent
     @Inject
+    public MainScreenSettingsComponent
+            mainScreenSettingsCom;
     public MainScreenSettingsComponent
             mainScreenSettingsCom;
 
@@ -87,7 +99,7 @@ public class MainScreenController {
     void render() {
         gameListComponent.container = this.container;
         this.container.getChildren().add(gameListComponent);
-        
+
         pioneersApiService.getUsers(tokenStorage.getAccessToken()).subscribe(response -> {
             if (response.isSuccessful()) {
                 // Debug-Ausgabe: Alle User mit Status ausgeben

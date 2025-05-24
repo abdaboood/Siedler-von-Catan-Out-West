@@ -176,6 +176,9 @@ public class AuthService {
         }
     }
 
+//    public void updateUser(String username, String password1, String password2, String avatar) {
+//    }
+
     public User getUser() {
         return user;
     }
