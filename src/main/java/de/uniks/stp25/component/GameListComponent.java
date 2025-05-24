@@ -9,12 +9,10 @@ import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.EventListener;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
-import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Parent;
 import javafx.scene.control.*;
 import javafx.scene.effect.BoxBlur;
-import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import org.fulib.fx.annotation.controller.Component;
@@ -22,10 +20,11 @@ import org.fulib.fx.annotation.controller.SubComponent;
 import org.fulib.fx.annotation.event.OnDestroy;
 import org.fulib.fx.annotation.event.OnInit;
 import org.fulib.fx.annotation.event.OnRender;
+import org.fulib.fx.constructs.listview.ComponentListCell;
 import org.fulib.fx.controller.Subscriber;
+
 import javax.inject.Inject;
-import java.util.HashMap;
-import java.util.Map;
+import javax.inject.Provider;
 
 @Component(view = "GameList.fxml")
 public class GameListComponent extends StackPane {
@@ -37,17 +36,19 @@ public class GameListComponent extends StackPane {
     @FXML
     StackPane rootPane;
     @FXML
-
     public ListView<GameDto> gameList;
     public StackPane container;
-  
+
     @Inject
     App app;
 
     @Inject
-    EventListener eventListener;
+    public EventListener eventListener;
 
-    private final ObservableList<GameDto> games = FXCollections.observableArrayList();
+    public final ObservableList<GameDto> games = FXCollections.observableArrayList();
+
+    @Inject
+    Provider<GameListEntryComponent> gameListEntryComponentProvider;
 
     @Inject
     public PioneersApiService pioneersApiService;
@@ -55,12 +56,10 @@ public class GameListComponent extends StackPane {
     private Parent parent;
 
     @Inject
-    Subscriber subscriber;
-
-    private Map<String,String> ownerIdToName = new HashMap<>();
+    public Subscriber subscriber;
 
     @Inject
-    TokenStorage token;
+    public TokenStorage token;
 
     @SubComponent
     @Inject
@@ -92,20 +91,6 @@ public class GameListComponent extends StackPane {
             if (response.isSuccessful()) {
                 this.games.setAll(response.body());
 
-                // get ownerName with ownerId
-                for (GameDto gameDto : this.games) {
-                    String ownerId = gameDto.owner();
-                    if (!ownerIdToName.containsKey(ownerId)) {
-                        pioneersApiService.getUser(token.getAccessToken(), ownerId).subscribe(userResponse -> {
-                            if (userResponse.isSuccessful()) {
-                                ownerIdToName.put(ownerId, userResponse.body().name());
-                            }
-                        }, throwable -> {
-                            throwable.printStackTrace();
-                        });
-                    }
-                }
-
             } else {
                 String errorMessage = response.errorBody().string();
                 JsonObject error = new JsonParser().parseString(errorMessage).getAsJsonObject();
@@ -132,29 +117,7 @@ public class GameListComponent extends StackPane {
     @OnRender
     public Parent render() {
         gameList.setItems(games);
-        gameList.setCellFactory(param -> new ListCell<>() {
-
-            // show gameList
-            protected void updateItem(GameDto game, boolean empty) {
-                super.updateItem(game, empty);
-                if (empty || game == null) {
-                    setGraphic(null);
-                } else {
-
-                    Label nameLabel = new Label("\t\t" + game.name());
-                    Label ownerLabel = new Label(ownerIdToName.get(game.owner()));
-                    Label membersLabel = new Label(String.valueOf(game.members()));
-
-                    nameLabel.setMinWidth(200);
-                    ownerLabel.setMinWidth(150);
-                    membersLabel.setMinWidth(50);
-
-                    HBox hBox = new HBox(10, nameLabel, ownerLabel, membersLabel);
-                    setGraphic(hBox);
-
-                }
-            }
-        });
+        gameList.setCellFactory(list -> new ComponentListCell<>(app, gameListEntryComponentProvider));
         return this.parent;
     }
 
