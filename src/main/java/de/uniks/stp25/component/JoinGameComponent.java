@@ -44,7 +44,7 @@ public class JoinGameComponent extends StackPane{
         this.rootPane.getChildren().remove(this);
         // show game room
         gameRoomCom.container = this.container;
-        this.container.getChildren().add(gameRoomCom);
+        //this.container.getChildren().add(gameRoomCom);
     }
 
     public String getTitle() {return "";}

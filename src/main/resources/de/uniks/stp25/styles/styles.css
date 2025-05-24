@@ -1,0 +1,56 @@
+.brown-button {
+    -fx-background-color: #875b36;
+    -fx-cursor: hand;
+}
+
+.brown-button:hover {
+    -fx-background-color: #6e492c;
+}
+
+
+.orange-button {
+    -fx-background-color: #ebad3b;
+    -fx-cursor: hand;
+}
+
+.orange-button:hover {
+    -fx-background-color: #e69c15;
+}
+
+
+.yellow-button {
+    -fx-background-color: #fee498;
+    -fx-cursor: hand;
+}
+
+.yellow-button:hover {
+    -fx-background-color: #f0cd76;
+}
+
+.chat-list {
+    -fx-background-color: rgba(226, 197, 107, 0.7);
+}
+
+.game-list {
+    -fx-background-color: rgba(254, 230, 154, 0.7);
+}
+
+.users-list {
+    -fx-background-color: rgba(215, 169, 100, 0.7);
+}
+.pane-color {
+    -fx-background-color: transparent;
+}
+.list-cell {
+    -fx-background-color: transparent;
+}
+
+/* Custom progress indicator style */
+.progress-indicator {
+    -fx-progress-color: #875b36; /* Change to your desired color */
+}
+
+/* For indeterminate progress (spinning wheel) */
+.progress-indicator:indeterminate {
+    -fx-progress-color: #875b36;
+}
