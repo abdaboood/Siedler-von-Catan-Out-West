@@ -147,7 +147,7 @@ public class AuthService {
                     usernameObserver.onNext(LOGIN_SUCCESSFUL);
 
                     //set online status on "online"
-                    pioneersApiService.patchUser(response.body()._id(), null, ONLINE, null, null);
+                    pioneersApiService.patchUser(response.body()._id(), null,"online", null, null).subscribe();
 
 
                     //save the refresh-token for rememberMe function
