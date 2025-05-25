@@ -18,7 +18,7 @@ import javax.inject.Inject;
 @Component(view="Logout.fxml")
 public class LogoutComponent extends StackPane {
     @FXML
-    Button logoutButton;
+    Button logoutButtonPopup;
 
     @FXML
     Button returnButton;
@@ -45,7 +45,7 @@ public class LogoutComponent extends StackPane {
 
     @FXML
     public void initialize() {
-        logoutButton.setOnAction(event -> handleLogout());
+        logoutButtonPopup.setOnAction(event -> handleLogout());
         returnButton.setOnAction(event -> returnToApp());
     }
 
@@ -53,7 +53,8 @@ public class LogoutComponent extends StackPane {
     private void handleLogout() {
         authService.logout(
                 forgetMeCheckBox.isSelected(),
-                () -> Platform.runLater(() -> app.show("/welcomeScreen")),
+                () -> Platform.runLater(() ->
+                        app.show("/welcomeScreen")),
                 throwable -> Platform.runLater(() -> {
                     System.out.println("Fehler beim Logout: " + throwable.getMessage());
                 })
