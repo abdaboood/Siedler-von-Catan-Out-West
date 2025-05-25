@@ -12,7 +12,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<StackPane fx:id="root" prefHeight="800.0" prefWidth="1600.0" xmlns="http://javafx.com/javafx/17.0.2-ea" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.controller.AuthScreenController">
+<StackPane fx:id="root" prefHeight="800.0" prefWidth="1600.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.controller.AuthScreenController">
    <ImageView fx:id="background" fitHeight="1.0" fitWidth="1.0" pickOnBounds="true" preserveRatio="true" />
 
    <AnchorPane>
@@ -22,14 +22,14 @@
    </AnchorPane>
 
    <VBox alignment="CENTER" prefHeight="800.0" prefWidth="990.0" spacing="30.0">
-      <Label text="Out West">
+      <Label styleClass="labels" stylesheets="@../fonts/style.css" text="Out West">
          <font>
             <Font name="Ravie" size="48.0" />
          </font>
       </Label>
       <VBox fx:id="container" alignment="CENTER" prefHeight="612.0" prefWidth="1600.0">
          <HBox alignment="BOTTOM_CENTER" prefHeight="631.0" prefWidth="1600.0" spacing="20.0">
-            <Button fx:id="loginButton" prefHeight="43.0" prefWidth="129.0" style="-fx-background-color: transparent; -fx-border-radius: 10; -fx-background-radius: 10;" text="Login" textFill="WHITE">
+            <Button fx:id="loginButton" prefHeight="43.0" prefWidth="129.0" style="-fx-background-color: transparent; -fx-border-radius: 10; -fx-background-radius: 10;" stylesheets="@../fonts/style.css" text="Login" textFill="WHITE">
                <cursor>
                   <Cursor fx:constant="HAND" />
                </cursor>
@@ -40,8 +40,8 @@
                   <Insets />
                </HBox.margin>
             </Button>
-   
-            <Button fx:id="signUpButton" prefHeight="47.0" prefWidth="158.0" style="-fx-background-color: transparent; -fx-border-radius: 10; -fx-background-radius: 10;" text="Sign up" textFill="WHITE">
+
+            <Button fx:id="signUpButton" prefHeight="47.0" prefWidth="158.0" style="-fx-background-color: transparent; -fx-border-radius: 10; -fx-background-radius: 10;" stylesheets="@../fonts/style.css" text="Sign up" textFill="WHITE">
                <cursor>
                   <Cursor fx:constant="HAND" />
                </cursor>

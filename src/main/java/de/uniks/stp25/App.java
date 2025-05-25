@@ -3,6 +3,7 @@ package de.uniks.stp25;
 import de.uniks.stp25.dagger.DaggerMainComponent;
 import de.uniks.stp25.dagger.MainComponent;
 import javafx.scene.input.KeyCode;
+import javafx.scene.text.Font;
 import javafx.stage.Stage;
 import org.fulib.fx.FulibFxApp;
 
@@ -32,6 +33,8 @@ public class App extends FulibFxApp {
 
     @Override
     public void start(Stage primaryStage) {
+        Font.loadFont(getClass().getResourceAsStream("/icons/Ravie Regular.ttf"), 12);
+
         try {
 
             // Starting the framework, initializes all the necessary components

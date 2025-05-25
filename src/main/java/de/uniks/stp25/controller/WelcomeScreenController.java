@@ -2,10 +2,16 @@ package de.uniks.stp25.controller;
 
 import de.uniks.stp25.App;
 import de.uniks.stp25.util.Constants;
+import javafx.animation.FadeTransition;
+import javafx.animation.PauseTransition;
 import javafx.fxml.FXML;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
+import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
+import javafx.util.Duration;
+import org.controlsfx.control.Notifications;
 import org.fulib.fx.annotation.controller.Controller;
 import org.fulib.fx.annotation.event.OnInit;
 import org.fulib.fx.annotation.event.OnRender;
@@ -40,8 +46,30 @@ public class WelcomeScreenController{
         background.fitHeightProperty().bind(root.heightProperty());
         background.setPreserveRatio(false);
 
+        // Verstecke die UI-Elemente initial
+        pressAnyButton.setVisible(false);
+        container.setVisible(false); // container enthält Label und Button
+
+        // Nach 3 Sekunden langsam einblenden
+        PauseTransition delay = new PauseTransition(Duration.seconds(3));
+        delay.setOnFinished(event -> {
+            fadeInNode(container, 1000); // 1 Sekunde Einblendung
+            pressAnyButton.setVisible(true); // optional, da im container enthalten
+        });
+        delay.play();
+
         pressAnyButton.setOnAction(actionEvent -> app.show("/authScreen"));
         pressAnyButton.setOnKeyPressed(keyEvent -> app.show("/authScreen"));
+    }
+
+    // Helfermethode zur Einblendung
+    private void fadeInNode(Node node, int durationMillis) {
+        node.setOpacity(0);
+        node.setVisible(true);
+        FadeTransition fade = new FadeTransition(Duration.millis(durationMillis), node);
+        fade.setFromValue(0);
+        fade.setToValue(1);
+        fade.play();
     }
 
 }

@@ -40,9 +40,10 @@ public class MainScreenController {
     @FXML
     VBox mainBox;
     @FXML
-    ListView<UserNewDto> onlineUsersList;
-    @FXML
     StackPane container;
+
+    @FXML
+    ListView<UserNewDto> onlineUsersList;
     @FXML
     ScrollPane userScroll;
     @FXML
@@ -60,9 +61,10 @@ public class MainScreenController {
     @Inject
     EventListener eventListener;
     @Inject
-    Subscriber subscriber;
-    @Inject
     PioneersApiService pioneersApiService;
+
+    @Inject
+    Subscriber subscriber;
 
     //// SubComponents
     @SubComponent
@@ -70,8 +72,7 @@ public class MainScreenController {
     public GameListComponent gameListComponent;
     @SubComponent
     @Inject
-    public MainScreenSettingsComponent
-            mainScreenSettingsCom;
+    public MainScreenSettingsComponent mainScreenSettingsCom;
 
     //// Model
     private UserNewDto user;
@@ -87,7 +88,7 @@ public class MainScreenController {
     void render() {
         gameListComponent.container = this.container;
         this.container.getChildren().add(gameListComponent);
-        
+
         pioneersApiService.getUsers(tokenStorage.getAccessToken()).subscribe(response -> {
             if (response.isSuccessful()) {
                 // Debug-Ausgabe: Alle User mit Status ausgeben
@@ -119,7 +120,6 @@ public class MainScreenController {
             switch (event.suffix()) {
                 case "created" -> users.add(event.data());
                 case "updated" -> {
-                    System.out.println("Update user: " + event.data().name() + " | Status: " + event.data().status() + " | ID: " + event.data()._id());
                     // If the user does not exist, add it
                     if (users.stream().noneMatch(user -> user._id().equals(event.data()._id()))) {
                         users.add(event.data());
