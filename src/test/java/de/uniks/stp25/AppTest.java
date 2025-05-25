@@ -201,4 +201,23 @@ public class AppTest extends ApplicationTest {
 
         Assertions.assertEquals(stage.getTitle(), "Out West - MainScreen");
     }
+
+    @Test
+    public void testLogoutPopup_returnKeepsMainScreen() {
+        Assertions.assertEquals(stage.getTitle(), "Out West - MainScreen");
+
+        clickOn("#logoutButton");
+
+        Assertions.assertTrue(lookup("#contentBox").tryQuery().isPresent());
+
+        clickOn("#returnButton");
+
+
+        Assertions.assertFalse(lookup("#contentBox").tryQuery().isPresent(), "Confirm dialog sollte verschwunden sein");
+
+        // we stay in MainScreen
+        Assertions.assertEquals(stage.getTitle(), "Out West - MainScreen");
+    }
+
 }
+
