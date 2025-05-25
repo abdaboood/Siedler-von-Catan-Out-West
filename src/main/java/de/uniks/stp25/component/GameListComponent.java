@@ -11,7 +11,8 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.Parent;
-import javafx.scene.control.*;
+import javafx.scene.control.ListView;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.effect.BoxBlur;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
@@ -117,7 +118,13 @@ public class GameListComponent extends StackPane {
     @OnRender
     public Parent render() {
         gameList.setItems(games);
-        gameList.setCellFactory(list -> new ComponentListCell<>(app, gameListEntryComponentProvider));
+        gameList.setCellFactory(list -> new ComponentListCell<>(app, () -> {
+            GameListEntryComponent component = gameListEntryComponentProvider.get();
+            component.rootPane = this.rootPane;
+            component.gameBox = this.gameBox;
+            component.container = this.container;
+            return component;
+        }));
         return this.parent;
     }
 

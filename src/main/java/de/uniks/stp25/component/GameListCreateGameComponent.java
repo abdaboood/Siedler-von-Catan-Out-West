@@ -1,14 +1,21 @@
 package de.uniks.stp25.component;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.service.GameService;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.CheckBox;
+import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import org.controlsfx.control.PopOver;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.controller.SubComponent;
+import org.fulib.fx.annotation.event.OnRender;
 
 import javax.inject.Inject;
 
@@ -27,9 +34,10 @@ public class GameListCreateGameComponent extends StackPane {
     public StackPane container;
 
 
-
     @Inject
     GameService gameService;
+    @Inject
+    PioneersApiService pioneersApiService;
     @Inject
     @SubComponent
     GameRoomComponent gameRoomCom;
@@ -44,22 +52,68 @@ public class GameListCreateGameComponent extends StackPane {
         this.rootPane.getChildren().remove(this);
     }
 
+    @OnRender
+    public void render() {
+        gameService.getCreateGamePasswordErrorObserver().subscribe(result -> {
+            Label label = new Label(result);
+            label.getStylesheets().add("de/uniks/stp25/fonts/style.css");
+            label.getStyleClass().add("errorMessage");
+            PopOver pop = new PopOver(label);
+            pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
+            pop.setTitle("Create Game Failed");
+            Platform.runLater(() -> {
+                pop.show(passwordField);
+            });
+        });
+        gameService.getCreateGameUsernameErrorObserver().subscribe(result -> {
+            Label label = new Label(result);
+            label.getStylesheets().add("de/uniks/stp25/fonts/style.css");
+            label.getStyleClass().add("errorMessage");
+            PopOver pop = new PopOver(label);
+            pop.setArrowLocation(PopOver.ArrowLocation.RIGHT_CENTER);
+            pop.setTitle("Create Game Failed");
+            Platform.runLater(() -> {
+                pop.show(gameNameField);
+            });
+        });
+
+    }
+
     public void createGame() {
         //TODO: implement create game logic
-        gameService.createGame(
-                gameNameField.getText(),
-                passwordField.getText()
-        );
+        if (gameService.isValid(gameNameField.getText(), passwordField.getText())) {
+            pioneersApiService.createGame(gameNameField.getText(), passwordField.getText()).subscribe(response -> {
+                if (response.isSuccessful()) {
+                    Platform.runLater(() -> {
+                        //set ready-status of host on true
+                        pioneersApiService.patchMember(response.body().owner(), response.body()._id(), true).subscribe(pathResponse -> {
+                            if (!pathResponse.isSuccessful()) {
+                                String errorMessage = response.errorBody().string();
+                                JsonObject error = new JsonParser().parseString(errorMessage).getAsJsonObject();
+                                String message = error.get("message").getAsString();
+                                System.out.println(message);
+                            }
+                        });
+                        // switch to game room
+                        // disable gameBox and add blur effect
+                        gameBox.setDisable(false);
+                        gameBox.setEffect(null);
+                        this.rootPane.getChildren().remove(this);
+                        // show game room
+                        gameRoomCom.setItem(response.body());
+                        gameRoomCom.container = this.container;
+                        gameRoomCom.gameDto = response.body();
+                        this.container.getChildren().add(gameRoomCom);
+                    });
+                } else {
+                    String errorMessage = response.errorBody().string();
+                    JsonObject error = new JsonParser().parseString(errorMessage).getAsJsonObject();
+                    String message = error.get("message").getAsString();
+                    gameService.getCreateGamePasswordErrorObserver().onNext(message);
+                }
+            });
+        }
 
-
-        // switch to game room
-        // disable gameBox and add blur effect
-        gameBox.setDisable(false);
-        gameBox.setEffect(null);
-        this.rootPane.getChildren().remove(this);
-        // show game room
-        gameRoomCom.container = this.container;
-        this.container.getChildren().add(gameRoomCom);
     }
 
     public void showPassword() {

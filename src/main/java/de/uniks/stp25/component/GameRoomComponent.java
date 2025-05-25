@@ -1,7 +1,19 @@
 package de.uniks.stp25.component;
 
-import de.uniks.stp25.model.User;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import de.uniks.stp25.App;
+import de.uniks.stp25.api.PioneersApiService;
+import de.uniks.stp25.api.dto.GameDto;
+import de.uniks.stp25.api.dto.Member;
+import de.uniks.stp25.service.TokenStorage;
+import de.uniks.stp25.ws.EventListener;
+import javafx.application.Platform;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.scene.Parent;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.ScrollPane;
@@ -10,24 +22,50 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.controller.SubComponent;
+import org.fulib.fx.annotation.event.OnInit;
+import org.fulib.fx.annotation.event.OnRender;
+import org.fulib.fx.constructs.listview.ComponentListCell;
+import org.fulib.fx.constructs.listview.ReusableItemComponent;
+import org.fulib.fx.controller.Subscriber;
+import org.jetbrains.annotations.NotNull;
 
 import javax.inject.Inject;
+import javax.inject.Provider;
 
 @Component(view = "GameRoom.fxml")
-public class GameRoomComponent extends StackPane {
+public class GameRoomComponent extends StackPane implements ReusableItemComponent<GameDto> {
 
     @FXML
     ScrollPane gamersScroll;
     @FXML
-    ListView<User> gamersList;
+    ListView<Member> gamersList;
     @FXML
     Label playersNrOnStart;
     @FXML
     StackPane rootPane;
     @FXML
     VBox lobbyBox;
+    @FXML
+    Button readyButton;
+
+    @Inject
+    public Subscriber subscriber;
+    @Inject
+    public EventListener eventListener;
 
     public StackPane container;
+    public GameDto gameDto;
+    public final ObservableList<Member> members = FXCollections.observableArrayList();
+    private Parent parent;
+    @Inject
+    PioneersApiService pioneersApiService;
+    @Inject
+    TokenStorage tokenStorage;
+    @Inject
+    App app;
+
+    @Inject
+    Provider<GameMemberComponent> gameMemberComponentProvider;
 
     @SubComponent
     @Inject
@@ -39,7 +77,27 @@ public class GameRoomComponent extends StackPane {
 
 
     @Inject
-    public GameRoomComponent() {}
+    public GameRoomComponent() {
+    }
+
+    @OnInit
+    public Parent init() {
+        return this;
+    }
+
+    @OnRender
+    public Parent render() {
+        this.parent = this;
+        gamersList.setItems(members);
+        gamersList.setCellFactory(list -> new ComponentListCell<>(app, () -> {
+            GameMemberComponent component = gameMemberComponentProvider.get();
+            component.rootPane = this.rootPane;
+            component.lobbyBox = this.lobbyBox;
+            component.container = this.container;
+            return component;
+        }));
+        return this.parent;
+    }
 
     public void headToSettings() {
         lobbySettingsCom.rootPane = this.rootPane;
@@ -52,6 +110,7 @@ public class GameRoomComponent extends StackPane {
     public void leaveLobby() {
         leaveLobbyNotifCom.rootPane = this.rootPane;
         leaveLobbyNotifCom.lobbyBox = this.lobbyBox;
+        leaveLobbyNotifCom.gameDto = this.gameDto;
         // pass the container to the leaveLobbyNotifCom
         leaveLobbyNotifCom.container = this.container;
 
@@ -60,11 +119,68 @@ public class GameRoomComponent extends StackPane {
         rootPane.getChildren().add(leaveLobbyNotifCom);
     }
 
-    public void notReadyButton() {
+    public void ReadyButton() {
+        pioneersApiService.getMember(gameDto._id(), tokenStorage.getUserId()).subscribe(result -> {
+            if (result.isSuccessful()) {
+                Platform.runLater(() -> {
+                    if (!result.body().ready()) {
+                        readyButton.setText("Not Ready");
+                        readyButton.setStyle("-fx-background-color:  #d62d30");
+                    } else {
+                        readyButton.setText("Ready");
+                        readyButton.setStyle("-fx-background-color:  #8a5d0a");
+                    }
+
+                    //change ready status
+                    pioneersApiService.patchMember(tokenStorage.getUserId(), gameDto._id(), !result.body().ready()).subscribe(response -> {
+                        if (!response.isSuccessful()) {
+                            String errorMessage = response.errorBody().string();
+                            JsonObject error = new JsonParser().parseString(errorMessage).getAsJsonObject();
+                            String message = error.get("message").getAsString();
+                            System.out.println(message);
+                        }
+                    }, throwable -> {
+                        throwable.printStackTrace();
+                    });
+                });
+
+            }
+        });
+
     }
 
     public void startGame() {
     }
 
 
+    @Override
+    public void setItem(@NotNull GameDto gameDto) {
+        //connect websocket
+        subscriber.subscribe(eventListener.listen("games." + gameDto._id() + ".members.*.*", Member.class), event -> {
+            Platform.runLater(() -> {
+                switch (event.suffix()) {
+                    case "created" -> members.add(event.data());
+                    case "updated" ->
+                            members.replaceAll(g -> g.userId().equals(event.data().userId()) ? event.data() : g);
+                    case "deleted" -> members.removeIf(g -> g.userId().equals(event.data().userId()));
+                }
+            });
+        });
+
+        //get Members of the lobby
+        pioneersApiService.getMembers(gameDto._id()).subscribe(response -> {
+            if (response.isSuccessful()) {
+                Platform.runLater(() -> {
+                    members.setAll(response.body());
+                });
+            } else {
+                String errorMessage = response.errorBody().string();
+                JsonObject error = new JsonParser().parseString(errorMessage).getAsJsonObject();
+                String message = error.get("message").getAsString();
+                System.out.println(message);
+            }
+        }, throwable -> {
+            throwable.printStackTrace();
+        });
+    }
 }

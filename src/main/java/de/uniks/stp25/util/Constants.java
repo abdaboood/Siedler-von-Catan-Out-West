@@ -35,6 +35,8 @@ public class Constants {
     public static final String REFRESH_URL = "auth/refresh";
     public static final String GAMES_URL = "games";
     public static final String PATCH_URL = "users/{id}";
+    public static final String MEMBERS_URL = "games/{gameId}/members";
+    public static final String MEMBER_PATCH_DELETE_URL = "games/{gameId}/members/{userId}";
 
     public static final String LOGIN_SUCCESSFUL = "Login successfully";
     public static final String ONLINE = "online";

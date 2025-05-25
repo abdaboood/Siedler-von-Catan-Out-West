@@ -138,6 +138,7 @@ public class AuthService {
                     //save accessToken
                     tokenStorage.setAccessToken(response.body().accessToken());
                     tokenStorage.setUserId(response.body()._id());
+
                     if (response.body().avatar() != null) {
                         tokenStorage.setAvatar(response.body().avatar());
                     } else {
