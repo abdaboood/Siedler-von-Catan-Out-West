@@ -6,26 +6,26 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.text.Font?>
 
-<fx:root maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="40.0" prefWidth="500.0" type="HBox" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.GameListEntryComponent">
+<fx:root maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="35.0" prefWidth="500.0" type="HBox" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.GameListEntryComponent">
    <children>
       <AnchorPane prefHeight="40.0" prefWidth="554.0">
          <children>
-            <Label fx:id="lobbyNameLabel" alignment="CENTER" contentDisplay="CENTER" prefHeight="40.0" prefWidth="145.0" style="-fx-border-color: #543614; -fx-border-width: 2;">
+            <Label fx:id="lobbyNameLabel" alignment="CENTER" contentDisplay="CENTER" prefHeight="35.0" prefWidth="145.0" style="-fx-border-color: #543614; -fx-border-width: 2;">
                <font>
                   <Font size="15.0" />
                </font>
             </Label>
-            <Label fx:id="hostLabel" alignment="CENTER" layoutX="146.0" prefHeight="40.0" prefWidth="145.0" style="-fx-border-color: #543614; -fx-border-width: 2;">
+            <Label fx:id="hostLabel" alignment="CENTER" layoutX="160.0" prefHeight="35.0" prefWidth="145.0" style="-fx-border-color: #543614; -fx-border-width: 2;">
                <font>
                   <Font size="15.0" />
                </font>
             </Label>
-            <Label fx:id="playersCountLabel" alignment="CENTER" layoutX="292.0" prefHeight="40.0" prefWidth="130.0" style="-fx-border-color: #543614; -fx-border-width: 2;">
+            <Label fx:id="playersCountLabel" alignment="CENTER" layoutX="320.0" prefHeight="35.0" prefWidth="100.0" style="-fx-border-color: #543614; -fx-border-width: 2;">
                <font>
                   <Font size="15.0" />
                </font>
             </Label>
-            <Button layoutX="436.0" layoutY="3.0" mnemonicParsing="false" onAction="#joinGame" style="-fx-border-color: #aba9a2; -fx-background-radius: 5; -fx-border-radius: 5;" styleClass="orange-button" stylesheets="@../styles/styles.css" text="join" textFill="WHITE">
+            <Button layoutX="441.0" mnemonicParsing="false" onAction="#joinGame" style="-fx-border-color: #aba9a2; -fx-background-radius: 5; -fx-border-radius: 5;" styleClass="orange-button" stylesheets="@../styles/styles.css" text="join" textFill="WHITE">
                <font>
                   <Font name="System Bold" size="15.0" />
                </font>
