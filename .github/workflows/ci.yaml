@@ -23,6 +23,10 @@ jobs:
         run: sudo apt-get -y update && sudo apt-get -y install fontconfig libpangoft2-1.0-0
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
+
+      - name: Increase Gradle HTTP timeout
+        run: echo "GRADLE_OPTS=-Dorg.gradle.internal.http.socketTimeout=60000 -Dorg.gradle.internal.http.connectionTimeout=60000" >> $GITHUB_ENV
+
       - name: Build with gradle
         run: ./gradlew build
       - name: Create Test Report with Jacoco
