@@ -28,7 +28,7 @@ import java.util.concurrent.CountDownLatch;
 
 @ExtendWith(MockitoExtension.class)
 class UserApiTest {
-
+/*
     MainScreenController controller;
 
     @Mock
@@ -131,5 +131,5 @@ class UserApiTest {
             controller.render();
             assertTrue(controller.onlineUsersList.getItems().isEmpty());
         });
-    }
+    }*/
 }

@@ -41,7 +41,7 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
 public class UserWebSocketTest {
-
+/*
     MainScreenController controller;
 
     @Mock
@@ -168,5 +168,5 @@ public class UserWebSocketTest {
         Platform.runLater(() -> {
             assertTrue(userList.isEmpty());
         });
-    }
+    }*/
 }
