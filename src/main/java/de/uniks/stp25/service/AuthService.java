@@ -9,6 +9,8 @@ import io.reactivex.rxjava3.subjects.PublishSubject;
 
 import javax.inject.Inject;
 
+import io.reactivex.rxjava3.functions.Consumer;
+
 import static de.uniks.stp25.util.Constants.LOGIN_SUCCESSFUL;
 import static de.uniks.stp25.util.Constants.ONLINE;
 
@@ -193,6 +195,38 @@ public class AuthService {
 
     public PublishSubject<String> getUsernameObserver() {
         return usernameObserver;
+    }
+
+    //----------------------------------------Logout----------------------------------------//
+
+    public void logout(boolean forgetMe, Runnable onSuccess, Consumer<Throwable> onError) {
+        String userId = tokenStorage.getUserId();
+
+        if (userId != null) {
+            pioneersApiService.patchUser(userId, null, "offline", null, null)
+                    .subscribe(response -> {
+                        if (!response.isSuccessful()) {
+                            onError.accept(new RuntimeException("Logout fehlgeschlagen mit Code: " + response.code()));
+                            return;
+                        }
+
+                        // delete user session on server
+                        clearLocalSession(forgetMe);
+                        onSuccess.run();
+                    }, onError);
+        } else {
+
+            clearLocalSession(forgetMe);
+            onSuccess.run();
+        }
+    }
+
+    private void clearLocalSession(boolean forgetMe) {
+        tokenStorage.setAccessToken(null);
+        tokenStorage.setUserId(null);
+        if (forgetMe) {
+            tokenStorage.removeRefreshToken();
+        }
     }
 
 
