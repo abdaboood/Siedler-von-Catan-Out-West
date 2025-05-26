@@ -54,6 +54,8 @@
                <Font name="System Bold" size="17.0" />
             </font>
          </Button>
+         <HBox fx:id="musicContainer" layoutX="1.0" layoutY="2.0" prefHeight="72.0" prefWidth="401.0" />
+
       </AnchorPane>
    </VBox>
 </StackPane>

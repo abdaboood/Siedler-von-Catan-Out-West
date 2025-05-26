@@ -6,6 +6,7 @@ import de.uniks.stp25.api.dto.UserNewDto;
 import de.uniks.stp25.api.dto.Message;
 import de.uniks.stp25.component.GameListComponent;
 import de.uniks.stp25.component.MainScreenSettingsComponent;
+import de.uniks.stp25.component.MusicSettingComponent;
 import de.uniks.stp25.model.User;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.EventListener;
@@ -18,6 +19,7 @@ import javafx.scene.control.ListView;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
 import javafx.scene.effect.BoxBlur;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import org.fulib.fx.annotation.controller.Controller;
@@ -62,6 +64,11 @@ public class MainScreenController {
     EventListener eventListener;
     @Inject
     PioneersApiService pioneersApiService;
+    @FXML
+    private HBox musicContainer;
+    @SubComponent
+    @Inject
+    MusicSettingComponent musicSettingComponent;
 
     @Inject
     Subscriber subscriber;
@@ -133,6 +140,9 @@ public class MainScreenController {
                 case "deleted" -> users.removeIf(user -> user._id().equals(event.data()._id()));
             }
         });
+        
+        //add MusicSetting
+        musicContainer.getChildren().add(musicSettingComponent);
 
     }
 
