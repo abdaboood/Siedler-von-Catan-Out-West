@@ -4,6 +4,7 @@ import javafx.scene.image.Image;
 
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
+import java.util.Objects;
 
 public class Constants {
     public static final String B_PATH = "https://i.ibb.co/4ZCKZp8f/black-hair-woman.jpg";
@@ -26,6 +27,12 @@ public class Constants {
             e.printStackTrace();
         }
     }
+
+//    // music icons
+//    public static Image MUTE_ICON = new Image(new FileInputStream("src/main/resources/de/uniks/stp25/icons/mute.png"));
+//    public static Image UNMUTE_ICON = Objects.requireNonNull(Objects.requireNonNull(Constants.class.getResource("/de/uniks/stp25/icons/unMuted.png")).toString());
+
+
     public static final String WS_URL = "wss://pioneers.uniks.de/ws/v1/events";
     public static final String BASE_API_URL = "https://pioneers.uniks.de/api/v1/#/";
 
@@ -40,4 +47,10 @@ public class Constants {
     public static final String LOGIN_SUCCESSFUL = "Login successfully";
     public static final String ONLINE = "online";
     public static final String OFFLINE = "offline";
+
+    // TrackFiles
+    public static final String TRACK_1 = Objects.requireNonNull(Constants.class.getResource("/de/uniks/stp25/music/country-whistle-western-hopeful-loop-307236.mp3")).toExternalForm();
+    public static final String TRACK_2 = Objects.requireNonNull(Constants.class.getResource("/de/uniks/stp25/music/epitaph-for-an-outlawsolo-guitar-314350.mp3")).toExternalForm();
+    public static final String TRACK_3 = Objects.requireNonNull(Constants.class.getResource("/de/uniks/stp25/music/the-russian-gunfighter-western-movie-instrumental-286601.mp3")).toExternalForm();
+    public static final String TRACK_4 = Objects.requireNonNull(Constants.class.getResource("/de/uniks/stp25/music/western-rock-252363.mp3")).toExternalForm();
 }
