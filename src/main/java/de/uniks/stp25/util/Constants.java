@@ -28,9 +28,11 @@ public class Constants {
         }
     }
 
-//    // music icons
-//    public static Image MUTE_ICON = new Image(new FileInputStream("src/main/resources/de/uniks/stp25/icons/mute.png"));
-//    public static Image UNMUTE_ICON = Objects.requireNonNull(Objects.requireNonNull(Constants.class.getResource("/de/uniks/stp25/icons/unMuted.png")).toString());
+    //    // music icons
+    public static Image MUTE_ICON = new Image(Objects.requireNonNull(Constants.class.getResource("/de/uniks/stp25/icons/mute.png")).toString());
+    public static Image UNMUTE_ICON = new Image(Objects.requireNonNull(Constants.class.getResource("/de/uniks/stp25/icons/unMute.png")).toString());
+    public static Image PLAY_ICON = new Image(Objects.requireNonNull(Constants.class.getResource("/de/uniks/stp25/icons/playTrack.png")).toString());
+    public static Image PAUSE_ICON = new Image(Objects.requireNonNull(Constants.class.getResource("/de/uniks/stp25/icons/stopTrack.png")).toString());
 
 
     public static final String WS_URL = "wss://pioneers.uniks.de/ws/v1/events";

@@ -29,10 +29,6 @@ public class MusicSettingComponent extends HBox {
     private ImageView stopMusicImage;
     @FXML
     private ImageView muteImage;
-    @FXML
-    private Image mutedIcon;// = new Image(Constants.MUTE_ICON_PATH);
-    @FXML
-    private Image unmutedIcon;// = new Image(Constants.UNMUTE_ICON_PATH);
 
     public MusicService musicService;
 
@@ -57,12 +53,12 @@ public class MusicSettingComponent extends HBox {
         //set changing volume
         volumeSlider.valueProperty().addListener((obs, oldVal, newVal) -> {
             musicService.setVolume(newVal.doubleValue());
+            if (musicService.getVolume() == 0.0) {
+                muteImage.setImage(Constants.MUTE_ICON);
+            } else if (musicService.getVolume() != 0.0 && !musicService.isMuted()){
+                muteImage.setImage(Constants.UNMUTE_ICON);
+            }
         });
-//        mutedIcon = new Image(Objects.requireNonNull(getClass().getResource("/de/uniks/stp25/music/mute.png")).toString());
-//        //unmutedIcon = new Image(Constants.UNMUTE_ICON_PATH);
-//
-//        //show muteIcon
-//        muteImage.setImage(unmutedIcon);
 
         musicContainer.setDisable(true);
         musicContainer.setVisible(false);
@@ -74,6 +70,11 @@ public class MusicSettingComponent extends HBox {
 
     public void mute() {
         musicService.mute();
+        if (musicService.isMuted()) {
+            muteImage.setImage(Constants.MUTE_ICON);
+        } else {
+            muteImage.setImage(Constants.UNMUTE_ICON);
+        }
     }
 
     public void nextTrack() {
@@ -81,10 +82,17 @@ public class MusicSettingComponent extends HBox {
     }
 
     public void playPause() {
+        boolean wasPlaying = !musicService.isPaused(); // Musik lief vorher?
+        musicService.pauseMusic();
+        if (wasPlaying) {
+            stopMusicImage.setImage(Constants.PLAY_ICON);
+        } else {
+            stopMusicImage.setImage(Constants.PAUSE_ICON);
+        }
         musicService.pauseMusic();
     }
 
-    public void headToMusicSettings(){
+    public void headToMusicSettings() {
         if (musicButton.getEffect() == null) {
             musicButton.setEffect(new BoxBlur());
             musicContainer.setDisable(false);

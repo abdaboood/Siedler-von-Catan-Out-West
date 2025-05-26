@@ -9,9 +9,8 @@ import java.util.List;
 
 public class MusicService {
     private MediaPlayer mediaPlayer;
-    private List<String> trackFiles = List.of(Constants.TRACK_1, Constants.TRACK_2, Constants.TRACK_3, Constants.TRACK_4);
+    private final List<String> trackFiles = List.of(Constants.TRACK_1, Constants.TRACK_2, Constants.TRACK_3, Constants.TRACK_4);
     private String currentTrack = trackFiles.getFirst();
-    private Boolean isPlaying = false;
     private int currentIndex = 0;
 
     @Inject
@@ -83,5 +82,13 @@ public class MusicService {
         if (mediaPlayer != null) {
             mediaPlayer.setVolume(volume);
         }
+    }
+
+    public boolean isMuted() {
+        return mediaPlayer.isMute();
+    }
+
+    public boolean isPaused(){
+        return mediaPlayer.getStatus() == MediaPlayer.Status.PAUSED;
     }
 }
