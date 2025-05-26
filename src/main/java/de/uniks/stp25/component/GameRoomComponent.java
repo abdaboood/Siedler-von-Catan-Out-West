@@ -7,6 +7,7 @@ import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.Member;
 import de.uniks.stp25.service.TokenStorage;
+import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.ws.EventListener;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
@@ -18,6 +19,8 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.effect.BoxBlur;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import org.fulib.fx.annotation.controller.Component;
@@ -47,6 +50,10 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
     VBox lobbyBox;
     @FXML
     Button readyButton;
+    @FXML
+    ImageView userImageView;
+    @FXML
+    ImageView readyImageView;
 
     @Inject
     public Subscriber subscriber;
@@ -155,6 +162,9 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
 
     @Override
     public void setItem(@NotNull GameDto gameDto) {
+        userImageView.setImage(new Image(Constants.USER_PATH, true));
+        readyImageView.setImage(new Image(Constants.READY_PATH, true));
+
         //connect websocket
         subscriber.subscribe(eventListener.listen("games." + gameDto._id() + ".members.*.*", Member.class), event -> {
             Platform.runLater(() -> {

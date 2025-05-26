@@ -45,9 +45,6 @@ public class GameListEntryComponent extends HBox implements ReusableItemComponen
     }
 
     public void joinGame() {
-        //// TODO: pass rootPane, gameBox and container from GameListComponent to this
-        /// schaue dir an, wie die Liste der Spieleinträge in der GameListComponent gerendert wurde. Jeder Eintrag
-        /// ist ein GameListEntryComponent.
         joinGameCom.rootPane = this.rootPane;
         joinGameCom.gameBox = this.gameBox;
         // pass the container to the gameListJoinGameCom

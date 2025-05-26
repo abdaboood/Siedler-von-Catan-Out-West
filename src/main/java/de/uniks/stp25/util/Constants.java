@@ -13,6 +13,9 @@ public class Constants {
     public static final String U_ICON = "https://i.ibb.co/spSLFXzH/ugly-guy.jpg";
     public static final String QUESTION_PATH = "https://i.ibb.co/PZnSZpXN/question.png";
 
+    public static final String USER_PATH = "https://i.ibb.co/Pv3tY3cy/User.png";
+    public static final String READY_PATH = "https://i.ibb.co/JjCBrLRL/Ready.png";
+
     public static Image BACKGROUND_IMAGE;
 
     static {

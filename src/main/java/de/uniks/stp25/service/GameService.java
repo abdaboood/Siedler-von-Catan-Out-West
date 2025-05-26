@@ -15,7 +15,7 @@ public class GameService {
         this.pioneersApiService = pioneersApiService;
     }
 
-    //--------------------------------createGame--------------------------------//
+    //----------------------------------------createGame----------------------------------------//
     int maxLength = 32;
     private PublishSubject<String> createGamePasswordErrorObserver = PublishSubject.create();
     private PublishSubject<String> createGameUsernameErrorObserver = PublishSubject.create();
@@ -45,7 +45,7 @@ public class GameService {
     }
 
     public PublishSubject<String> getCreateGameUsernameErrorObserver() {
-        return createGamePasswordErrorObserver;
+        return createGameUsernameErrorObserver;
     }
 
 

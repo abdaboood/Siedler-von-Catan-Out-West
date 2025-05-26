@@ -8,6 +8,13 @@ import static de.uniks.stp25.util.Constants.*;
 
 public class ResourceService {
 
+    public static Image loadUser(){
+        return new Image(USER_PATH, true);
+    }
+    public static Image loadReady(){
+        return new Image(READY_PATH, true);
+    }
+
     public static Image loadPlayerAvatar(String avatar) {
         if(Objects.equals(avatar, "1")) {
             return new Image(B_PATH,true);

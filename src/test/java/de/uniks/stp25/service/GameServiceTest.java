@@ -23,24 +23,28 @@ public class GameServiceTest {
     public void gameNameEmptyTest() {
         TestObserver<String> testObserver = gameService.getCreateGameUsernameErrorObserver().test();
 
-        assertFalse(gameService.isValid("", "Password"));
+        gameService.isValid("", "Password");
 
         testObserver.assertValue(value ->
                 value.contains("Game name cannot be empty")
         );
 
+        //isValid method should return false
+        assertFalse(gameService.isValid("", "Password"));
     }
 
     @Test
     public void gamePasswordEmptyTest() {
         TestObserver<String> testObserver = gameService.getCreateGamePasswordErrorObserver().test();
 
-        assertFalse(gameService.isValid("name", ""));
+        gameService.isValid("name", "");
 
         testObserver.assertValue(value ->
                 value.contains("Game password cannot be empty")
         );
 
+        //isValid method should return false
+        assertFalse(gameService.isValid("name", ""));
     }
 
     @Test
@@ -48,12 +52,14 @@ public class GameServiceTest {
         TestObserver<String> testObserver = gameService.getCreateGameUsernameErrorObserver().test();
 
         //username with more than 32 characters
-        assertFalse(gameService.isValid("abcdefghijklmnopqrstuvwxyz1234562", "password"));
+        gameService.isValid("abcdefghijklmnopqrstuvwxyz1234562", "password");
 
         testObserver.assertValue(value ->
                 value.contains("Game name has to be less than 32 characters")
         );
 
+        //isValid method should return false
+        assertFalse(gameService.isValid("abcdefghijklmnopqrstuvwxyz1234562", "password"));
     }
 
     @Test
@@ -61,7 +67,7 @@ public class GameServiceTest {
         TestObserver<String> testObserver1 = gameService.getCreateGameUsernameErrorObserver().test();
         TestObserver<String> testObserver2 = gameService.getCreateGamePasswordErrorObserver().test();
 
-        assertFalse(gameService.isValid("abcdefghijklmnopqrstuvwxyz1234562", ""));
+        gameService.isValid("abcdefghijklmnopqrstuvwxyz1234562", "");
 
         testObserver1.assertValue(value ->
                 value.contains("Game name has to be less than 32 characters\n")
@@ -70,6 +76,8 @@ public class GameServiceTest {
                 value.contains("Game password cannot be empty\n")
         );
 
+        //isValid method should return false
+        assertFalse(gameService.isValid("abcdefghijklmnopqrstuvwxyz1234562", ""));
     }
 
     @Test
@@ -81,7 +89,7 @@ public class GameServiceTest {
     //-----------------------------createGame-----------------------------//
     @Test
     public void createGameTest() {
-        GameDto mockGameDto = new GameDto("10:00", "11:00","123", "Test-Game", "User1", 1);
+        GameDto mockGameDto = new GameDto("10:00", "11:00", "123", "Test-Game", "User1", 1);
         Response<GameDto> mockResponse = Response.success(mockGameDto);
         Observable<Response<GameDto>> observable = Observable.just(mockResponse);
 
@@ -90,7 +98,7 @@ public class GameServiceTest {
         verify(apiService, times(1)).createGame(anyString(), anyString());
 
         //check if createGame was successful
-        assertFalse(gameService.isValid("Test-Game", "Password1#"));
+        assertTrue(gameService.isValid("Test-Game", "Password1#"));
     }
 
     @Test

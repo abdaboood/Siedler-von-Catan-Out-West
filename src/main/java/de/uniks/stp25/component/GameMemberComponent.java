@@ -2,10 +2,8 @@ package de.uniks.stp25.component;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import com.sun.prism.paint.Color;
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.PioneersApiService;
-import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.Member;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.EventListener;
@@ -17,7 +15,6 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import javafx.scene.paint.Paint;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.constructs.listview.ReusableItemComponent;
 import org.jetbrains.annotations.NotNull;
@@ -31,7 +28,9 @@ import static de.uniks.stp25.util.Constants.QUESTION_PATH;
 public class GameMemberComponent extends HBox implements ReusableItemComponent<Member> {
 
     @Inject
-    public GameMemberComponent(){}
+    public GameMemberComponent() {
+    }
+
     public StackPane rootPane;
     public VBox lobbyBox;
     public StackPane container;
@@ -55,15 +54,19 @@ public class GameMemberComponent extends HBox implements ReusableItemComponent<M
     @Override
     public void setItem(@NotNull Member member) {
         pioneersApiService.getUser(tokenStorage.getAccessToken(), member.userId()).subscribe(response -> {
-            if (response.isSuccessful()){
+            if (response.isSuccessful()) {
                 Platform.runLater(() -> {
                     memberNameLabel.setText(response.body().name());
-                    if(member.ready()) {
+                    memberNameLabel.getStylesheets().add("de/uniks/stp25/fonts/style.css");
+                    memberNameLabel.getStyleClass().add("labels");
+                    memberNameLabel.setStyle("-fx-font-size: 15px");
+
+                    if (member.ready()) {
                         memberReadyLabel.setText("✔");
-                        memberReadyLabel.setStyle(" -fx-text-fill: green");
-                    }else{
+                        memberReadyLabel.setStyle(" -fx-text-fill: #B8860B");
+                    } else {
                         memberReadyLabel.setText("✖");
-                        memberReadyLabel.setStyle(" -fx-text-fill: red");
+                        memberReadyLabel.setStyle(" -fx-text-fill: darkred");
                     }
 
                     if (Objects.nonNull(response.body().avatar())) {
@@ -73,11 +76,11 @@ public class GameMemberComponent extends HBox implements ReusableItemComponent<M
                     }
                 });
             } else {
-            String errorMessage = response.errorBody().string();
-            JsonObject error = new JsonParser().parseString(errorMessage).getAsJsonObject();
-            String message = error.get("message").getAsString();
-            System.out.println(message);
-        }
+                String errorMessage = response.errorBody().string();
+                JsonObject error = new JsonParser().parseString(errorMessage).getAsJsonObject();
+                String message = error.get("message").getAsString();
+                System.out.println(message);
+            }
         });
     }
 }
