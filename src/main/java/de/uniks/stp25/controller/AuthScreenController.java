@@ -2,6 +2,7 @@ package de.uniks.stp25.controller;
 
 import de.uniks.stp25.App;
 import de.uniks.stp25.component.LoginComponent;
+import de.uniks.stp25.component.MusicSettingComponent;
 import de.uniks.stp25.component.SignUpComponent;
 import de.uniks.stp25.service.AuthService;
 import de.uniks.stp25.service.TokenStorage;
@@ -41,6 +42,12 @@ public class AuthScreenController {
     @SubComponent
     @Inject
     SignUpComponent signUpComponent;
+    @FXML
+    private HBox musicContainer;
+
+    @SubComponent
+    @Inject
+    MusicSettingComponent musicSettingComponent;
 
     private final App app;
     @Inject
@@ -65,6 +72,9 @@ public class AuthScreenController {
         background.fitWidthProperty().bind(root.widthProperty());
         background.fitHeightProperty().bind(root.heightProperty());
         background.setPreserveRatio(false);
+        //add MusicSetting
+        musicContainer.getChildren().add(musicSettingComponent);
+
 
         setUnderline();
 

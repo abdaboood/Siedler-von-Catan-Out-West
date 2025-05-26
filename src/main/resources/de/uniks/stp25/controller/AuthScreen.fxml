@@ -19,14 +19,20 @@
       <ImageView fitHeight="80.0" fitWidth="80.0" preserveRatio="true" AnchorPane.bottomAnchor="0.0" AnchorPane.rightAnchor="30.0">
          <Image url="@../icons/BlackFoot.png" />
       </ImageView>
+
    </AnchorPane>
 
    <VBox alignment="CENTER" prefHeight="800.0" prefWidth="990.0" spacing="30.0">
-      <Label styleClass="labels" stylesheets="@../fonts/style.css" text="Out West">
-         <font>
-            <Font name="Ravie" size="48.0" />
-         </font>
-      </Label>
+      <HBox>
+         <children>
+            <HBox fx:id="musicContainer" alignment="CENTER_LEFT" prefHeight="72.0" prefWidth="401.0" />
+            <Label styleClass="labels" stylesheets="@../fonts/style.css" text="Out West">
+               <font>
+                  <Font name="Ravie" size="48.0" />
+               </font>
+            </Label>
+         </children>
+      </HBox>
       <VBox fx:id="container" alignment="CENTER" prefHeight="612.0" prefWidth="1600.0">
          <HBox alignment="BOTTOM_CENTER" prefHeight="631.0" prefWidth="1600.0" spacing="20.0">
             <Button fx:id="loginButton" prefHeight="43.0" prefWidth="129.0" style="-fx-background-color: transparent; -fx-border-radius: 10; -fx-background-radius: 10;" stylesheets="@../fonts/style.css" text="Login" textFill="WHITE">
