@@ -19,6 +19,7 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.util.Duration;
+import org.controlsfx.control.Notifications;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.event.OnDestroy;
 import org.fulib.fx.annotation.event.OnInit;
@@ -102,10 +103,20 @@ public class ChatComponent extends StackPane {
 
     public void handlePrivateChat(User selectedUser) {
         // Disable the send button until a message is entered and a chat is selected
-        messageField.textProperty().addListener((observable, oldValue, newValue) ->
-                sendMessageButton.setDisable(currentChatGroup == null || newValue.isEmpty()));
+        messageField.textProperty().addListener((observable, oldValue, newValue) -> {
+                    sendMessageButton.setDisable(currentChatGroup == null || newValue.isEmpty() || newValue.length() > 2000);
+                    if (newValue.length() > 2000) {
+                        Notifications.create()
+                                .title("Message too long")
+                                .text("Your message exceeds the maximum length of 2000 characters.")
+                                .hideAfter(Duration.seconds(2))
+                                .showWarning();
+                    }
 
-        String currentUserId = tokenStorage.getUserId();
+                }
+        );
+
+                String currentUserId = tokenStorage.getUserId();
         String selectedUserId = selectedUser._id();
         this.selectedUserName = selectedUser.name();
         // Get the private chat that includes the selected user and the current user
