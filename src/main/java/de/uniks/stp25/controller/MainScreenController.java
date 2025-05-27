@@ -94,10 +94,6 @@ public class MainScreenController {
         
         pioneersApiService.getUsers(tokenStorage.getAccessToken()).subscribe(response -> {
             if (response.isSuccessful()) {
-                // Debug-Ausgabe: Alle User mit Status ausgeben
-                //response.body().forEach(user ->
-                //        System.out.println("User: " + user.name() + " | Status: " + user.status())
-                //);
                 List<UserNewDto> userList = response.body().stream()
                         .filter(user -> "online".equalsIgnoreCase(user.status()))
                         .collect(Collectors.toList());
@@ -123,7 +119,6 @@ public class MainScreenController {
             switch (event.suffix()) {
                 case "created" -> users.add(event.data());
                 case "updated" -> {
-                    System.out.println("Update user: " + event.data().name() + " | Status: " + event.data().status() + " | ID: " + event.data()._id());
                     // If the user does not exist, add it
                     if (users.stream().noneMatch(user -> user._id().equals(event.data()._id()))) {
                         users.add(event.data());
