@@ -12,16 +12,18 @@ import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.geometry.Pos;
 import javafx.scene.control.ListView;
-import javafx.scene.control.ProgressBar;
 import javafx.scene.control.ProgressIndicator;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.util.Duration;
+import org.controlsfx.control.Notifications;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.event.OnDestroy;
 import org.fulib.fx.annotation.event.OnInit;
+import org.fulib.fx.annotation.event.OnRender;
 import org.fulib.fx.constructs.listview.ComponentListCell;
 import org.fulib.fx.controller.Subscriber;
 
@@ -81,19 +83,25 @@ public class ChatComponent extends StackPane {
 
     public void sendMessage() {
         if (currentChatGroup == null) {
-            // TODO: Show a notification or alert to the user
+            Notifications.create()
+                    .title("No chat selected")
+                    .text("Please select a chat to send a message.")
+                    .hideAfter(Duration.seconds(1))
+                    .position(Pos.CENTER)
+                    .showWarning();
             return;
         } else if (messageField.getText() == null || messageField.getText().isEmpty()) {
-            //TODO: Show a notification or alert to the user
+            Notifications.create()
+                    .title("Empty Message")
+                    .text("Please enter a message before sending.")
+                    .hideAfter(Duration.seconds(1))
+                    .position(Pos.CENTER)
+                    .showInformation();
             return;
         }
         String messageBody = messageField.getText();
-        subscriber.subscribe(pioneerApiService.createMessage(currentChatGroup._id(), messageBody), message -> {
-            Platform.runLater(() -> {
-                messages.add(message);
-                chatList.scrollTo(messages.size() - 1);
-            });
-        });
+        subscriber.subscribe(pioneerApiService.createMessage(currentChatGroup._id(), messageBody), message ->
+                Platform.runLater(() -> chatList.scrollTo(messages.size() - 1)));
         messageField.clear();
     }
 
@@ -101,7 +109,7 @@ public class ChatComponent extends StackPane {
         String currentUserId = tokenStorage.getUserId();
         String selectedUserId = selectedUser._id();
         this.selectedUserName = selectedUser.name();
-
+        // Get the private chat that includes the selected user and the current user
         subscriber.subscribe(pioneerApiService.getGroupsWithMember(selectedUserId), groups -> {
             Group privateChat = groups.stream()
                     .filter(g -> g.members().size() == 2 && g.members().contains(currentUserId))
@@ -120,50 +128,11 @@ public class ChatComponent extends StackPane {
         List<String> members = List.of(currentUserId, selectedUserId);
         subscriber.subscribe(
                 pioneerApiService.createGroup(selectedUserName, members),
-                group -> {
-                    Platform.runLater(() -> loadChat(group));
-                }
-        );
+                group -> Platform.runLater(() -> loadChat(group)));
     }
 
-    private void loadChat(Group privateChat) {
-        this.currentChatGroup = privateChat;
-        loadingIndicator.setVisible(true);
-        loadingIndicator.setProgress(0);
-        messages.clear();
-
-        // Create a thread for the loading animation
-        new Thread(() -> {
-            while (loadingIndicator.getProgress() <= 1) {
-                Platform.runLater(() -> {
-                    loadingIndicator.setProgress(loadingIndicator.getProgress() + 0.1);
-                });
-
-                try {
-                    Thread.sleep(100);
-                } catch (InterruptedException e) {
-                    e.printStackTrace();
-                }
-            }
-        }).start();
-
-        subscriber.subscribe(eventListener.listen("groups." + privateChat._id() + ".messages.*", Message.class), event -> {
-            switch (event.suffix()) {
-                case "created" -> messages.add(event.data());
-                case "updated" -> messages.replaceAll(m -> m._id().equals(event.data()._id()) ? event.data() : m);
-                case "deleted" -> messages.removeIf(m -> m._id().equals(event.data()._id()));
-            }
-        });
-        subscriber.subscribe(pioneerApiService.getChatMessages(privateChat._id()).subscribe(
-                messages -> Platform.runLater(() -> {this.messages.setAll(messages);
-            // Complete the loading animation
-            loadingIndicator.setProgress(1);
-            // Optionally hide after delay
-            PauseTransition delay = new PauseTransition(Duration.seconds(0.5));
-            delay.setOnFinished(e -> loadingIndicator.setVisible(false));
-            delay.play();})
-        ));
-
+    @OnRender
+    void render() {
         chatList.setItems(messages);
         chatList.setCellFactory(list -> new ComponentListCell<>(app, () -> {
             MessageComponent messageComponent = messageComponentProvider.get();
@@ -172,6 +141,53 @@ public class ChatComponent extends StackPane {
         }));
     }
 
+    @SuppressWarnings("BusyWait")
+    private void loadChat(Group privateChat) {
+        messages.clear();
+        this.currentChatGroup = privateChat;
+        // Set the loading indicator
+        loadingIndicator.setVisible(true);
+        loadingIndicator.setProgress(0);
+
+        // Create a thread for the loading animation
+        new Thread(() -> {
+            while (loadingIndicator.getProgress() <= 1) {
+                Platform.runLater(() ->
+                    loadingIndicator.setProgress(loadingIndicator.getProgress() + 0.1));
+                try {
+                    Thread.sleep(100);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt(); // restore interrupt status
+                    break; // exit loop if interrupted
+                }
+            }
+        }).start();
+
+        // Load messages for the selected private chat
+        subscriber.subscribe(
+                pioneerApiService.getChatMessages(privateChat._id()),
+                loadedMessages -> Platform.runLater(() -> {
+                    this.messages.setAll(loadedMessages);
+                    loadingIndicator.setProgress(1);
+                    PauseTransition delay = new PauseTransition(Duration.seconds(0.5));
+                    delay.setOnFinished(e -> loadingIndicator.setVisible(false));
+                    delay.play();
+                    chatList.scrollTo(messages.size() - 1);
+                })
+        );
+        // Subscribe to message events for the private chat
+        subscriber.subscribe(eventListener.listen("groups." + privateChat._id() + ".messages.*.*", Message.class), event -> {
+            switch (event.suffix()) {
+                case "created" -> {
+                    messages.add(event.data());
+                    Platform.runLater(() -> chatList.scrollTo(messages.size() - 1));
+                }
+                case "updated" -> messages.replaceAll(m -> m._id().equals(event.data()._id()) ? event.data() : m);
+                case "deleted" -> messages.removeIf(m -> m._id().equals(event.data()._id()));
+            }
+        });
+
+    }
     @OnDestroy
     public void destroy() {
         subscriber.dispose();

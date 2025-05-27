@@ -12,12 +12,9 @@ import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
-import javafx.scene.control.Label;
-import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.control.ProgressIndicator;
 import javafx.scene.effect.BoxBlur;
-import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.util.Duration;
@@ -70,7 +67,7 @@ public class GameListComponent extends StackPane {
     private final ObservableList<GameDto> games = FXCollections.observableArrayList();
 
     //// Map to store ownerId to ownerName
-    private Map<String, String> ownerIdToName = new HashMap<>();
+    private final Map<String, String> ownerIdToName = new HashMap<>();
 
 
     @Inject
@@ -92,6 +89,7 @@ public class GameListComponent extends StackPane {
     public void init() {
     }
 
+    @SuppressWarnings("BusyWait")
     @OnRender
     public void render() {
         loadingIndicator.setVisible(true);
@@ -100,14 +98,14 @@ public class GameListComponent extends StackPane {
         // Create a thread for the loading animation
         new Thread(() -> {
             while (loadingIndicator.getProgress() <= 1) {
-                Platform.runLater(() -> {
-                    loadingIndicator.setProgress(loadingIndicator.getProgress() + 0.1);
-                });
+                Platform.runLater(() ->
+                    loadingIndicator.setProgress(loadingIndicator.getProgress() + 0.1));
 
                 try {
                     Thread.sleep(100);
                 } catch (InterruptedException e) {
-                    e.printStackTrace();
+                    Thread.currentThread().interrupt(); // restore interrupt status
+                    break; // exit loop if interrupted
                 }
             }
         }).start();
@@ -124,9 +122,8 @@ public class GameListComponent extends StackPane {
                             if (userResponse.isSuccessful()) {
                                 ownerIdToName.put(ownerId, userResponse.body().name());
                             }
-                        }, throwable -> {
-                            throwable.printStackTrace();
-                        });
+                        }, throwable ->
+                            throwable.printStackTrace());
                     }
                 }
 
@@ -142,9 +139,8 @@ public class GameListComponent extends StackPane {
                 String message = error.get("message").getAsString();
                 System.out.println(message);
             }
-        }, throwable -> {
-            throwable.printStackTrace();
-        });
+        }, throwable ->
+            throwable.printStackTrace());
 
 
         // connect webSocket

@@ -33,15 +33,13 @@
       </AnchorPane>
    </AnchorPane>
    <VBox prefWidth="100.0">
-      <children>
-         <Text fx:id="timeLabel" strokeType="OUTSIDE" strokeWidth="0.0" wrappingWidth="281.3367919921875">
-            <font>
-               <Font size="14.0" />
-            </font>
-            <VBox.margin>
-               <Insets left="15.0" />
-            </VBox.margin>
-         </Text>
-      </children>
+      <Text fx:id="timeLabel" strokeType="OUTSIDE" strokeWidth="0.0" wrappingWidth="281.3367919921875">
+         <font>
+            <Font size="14.0"/>
+         </font>
+         <VBox.margin>
+            <Insets left="15.0"/>
+         </VBox.margin>
+      </Text>
    </VBox>
 </fx:root>

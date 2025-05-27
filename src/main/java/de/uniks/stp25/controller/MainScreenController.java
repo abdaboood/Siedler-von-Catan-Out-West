@@ -6,7 +6,6 @@ import de.uniks.stp25.api.dto.User;
 import de.uniks.stp25.component.ChatComponent;
 import de.uniks.stp25.component.GameListComponent;
 import de.uniks.stp25.component.MainScreenSettingsComponent;
-import de.uniks.stp25.model.User;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.EventListener;
 import javafx.animation.PauseTransition;
@@ -22,6 +21,7 @@ import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.util.Duration;
+import org.controlsfx.control.Notifications;
 import org.fulib.fx.annotation.controller.Controller;
 import org.fulib.fx.annotation.controller.SubComponent;
 import org.fulib.fx.annotation.controller.Title;
@@ -86,6 +86,7 @@ public class MainScreenController {
     public MainScreenController() {
     }
 
+    @SuppressWarnings("BusyWait")
     @OnRender
     void render() {
         gameListComponent.container = this.container;
@@ -99,14 +100,12 @@ public class MainScreenController {
         // Create a thread for the loading animation
         new Thread(() -> {
             while (loadingIndicator.getProgress() <= 1) {
-                Platform.runLater(() -> {
-                    loadingIndicator.setProgress(loadingIndicator.getProgress() + 0.1);
-                });
-
+                Platform.runLater(() -> loadingIndicator.setProgress(loadingIndicator.getProgress() + 0.1));
                 try {
                     Thread.sleep(100);
                 } catch (InterruptedException e) {
-                    e.printStackTrace();
+                    Thread.currentThread().interrupt(); // restore interrupt status
+                    break; // exit loop if interrupted
                 }
             }
         }).start();
@@ -126,9 +125,8 @@ public class MainScreenController {
             } else {
                 System.out.println("Fehler beim Laden der User: " + response.code());
             }
-        }, throwable -> {
-            throwable.printStackTrace();
-        });
+        }, throwable ->
+                throwable.printStackTrace());
 
         onlineUsersList.setItems(users);
         onlineUsersList.setCellFactory(param -> new ListCell<>() {
@@ -178,7 +176,10 @@ public class MainScreenController {
         User selectedUser = onlineUsersList.getSelectionModel().getSelectedItem();
         if (event.getClickCount() == 2 && selectedUser != null) {
             if (Objects.equals(selectedUser._id(), tokenStorage.getUserId())) {
-                //TODO: show error message
+                Notifications.create()
+                        .title("Error")
+                        .text("You cannot chat with yourself. Please select another user.")
+                        .showError();
                 return;
             }
             chatComponent.handlePrivateChat(selectedUser);

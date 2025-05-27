@@ -51,5 +51,4 @@ public class JoinGameComponent extends StackPane{
 
     public void destroy() {}
 
-    public void setup() {}
 }
