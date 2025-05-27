@@ -6,6 +6,7 @@ import de.uniks.stp25.api.dto.User;
 import de.uniks.stp25.component.ChatComponent;
 import de.uniks.stp25.component.GameListComponent;
 import de.uniks.stp25.component.MainScreenSettingsComponent;
+import de.uniks.stp25.model.User;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.EventListener;
 import javafx.animation.PauseTransition;

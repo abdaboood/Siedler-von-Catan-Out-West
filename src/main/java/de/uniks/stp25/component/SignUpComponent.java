@@ -73,7 +73,8 @@ public class SignUpComponent extends StackPane {
 
         authService.getPasswordErrorObserver().subscribe(result -> Platform.runLater(() -> {
             Label label = new Label(result);
-            label.setTextFill(Color.RED);
+            label.getStylesheets().add("de/uniks/stp25/fonts/style.css");
+            label.getStyleClass().add("errorMessage");
             PopOver pop = new PopOver(label);
             pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
             pop.setTitle("Sign Up Failed");
@@ -82,15 +83,11 @@ public class SignUpComponent extends StackPane {
 
         authService.getUsernameObserver().subscribe(result -> Platform.runLater(() -> {
             if (result.equals(LOGIN_SUCCESSFUL)) {
-                Notifications.create()
-                        .title("SignUp Successful")
-                        .text(usernameField.getText() + " Welcome to OUT WEST")
-                        .showConfirm();
                 app.show("/mainScreen");
             } else {
                 Label label = new Label(result);
-                label.setTextFill(Color.RED);
-                PopOver pop = new PopOver(label);
+                label.getStylesheets().add("de/uniks/stp25/fonts/style.css");
+                label.getStyleClass().add("errorMessage");                PopOver pop = new PopOver(label);
                 pop.setArrowLocation(PopOver.ArrowLocation.RIGHT_CENTER);
                 pop.setTitle("Sign Up Failed");
                 pop.show(usernameField);
@@ -99,7 +96,8 @@ public class SignUpComponent extends StackPane {
 
         authService.getRepeatPasswordErrorObserver().subscribe(result -> Platform.runLater(() -> {
             Label label = new Label(result);
-            label.setTextFill(Color.RED);
+            label.getStylesheets().add("de/uniks/stp25/fonts/style.css");
+            label.getStyleClass().add("errorMessage");
             PopOver pop = new PopOver(label);
             pop.setArrowLocation(PopOver.ArrowLocation.RIGHT_CENTER);
             pop.setTitle("Sign Up Failed");
