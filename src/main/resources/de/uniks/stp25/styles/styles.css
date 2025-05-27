@@ -4,10 +4,19 @@
 
 .brown-button {
     -fx-background-color: #875b36;
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+    -fx-border-color: #3e250f;
     -fx-cursor: hand;
 }
+
 .brown-button:hover {
     -fx-background-color: #6e492c;
+}
+
+.brown-button:disabled {
+    -fx-background-color: #b0b0b0; /* light gray */
+    -fx-text-fill: black;
 }
 
 
@@ -15,6 +24,7 @@
     -fx-background-color: #ebad3b;
     -fx-cursor: hand;
 }
+
 .orange-button:hover {
     -fx-background-color: #e69c15;
 }
@@ -23,6 +33,7 @@
     -fx-background-color: #fee498;
     -fx-cursor: hand;
 }
+
 .yellow-button:hover {
     -fx-background-color: #f0cd76;
 }
@@ -38,9 +49,11 @@
 .users-list {
     -fx-background-color: rgba(215, 169, 100, 0.7);
 }
+
 .pane-color {
     -fx-background-color: transparent;
 }
+
 .list-cell {
     -fx-background-color: transparent;
 }

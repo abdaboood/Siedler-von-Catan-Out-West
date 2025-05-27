@@ -12,14 +12,13 @@ import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
-import javafx.geometry.Pos;
+import javafx.scene.control.Button;
 import javafx.scene.control.ListView;
 import javafx.scene.control.ProgressIndicator;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.util.Duration;
-import org.controlsfx.control.Notifications;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.event.OnDestroy;
 import org.fulib.fx.annotation.event.OnInit;
@@ -36,6 +35,8 @@ public class ChatComponent extends StackPane {
     //// FXML fields
     @FXML
     TextField messageField;
+    @FXML
+    Button sendMessageButton;
     @FXML
     ListView<Message> chatList;
     public VBox chatBox;
@@ -81,24 +82,18 @@ public class ChatComponent extends StackPane {
         });
     }
 
+    @OnRender
+    void render() {
+        chatList.setItems(messages);
+        chatList.setCellFactory(list -> new ComponentListCell<>(app, () -> {
+            MessageComponent messageComponent = messageComponentProvider.get();
+            messageComponent.otherUserName = selectedUserName;
+            messageComponent.group = currentChatGroup;
+            return messageComponent;
+        }));
+    }
+
     public void sendMessage() {
-        if (currentChatGroup == null) {
-            Notifications.create()
-                    .title("No chat selected")
-                    .text("Please select a chat to send a message.")
-                    .hideAfter(Duration.seconds(1))
-                    .position(Pos.CENTER)
-                    .showWarning();
-            return;
-        } else if (messageField.getText() == null || messageField.getText().isEmpty()) {
-            Notifications.create()
-                    .title("Empty Message")
-                    .text("Please enter a message before sending.")
-                    .hideAfter(Duration.seconds(1))
-                    .position(Pos.CENTER)
-                    .showInformation();
-            return;
-        }
         String messageBody = messageField.getText();
         subscriber.subscribe(pioneerApiService.createMessage(currentChatGroup._id(), messageBody), message ->
                 Platform.runLater(() -> chatList.scrollTo(messages.size() - 1)));
@@ -106,6 +101,10 @@ public class ChatComponent extends StackPane {
     }
 
     public void handlePrivateChat(User selectedUser) {
+        // Disable the send button until a message is entered and a chat is selected
+        messageField.textProperty().addListener((observable, oldValue, newValue) ->
+                sendMessageButton.setDisable(currentChatGroup == null || newValue.isEmpty()));
+
         String currentUserId = tokenStorage.getUserId();
         String selectedUserId = selectedUser._id();
         this.selectedUserName = selectedUser.name();
@@ -131,16 +130,6 @@ public class ChatComponent extends StackPane {
                 group -> Platform.runLater(() -> loadChat(group)));
     }
 
-    @OnRender
-    void render() {
-        chatList.setItems(messages);
-        chatList.setCellFactory(list -> new ComponentListCell<>(app, () -> {
-            MessageComponent messageComponent = messageComponentProvider.get();
-            messageComponent.otherUserName = selectedUserName;
-            messageComponent.group = currentChatGroup;
-            return messageComponent;
-        }));
-    }
 
     @SuppressWarnings("BusyWait")
     private void loadChat(Group privateChat) {
@@ -154,7 +143,7 @@ public class ChatComponent extends StackPane {
         new Thread(() -> {
             while (loadingIndicator.getProgress() <= 1) {
                 Platform.runLater(() ->
-                    loadingIndicator.setProgress(loadingIndicator.getProgress() + 0.1));
+                        loadingIndicator.setProgress(loadingIndicator.getProgress() + 0.1));
                 try {
                     Thread.sleep(100);
                 } catch (InterruptedException e) {
@@ -189,6 +178,7 @@ public class ChatComponent extends StackPane {
         });
 
     }
+
     @OnDestroy
     public void destroy() {
         subscriber.dispose();
