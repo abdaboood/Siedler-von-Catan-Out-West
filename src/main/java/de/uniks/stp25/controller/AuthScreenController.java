@@ -76,7 +76,7 @@ public class AuthScreenController {
 
         //if a refreshToken exists then change directly to the mainScreen
         authService.getUsernameObserver().subscribe(result -> Platform.runLater(() -> {
-            if (result.equals("Login successfully")) {
+            if (result.equals(Constants.LOGIN_SUCCESSFUL)) {
                 ImageView avatar;
                 if (tokenStorage.getAvatar() != null) {
                     avatar = new ImageView(new Image(tokenStorage.getAvatar()));
@@ -87,6 +87,7 @@ public class AuthScreenController {
                 avatar.setFitWidth(70);
                 Notifications.create()
                         .darkStyle()
+                        .owner(app.stage())
                         .title("Yeehaw, Partner!")
                         .text("Welcome to Out West")
                         .hideAfter(Duration.seconds(4))

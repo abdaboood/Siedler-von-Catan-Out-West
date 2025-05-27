@@ -63,7 +63,8 @@ public class LoginComponent extends StackPane {
             PopOver pop = new PopOver(label);
             pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
             pop.setTitle("Login Failed");
-            pop.show(passwordField);
+            pop.setId("passwordError");
+            safeShowPopOver(pop, passwordField);
         }));
 
         authService.getUsernameObserver().subscribe(result -> Platform.runLater(() -> {
@@ -75,9 +76,9 @@ public class LoginComponent extends StackPane {
                 label.getStyleClass().add("errorMessage");                PopOver pop = new PopOver(label);
                 pop.setArrowLocation(PopOver.ArrowLocation.RIGHT_CENTER);
                 pop.setTitle("Login Failed");
-                pop.show(usernameField);
-            }
-        }));
+                pop.setId("usernameError");
+                safeShowPopOver(pop, usernameField);
+            }}));
     }
 
     private void underlineHandler() {
@@ -87,7 +88,18 @@ public class LoginComponent extends StackPane {
         returnButton.setOnMouseExited(mouseEvent -> returnButton.setUnderline(false));
     }
 
-    public void destroy() {
+    public void safeShowPopOver(PopOver pop, TextField field) {
+        Platform.runLater(() -> {
+            if (field.getScene() != null && field.localToScreen(field.getBoundsInLocal()) != null) {
+                pop.show(field);
+            } else {
+                // Noch etwas später versuchen
+                Platform.runLater(() -> {
+                    if (field.getScene() != null && field.localToScreen(field.getBoundsInLocal()) != null) {
+                        pop.show(field);
+                    }
+                });
+            }
+        });
     }
-
 }

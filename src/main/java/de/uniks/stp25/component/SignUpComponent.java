@@ -78,7 +78,8 @@ public class SignUpComponent extends StackPane {
             PopOver pop = new PopOver(label);
             pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
             pop.setTitle("Sign Up Failed");
-            pop.show(passwordField);
+            pop.setId("passwordError");
+           safeShowPopOver(pop, passwordField);
         }));
 
         authService.getUsernameObserver().subscribe(result -> Platform.runLater(() -> {
@@ -90,9 +91,9 @@ public class SignUpComponent extends StackPane {
                 label.getStyleClass().add("errorMessage");                PopOver pop = new PopOver(label);
                 pop.setArrowLocation(PopOver.ArrowLocation.RIGHT_CENTER);
                 pop.setTitle("Sign Up Failed");
-                pop.show(usernameField);
-            }
-        }));
+                pop.setId("usernameError");
+                safeShowPopOver(pop, usernameField);
+            }}));
 
         authService.getRepeatPasswordErrorObserver().subscribe(result -> Platform.runLater(() -> {
             Label label = new Label(result);
@@ -101,7 +102,8 @@ public class SignUpComponent extends StackPane {
             PopOver pop = new PopOver(label);
             pop.setArrowLocation(PopOver.ArrowLocation.RIGHT_CENTER);
             pop.setTitle("Sign Up Failed");
-            pop.show(repeatPasswordField);
+            pop.setId("repeatPasswordError");
+            safeShowPopOver(pop, repeatPasswordField);
         }));
     }
 
@@ -137,4 +139,20 @@ public class SignUpComponent extends StackPane {
         rightLabel.setOnMouseEntered(mouseEvent -> rightLabel.setUnderline(true));
         rightLabel.setOnMouseExited(mouseEvent -> rightLabel.setUnderline(false));
     }
+
+    public void safeShowPopOver(PopOver pop, TextField field) {
+        Platform.runLater(() -> {
+            if (field.getScene() != null && field.localToScreen(field.getBoundsInLocal()) != null) {
+                pop.show(field);
+            } else {
+                // Noch etwas später versuchen
+                Platform.runLater(() -> {
+                    if (field.getScene() != null && field.localToScreen(field.getBoundsInLocal()) != null) {
+                        pop.show(field);
+                    }
+                });
+            }
+        });
+    }
+
 }
