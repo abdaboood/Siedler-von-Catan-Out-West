@@ -8,9 +8,11 @@ import retrofit2.Retrofit;
 import retrofit2.adapter.rxjava3.RxJava3CallAdapterFactory;
 import retrofit2.converter.gson.GsonConverterFactory;
 import retrofit2.http.*;
+
 import javax.inject.Inject;
 import java.util.List;
 import java.util.Objects;
+
 import static de.uniks.stp25.util.Constants.*;
 
 public class PioneersApiService {
@@ -50,8 +52,12 @@ public class PioneersApiService {
         /////////////////////// MESSAGES ///////////////////////
         @POST("/api/v1/{namespace}/{parent}/messages")
         Observable<Message> createMessage(@Header("Authorization") String accessToken, @Path("namespace") String namespace, @Path("parent") String parent, @Body CreateMessageDto message);
+
         @GET("/api/v1/{namespace}/{parent}/messages")
         Observable<List<Message>> getMessages(@Header("Authorization") String accessToken, @Path("namespace") String namespace, @Path("parent") String parent);
+
+        @DELETE("/api/v1/{namespace}/{parent}/messages/{id}")
+        Observable<Response<Void>> deleteMessage(@Header("Authorization") String accessToken, @Path("namespace") String namespace, @Path("parent") String parent, @Path("id") String id);
 
         /////////////////////// GROUPS ///////////////////////
         @POST("/api/v1/groups")
@@ -114,23 +120,31 @@ public class PioneersApiService {
     }
 
 
-   // /////////////////////// MESSAGES ///////////////////////
+    // /////////////////////// MESSAGES ///////////////////////
     public Observable<Message> createMessage(String groupId, String text) {
         CreateMessageDto messageDto = new CreateMessageDto(text);
         String token = "Bearer " + tokenStorage.getAccessToken();
         return apiServices.createMessage(token, "groups", groupId, messageDto);
     }
+
     public Observable<List<Message>> getChatMessages(String groupId) {
         String token = "Bearer " + tokenStorage.getAccessToken();
         return apiServices.getMessages(token, "groups", groupId);
     }
+
+    public Observable<Response<Void>> deleteMessage(String groupId, String messageId) {
+        String token = "Bearer " + tokenStorage.getAccessToken();
+        return apiServices.deleteMessage(token, "groups", groupId, messageId);
+    }
+
     /////////////////////////// GROUPS ///////////////////////
     public Observable<List<Group>> getGroupsWithMember(String userId) {
         String token = "Bearer " + tokenStorage.getAccessToken();
         String queryParam = String.join(",", tokenStorage.getUserId(), userId);
         return apiServices.getAllGroups(token, queryParam);
     }
-     public Observable<Group> createGroup(String name, List<String> members) {
+
+    public Observable<Group> createGroup(String name, List<String> members) {
         CreateGroupDto newGroup = new CreateGroupDto(name, members);
         String token = "Bearer " + tokenStorage.getAccessToken();
         return apiServices.createGroup(token, newGroup);

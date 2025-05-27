@@ -137,6 +137,7 @@ public class ChatComponent extends StackPane {
         chatList.setCellFactory(list -> new ComponentListCell<>(app, () -> {
             MessageComponent messageComponent = messageComponentProvider.get();
             messageComponent.otherUserName = selectedUserName;
+            messageComponent.group = currentChatGroup;
             return messageComponent;
         }));
     }
