@@ -64,7 +64,10 @@ public class GameMemberComponent extends HBox implements ReusableItemComponent<M
             pioneersApiService.deleteMember(gameId, userId).subscribe(
                     response -> {
                         if (response.isSuccessful()) {
-                            this.container.getChildren().removeIf(node -> node instanceof GameRoomComponent);
+                            //delete the member from the lobby
+                            this.rootPane.getChildren().remove(this);
+                            // return to game list
+                            this.container.getChildren().remove(1);
                         } else {
                             String errorMessage = response.errorBody().string();
                             JsonObject error = new JsonParser().parseString(errorMessage).getAsJsonObject();
