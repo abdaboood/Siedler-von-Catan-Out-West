@@ -36,24 +36,24 @@ import java.util.List;
 public class ChatComponent extends StackPane {
     //// FXML fields
     @FXML
-    TextField messageField;
+    public TextField messageField;
     @FXML
-    Button sendMessageButton;
+    public Button sendMessageButton;
     @FXML
-    ListView<Message> chatList;
+    public ListView<Message> chatList;
     public VBox chatBox;
     @FXML
-    ProgressIndicator loadingIndicator;
+    public ProgressIndicator loadingIndicator;
 
     //// Injections
     @Inject
-    PioneersApiService pioneerApiService;
+    public PioneersApiService pioneersApiService;
     @Inject
-    TokenStorage tokenStorage;
+    public TokenStorage tokenStorage;
     @Inject
-    Subscriber subscriber;
+    public Subscriber subscriber;
     @Inject
-    EventListener eventListener;
+    public EventListener eventListener;
 
     @Inject
     Provider<MessageComponent> messageComponentProvider;
@@ -63,12 +63,12 @@ public class ChatComponent extends StackPane {
     Subscription messageSubscription;
 
     //// Observable lists
-    private final ObservableList<Group> groups = FXCollections.observableArrayList();
-    private final ObservableList<Message> messages = FXCollections.observableArrayList();
+    public final ObservableList<Group> groups = FXCollections.observableArrayList();
+    public final ObservableList<Message> messages = FXCollections.observableArrayList();
 
     //// global fields
     private String selectedUserName;
-    private Group currentChatGroup;
+    public Group currentChatGroup;
 
 
     @Inject
@@ -87,7 +87,7 @@ public class ChatComponent extends StackPane {
     }
 
     @OnRender
-    void render() {
+    public void render() {
         messageField.setOnAction(event -> {
             if (!sendMessageButton.isDisabled()) {
                 sendMessage();
@@ -104,7 +104,7 @@ public class ChatComponent extends StackPane {
 
     public void sendMessage() {
         String messageBody = messageField.getText();
-        subscriber.subscribe(pioneerApiService.createMessage(currentChatGroup._id(), messageBody), message ->
+        subscriber.subscribe(pioneersApiService.createMessage(currentChatGroup._id(), messageBody), message ->
                 Platform.runLater(() -> chatList.scrollTo(messages.size() - 1)));
         messageField.clear();
     }
@@ -123,7 +123,6 @@ public class ChatComponent extends StackPane {
                                 .hideAfter(Duration.seconds(2))
                                 .showWarning();
                     }
-
                 }
         );
 
@@ -131,7 +130,7 @@ public class ChatComponent extends StackPane {
         String selectedUserId = selectedUser._id();
         this.selectedUserName = selectedUser.name();
         // Get the private chat that includes the selected user and the current user
-        subscriber.subscribe(pioneerApiService.getGroupsWithMember(selectedUserId), groups -> {
+        subscriber.subscribe(pioneersApiService.getGroupsWithMember(selectedUserId), groups -> {
             Group privateChat = groups.stream()
                     .filter(g -> g.members().size() == 2 && g.members().contains(currentUserId))
                     .findFirst()
@@ -148,7 +147,7 @@ public class ChatComponent extends StackPane {
         String currentUserId = tokenStorage.getUserId();
         List<String> members = List.of(currentUserId, selectedUserId);
         subscriber.subscribe(
-                pioneerApiService.createGroup(selectedUserName, members),
+                pioneersApiService.createGroup(selectedUserName, members),
                 group -> Platform.runLater(() -> loadChat(group)));
     }
 
@@ -177,7 +176,7 @@ public class ChatComponent extends StackPane {
 
         // Load messages for the selected private chat
         subscriber.subscribe(
-                pioneerApiService.getChatMessages(privateChat._id()),
+                pioneersApiService.getChatMessages(privateChat._id()),
                 loadedMessages -> Platform.runLater(() -> {
                     this.messages.setAll(loadedMessages);
                     loadingIndicator.setProgress(1);
