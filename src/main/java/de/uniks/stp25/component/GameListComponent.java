@@ -7,15 +7,19 @@ import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.EventListener;
+import javafx.animation.PauseTransition;
+import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.Parent;
 import javafx.scene.control.ListView;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.control.ProgressIndicator;
 import javafx.scene.effect.BoxBlur;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.util.Duration;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.controller.SubComponent;
 import org.fulib.fx.annotation.event.OnDestroy;
@@ -26,23 +30,26 @@ import org.fulib.fx.controller.Subscriber;
 
 import javax.inject.Inject;
 import javax.inject.Provider;
+import java.util.HashMap;
+import java.util.Map;
 
 @Component(view = "GameList.fxml")
 public class GameListComponent extends StackPane {
-
+    //// FXML fields
     @FXML
     VBox gameBox;
-    @FXML
-    ScrollPane gameScroll;
     @FXML
     StackPane rootPane;
     @FXML
     public ListView<GameDto> gameList;
+    @FXML
+    ProgressIndicator loadingIndicator;
     public StackPane container;
 
+
+    //// Injections
     @Inject
     App app;
-
     @Inject
     public EventListener eventListener;
 
@@ -53,24 +60,29 @@ public class GameListComponent extends StackPane {
 
     @Inject
     public PioneersApiService pioneersApiService;
-
-    private Parent parent;
-
     @Inject
-    public Subscriber subscriber;
-
+    Subscriber subscriber;
     @Inject
-    public TokenStorage token;
+    TokenStorage token;
+    @Inject
+    Provider<GameListEntryComponent> gameListEntryComponentProvider;
 
+
+    //// SubComponent
     @SubComponent
     @Inject
     GameListCreateGameComponent gameListCreateGameCom;
+
+    //// Observable lists
+    private final ObservableList<GameDto> games = FXCollections.observableArrayList();
+
+    //// Map to store ownerId to ownerName
+    private final Map<String, String> ownerIdToName = new HashMap<>();
 
 
     @Inject
     public GameListComponent() {
     }
-
 
     public void createGame() {
         gameListCreateGameCom.rootPane = this.rootPane;
@@ -83,24 +95,62 @@ public class GameListComponent extends StackPane {
         rootPane.getChildren().add(gameListCreateGameCom);
     }
 
-    //@Override
     @OnInit
     public void init() {
+    }
 
+    @SuppressWarnings("BusyWait")
+    @OnRender
+    public void render() {
+        loadingIndicator.setVisible(true);
+        loadingIndicator.setProgress(0);
+
+        // Create a thread for the loading animation
+        new Thread(() -> {
+            while (loadingIndicator.getProgress() <= 1) {
+                Platform.runLater(() ->
+                    loadingIndicator.setProgress(loadingIndicator.getProgress() + 0.1));
+
+                try {
+                    Thread.sleep(100);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt(); // restore interrupt status
+                    break; // exit loop if interrupted
+                }
+            }
+        }).start();
         // get all games from server
         pioneersApiService.getAllGames(token.getAccessToken()).subscribe(response -> {
             if (response.isSuccessful()) {
                 this.games.setAll(response.body());
 
+                // get ownerName with ownerId
+                for (GameDto gameDto : this.games) {
+                    String ownerId = gameDto.owner();
+                    if (!ownerIdToName.containsKey(ownerId)) {
+                        pioneersApiService.getUser(token.getAccessToken(), ownerId).subscribe(userResponse -> {
+                            if (userResponse.isSuccessful()) {
+                                ownerIdToName.put(ownerId, userResponse.body().name());
+                            }
+                        }, throwable ->
+                            throwable.printStackTrace());
+                    }
+                }
+
+                // Complete the loading animation
+                loadingIndicator.setProgress(1);
+                // Optionally hide after delay
+                PauseTransition delay = new PauseTransition(Duration.seconds(0.5));
+                delay.setOnFinished(e -> loadingIndicator.setVisible(false));
+                delay.play();
             } else {
                 String errorMessage = response.errorBody().string();
                 JsonObject error = new JsonParser().parseString(errorMessage).getAsJsonObject();
                 String message = error.get("message").getAsString();
                 System.out.println(message);
             }
-        }, throwable -> {
-            throwable.printStackTrace();
-        });
+        }, throwable ->
+            throwable.printStackTrace());
 
 
         // connect webSocket
@@ -112,35 +162,20 @@ public class GameListComponent extends StackPane {
             }
         });
 
-    }
-
-    //@Override
-    @OnRender
-    public Parent render() {
         gameList.setItems(games);
         gameList.setCellFactory(list -> new ComponentListCell<>(app, () -> {
-            GameListEntryComponent component = gameListEntryComponentProvider.get();
-            component.rootPane = this.rootPane;
-            component.gameBox = this.gameBox;
-            component.container = this.container;
-            return component;
+            GameListEntryComponent gameListEntryCom = gameListEntryComponentProvider.get();
+            gameListEntryCom.rootPane = this.rootPane;
+            gameListEntryCom.gameBox = this.gameBox;
+            gameListEntryCom.container = this.container;
+            return gameListEntryCom;
         }));
-        return this.parent;
+
     }
 
-    //@Override
-    public String getTitle() {
-        return "";
-    }
-
-    //@Override
     @OnDestroy
     public void destroy() {
         subscriber.dispose();
-    }
-
-    //@Override
-    public void setup() {
     }
 
 
