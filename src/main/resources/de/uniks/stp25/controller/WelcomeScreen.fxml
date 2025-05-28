@@ -47,6 +47,6 @@
       <ImageView fitHeight="80.0" fitWidth="80.0" preserveRatio="true" AnchorPane.bottomAnchor="0.0" AnchorPane.rightAnchor="30.0">
          <Image url="@../icons/BlackFoot.png" />
       </ImageView>
-      
+
    </AnchorPane>
 </StackPane>

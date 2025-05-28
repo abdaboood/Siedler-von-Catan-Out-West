@@ -6,6 +6,7 @@ import de.uniks.stp25.api.dto.User;
 import de.uniks.stp25.component.ChatComponent;
 import de.uniks.stp25.component.GameListComponent;
 import de.uniks.stp25.component.MainScreenSettingsComponent;
+import de.uniks.stp25.component.MusicSettingComponent;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.EventListener;
 import javafx.animation.PauseTransition;
@@ -18,6 +19,7 @@ import javafx.scene.control.ListView;
 import javafx.scene.control.ProgressIndicator;
 import javafx.scene.effect.BoxBlur;
 import javafx.scene.input.MouseEvent;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.util.Duration;
@@ -50,6 +52,8 @@ public class MainScreenController {
     VBox chatBox;
     @FXML
     ProgressIndicator loadingIndicator;
+    @FXML
+    HBox musicContainer;
 
 
     //// Injections
@@ -78,6 +82,9 @@ public class MainScreenController {
     @Inject
     public ChatComponent
             chatComponent;
+    @SubComponent
+    @Inject
+    public MusicSettingComponent musicSettingComponent;
 
     //// Observable Lists
     private final ObservableList<User> users = FXCollections.observableArrayList();
@@ -97,6 +104,8 @@ public class MainScreenController {
 
         loadingIndicator.setVisible(true);
         loadingIndicator.setProgress(0);
+
+        musicContainer.getChildren().add(musicSettingComponent);
         // Create a thread for the loading animation
         new Thread(() -> {
             while (loadingIndicator.getProgress() <= 1) {
