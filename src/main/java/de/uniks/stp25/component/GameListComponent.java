@@ -53,11 +53,6 @@ public class GameListComponent extends StackPane {
     @Inject
     public EventListener eventListener;
 
-    public final ObservableList<GameDto> games = FXCollections.observableArrayList();
-
-    @Inject
-    Provider<GameListEntryComponent> gameListEntryComponentProvider;
-
     @Inject
     public PioneersApiService pioneersApiService;
     @Inject
