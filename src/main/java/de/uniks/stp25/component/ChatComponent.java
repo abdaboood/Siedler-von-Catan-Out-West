@@ -19,6 +19,7 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.util.Duration;
+import javafx.util.Subscription;
 import org.controlsfx.control.Notifications;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.event.OnDestroy;
@@ -58,6 +59,8 @@ public class ChatComponent extends StackPane {
     Provider<MessageComponent> messageComponentProvider;
     @Inject
     App app;
+
+    Subscription messageSubscription;
 
     //// Observable lists
     private final ObservableList<Group> groups = FXCollections.observableArrayList();
@@ -107,6 +110,9 @@ public class ChatComponent extends StackPane {
     }
 
     public void handlePrivateChat(User selectedUser) {
+        if (subscriber!= null) {
+            subscriber.dispose();
+        }
         // Disable the send button until a message is entered and a chat is selected
         messageField.textProperty().addListener((observable, oldValue, newValue) -> {
                     sendMessageButton.setDisable(currentChatGroup == null || newValue.isEmpty() || newValue.length() > 2000);
