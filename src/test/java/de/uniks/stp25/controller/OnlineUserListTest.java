@@ -1,25 +1,25 @@
 package de.uniks.stp25.controller;
 
-import de.uniks.stp25.App;
 import de.uniks.stp25.api.PioneersApiService;
-import de.uniks.stp25.api.dto.UpdateUserDto;
 import de.uniks.stp25.api.dto.UserNewDto;
+import de.uniks.stp25.component.GameListComponent;
+import de.uniks.stp25.component.LogoutComponent;
+import de.uniks.stp25.component.MainScreenSettingsComponent;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.Event;
 import de.uniks.stp25.ws.EventListener;
 import io.reactivex.rxjava3.core.Observable;
-import io.reactivex.rxjava3.schedulers.TestScheduler;
 import io.reactivex.rxjava3.subjects.BehaviorSubject;
 import io.reactivex.rxjava3.subjects.Subject;
 import javafx.application.Platform;
-import javafx.collections.ListChangeListener;
 import javafx.fxml.FXML;
 import javafx.scene.Scene;
 import javafx.scene.control.ListView;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.control.TextField;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
-import okhttp3.MediaType;
-import okhttp3.ResponseBody;
 import org.fulib.fx.controller.Subscriber;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -27,19 +27,16 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.Mockito;
-import org.mockito.MockitoAnnotations;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.testfx.util.WaitForAsyncUtils;
 import retrofit2.Response;
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+
 import java.util.List;
-import java.util.concurrent.CountDownLatch;
 
 
 @ExtendWith(MockitoExtension.class)
-class UserApiTest {
+class OnlineUserListTest {
     @Mock
     PioneersApiService pioneersApiService;
     @Mock
@@ -73,7 +70,6 @@ class UserApiTest {
         Response<List<UserNewDto>> response = Response.success(List.of(user1, user2, userOffline));
         Mockito.when(pioneersApiService.getUsers("token"))
                 .thenReturn(Observable.just(response));
-
         Mockito.doReturn(subject).when(eventListener).listen("users.*.*", UserNewDto.class);
     }
 
@@ -83,13 +79,26 @@ class UserApiTest {
         controller.pioneersApiService = pioneersApiService;
         controller.eventListener = eventListener;
         controller.subscriber = subscriber;
+
         controller.onlineUsersList = onlineUsersList;
+
+        controller.container = new StackPane();
+        controller.rootPane = new StackPane();
+        controller.mainBox = new VBox();
+        controller.messageField = new TextField();
+        controller.messageList = new ListView<>();
+        controller.messageScroll = new ScrollPane();
+        controller.userScroll = new ScrollPane();
+
+        controller.gameListComponent = new GameListComponent();
+        controller.mainScreenSettingsCom = new MainScreenSettingsComponent();
+        controller.logoutComponent = new LogoutComponent();
+
+
 
         Platform.runLater(() -> {
             // Scene workaround
             new Stage().setScene(new Scene(new StackPane(onlineUsersList)));
-
-            controller.render();
         });
 
         try {
@@ -104,12 +113,11 @@ class UserApiTest {
     @Test
     void renderShouldLoadOnlyOnlineUsers() {
         MainScreenController controller = initController();
-        // DEBUG: Listener hinzufügen
-        controller.onlineUsersList.getItems().addListener((ListChangeListener<? super UserNewDto>) c -> System.out.println("ListView update detected."));
-
         try {
             Thread.sleep(100);
         } catch (InterruptedException e) {}
+
+        controller.render();
 
         assertEquals(2, controller.onlineUsersList.getItems().size());
         assertTrue(controller.onlineUsersList.getItems().containsAll(List.of(user1, user2)));
@@ -119,6 +127,7 @@ class UserApiTest {
     @Test
     void websocketShouldAddUserOnCreatedEvent() {
         MainScreenController controller = initController();
+        controller.render();
 
         int oldSize = controller.onlineUsersList.getItems().size();
 
@@ -129,6 +138,7 @@ class UserApiTest {
             Thread.sleep(100);
         } catch (InterruptedException e) {}
 
+
         assertEquals(oldSize + 1, controller.onlineUsersList.getItems().size());
         assertTrue(controller.onlineUsersList.getItems().contains(newUser));
     }
@@ -136,6 +146,7 @@ class UserApiTest {
     @Test
     void websocketShouldUpdateUserAndFilterOffline() {
         MainScreenController controller = initController();
+        controller.render();
 
         // Simuliere, dass Bob offline geht
         UserNewDto updatedUser = new UserNewDto(user2.createdAt(), user2.updatedAt(), user2._id(), user2.name(), "offline", user2.avatar());
@@ -153,7 +164,7 @@ class UserApiTest {
     @Test
     void websocketShouldUpdateUserAndKeepOnline() {
         MainScreenController controller = initController();
-
+        controller.render();
         // Bob ändert seinen Namen, bleibt aber online
         UserNewDto updatedUser = new UserNewDto(user2.createdAt(), user2.updatedAt(), user2._id(), "Bobby", "online", user2.avatar());
         subject.onNext(new Event<>("users.2.updated", updatedUser));
@@ -169,7 +180,7 @@ class UserApiTest {
     @Test
     void websocketShouldRemoveUserOnDeletedEvent() {
         MainScreenController controller = initController();
-
+        controller.render();
         int oldSize = controller.onlineUsersList.getItems().size();
 
         subject.onNext(new Event<>("users.1.deleted", user1));
