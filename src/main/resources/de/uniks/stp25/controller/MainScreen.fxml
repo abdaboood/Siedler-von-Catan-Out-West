@@ -13,7 +13,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<StackPane fx:id="rootPane" prefHeight="800.0" prefWidth="1300.0" style="-fx-background-image: url('/de/uniks/stp25/icons/background.jpg'); -fx-background-size: cover; -fx-background-position: center center; -fx-background-repeat: no-repeat;" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.controller.MainScreenController">
+<StackPane fx:id="rootPane" prefHeight="800.0" prefWidth="1300.0" style="-fx-background-image: url('/de/uniks/stp25/icons/background.jpg'); -fx-background-size: cover; -fx-background-position: center center; -fx-background-repeat: no-repeat;" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.controller.MainScreenController">
    <AnchorPane>
       <ImageView fitHeight="80.0" fitWidth="80.0" pickOnBounds="true" preserveRatio="true" AnchorPane.bottomAnchor="0.0" AnchorPane.rightAnchor="30.0">
          <Image url="@../icons/BlackFoot.png" />
