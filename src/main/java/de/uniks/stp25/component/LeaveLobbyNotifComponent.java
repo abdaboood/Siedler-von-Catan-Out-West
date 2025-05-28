@@ -8,6 +8,7 @@ import de.uniks.stp25.service.TokenStorage;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import org.fulib.fx.annotation.controller.Component;
+import retrofit2.http.Body;
 
 import javax.inject.Inject;
 

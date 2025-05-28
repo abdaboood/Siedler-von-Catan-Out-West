@@ -39,8 +39,6 @@ import javax.inject.Provider;
 public class GameRoomComponent extends StackPane implements ReusableItemComponent<GameDto> {
 
     @FXML
-    ScrollPane gamersScroll;
-    @FXML
     ListView<Member> gamersList;
     @FXML
     Label playersNrOnStart;
@@ -96,6 +94,7 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
     @OnRender
     public Parent render() {
         this.parent = this;
+
         gamersList.setItems(members);
         gamersList.setCellFactory(list -> new ComponentListCell<>(app, () -> {
             GameMemberComponent component = gameMemberComponentProvider.get();
@@ -104,13 +103,14 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
             component.container = this.container;
             component.ownerId = this.gameDto.owner();
             //show KickButton if current-user is the host
-            if(tokenStorage.getUserId().equals(gameDto.owner())){
+            if (tokenStorage.getUserId().equals(gameDto.owner())) {
                 component.owner = true;
-            }else{
+            } else {
                 component.owner = false;
             }
             return component;
         }));
+
         return this.parent;
     }
 
@@ -180,7 +180,12 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
                     case "created" -> members.add(event.data());
                     case "updated" ->
                             members.replaceAll(g -> g.userId().equals(event.data().userId()) ? event.data() : g);
-                    case "deleted" -> members.removeIf(g -> g.userId().equals(event.data().userId()));
+                    case "deleted" -> {
+                        members.removeIf(g -> g.userId().equals(event.data().userId()));
+                        if(event.data().userId().equals(tokenStorage.getUserId())){
+                            this.container.getChildren().remove(this);
+                        }
+                    }
                 }
             });
         });

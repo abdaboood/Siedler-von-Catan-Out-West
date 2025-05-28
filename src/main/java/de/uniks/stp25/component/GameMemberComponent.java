@@ -7,7 +7,9 @@ import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.Member;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.EventListener;
+import io.reactivex.rxjava3.core.Observable;
 import javafx.application.Platform;
+import javafx.beans.value.ObservableBooleanValue;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -63,12 +65,7 @@ public class GameMemberComponent extends HBox implements ReusableItemComponent<M
         if (userId != null) {
             pioneersApiService.deleteMember(gameId, userId).subscribe(
                     response -> {
-                        if (response.isSuccessful()) {
-                            //delete the member from the lobby
-                            this.rootPane.getChildren().remove(this);
-                            // return to game list
-                            this.container.getChildren().remove(1);
-                        } else {
+                        if (!response.isSuccessful()) {
                             String errorMessage = response.errorBody().string();
                             JsonObject error = new JsonParser().parseString(errorMessage).getAsJsonObject();
                             String message = error.get("message").getAsString();
