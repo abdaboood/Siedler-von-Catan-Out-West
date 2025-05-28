@@ -62,7 +62,8 @@ public class App extends FulibFxApp {
             primaryStage.setTitle("Out West");
             show("/welcomeScreen");
         } catch (Exception e) {
-            e.printStackTrace();
+            System.err.println("Failed to start application: " + e.getMessage());
+            e.printStackTrace(System.err);
         }
     }
 
@@ -87,5 +88,6 @@ public class App extends FulibFxApp {
             unirest.shutdown
             und alle websocket trennen
         */
+        super.stop();
     }
 }
