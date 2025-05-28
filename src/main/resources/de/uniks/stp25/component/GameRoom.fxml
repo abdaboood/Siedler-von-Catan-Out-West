@@ -4,64 +4,74 @@
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.text.*?>
 
-<fx:root fx:id="rootPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="500.0" prefWidth="500.0" style="-fx-border-color: #aba9a2;" type="StackPane" xmlns="http://javafx.com/javafx/17.0.2-ea" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.GameRoomComponent">
-   <children>
-      <VBox fx:id="lobbyBox" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="503.0" prefWidth="502.0" style="-fx-border-color: #aba9a2; -fx-background-color: WHITE;">
-         <children>
-            <AnchorPane prefHeight="507.0" prefWidth="500.0">
-               <children>
-                  <Label alignment="CENTER" layoutX="131.0" layoutY="77.0" prefHeight="46.0" prefWidth="224.0" style="-fx-border-color: #aba9a2; -fx-background-radius: 10; -fx-border-radius: 10; -fx-background-color: #ebeae8;" text="LaFronterra" textFill="#8a5d0a">
-                     <font>
-                        <Font name="System Bold" size="24.0" />
-                     </font>
-                  </Label>
-                  <Button layoutX="24.0" layoutY="428.0" mnemonicParsing="false" onAction="#notReadyButton" prefHeight="46.0" prefWidth="132.0" style="-fx-border-radius: 10; -fx-background-radius: 10; -fx-background-color: #bfbfbf; -fx-border-color: #aba9a2;" text="Not Ready" textFill="WHITE">
-                     <font>
-                        <Font name="System Bold" size="16.0" />
-                     </font>
-                  </Button>
-                  <ScrollPane fx:id="gamersScroll" layoutY="199.0" prefHeight="163.0" prefWidth="500.0" style="-fx-border-color: #8a5d0a;">
-                     <content>
-                        <ListView fx:id="gamersList" prefHeight="163.0" prefWidth="494.0" />
-                     </content>
-                  </ScrollPane>
-                  <HBox layoutX="183.0" layoutY="426.0" onMouseClicked="#startGame" prefHeight="46.0" prefWidth="135.0" style="-fx-background-radius: 10; -fx-border-radius: 10; -fx-background-color: #f7bf79; -fx-border-color: #aba9a2;">
-                     <children>
-                        <Label alignment="CENTER" prefHeight="45.0" prefWidth="64.0" text="Start" textAlignment="CENTER" textFill="WHITE">
-                           <font>
-                              <Font name="System Bold" size="16.0" />
-                           </font>
-                        </Label>
-                        <Label fx:id="playersNrOnStart" prefHeight="45.0" prefWidth="65.0" textFill="#f4efef">
-                           <font>
-                              <Font name="System Bold" size="16.0" />
-                           </font>
-                        </Label>
-                     </children>
-                  </HBox>
-                  <Button fx:id="leaveLobbyButton" layoutX="342.0" layoutY="426.0" mnemonicParsing="false" onAction="#leaveLobby" prefHeight="46.0" prefWidth="132.0" style="-fx-border-radius: 10; -fx-background-radius: 10; -fx-background-color: #d62d30; -fx-border-color: #aba9a2;" text="Leave Lobby" textFill="WHITE">
-                     <font>
-                        <Font name="System Bold" size="16.0" />
-                     </font>
-                  </Button>
-                  <Button fx:id="settingsButton" layoutX="355.0" layoutY="14.0" mnemonicParsing="false" onAction="#headToSettings" prefHeight="46.0" prefWidth="132.0" style="-fx-border-radius: 10; -fx-background-radius: 10; -fx-background-color: #8a5d0a; -fx-border-color: #aba9a2;" text="Settings" textFill="WHITE">
-                     <font>
-                        <Font name="System Bold" size="16.0" />
-                     </font>
-                  </Button>
-                  <Label alignment="CENTER" layoutX="24.0" layoutY="153.0" prefHeight="45.0" prefWidth="164.0" text="User" textFill="#8a5d0a">
-                     <font>
-                        <Font name="System Bold" size="20.0" />
-                     </font>
-                  </Label>
-                  <Label alignment="CENTER" layoutX="273.0" layoutY="153.0" prefHeight="45.0" prefWidth="164.0" text="Ready" textFill="#8a5d0a">
-                     <font>
-                        <Font name="System Bold" size="20.0" />
-                     </font>
-                  </Label>
-               </children>
-            </AnchorPane>
-         </children>
-      </VBox>
-   </children>
+<fx:root fx:id="rootPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity"
+         prefHeight="500.0" prefWidth="500.0" style="-fx-border-color: #aba9a2;" type="StackPane"
+         xmlns="http://javafx.com/javafx/17.0.2-ea" xmlns:fx="http://javafx.com/fxml/1"
+         fx:controller="de.uniks.stp25.component.GameRoomComponent">
+   <VBox fx:id="lobbyBox" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity"
+         prefHeight="503.0" prefWidth="502.0" style="-fx-border-color: #aba9a2; -fx-background-color: WHITE;">
+      <AnchorPane prefHeight="507.0" prefWidth="500.0">
+         <Label alignment="CENTER" layoutX="131.0" layoutY="77.0" prefHeight="46.0" prefWidth="224.0"
+                style="-fx-border-color: #aba9a2; -fx-background-radius: 10; -fx-border-radius: 10; -fx-background-color: #ebeae8;"
+                text="LaFronterra" textFill="#8a5d0a">
+            <font>
+               <Font name="System Bold" size="24.0"/>
+            </font>
+         </Label>
+         <Button layoutX="24.0" layoutY="428.0" mnemonicParsing="false" onAction="#notReadyButton"
+                 prefHeight="46.0" prefWidth="132.0"
+                 style="-fx-border-radius: 10; -fx-background-radius: 10; -fx-background-color: #bfbfbf; -fx-border-color: #aba9a2;"
+                 text="Not Ready" textFill="WHITE">
+            <font>
+               <Font name="System Bold" size="16.0"/>
+            </font>
+         </Button>
+         <ScrollPane fx:id="gamersScroll" layoutY="199.0" prefHeight="163.0" prefWidth="500.0"
+                     style="-fx-border-color: #8a5d0a;">
+            <ListView fx:id="gamersList" prefHeight="163.0" prefWidth="494.0"/>
+         </ScrollPane>
+         <HBox layoutX="183.0" layoutY="426.0" onMouseClicked="#startGame" prefHeight="46.0" prefWidth="135.0"
+               style="-fx-background-radius: 10; -fx-border-radius: 10; -fx-background-color: #f7bf79; -fx-border-color: #aba9a2;">
+            <Label alignment="CENTER" prefHeight="45.0" prefWidth="64.0" text="Start" textAlignment="CENTER"
+                   textFill="WHITE">
+               <font>
+                  <Font name="System Bold" size="16.0"/>
+               </font>
+            </Label>
+            <Label fx:id="playersNrOnStart" prefHeight="45.0" prefWidth="65.0" textFill="#f4efef">
+               <font>
+                  <Font name="System Bold" size="16.0"/>
+               </font>
+            </Label>
+         </HBox>
+         <Button fx:id="leaveLobbyButton" layoutX="342.0" layoutY="426.0" mnemonicParsing="false"
+                 onAction="#leaveLobby" prefHeight="46.0" prefWidth="132.0"
+                 style="-fx-border-radius: 10; -fx-background-radius: 10; -fx-background-color: #d62d30; -fx-border-color: #aba9a2;"
+                 text="Leave Lobby" textFill="WHITE">
+            <font>
+               <Font name="System Bold" size="16.0"/>
+            </font>
+         </Button>
+         <Button fx:id="settingsButton" layoutX="355.0" layoutY="14.0" mnemonicParsing="false"
+                 onAction="#headToSettings" prefHeight="46.0" prefWidth="132.0"
+                 style="-fx-border-radius: 10; -fx-background-radius: 10; -fx-background-color: #8a5d0a; -fx-border-color: #aba9a2;"
+                 text="Settings" textFill="WHITE">
+            <font>
+               <Font name="System Bold" size="16.0"/>
+            </font>
+         </Button>
+         <Label alignment="CENTER" layoutX="24.0" layoutY="153.0" prefHeight="45.0" prefWidth="164.0" text="User"
+                textFill="#8a5d0a">
+            <font>
+               <Font name="System Bold" size="20.0"/>
+            </font>
+         </Label>
+         <Label alignment="CENTER" layoutX="273.0" layoutY="153.0" prefHeight="45.0" prefWidth="164.0"
+                text="Ready" textFill="#8a5d0a">
+            <font>
+               <Font name="System Bold" size="20.0"/>
+            </font>
+         </Label>
+      </AnchorPane>
+   </VBox>
 </fx:root>
