@@ -16,7 +16,7 @@
    <AnchorPane prefWidth="350.0" styleClass="pane-color" stylesheets="@../styles/styles.css">
       <Button fx:id="deleteMsgButton" layoutX="290.0" layoutY="4.0" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" onAction="#deleteMessage" prefHeight="30.0" prefWidth="30.0" style="-fx-background-color: transparent; -fx-border-color: transparent;" stylesheets="@../styles/styles.css" textFill="WHITE" visible="false">
          <graphic>
-            <ImageView fitHeight="30.0" fitWidth="30.0" pickOnBounds="true" preserveRatio="true">
+            <ImageView fitHeight="25.0" fitWidth="25.0" pickOnBounds="true" preserveRatio="true">
                <Image url="@../icons/trash.png" />
             </ImageView>
          </graphic>

@@ -80,10 +80,7 @@ public class MessageComponent extends VBox implements ReusableItemComponent<Mess
     public void deleteMessage() {
         subscriber.subscribe(pioneersApiService.deleteMessage(group._id(), item._id()),
                 response -> {
-                    if (response.isSuccessful()) {
-                        System.out.println("Message deleted successfully.");
-
-                    } else {
+                    if (!response.isSuccessful()) {
                         System.err.println("Failed to delete message: " + response.message());
                     }
                 },

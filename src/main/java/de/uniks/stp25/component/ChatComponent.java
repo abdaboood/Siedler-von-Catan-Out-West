@@ -85,6 +85,11 @@ public class ChatComponent extends StackPane {
 
     @OnRender
     void render() {
+        messageField.setOnAction(event -> {
+            if (!sendMessageButton.isDisabled()) {
+                sendMessage();
+            }
+        });
         chatList.setItems(messages);
         chatList.setCellFactory(list -> new ComponentListCell<>(app, () -> {
             MessageComponent messageComponent = messageComponentProvider.get();
@@ -116,7 +121,7 @@ public class ChatComponent extends StackPane {
                 }
         );
 
-                String currentUserId = tokenStorage.getUserId();
+        String currentUserId = tokenStorage.getUserId();
         String selectedUserId = selectedUser._id();
         this.selectedUserName = selectedUser.name();
         // Get the private chat that includes the selected user and the current user
@@ -180,7 +185,9 @@ public class ChatComponent extends StackPane {
         subscriber.subscribe(eventListener.listen("groups." + privateChat._id() + ".messages.*.*", Message.class), event -> {
             switch (event.suffix()) {
                 case "created" -> {
-                    messages.add(event.data());
+                    if (messages.stream().noneMatch(m -> m._id().equals(event.data()._id()))) {
+                        messages.add(event.data());
+                    }
                     Platform.runLater(() -> chatList.scrollTo(messages.size() - 1));
                 }
                 case "updated" -> messages.replaceAll(m -> m._id().equals(event.data()._id()) ? event.data() : m);
