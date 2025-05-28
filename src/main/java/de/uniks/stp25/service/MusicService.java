@@ -11,7 +11,7 @@ public class MusicService {
     private MediaPlayer mediaPlayer;
     private final List<String> trackFiles = List.of(Constants.TRACK_1, Constants.TRACK_2, Constants.TRACK_3, Constants.TRACK_4);
     private String currentTrack = trackFiles.getFirst();
-    private int currentIndex = 0;
+    private int currentIndex = 1;
 
     @Inject
     public MusicService() {

@@ -34,10 +34,7 @@
             </Button>
             <Button fx:id="playMusicButton" mnemonicParsing="false" onAction="#playPause" prefHeight="60.0" prefWidth="60.0" style="-fx-background-color: transparent;">
                <graphic>
-                  <ImageView fx:id="stopMusicImage" fitHeight="50.0" fitWidth="50.0" pickOnBounds="true" preserveRatio="true">
-                     <image>
-                        <Image url="@../icons/stopTrack.png" />
-                     </image></ImageView>
+                  <ImageView fx:id="stopMusicImage" fitHeight="50.0" fitWidth="50.0" pickOnBounds="true" preserveRatio="true" />
                </graphic></Button>
             <Button fx:id="nextTrackButton" mnemonicParsing="false" onAction="#nextTrack" prefHeight="50.0" prefWidth="50.0" style="-fx-background-color: transparent;">
                <graphic>
