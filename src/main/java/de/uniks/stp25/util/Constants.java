@@ -2,8 +2,7 @@ package de.uniks.stp25.util;
 
 import javafx.scene.image.Image;
 
-import java.io.FileInputStream;
-import java.io.FileNotFoundException;
+import java.util.Objects;
 
 public class Constants {
     public static final String B_PATH = "https://i.ibb.co/4ZCKZp8f/black-hair-woman.jpg";
@@ -19,15 +18,12 @@ public class Constants {
     public static Image BACKGROUND_IMAGE;
 
     static {
-        try {
-            BACKGROUND_IMAGE = new Image(new FileInputStream("src/main/resources/de/uniks/stp25/icons/background.jpg"),
-                    1600, 800,
-                    false,
-                    true
-            );
-        } catch (FileNotFoundException e) {
-            e.printStackTrace();
-        }
+        BACKGROUND_IMAGE = new Image(Objects.requireNonNull(Constants.class.getResourceAsStream("/de/uniks/stp25/icons/background.jpg"))
+                ,
+                1600, 800,
+                false,
+                true
+        );
     }
     public static final String WS_URL = "wss://pioneers.uniks.de/ws/v1/events";
     public static final String BASE_API_URL = "https://pioneers.uniks.de/api/v1/#/";
