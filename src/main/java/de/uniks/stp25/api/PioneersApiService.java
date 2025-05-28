@@ -24,7 +24,49 @@ public class PioneersApiService {
     }
 
     interface ApiServices {
-        //----------------------------------------Game-Members----------------------------------------//
+        @POST(USERS_URL)
+        Observable<Response<LoginResultDto>> signUp(@Body UserDto user);
+
+        @POST(LOGIN_URL)
+        Observable<Response<LoginResultDto>> login(@Body UserDto user);
+
+        @POST(REFRESH_URL)
+        Observable<Response<LoginResultDto>> refresh(@Body RefreshDto refresh);
+
+
+        @GET(PATCH_URL)
+        Observable<Response<UserDto>> getUser(@Header("Authorization") String accessToken, @Path("id") String userId);
+
+        @GET(GAMES_URL)
+        Observable<Response<List<GameDto>>> getAllGames(@Header("Authorization") String accessToken);
+
+        @POST(GAMES_URL)
+        Observable<Response<GameDto>> createGame(@Header("Authorization") String accessToken, @Body CreateGameDto game);
+
+        @PATCH(PATCH_URL)
+        Observable<Response<LoginResultDto>> patchUser(@Header("Authorization") String accessToken, @Path("id") String id, @Body UpdateUserDto status);
+
+        @GET("/api/v1/users")
+        Observable<Response<List<User>>> getUsers(@Header("Authorization") String accessToken);
+
+        /////////////////////// MESSAGES ///////////////////////
+        @POST("/api/v1/{namespace}/{parent}/messages")
+        Observable<Message> createMessage(@Header("Authorization") String accessToken, @Path("namespace") String namespace, @Path("parent") String parent, @Body CreateMessageDto message);
+
+        @GET("/api/v1/{namespace}/{parent}/messages")
+        Observable<List<Message>> getMessages(@Header("Authorization") String accessToken, @Path("namespace") String namespace, @Path("parent") String parent);
+
+        @DELETE("/api/v1/{namespace}/{parent}/messages/{id}")
+        Observable<Response<Void>> deleteMessage(@Header("Authorization") String accessToken, @Path("namespace") String namespace, @Path("parent") String parent, @Path("id") String id);
+
+        /////////////////////// GROUPS ///////////////////////
+        @POST("/api/v1/groups")
+        Observable<Group> createGroup(@Header("Authorization") String accessToken, @Body CreateGroupDto group);
+
+        @GET("/api/v1/groups")
+        Observable<List<Group>> getAllGroups(@Header("Authorization") String accessToken, @Query("members") String members);
+
+        /////////////////////// MEMBER ///////////////////////
         @GET(MEMBER_PATCH_DELETE_URL)
         Observable<Response<Member>> getMember(@Header("Authorization") String accessToken, @Path("gameId") String gameId, @Path("userId") String userId);
 
@@ -40,47 +82,6 @@ public class PioneersApiService {
         @GET(MEMBERS_URL)
         Observable<Response<List<Member>>> getMembers(@Header("Authorization") String accessToken, @Path("gameId") String gameId);
 
-        //----------------------------------------Authentication----------------------------------------//
-        @POST(USERS_URL)
-        Observable<Response<LoginResultDto>> signUp(@Body UserDto user);
-
-        @POST(LOGIN_URL)
-        Observable<Response<LoginResultDto>> login(@Body UserDto user);
-
-        @POST(REFRESH_URL)
-        Observable<Response<LoginResultDto>> refresh(@Body RefreshDto refresh);
-
-        //----------------------------------------Users----------------------------------------//
-        @GET(PATCH_URL)
-        Observable<Response<UserDto>> getUser(@Header("Authorization") String accessToken, @Path("id") String userId);
-
-        @GET("/api/v1/users")
-        Observable<Response<List<UserNewDto>>> getUsers(@Header("Authorization") String accessToken);
-
-        @PATCH(PATCH_URL)
-        Observable<Response<LoginResultDto>> patchUser(@Header("Authorization") String accessToken, @Path("id") String id, @Body UpdateUserDto status);
-
-        //----------------------------------------Game----------------------------------------//
-        @GET(GAMES_URL)
-        Observable<Response<List<GameDto>>> getAllGames(@Header("Authorization") String accessToken);
-
-        @POST(GAMES_URL)
-        Observable<Response<GameDto>> createGame(@Header("Authorization") String accessToken, @Body CreateGameDto game);
-
-        //----------------------------------------Messages----------------------------------------//
-        @POST("/api/v1/{namespace}/{parent}/messages")
-        Observable<Message> createMessage(@Header("Authorization") String accessToken, @Path("namespace") String namespace, @Path("parent") String parent, @Body CreateMessageDto message);
-
-        @GET("/api/v1/{namespace}/{parent}/messages/{id}")
-        Observable<List<Message>> getMessages(@Header("Authorization") String accessToken, @Path("namespace") String namespace, @Path("parent") String parent, @Path("id") String id);
-
-        //----------------------------------------Groups----------------------------------------//
-        @POST("/api/v1/groups")
-        Observable<Group> createGroup(@Header("Authorization") String accessToken, @Body CreateGroupDto group);
-
-        @GET("/api/v1/groups/{id}")
-        Observable<Group> getGroup(@Header("Authorization") String accessToken, @Path("id") String id);
-
     }
 
     Retrofit retrofit = new Retrofit.Builder()
@@ -91,7 +92,6 @@ public class PioneersApiService {
 
     ApiServices apiServices = retrofit.create(ApiServices.class);
 
-    //----------------------------------------Authentication----------------------------------------//
     public Observable<Response<LoginResultDto>> signUp(String username, String avatar, String password) {
         UserDto newUser = new UserDto(username, avatar, password);
         return apiServices.signUp(newUser);
@@ -108,10 +108,14 @@ public class PioneersApiService {
         return apiServices.login(newUser);
     }
 
-    //----------------------------------------Game-Members----------------------------------------//
     public Observable<Response<List<GameDto>>> getAllGames(String accessToken) {
         String token = "Bearer " + accessToken;
         return apiServices.getAllGames(token);
+    }
+
+    public Observable<Response<UserDto>> getUser(String accessToken, String userId) {
+        String token = "Bearer " + accessToken;
+        return apiServices.getUser(token, userId);
     }
 
     public Observable<Response<GameDto>> createGame(String name, String password) {
@@ -120,48 +124,49 @@ public class PioneersApiService {
         return apiServices.createGame(token, newGame);
     }
 
-    //----------------------------------------Users----------------------------------------//
-    public Observable<Response<UserDto>> getUser(String accessToken, String userId) {
-        String token = "Bearer " + accessToken;
-        return apiServices.getUser(token, userId);
-    }
-
-    public Observable<Response<List<UserNewDto>>> getUsers(String accessToken) {
-        String token = "Bearer " + accessToken;
-        return apiServices.getUsers(token);
-    }
-
     public Observable<Response<LoginResultDto>> patchUser(String id, String name, String status, String avatar, String password) {
         UpdateUserDto updatedUser = new UpdateUserDto(name, status, avatar, password);
         String token = "Bearer " + tokenStorage.getAccessToken();
         return apiServices.patchUser(token, id, updatedUser);
     }
 
-    //----------------------------------------Messages----------------------------------------//
-    public Observable<Message> createMessage(String namespace, String parent, String text) {
-        CreateMessageDto newMessage = new CreateMessageDto(text);
-        String token = "Bearer " + tokenStorage.getAccessToken();
-        return apiServices.createMessage(namespace, parent, token, newMessage);
+    public Observable<Response<List<User>>> getUsers(String accessToken) {
+        String token = "Bearer " + accessToken;
+        return apiServices.getUsers(token);
     }
 
-    public Observable<List<Message>> getMessage(String namespace, String parent, String id) {
+
+    // /////////////////////// MESSAGES ///////////////////////
+    public Observable<Message> createMessage(String groupId, String text) {
+        CreateMessageDto messageDto = new CreateMessageDto(text);
         String token = "Bearer " + tokenStorage.getAccessToken();
-        return apiServices.getMessages(token, namespace, parent, id);
+        return apiServices.createMessage(token, "groups", groupId, messageDto);
     }
 
-    //----------------------------------------Groups----------------------------------------//
+    public Observable<List<Message>> getChatMessages(String groupId) {
+        String token = "Bearer " + tokenStorage.getAccessToken();
+        return apiServices.getMessages(token, "groups", groupId);
+    }
+
+    public Observable<Response<Void>> deleteMessage(String groupId, String messageId) {
+        String token = "Bearer " + tokenStorage.getAccessToken();
+        return apiServices.deleteMessage(token, "groups", groupId, messageId);
+    }
+
+    /////////////////////////// GROUPS ///////////////////////
+    public Observable<List<Group>> getGroupsWithMember(String userId) {
+        String token = "Bearer " + tokenStorage.getAccessToken();
+        String queryParam = String.join(",", tokenStorage.getUserId(), userId);
+        return apiServices.getAllGroups(token, queryParam);
+    }
+
     public Observable<Group> createGroup(String name, List<String> members) {
         CreateGroupDto newGroup = new CreateGroupDto(name, members);
         String token = "Bearer " + tokenStorage.getAccessToken();
         return apiServices.createGroup(token, newGroup);
     }
 
-    public Observable<Group> getGroup(String id) {
-        String token = "Bearer " + tokenStorage.getAccessToken();
-        return apiServices.getGroup(token, id);
-    }
-
-    //----------------------------------------Game-Members----------------------------------------//
+    /////////////////////// MEMBER ///////////////////////
     public Observable<Response<Member>> joinGame(String gameId, String password) {
         String token = "Bearer " + tokenStorage.getAccessToken();
         CreateMemberDto createMemberDto = new CreateMemberDto(true, password);
@@ -188,5 +193,4 @@ public class PioneersApiService {
         String token = "Bearer " + tokenStorage.getAccessToken();
         return apiServices.getMember(token, gameId, userId);
     }
-
 }

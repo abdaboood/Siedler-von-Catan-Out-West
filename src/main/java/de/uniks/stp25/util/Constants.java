@@ -30,6 +30,7 @@ public class Constants {
         }
     }
     public static final String WS_URL = "wss://pioneers.uniks.de/ws/v1/events";
+    public static final String BASE_API_URL = "https://pioneers.uniks.de/api/v1/#/";
 
     //PioneersApiService Retrofit
     public static final String BASE_URL = "https://pioneers.uniks.de/api/v1/";
