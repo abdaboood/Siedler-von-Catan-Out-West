@@ -170,9 +170,6 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
 
     @Override
     public void setItem(@NotNull GameDto gameDto) {
-        userImageView.setImage(new Image(Constants.USER_PATH, true));
-        readyImageView.setImage(new Image(Constants.READY_PATH, true));
-
         //connect websocket
         subscriber.subscribe(eventListener.listen("games." + gameDto._id() + ".members.*.*", Member.class), event -> {
             Platform.runLater(() -> {
