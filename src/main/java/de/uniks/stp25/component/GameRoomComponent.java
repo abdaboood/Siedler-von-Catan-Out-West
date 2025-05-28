@@ -64,6 +64,7 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
     public GameDto gameDto;
     public final ObservableList<Member> members = FXCollections.observableArrayList();
     private Parent parent;
+    private String owner;
     @Inject
     PioneersApiService pioneersApiService;
     @Inject
@@ -101,6 +102,13 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
             component.rootPane = this.rootPane;
             component.lobbyBox = this.lobbyBox;
             component.container = this.container;
+            component.ownerId = this.gameDto.owner();
+            //show KickButton if current-user is the host
+            if(tokenStorage.getUserId().equals(gameDto.owner())){
+                component.owner = true;
+            }else{
+                component.owner = false;
+            }
             return component;
         }));
         return this.parent;

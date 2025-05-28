@@ -9,6 +9,7 @@ import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.EventListener;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -34,12 +35,19 @@ public class GameMemberComponent extends HBox implements ReusableItemComponent<M
     public StackPane rootPane;
     public VBox lobbyBox;
     public StackPane container;
+    public String userId;
+    public String gameId;
+    public String ownerId;
+    public Boolean owner;
+
     @FXML
     Label memberNameLabel;
     @FXML
     Label memberReadyLabel;
     @FXML
     ImageView avatarImageView;
+    @FXML
+    Button kickButton;
 
     @Inject
     App app;
@@ -51,8 +59,39 @@ public class GameMemberComponent extends HBox implements ReusableItemComponent<M
     @Inject
     public TokenStorage tokenStorage;
 
+    public void kickMember() {
+        if (userId != null) {
+            pioneersApiService.deleteMember(gameId, userId).subscribe(
+                    response -> {
+                        if (response.isSuccessful()) {
+                            lobbyBox.setDisable(false);
+                            lobbyBox.setEffect(null);
+                            this.rootPane.getChildren().remove(this);
+                        } else {
+                            String errorMessage = response.errorBody().string();
+                            JsonObject error = new JsonParser().parseString(errorMessage).getAsJsonObject();
+                            String message = error.get("message").getAsString();
+                            System.out.println(message);
+                        }
+                    }, throwable -> {
+                        throwable.printStackTrace();
+                    }
+            );
+        }
+    }
+
     @Override
     public void setItem(@NotNull Member member) {
+        userId = member.userId();
+        gameId = member.gameId();
+
+        //show Kick-Button if the current-user is the host
+        if (!userId.equals(ownerId) & owner) {
+            kickButton.setVisible(true);
+        } else {
+            kickButton.setVisible(false);
+        }
+
         pioneersApiService.getUser(tokenStorage.getAccessToken(), member.userId()).subscribe(response -> {
             if (response.isSuccessful()) {
                 Platform.runLater(() -> {
