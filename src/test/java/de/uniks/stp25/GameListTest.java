@@ -33,7 +33,7 @@ import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.mock;
 
 @ExtendWith(MockitoExtension.class)
-public class GameListTest extends ControllerTest {
+public class GameListTest{
 
     //    @Mock
 //    EventListener eventListener;

@@ -62,18 +62,6 @@ public class MainModule {
 
     @Provides
     @Singleton
-    public TokenStorage tokenStorage() {
-        return new TokenStorage();
-    }
-
-    @Provides
-    @Singleton
-    public PioneersApiService apiService(TokenStorage tokenStorage) {
-        return new PioneersApiService(tokenStorage);
-    }
-
-    @Provides
-    @Singleton
     public AuthService authService(PioneersApiService apiService, TokenStorage tokenStorage, GameService gameService) {
         return new AuthService(apiService, tokenStorage);
     }
