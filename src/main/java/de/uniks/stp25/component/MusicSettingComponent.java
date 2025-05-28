@@ -22,7 +22,7 @@ public class MusicSettingComponent extends HBox {
     @FXML
     public Button musicButton;
     @FXML
-    public HBox musicContainer;
+    public HBox musicPopUp;
     @FXML
     private Slider volumeSlider;
     @FXML
@@ -45,6 +45,7 @@ public class MusicSettingComponent extends HBox {
             System.out.println("No music service available");
         }
 
+
         //set initial volume
         volumeSlider.setMin(0);
         volumeSlider.setMax(1);
@@ -60,8 +61,8 @@ public class MusicSettingComponent extends HBox {
             }
         });
 
-        musicContainer.setDisable(true);
-        musicContainer.setVisible(false);
+        musicPopUp.setDisable(true);
+        musicPopUp.setVisible(false);
     }
 
     public void lastTrack() {
@@ -95,12 +96,12 @@ public class MusicSettingComponent extends HBox {
     public void headToMusicSettings() {
         if (musicButton.getEffect() == null) {
             musicButton.setEffect(new BoxBlur());
-            musicContainer.setDisable(false);
-            musicContainer.setVisible(true);
+            musicPopUp.setDisable(false);
+            musicPopUp.setVisible(true);
         } else {
             musicButton.setEffect(null);
-            musicContainer.setDisable(true);
-            musicContainer.setVisible(false);
+            musicPopUp.setDisable(true);
+            musicPopUp.setVisible(false);
         }
     }
 

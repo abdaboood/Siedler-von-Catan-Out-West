@@ -67,10 +67,12 @@ public class WelcomeScreenController {
         delay.setOnFinished(event -> {
             fadeInNode(container, 1000); // 1 Sekunde Einblendung
             pressAnyButton.setVisible(true); // optional, da im container enthalten
+            root.setOnKeyPressed(keyEvent -> app.show("/authScreen"));
+
         });
         delay.play();
         pressAnyButton.setOnAction(actionEvent -> app.show("/authScreen"));
-        pressAnyButton.setOnKeyPressed(keyEvent -> app.show("/authScreen"));
+
     }
 
     // Helfermethode zur Einblendung
