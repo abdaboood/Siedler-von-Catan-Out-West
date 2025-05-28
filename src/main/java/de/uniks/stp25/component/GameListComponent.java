@@ -12,7 +12,9 @@ import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.scene.Parent;
 import javafx.scene.control.ListView;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.ProgressIndicator;
 import javafx.scene.effect.BoxBlur;
 import javafx.scene.layout.StackPane;
@@ -44,11 +46,13 @@ public class GameListComponent extends StackPane {
     ProgressIndicator loadingIndicator;
     public StackPane container;
 
+
     //// Injections
     @Inject
     App app;
     @Inject
-    EventListener eventListener;
+    public EventListener eventListener;
+
     @Inject
     public PioneersApiService pioneersApiService;
     @Inject
@@ -57,6 +61,7 @@ public class GameListComponent extends StackPane {
     TokenStorage token;
     @Inject
     Provider<GameListEntryComponent> gameListEntryComponentProvider;
+
 
     //// SubComponent
     @SubComponent
@@ -160,6 +165,7 @@ public class GameListComponent extends StackPane {
             gameListEntryCom.container = this.container;
             return gameListEntryCom;
         }));
+
     }
 
     @OnDestroy
