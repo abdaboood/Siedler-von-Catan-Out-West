@@ -5,6 +5,7 @@ import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.UserNewDto;
 import de.uniks.stp25.api.dto.Message;
 import de.uniks.stp25.component.GameListComponent;
+import de.uniks.stp25.component.LogoutComponent;
 import de.uniks.stp25.component.MainScreenSettingsComponent;
 import de.uniks.stp25.model.User;
 import de.uniks.stp25.service.TokenStorage;
@@ -40,10 +41,9 @@ public class MainScreenController {
     @FXML
     VBox mainBox;
     @FXML
-    StackPane container;
-
-    @FXML
     ListView<UserNewDto> onlineUsersList;
+    @FXML
+    StackPane container;
     @FXML
     ScrollPane userScroll;
     @FXML
@@ -61,10 +61,9 @@ public class MainScreenController {
     @Inject
     EventListener eventListener;
     @Inject
-    PioneersApiService pioneersApiService;
-
-    @Inject
     Subscriber subscriber;
+    @Inject
+    PioneersApiService pioneersApiService;
 
     //// SubComponents
     @SubComponent
@@ -72,7 +71,11 @@ public class MainScreenController {
     public GameListComponent gameListComponent;
     @SubComponent
     @Inject
-    public MainScreenSettingsComponent mainScreenSettingsCom;
+    public MainScreenSettingsComponent
+            mainScreenSettingsCom;
+    @SubComponent
+    @Inject
+    public LogoutComponent logoutComponent;
 
     //// Model
     private UserNewDto user;
@@ -88,13 +91,9 @@ public class MainScreenController {
     void render() {
         gameListComponent.container = this.container;
         this.container.getChildren().add(gameListComponent);
-
+        
         pioneersApiService.getUsers(tokenStorage.getAccessToken()).subscribe(response -> {
             if (response.isSuccessful()) {
-                // Debug-Ausgabe: Alle User mit Status ausgeben
-                //response.body().forEach(user ->
-                //        System.out.println("User: " + user.name() + " | Status: " + user.status())
-                //);
                 List<UserNewDto> userList = response.body().stream()
                         .filter(user -> "online".equalsIgnoreCase(user.status()))
                         .collect(Collectors.toList());
@@ -137,8 +136,15 @@ public class MainScreenController {
     }
 
     public void logout() {
-        tokenStorage.removeRefreshToken();
-        app.show("/authScreen");
+        logoutComponent.parentPane = this.rootPane;
+        logoutComponent.mainRoot = this.mainBox;
+        mainBox.setDisable(true);
+        mainBox.setEffect(new BoxBlur());
+        rootPane.getChildren().add(logoutComponent);
+
+        logoutComponent.setPrefSize(320, 240);
+        logoutComponent.setMaxSize(320, 240);
+        logoutComponent.setMinSize(320, 240);
     }
 
     public void headToSettings() {

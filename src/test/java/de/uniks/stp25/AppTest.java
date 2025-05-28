@@ -1,10 +1,27 @@
 package de.uniks.stp25;
 
+import de.uniks.stp25.api.PioneersApiService;
+import de.uniks.stp25.api.dto.LoginResultDto;
+import de.uniks.stp25.service.TokenStorage;
+import io.reactivex.rxjava3.core.Observable;
+import io.reactivex.rxjava3.plugins.RxJavaPlugins;
+import io.reactivex.rxjava3.schedulers.Schedulers;
 import javafx.scene.control.*;
 import javafx.stage.Stage;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mock;
+import org.testfx.api.FxToolkit;
 import org.testfx.framework.junit5.ApplicationTest;
+import org.testfx.util.WaitForAsyncUtils;
+import retrofit2.Response;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+import static org.testfx.util.WaitForAsyncUtils.waitForFxEvents;
 
 
 public class AppTest extends ApplicationTest {
@@ -25,6 +42,12 @@ public class AppTest extends ApplicationTest {
         } catch (Exception e) {
             e.printStackTrace();
         }
+    }
+    @BeforeEach
+    public void setUp() {
+        RxJavaPlugins.setIoSchedulerHandler(scheduler -> Schedulers.trampoline());
+        RxJavaPlugins.setComputationSchedulerHandler(scheduler -> Schedulers.trampoline());
+        RxJavaPlugins.setNewThreadSchedulerHandler(scheduler -> Schedulers.trampoline());
     }
 
 
@@ -201,4 +224,42 @@ public class AppTest extends ApplicationTest {
 
         Assertions.assertEquals(stage.getTitle(), "Out West - MainScreen");
     }
+
+
+    public void testLogoutPopup_returnKeepsMainScreen() {
+        Assertions.assertEquals(stage.getTitle(), "Out West - MainScreen");
+
+        clickOn("#logoutButton");
+
+        Assertions.assertTrue(lookup("#contentBox").tryQuery().isPresent());
+
+        clickOn("#returnButton");
+
+
+        Assertions.assertFalse(lookup("#contentBox").tryQuery().isPresent(), "Confirm dialog sollte verschwunden sein");
+
+        // we stay in MainScreen
+        Assertions.assertEquals(stage.getTitle(), "Out West - MainScreen");
+
+    }
+
+
+    public void testLogoutPopup_changeToWelcomeScreen() {
+
+        Assertions.assertEquals(stage.getTitle(), "Out West - MainScreen");
+
+        clickOn("#logoutButton");
+
+        waitForFxEvents();
+        Assertions.assertTrue(lookup("#contentBox").tryQuery().isPresent());
+
+        Assertions.assertTrue(lookup("#logoutButtonPopup").tryQuery().isPresent());
+        clickOn("#logoutButtonPopup");
+
+        WaitForAsyncUtils.waitForFxEvents();
+        Assertions.assertEquals("Out West - WelcomeScreen", stage.getTitle());
+
+    }
+
 }
+

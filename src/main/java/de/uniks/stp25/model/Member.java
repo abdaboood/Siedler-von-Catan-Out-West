@@ -2,7 +2,7 @@ package de.uniks.stp25.model;
 
 import java.util.Objects;
 
-public class Member {
+public class Member {/*
     private String id;
     private Game game;
     private User user;
@@ -61,5 +61,5 @@ public class Member {
     @Override
     public int hashCode() {
         return Objects.hash(id);
-    }
+    }*/
 }

@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-public class Game {
+public class Game {/*
     private String id;
     private String name;
     private User owner;
@@ -59,5 +59,5 @@ public class Game {
     @Override
     public int hashCode() {
         return Objects.hash(id);
-    }
+    }*/
 }

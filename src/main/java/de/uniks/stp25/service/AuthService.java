@@ -9,6 +9,8 @@ import io.reactivex.rxjava3.subjects.PublishSubject;
 
 import javax.inject.Inject;
 
+import io.reactivex.rxjava3.functions.Consumer;
+
 import static de.uniks.stp25.util.Constants.LOGIN_SUCCESSFUL;
 import static de.uniks.stp25.util.Constants.ONLINE;
 
@@ -16,8 +18,10 @@ public class AuthService {
     User user;
     private static int minSizePassword = 8;
     private String errorMessage = "";
-    private PioneersApiService pioneersApiService;
-    private TokenStorage tokenStorage;
+    @Inject
+    PioneersApiService pioneersApiService;
+    @Inject
+    TokenStorage tokenStorage;
 
     //Broadcast the response code or error message for the controller for example#
     //therefore you should subscribe passwordErrorObserver through AuthService
@@ -25,15 +29,13 @@ public class AuthService {
     private PublishSubject<String> repeatPasswordErrorObserver = PublishSubject.create();
     private PublishSubject<String> usernameObserver = PublishSubject.create();
 
-    @Inject
     public AuthService(PioneersApiService pioneersApiService, TokenStorage tokenStorage) {
         this.pioneersApiService = pioneersApiService;
         this.tokenStorage = tokenStorage;
     }
 
+    @Inject
     public AuthService() {
-        pioneersApiService = new PioneersApiService(tokenStorage);
-        tokenStorage = new TokenStorage();
     }
 
     //----------------------------------------isValid----------------------------------------//
@@ -193,6 +195,38 @@ public class AuthService {
 
     public PublishSubject<String> getUsernameObserver() {
         return usernameObserver;
+    }
+
+    //----------------------------------------Logout----------------------------------------//
+
+    public void logout(boolean forgetMe, Runnable onSuccess, Consumer<Throwable> onError) {
+        String userId = tokenStorage.getUserId();
+
+        if (userId != null) {
+            pioneersApiService.patchUser(userId, null, "offline", null, null)
+                    .subscribe(response -> {
+                        if (!response.isSuccessful()) {
+                            onError.accept(new RuntimeException("Logout fehlgeschlagen mit Code: " + response.code()));
+                            return;
+                        }
+
+                        // delete user session on server
+                        clearLocalSession(forgetMe);
+                        onSuccess.run();
+                    }, onError);
+        } else {
+
+            clearLocalSession(forgetMe);
+            onSuccess.run();
+        }
+    }
+
+    private void clearLocalSession(boolean forgetMe) {
+        tokenStorage.setAccessToken(null);
+        tokenStorage.setUserId(null);
+        if (forgetMe) {
+            tokenStorage.removeRefreshToken();
+        }
     }
 
 
