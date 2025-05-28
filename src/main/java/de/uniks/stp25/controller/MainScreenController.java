@@ -7,14 +7,10 @@ import de.uniks.stp25.api.dto.Message;
 import de.uniks.stp25.component.GameListComponent;
 import de.uniks.stp25.component.LogoutComponent;
 import de.uniks.stp25.component.MainScreenSettingsComponent;
-import de.uniks.stp25.model.User;
+import de.uniks.stp25.component.OnlineUserComponent;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.EventListener;
-import javafx.application.Platform;
-import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
-import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
@@ -24,13 +20,12 @@ import javafx.scene.layout.VBox;
 import org.fulib.fx.annotation.controller.Controller;
 import org.fulib.fx.annotation.controller.SubComponent;
 import org.fulib.fx.annotation.controller.Title;
+import org.fulib.fx.annotation.event.OnDestroy;
+import org.fulib.fx.annotation.event.OnInit;
 import org.fulib.fx.annotation.event.OnRender;
 import org.fulib.fx.controller.Subscriber;
 
 import javax.inject.Inject;
-import java.util.List;
-import java.util.stream.Collectors;
-
 
 @Controller
 @Title("Out West - MainScreen")
@@ -77,62 +72,29 @@ public class MainScreenController {
     @Inject
     public LogoutComponent logoutComponent;
 
+    @SubComponent
+    @Inject
+    public OnlineUserComponent onlineUsersComponent;
+
     //// Model
     private UserNewDto user;
-
-    private final ObservableList<UserNewDto> users = FXCollections.observableArrayList();
 
 
     @Inject
     public MainScreenController() {
     }
 
+    @OnInit
+    void init(){
+    }
+
     @OnRender
     void render() {
         gameListComponent.container = this.container;
         this.container.getChildren().add(gameListComponent);
-        
-        pioneersApiService.getUsers(tokenStorage.getAccessToken()).subscribe(response -> {
-            if (response.isSuccessful()) {
-                List<UserNewDto> userList = response.body().stream()
-                        .filter(user -> "online".equalsIgnoreCase(user.status()))
-                        .collect(Collectors.toList());
 
-                Platform.runLater(() -> users.setAll(userList));
-            } else {
-                System.out.println("Fehler beim Laden der User: " + response.code());
-            }
-        }, throwable -> {
-            throwable.printStackTrace();
-        });
-
-        onlineUsersList.setItems(users);
-        onlineUsersList.setCellFactory(param -> new ListCell<>() {
-            @Override
-            protected void updateItem(UserNewDto user, boolean empty) {
-                super.updateItem(user, empty);
-                setText(empty || user == null ? null : user.name());
-            }
-        });
-
-        subscriber.subscribe(eventListener.listen("users.*.*", UserNewDto.class), event -> {
-            switch (event.suffix()) {
-                case "created" -> users.add(event.data());
-                case "updated" -> {
-                    // If the user does not exist, add it
-                    if (users.stream().noneMatch(user -> user._id().equals(event.data()._id()))) {
-                        users.add(event.data());
-                    }
-                    users.replaceAll(user -> user._id().equals(event.data()._id()) ? event.data() : user);
-                    // Filter out offline users
-                    users.removeIf(user -> user.status().equals("offline"));
-
-
-                }
-                case "deleted" -> users.removeIf(user -> user._id().equals(event.data()._id()));
-            }
-        });
-
+        // OnlineUsers
+        userScroll.setContent(onlineUsersComponent);
     }
 
     public void logout() {
@@ -162,6 +124,11 @@ public class MainScreenController {
         }
         //TODO: messageService needed
         messageField.clear();
+    }
+
+    @OnDestroy
+    void destroy(){
+        subscriber.dispose();
     }
 
 }

@@ -5,6 +5,7 @@ import de.uniks.stp25.api.dto.UserNewDto;
 import de.uniks.stp25.component.GameListComponent;
 import de.uniks.stp25.component.LogoutComponent;
 import de.uniks.stp25.component.MainScreenSettingsComponent;
+import de.uniks.stp25.component.OnlineUserComponent;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.Event;
 import de.uniks.stp25.ws.EventListener;
@@ -73,63 +74,38 @@ class OnlineUserListTest {
         Mockito.doReturn(subject).when(eventListener).listen("users.*.*", UserNewDto.class);
     }
 
-    private MainScreenController initController() {
-        MainScreenController controller = new MainScreenController();
-        controller.tokenStorage = tokenStorage;
-        controller.pioneersApiService = pioneersApiService;
-        controller.eventListener = eventListener;
-        controller.subscriber = subscriber;
-
-        controller.onlineUsersList = onlineUsersList;
-
-        controller.container = new StackPane();
-        controller.rootPane = new StackPane();
-        controller.mainBox = new VBox();
-        controller.messageField = new TextField();
-        controller.messageList = new ListView<>();
-        controller.messageScroll = new ScrollPane();
-        controller.userScroll = new ScrollPane();
-
-        controller.gameListComponent = new GameListComponent();
-        controller.mainScreenSettingsCom = new MainScreenSettingsComponent();
-        controller.logoutComponent = new LogoutComponent();
-
-
-
-        Platform.runLater(() -> {
-            // Scene workaround
-            new Stage().setScene(new Scene(new StackPane(onlineUsersList)));
-        });
-
-        try {
-            Thread.sleep(100);
-        } catch (InterruptedException e) {
-            e.printStackTrace();
-        }
-
-        return controller;
-    }
 
     @Test
     void renderShouldLoadOnlyOnlineUsers() {
-        MainScreenController controller = initController();
+        OnlineUserComponent c= new OnlineUserComponent();
+        c.tokenStorage = tokenStorage;
+        c.pioneersApiService = pioneersApiService;
+        c.eventListener = eventListener;
+        c.subscriber = subscriber;
+        c.onlineUsersList = onlineUsersList;
         try {
             Thread.sleep(100);
         } catch (InterruptedException e) {}
 
-        controller.render();
+        c.init();
 
-        assertEquals(2, controller.onlineUsersList.getItems().size());
-        assertTrue(controller.onlineUsersList.getItems().containsAll(List.of(user1, user2)));
-        assertFalse(controller.onlineUsersList.getItems().contains(userOffline));
+        assertEquals(2, c.onlineUsersList.getItems().size());
+        assertTrue(c.onlineUsersList.getItems().containsAll(List.of(user1, user2)));
+        assertFalse(c.onlineUsersList.getItems().contains(userOffline));
     }
 
     @Test
     void websocketShouldAddUserOnCreatedEvent() {
-        MainScreenController controller = initController();
-        controller.render();
+        OnlineUserComponent c= new OnlineUserComponent();
+        c.tokenStorage = tokenStorage;
+        c.pioneersApiService = pioneersApiService;
+        c.eventListener = eventListener;
+        c.subscriber = subscriber;
+        c.onlineUsersList = onlineUsersList;
 
-        int oldSize = controller.onlineUsersList.getItems().size();
+        c.init();
+
+        int oldSize = c.onlineUsersList.getItems().size();
 
         UserNewDto newUser = new UserNewDto("2024-01-04", "2024-05-04", "user4", "Charlie", "online", "avatar4.png");
         subject.onNext(new Event<>("users.4.created", newUser));
@@ -139,14 +115,19 @@ class OnlineUserListTest {
         } catch (InterruptedException e) {}
 
 
-        assertEquals(oldSize + 1, controller.onlineUsersList.getItems().size());
-        assertTrue(controller.onlineUsersList.getItems().contains(newUser));
+        assertEquals(oldSize + 1, c.onlineUsersList.getItems().size());
+        assertTrue(c.onlineUsersList.getItems().contains(newUser));
     }
 
     @Test
     void websocketShouldUpdateUserAndFilterOffline() {
-        MainScreenController controller = initController();
-        controller.render();
+        OnlineUserComponent c= new OnlineUserComponent();
+        c.tokenStorage = tokenStorage;
+        c.pioneersApiService = pioneersApiService;
+        c.eventListener = eventListener;
+        c.subscriber = subscriber;
+        c.onlineUsersList = onlineUsersList;
+        c.init();
 
         // Simuliere, dass Bob offline geht
         UserNewDto updatedUser = new UserNewDto(user2.createdAt(), user2.updatedAt(), user2._id(), user2.name(), "offline", user2.avatar());
@@ -157,14 +138,19 @@ class OnlineUserListTest {
         } catch (InterruptedException e) {}
 
         // Bob muss entfernt worden sein
-        assertFalse(controller.onlineUsersList.getItems().stream()
+        assertFalse(c.onlineUsersList.getItems().stream()
                 .anyMatch(u -> u._id().equals(user2._id())));
     }
 
     @Test
     void websocketShouldUpdateUserAndKeepOnline() {
-        MainScreenController controller = initController();
-        controller.render();
+        OnlineUserComponent c= new OnlineUserComponent();
+        c.tokenStorage = tokenStorage;
+        c.pioneersApiService = pioneersApiService;
+        c.eventListener = eventListener;
+        c.subscriber = subscriber;
+        c.onlineUsersList = onlineUsersList;
+        c.init();
         // Bob ändert seinen Namen, bleibt aber online
         UserNewDto updatedUser = new UserNewDto(user2.createdAt(), user2.updatedAt(), user2._id(), "Bobby", "online", user2.avatar());
         subject.onNext(new Event<>("users.2.updated", updatedUser));
@@ -173,15 +159,21 @@ class OnlineUserListTest {
             Thread.sleep(100);
         } catch (InterruptedException e) {}
 
-        assertTrue(controller.onlineUsersList.getItems().stream()
+        assertTrue(c.onlineUsersList.getItems().stream()
                 .anyMatch(u -> u._id().equals(user2._id()) && u.name().equals("Bobby")));
     }
 
     @Test
     void websocketShouldRemoveUserOnDeletedEvent() {
-        MainScreenController controller = initController();
-        controller.render();
-        int oldSize = controller.onlineUsersList.getItems().size();
+        OnlineUserComponent c= new OnlineUserComponent();
+        c.tokenStorage = tokenStorage;
+        c.pioneersApiService = pioneersApiService;
+        c.eventListener = eventListener;
+        c.subscriber = subscriber;
+        c.onlineUsersList = onlineUsersList;
+
+        int oldSize = c.onlineUsersList.getItems().size();
+        c.init();
 
         subject.onNext(new Event<>("users.1.deleted", user1));
 
@@ -189,7 +181,7 @@ class OnlineUserListTest {
             Thread.sleep(100);
         } catch (InterruptedException e) {}
 
-        assertEquals(oldSize - 1, controller.onlineUsersList.getItems().size());
-        assertFalse(controller.onlineUsersList.getItems().contains(user1));
+        assertEquals(oldSize - 1, c.onlineUsersList.getItems().size());
+        assertFalse(c.onlineUsersList.getItems().contains(user1));
     }
 }

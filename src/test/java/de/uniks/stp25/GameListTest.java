@@ -179,7 +179,4 @@ public class GameListTest {
         assertTrue(c.games.stream().noneMatch(g -> g._id().equals(game1._id())));
     }
 
-
-
-
 }
