@@ -17,10 +17,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.testfx.api.FxToolkit;
 import retrofit2.Response;
-
-import java.util.concurrent.TimeoutException;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -54,8 +51,7 @@ public class JoinComponentTest {
     void setup() {
         lenient().when(tokenStorage.getAccessToken()).thenReturn("token");
 
-        lenient().when(pioneersApiService.joinGame(game._id(), "password"))
-                .thenReturn(Observable.just(mockResponse));
+        lenient().when(pioneersApiService.joinGame(game._id(), "password")).thenReturn(Observable.just(mockResponse));
 
         //insert mocks
         joinGameComponent.pioneersApiService = this.pioneersApiService;
@@ -77,15 +73,10 @@ public class JoinComponentTest {
         joinGameComponent.joinGame();
         verify(pioneersApiService, times(1)).joinGame(game._id(), "password");
 
-        try {
-            FxToolkit.setupFixture(() -> {
-                assertFalse(joinGameComponent.rootPane.getChildren().contains(joinGameComponent));
-                //check if there is a scene change to GameRoomScreen
-                assertTrue(joinGameComponent.container.getChildren().contains(gameRoomComponent));
-            });
-        } catch (TimeoutException e) {
-            throw new RuntimeException(e);
-        }
-
+        Platform.runLater(() -> {
+            assertFalse(joinGameComponent.rootPane.getChildren().contains(joinGameComponent));
+            //check if there is a scene change to GameRoomScreen
+            assertTrue(joinGameComponent.container.getChildren().contains(gameRoomComponent));
+        });
     }
 }

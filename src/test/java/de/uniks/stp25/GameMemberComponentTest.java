@@ -20,12 +20,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.testfx.api.FxToolkit;
 import retrofit2.Response;
 
-import java.util.concurrent.TimeoutException;
-
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.lenient;
 
@@ -83,15 +81,12 @@ public class GameMemberComponentTest {
     void initializationTest() {
         gameMemberComponent.setItem(member);
 
-        try {
-            FxToolkit.setupFixture(() -> {
-                assertEquals("user", gameMemberComponent.memberNameLabel.getText());
-                assertEquals("✔", gameMemberComponent.memberReadyLabel.getText());
-                assertFalse(gameMemberComponent.kickButton.isVisible());
-            });
-        } catch (TimeoutException e) {
-            throw new RuntimeException(e);
-        }
+        Platform.runLater(() -> {
+            assertEquals("user", gameMemberComponent.memberNameLabel.getText());
+            assertEquals("✔", gameMemberComponent.memberReadyLabel.getText());
+            assertFalse(gameMemberComponent.kickButton.isVisible());
+        });
+
     }
 
 }

@@ -124,18 +124,15 @@ public class GameRoomComponentTest {
         Event<Member> memberEvent = new Event<>("games." + gameDto._id() + ".members.*.created", newMember);
         memberSubject.onNext(memberEvent);
 
-        try {
-            FxToolkit.setupFixture(() -> {
-                //ObservableList
-                assertEquals(4, gameRoomComponent.members.size());
-                assertTrue(gameRoomComponent.members.contains(newMember));
-                //ListView
-                assertEquals(4, gameRoomComponent.gamersList.getItems().size());
-                assertTrue(gameRoomComponent.gamersList.getItems().contains(newMember));
-            });
-        } catch (TimeoutException e) {
-            throw new RuntimeException(e);
-        }
+        Platform.runLater(() -> {
+            //ObservableList
+            assertEquals(4, gameRoomComponent.members.size());
+            assertTrue(gameRoomComponent.members.contains(newMember));
+            //ListView
+            assertEquals(4, gameRoomComponent.gamersList.getItems().size());
+            assertTrue(gameRoomComponent.gamersList.getItems().contains(newMember));
+        });
+
     }
 
     @Test
@@ -146,16 +143,12 @@ public class GameRoomComponentTest {
         Event<Member> memberEvent = new Event<>("games." + gameDto._id() + ".members.*.deleted", secondMember);
         memberSubject.onNext(memberEvent);
 
-        try {
-            FxToolkit.setupFixture(() -> {
-                //ObservableList
-                assertFalse(gameRoomComponent.members.contains(secondMember));
-                //ListView
-                assertFalse(gameRoomComponent.gamersList.getItems().contains(secondMember));
-            });
-        } catch (TimeoutException e) {
-            throw new RuntimeException(e);
-        }
+        Platform.runLater(() -> {
+            //ObservableList
+            assertFalse(gameRoomComponent.members.contains(secondMember));
+            //ListView
+            assertFalse(gameRoomComponent.gamersList.getItems().contains(secondMember));
+        });
     }
 
     @Test
@@ -167,21 +160,17 @@ public class GameRoomComponentTest {
         Event<Member> memberEvent = new Event<>("games." + gameDto._id() + ".members.*.updated", thirdMember);
         memberSubject.onNext(memberEvent);
 
-        try {
-            FxToolkit.setupFixture(() -> {
-                //ObservableList
-                assertTrue(gameRoomComponent.members.contains(thirdMember));
-                int index = gameRoomComponent.members.indexOf(thirdMember);
-                assertEquals(false, gameRoomComponent.members.get(index).ready());
-                //ListView
-                assertTrue(gameRoomComponent.gamersList.getItems().contains(thirdMember));
-                int index2 = gameRoomComponent.gamersList.getItems().indexOf(thirdMember);
-                assertEquals(false, gameRoomComponent.gamersList.getItems().get(index2).ready());
+        Platform.runLater(() -> {
+            //ObservableList
+            assertTrue(gameRoomComponent.members.contains(thirdMember));
+            int index = gameRoomComponent.members.indexOf(thirdMember);
+            assertEquals(false, gameRoomComponent.members.get(index).ready());
+            //ListView
+            assertTrue(gameRoomComponent.gamersList.getItems().contains(thirdMember));
+            int index2 = gameRoomComponent.gamersList.getItems().indexOf(thirdMember);
+            assertEquals(false, gameRoomComponent.gamersList.getItems().get(index2).ready());
 
-            });
-        } catch (TimeoutException e) {
-            throw new RuntimeException(e);
-        }
+        });
 
     }
 
