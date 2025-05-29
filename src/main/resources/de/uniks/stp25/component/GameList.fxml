@@ -3,39 +3,51 @@
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ListView?>
-<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.ProgressIndicator?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<fx:root fx:id="rootPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="500.0" prefWidth="500.0" type="StackPane" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.GameListComponent">
-   <VBox fx:id="gameBox" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="503.0" prefWidth="502.0">
-      <AnchorPane prefHeight="507.0" prefWidth="500.0">
-         <Label alignment="CENTER" layoutY="-1.0" prefHeight="45.0" prefWidth="197.0" style="-fx-border-color: #aba9a2;" text="Lobby Name" underline="true">
-            <font>
-               <Font name="System Bold" size="16.0" />
-            </font>
-         </Label>
-         <Label alignment="CENTER" layoutX="197.0" prefHeight="45.0" prefWidth="151.0" style="-fx-border-color: #aba9a2;" text="Host" underline="true">
-            <font>
-               <Font name="System Bold" size="16.0" />
-            </font>
-         </Label>
-         <Label alignment="CENTER" layoutX="348.0" layoutY="-1.0" prefHeight="46.0" prefWidth="153.0" style="-fx-border-color: #aba9a2;" text="Player Count" underline="true">
-            <font>
-               <Font name="System Bold" size="16.0" />
-            </font>
-         </Label>
-         <ScrollPane fx:id="gameScroll" layoutY="41.0" prefHeight="375.0" prefWidth="500.0">
-            <ListView fx:id="gameList" prefHeight="374.0" prefWidth="494.0" />
-         </ScrollPane>
-         <Button fx:id="createGameButton" layoutX="185.0" layoutY="431.0" mnemonicParsing="false" onAction="#createGame" prefHeight="46.0" prefWidth="132.0" style="-fx-border-radius: 10; -fx-background-radius: 10; -fx-background-color: #bfbfbf; -fx-border-color: #aba9a2;" text="create game" textFill="WHITE">
+<fx:root fx:id="rootPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="500.0" prefWidth="550.0" style="-fx-border-color: #543614; -fx-background-color: #fee59a; -fx-border-width: 3;" type="StackPane" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.GameListComponent">
+   <AnchorPane prefHeight="500.0" prefWidth="550.0">
+      <Label alignment="CENTER" contentDisplay="CENTER" layoutX="54.0" layoutY="6.0" prefHeight="42.0" prefWidth="434.0"
+             text="WHERE THE WEST BEGINS..." textAlignment="CENTER" textFill="#543614">
+         <font>
+            <Font name="System Bold" size="32.0"/>
+         </font>
+      </Label>
+      <VBox fx:id="gameBox" layoutX="9.0" layoutY="54.0" maxHeight="-Infinity" maxWidth="-Infinity"
+            minHeight="-Infinity" minWidth="-Infinity" prefHeight="438.0" prefWidth="530.0">
+         <AnchorPane prefHeight="507.0" prefWidth="550.0">
+            <ImageView fitHeight="46.0" fitWidth="145.0" layoutX="18.0" pickOnBounds="true" preserveRatio="true">
+               <Image url="@../icons/Lobby_Name.png"/>
+            </ImageView>
+            <ImageView fitHeight="46.0" fitWidth="145.0" layoutX="186.0" pickOnBounds="true" preserveRatio="true">
+               <Image url="@../icons/Host.png"/>
+            </ImageView>
+            <ImageView fitHeight="46.0" fitWidth="145.0" layoutX="321.0" pickOnBounds="true" preserveRatio="true">
+               <Image url="@../icons/Player_Count.png"/>
+            </ImageView>
+            <StackPane layoutX="-2.0" layoutY="46.0" prefHeight="314.0" prefWidth="530.0">
+               <ListView fx:id="gameList" prefHeight="314.0" prefWidth="530.0"
+                         style="-fx-border-color: #543614; -fx-border-width: 3;" styleClass="game-list"
+                         stylesheets="@../styles/styles.css"/>
+               <ProgressIndicator fx:id="loadingIndicator" progress="0.0" stylesheets="@../styles/styles.css"
+                                  visible="false"/>
+            </StackPane>
+            <Button fx:id="createGameButton" alignment="CENTER" contentDisplay="CENTER" layoutX="209.0" layoutY="373.0"
+                    mnemonicParsing="false" onAction="#createGame" prefHeight="46.0" prefWidth="132.0"
+                    style="-fx-border-radius: 10; -fx-background-radius: 10; -fx-border-color: #3e250f;"
+                    styleClass="brown-button" stylesheets="@../styles/styles.css" text="create game" textFill="#d4b979">
 
-            <font>
-               <Font name="System Bold" size="16.0" />
-            </font>
-         </Button>
-      </AnchorPane>
-   </VBox>
+               <font>
+                  <Font name="System Bold" size="15.0"/>
+               </font>
+            </Button>
+         </AnchorPane>
+      </VBox>
+   </AnchorPane>
 </fx:root>

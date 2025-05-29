@@ -12,6 +12,9 @@ public class Constants {
     public static final String U_ICON = "https://i.ibb.co/spSLFXzH/ugly-guy.jpg";
     public static final String QUESTION_PATH = "https://i.ibb.co/PZnSZpXN/question.png";
 
+    public static final String USER_PATH = "https://i.ibb.co/Pv3tY3cy/User.png";
+    public static final String READY_PATH = "https://i.ibb.co/JjCBrLRL/Ready.png";
+
     public static Image BACKGROUND_IMAGE;
 
     static {
@@ -32,6 +35,8 @@ public class Constants {
     public static final String REFRESH_URL = "auth/refresh";
     public static final String GAMES_URL = "games";
     public static final String PATCH_URL = "users/{id}";
+    public static final String MEMBERS_URL = "games/{gameId}/members";
+    public static final String MEMBER_PATCH_DELETE_URL = "games/{gameId}/members/{userId}";
 
     public static final String LOGIN_SUCCESSFUL = "Login successfully";
     public static final String ONLINE = "online";
