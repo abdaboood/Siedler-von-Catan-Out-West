@@ -41,28 +41,28 @@ import java.util.stream.Collectors;
 public class MainScreenController {
 
     @FXML
-    StackPane rootPane;
+    public StackPane rootPane;
     @FXML
-    VBox mainBox;
+    public VBox mainBox;
     @FXML
-    ListView<User> onlineUsersList;
+    public ListView<User> onlineUsersList;
     @FXML
-    StackPane container;
+    public StackPane container;
     @FXML
-    VBox chatBox;
+    public VBox chatBox;
     @FXML
-    ProgressIndicator loadingIndicator;
+    public ProgressIndicator loadingIndicator;
 
     @Inject
-    TokenStorage tokenStorage;
+    public TokenStorage tokenStorage;
     @Inject
-    App app;
+    public App app;
     @Inject
-    EventListener eventListener;
+    public EventListener eventListener;
     @Inject
-    Subscriber subscriber;
+    public Subscriber subscriber;
     @Inject
-    PioneersApiService pioneersApiService;
+    public PioneersApiService pioneersApiService;
 
     @SubComponent
     @Inject
@@ -77,11 +77,11 @@ public class MainScreenController {
     private final ObservableList<User> users = FXCollections.observableArrayList();
 
     // Subscriptions
-    private Disposable userListSubscription;
+    public Disposable userListSubscription;
 
     // Background loader thread flag
-    private Thread loaderThread;
-    private final AtomicBoolean stopLoader = new AtomicBoolean(false);
+    public Thread loaderThread;
+    public final AtomicBoolean stopLoader = new AtomicBoolean(false);
 
     @Inject
     public MainScreenController() {}

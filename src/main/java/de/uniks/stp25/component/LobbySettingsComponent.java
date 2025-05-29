@@ -21,7 +21,7 @@ public class LobbySettingsComponent extends StackPane {
     @FXML
     TextField gameNameField;
     @FXML
-    CheckBox showPasswordCheckBox;
+    public CheckBox showPasswordCheckBox;
 
     public VBox lobbyBox;
     public StackPane rootPane;

@@ -37,11 +37,11 @@ public class MessageComponent extends VBox implements ReusableItemComponent<Mess
     @FXML
     Text timeLabel;
     @Inject
-    TokenStorage tokenStorage;
+    public TokenStorage tokenStorage;
     @Inject
-    PioneersApiService pioneersApiService;
+    public PioneersApiService pioneersApiService;
     @Inject
-    Subscriber subscriber;
+    public Subscriber subscriber;
     public String otherUserName;
     Message item;
     Group group;
