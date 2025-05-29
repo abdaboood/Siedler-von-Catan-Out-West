@@ -17,15 +17,19 @@ public class AppTest extends ApplicationTest {
         this.stage = stage;
         App app = new App();
         try {
-            stage.setMaximized(true);
-// oder
-            stage.setWidth(1280);
-            stage.setHeight(720);
+            // Entferne diese Zeile – sie ist im Headless-Modus problematisch
+            // stage.setMaximized(true);
+
+            // Begrenze die Größe manuell auf eine kleinere, sichere Auflösung
+            stage.setWidth(1024);
+            stage.setHeight(768);
+
             app.start(stage);
         } catch (Exception e) {
             e.printStackTrace();
         }
     }
+
 
 
     @Test

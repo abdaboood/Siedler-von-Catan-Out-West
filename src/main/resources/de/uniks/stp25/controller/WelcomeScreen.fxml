@@ -10,11 +10,13 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.media.MediaView?>
 <?import javafx.scene.text.Font?>
 
-<StackPane fx:id="root" prefHeight="800.0" prefWidth="1600.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.controller.WelcomeScreenController">
+<StackPane fx:id="root" prefHeight="800.0" prefWidth="1600.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.controller.WelcomeScreenController">
 
    <ImageView fx:id="background" mouseTransparent="true" />
+   <MediaView fx:id="vid" />
 
    <VBox fx:id="container" alignment="TOP_CENTER" prefHeight="385.0" prefWidth="1600.0" spacing="30.0">
       <HBox fx:id="musicContainer" prefHeight="72.0" prefWidth="401.0" />

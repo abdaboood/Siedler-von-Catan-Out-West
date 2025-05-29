@@ -1,7 +1,10 @@
 package de.uniks.stp25.util;
 
 import javafx.scene.image.Image;
+import javafx.scene.media.Media;
+import javafx.scene.media.MediaPlayer;
 
+import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.util.Objects;
@@ -18,6 +21,7 @@ public class Constants {
     public static final String READY_PATH = "https://i.ibb.co/JjCBrLRL/Ready.png";
 
     public static Image BACKGROUND_IMAGE;
+    public static MediaPlayer BACKGROUND_VIDEO;
 
     static {
         try {
@@ -30,6 +34,23 @@ public class Constants {
             e.printStackTrace();
         }
     }
+
+    static {
+        try {
+             String mediaUrl = String.valueOf(Constants.class.getResource("/de/uniks/stp25/icons/bb.mp4"));
+            if (mediaUrl == null) {
+                throw new RuntimeException("Video not found!");
+            }
+            Media media = new Media(mediaUrl);
+            BACKGROUND_VIDEO = new MediaPlayer(media);
+            BACKGROUND_VIDEO.setCycleCount(MediaPlayer.INDEFINITE); // 🔁 endlos
+            BACKGROUND_VIDEO.setAutoPlay(true); // ▶️ automatisch starten
+            BACKGROUND_VIDEO.setMute(true); // 🔇 falls nur visuell
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
 
     //    // music icons
     public static Image MUTE_ICON = new Image(Objects.requireNonNull(Constants.class.getResource("/de/uniks/stp25/icons/mute.png")).toString());

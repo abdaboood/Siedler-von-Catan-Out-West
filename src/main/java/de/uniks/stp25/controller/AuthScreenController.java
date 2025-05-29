@@ -13,6 +13,7 @@ import javafx.scene.control.Button;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
+import javafx.scene.media.MediaView;
 import javafx.util.Duration;
 import org.controlsfx.control.Notifications;
 import org.fulib.fx.annotation.controller.Controller;
@@ -30,6 +31,8 @@ public class AuthScreenController {
     public Button signUpButton;
     @FXML
     public VBox container;
+    @FXML
+    public MediaView vid;
     @FXML
     private StackPane root;
     @FXML
@@ -68,10 +71,16 @@ public class AuthScreenController {
 
     @OnRender
     public void render() {
-        background.setImage(Constants.BACKGROUND_IMAGE);
-        background.fitWidthProperty().bind(root.widthProperty());
-        background.fitHeightProperty().bind(root.heightProperty());
-        background.setPreserveRatio(false);
+//        background.setImage(Constants.BACKGROUND_IMAGE);
+//        background.fitWidthProperty().bind(root.widthProperty());
+//        background.fitHeightProperty().bind(root.heightProperty());
+//        background.setPreserveRatio(false);
+
+        vid.setMediaPlayer(Constants.BACKGROUND_VIDEO);
+        vid.fitWidthProperty().bind(root.widthProperty());
+        vid.fitHeightProperty().bind(root.heightProperty());
+        vid.setPreserveRatio(false);
+
         //add MusicSetting
         musicContainer.getChildren().add(musicSettingComponent);
 

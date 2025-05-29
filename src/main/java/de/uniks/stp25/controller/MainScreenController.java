@@ -8,6 +8,7 @@ import de.uniks.stp25.component.GameListComponent;
 import de.uniks.stp25.component.MainScreenSettingsComponent;
 import de.uniks.stp25.component.MusicSettingComponent;
 import de.uniks.stp25.service.TokenStorage;
+import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.ws.EventListener;
 import javafx.animation.PauseTransition;
 import javafx.application.Platform;
@@ -18,10 +19,12 @@ import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.control.ProgressIndicator;
 import javafx.scene.effect.BoxBlur;
+import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.media.MediaView;
 import javafx.util.Duration;
 import org.controlsfx.control.Notifications;
 import org.fulib.fx.annotation.controller.Controller;
@@ -40,6 +43,12 @@ import java.util.stream.Collectors;
 @Title("Out West - MainScreen")
 public class MainScreenController {
     //// FXML fields
+    @FXML
+    public ImageView background;
+    @FXML
+    public VBox lobby;
+    @FXML
+    public MediaView vid;
     @FXML
     StackPane rootPane;
     @FXML
@@ -96,6 +105,23 @@ public class MainScreenController {
     @SuppressWarnings("BusyWait")
     @OnRender
     void render() {
+//        background.setImage(Constants.BACKGROUND_IMAGE);
+//        background.fitWidthProperty().bind(rootPane.widthProperty());
+//        background.fitHeightProperty().bind(rootPane.heightProperty());
+//        background.setPreserveRatio(false);
+
+        vid.setMediaPlayer(Constants.BACKGROUND_VIDEO);
+        vid.fitWidthProperty().bind(rootPane.widthProperty());
+        vid.fitHeightProperty().bind(rootPane.heightProperty());
+        vid.setPreserveRatio(false);
+
+
+        mainBox.prefHeightProperty().bind(rootPane.heightProperty().multiply(0.6));// z. B. 60%
+        mainBox.prefWidthProperty().bind(rootPane.widthProperty().multiply(0.5));
+
+        lobby.prefHeightProperty().bind(rootPane.heightProperty().multiply(0.6));// z. B. 60%
+        lobby.prefWidthProperty().bind(rootPane.widthProperty().multiply(0.5));
+
         gameListComponent.container = this.container;
         this.container.getChildren().add(gameListComponent);
 
