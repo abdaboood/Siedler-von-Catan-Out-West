@@ -96,9 +96,6 @@ public class GameListComponent extends StackPane {
     @SuppressWarnings("BusyWait")
     @OnRender
     public void render() {
-
-
-
         loadingIndicator.setVisible(true);
         loadingIndicator.setProgress(0);
 
