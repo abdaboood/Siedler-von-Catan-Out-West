@@ -10,8 +10,9 @@ import java.util.List;
 public class MusicService {
     private MediaPlayer mediaPlayer;
     private final List<String> trackFiles = List.of(Constants.TRACK_1, Constants.TRACK_2, Constants.TRACK_3, Constants.TRACK_4);
-    private String currentTrack = trackFiles.getFirst();
+    private final String currentTrack = trackFiles.get(1);
     private int currentIndex = 1;
+    private double currentVolume = 0.2;
 
     @Inject
     public MusicService() {
@@ -32,6 +33,7 @@ public class MusicService {
             //start music
             Media media = new Media(currentTrack);
             mediaPlayer = new MediaPlayer(media);
+            mediaPlayer.setVolume(currentVolume);
             mediaPlayer.setOnReady(this::playCurrentTrack);
         } else {
             //resume music
@@ -58,6 +60,7 @@ public class MusicService {
 
         Media media = new Media(trackFiles.get(currentIndex));
         mediaPlayer = new MediaPlayer(media);
+        mediaPlayer.setVolume(currentVolume);
 
         mediaPlayer.setOnEndOfMedia(() -> {
             currentIndex = (currentIndex + 1) % trackFiles.size();
@@ -81,6 +84,7 @@ public class MusicService {
     public void setVolume(double volume) {
         if (mediaPlayer != null) {
             mediaPlayer.setVolume(volume);
+            currentVolume = volume;
         }
     }
 
