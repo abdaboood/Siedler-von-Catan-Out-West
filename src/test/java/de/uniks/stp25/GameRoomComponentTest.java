@@ -96,8 +96,7 @@ public class GameRoomComponentTest {
         gameRoomComponent.render();
         gameRoomComponent.setItem(gameDto);
 
-        try {
-            FxToolkit.setupFixture(() -> {
+            Platform.runLater(() -> {
                 //ObservableList
                 assertEquals(3, gameRoomComponent.members.size());
                 assertTrue(gameRoomComponent.members.contains(secondMember));
@@ -109,9 +108,6 @@ public class GameRoomComponentTest {
                 assertTrue(gameRoomComponent.gamersList.getItems().contains(firstMember));
                 assertTrue(gameRoomComponent.gamersList.getItems().contains(thirdMember));
             });
-        } catch (TimeoutException e) {
-            throw new RuntimeException(e);
-        }
 
     }
 
