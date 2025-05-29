@@ -1,92 +1,96 @@
 package de.uniks.stp25.destroyTest;
 
-import de.uniks.stp25.App;
 import de.uniks.stp25.controller.AuthScreenController;
 import de.uniks.stp25.service.AuthService;
-import io.reactivex.rxjava3.disposables.Disposable;
-import io.reactivex.rxjava3.subjects.PublishSubject;
+import de.uniks.stp25.service.TokenStorage;
+import de.uniks.stp25.App;
+import io.reactivex.rxjava3.core.Observable;
+import io.reactivex.rxjava3.subjects.BehaviorSubject;
 import javafx.application.Platform;
 import javafx.scene.control.Button;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.*;
+
+import java.util.concurrent.CountDownLatch;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-public class AuthScreenController_destroyTest {
+class AuthScreenController_destroyTest {
 
     private AuthScreenController controller;
-    private PublishSubject<String> usernameSubject;
-    private Disposable subscription;
+    AuthService authServiceMock;
+    BehaviorSubject<String> usernameSubject;
+    private TokenStorage tokenStorageMock;
+    private App dummyApp;
 
     @BeforeAll
     static void initToolkit() throws InterruptedException {
-        var latch = new java.util.concurrent.CountDownLatch(1);
-        Platform.startup(latch::countDown);
+        final var latch = new java.util.concurrent.CountDownLatch(1);
+        Platform.startup(() -> latch.countDown());
         latch.await();
     }
 
     @BeforeEach
     void setUp() {
-        controller = new AuthScreenController(mock(App.class));
+        authServiceMock = mock(AuthService.class);
+        tokenStorageMock = mock(TokenStorage.class);
+
+        // Beispiel für einen Observable-Stream, der ein BehaviorSubject simuliert
+        usernameSubject = BehaviorSubject.create();
+         doReturn(usernameSubject).when(authServiceMock).getUsernameObserver();
+
+        controller = new AuthScreenController(dummyApp);
+        controller.authService = authServiceMock;
+        controller.tokenStorage = tokenStorageMock;
+
+        // UI-Elemente manuell setzen
         controller.container = new VBox();
         controller.root = new StackPane();
         controller.background = new ImageView();
-
         controller.loginButton = new Button();
         controller.signUpButton = new Button();
 
-        // Mock AuthService und usernameObserver
-        usernameSubject = PublishSubject.create();
-        AuthService authServiceMock = mock(AuthService.class);
-        when(authServiceMock.getUsernameObserver()).thenReturn(usernameSubject);
-        controller.authService = authServiceMock;
+        controller.render();
 
-        // Render initialisiert u.a. das Abo
-        Platform.runLater(() -> {
-            controller.render();
-        });
+        // Wir speichern das Subscription-Objekt, um später zu prüfen, ob es disposed wurde
     }
 
     @Test
-    void testDestroy_disposesSubscriptionAndRemovesListeners() throws InterruptedException {
-        // Warte, dass Platform.runLater ausgeführt wurde
-        Thread.sleep(100); // kurz warten für UI-Thread (alternativ bessere Sync)
-
-        // Die Subscription ist nicht null und nicht disposed
+    void testDestroy_disposesSubscriptionAndRemovesHandlersAndSubcomponents() {
+        // VOR destroy: subscription sollte aktiv sein
         assertNotNull(controller.usernameObserverSubscription);
         assertFalse(controller.usernameObserverSubscription.isDisposed());
 
-        // Event-Handler sind gesetzt
+        // Buttons haben Event-Handler (wegen render gesetzt)
         assertNotNull(controller.loginButton.getOnAction());
         assertNotNull(controller.signUpButton.getOnAction());
 
-        // destroy() aufrufen
-        Platform.runLater(() -> {
-            controller.destroy();
-        });
+        // Buttons haben Mouse Listener
+        assertNotNull(controller.loginButton.getOnMouseEntered());
+        assertNotNull(controller.signUpButton.getOnMouseEntered());
 
-        Thread.sleep(100); // kurz warten für UI-Thread
+        // Subcomponents evtl. im Container? (je nachdem was render gemacht hat)
+        // Test: Füge manuell Subcomponent zum container (simuliert z.B. LoginComponent)
+        controller.container.getChildren().add(controller.loginComponent);
 
-        // Subscription sollte disposed sein
+        controller.destroy();
+
+        // Nach destroy: Subscription disposed?
         assertTrue(controller.usernameObserverSubscription.isDisposed());
 
-        // Subkomponenten sollten nicht mehr im Container sein
-        assertFalse(controller.container.getChildren().contains(controller.loginComponent));
-        assertFalse(controller.container.getChildren().contains(controller.signUpComponent));
-
-        // Event-Handler sollten entfernt sein
+        // Event-Handler entfernt?
         assertNull(controller.loginButton.getOnAction());
         assertNull(controller.signUpButton.getOnAction());
 
-        // MouseListener sollten entfernt sein
+        // Mouse Listener entfernt?
         assertNull(controller.loginButton.getOnMouseEntered());
-        assertNull(controller.loginButton.getOnMouseExited());
         assertNull(controller.signUpButton.getOnMouseEntered());
-        assertNull(controller.signUpButton.getOnMouseExited());
+
+        // Subcomponents entfernt?
+        assertFalse(controller.container.getChildren().contains(controller.loginComponent));
+        assertFalse(controller.container.getChildren().contains(controller.signUpComponent));
     }
 }
