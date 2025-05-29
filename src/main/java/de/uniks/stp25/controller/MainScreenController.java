@@ -49,8 +49,6 @@ public class MainScreenController {
     @FXML
     VBox mainBox;
     @FXML
-    ListView<User> onlineUsersList;
-    @FXML
     StackPane userPane;
     @FXML
     StackPane container;
@@ -117,6 +115,17 @@ public class MainScreenController {
         // OnlineUsers
         userPane.getChildren().setAll(onlineUsersComponent);
 
+        onlineUsersComponent.setOnUserDoubleClicked(user -> {
+            if (Objects.equals(user._id(), tokenStorage.getUserId())) {
+                Notifications.create()
+                        .title("Error")
+                        .text("You cannot chat with yourself. Please select another user.")
+                        .showError();
+                return;
+            }
+            chatComponent.handlePrivateChat(user);
+        });
+
 
         chatComponent.chatBox = this.chatBox;
         this.chatBox.getChildren().add(chatComponent);
@@ -157,20 +166,6 @@ public class MainScreenController {
         mainBox.setDisable(true);
         mainBox.setEffect(new BoxBlur());
         rootPane.getChildren().add(mainScreenSettingsCom);
-    }
-
-    public void onMouseClicked(MouseEvent event) {
-        User selectedUser = onlineUsersComponent.getSelectedUser();
-        if (event.getClickCount() == 2 && selectedUser != null) {
-            if (Objects.equals(selectedUser._id(), tokenStorage.getUserId())) {
-                Notifications.create()
-                        .title("Error")
-                        .text("You cannot chat with yourself. Please select another user.")
-                        .showError();
-                return;
-            }
-            chatComponent.handlePrivateChat(selectedUser);
-        }
     }
 
     @OnDestroy

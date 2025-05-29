@@ -9,7 +9,9 @@
 <?import javafx.scene.text.Font?>
 <fx:root fx:id="root" type="StackPane" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.OnlineUserComponent">
     <VBox>
-        <ListView fx:id="onlineUsersList" prefHeight="428.0" prefWidth="166.0" />
+        <ListView fx:id="onlineUsersList" onMouseClicked="#onMouseClicked" prefHeight="450.0"
+                  prefWidth="166.0" style="-fx-border-color: #543614; -fx-border-width: 3;"
+                  styleClass="users-list" stylesheets="@../styles/styles.css"/>
     </VBox>
 </fx:root>
 

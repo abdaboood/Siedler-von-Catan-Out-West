@@ -1,6 +1,7 @@
 package de.uniks.stp25.component;
 
 import de.uniks.stp25.App;
+import java.util.function.Consumer;
 import org.fulib.fx.annotation.controller.Component;
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.User;
@@ -21,17 +22,13 @@ import org.fulib.fx.annotation.event.OnRender;
 import org.fulib.fx.controller.Subscriber;
 
 import javax.inject.Inject;
+import javafx.scene.input.MouseEvent;
 import java.util.List;
+
 import java.util.stream.Collectors;
 
 @Component(view="OnlineUsers.fxml")
 public class OnlineUserComponent extends StackPane {
-
-    @FXML
-    public ListView<User> onlineUsersList;
-
-    private final ObservableList<User> users = FXCollections.observableArrayList();
-
     @Inject
     public PioneersApiService pioneersApiService;
     @Inject
@@ -42,6 +39,23 @@ public class OnlineUserComponent extends StackPane {
     public EventListener eventListener;
     @Inject
     App app;
+
+    @FXML
+    public ListView<User> onlineUsersList;
+    private Consumer<User> onUserDoubleClicked;
+
+    private final ObservableList<User> users = FXCollections.observableArrayList();
+
+    @FXML
+    private void onMouseClicked(MouseEvent event) {
+        if (event.getClickCount() == 2) {
+            User selected = onlineUsersList.getSelectionModel().getSelectedItem();
+            if (selected != null && onUserDoubleClicked != null) {
+                onUserDoubleClicked.accept(selected);
+            }
+        }
+    }
+
 
     @Inject
     public OnlineUserComponent() {}
@@ -96,8 +110,9 @@ public class OnlineUserComponent extends StackPane {
         });
         return this;
     }
-    public User getSelectedUser() {
-        return onlineUsersList.getSelectionModel().getSelectedItem();
+
+    public void setOnUserDoubleClicked(Consumer<User> callback) {
+        this.onUserDoubleClicked = callback;
     }
 
     @OnDestroy
