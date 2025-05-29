@@ -66,6 +66,22 @@ public class PioneersApiService {
         @GET("/api/v1/groups")
         Observable<List<Group>> getAllGroups(@Header("Authorization") String accessToken, @Query("members") String members);
 
+        /////////////////////// MEMBER ///////////////////////
+        @GET(MEMBER_PATCH_DELETE_URL)
+        Observable<Response<Member>> getMember(@Header("Authorization") String accessToken, @Path("gameId") String gameId, @Path("userId") String userId);
+
+        @PATCH(MEMBER_PATCH_DELETE_URL)
+        Observable<Response<Member>> patchMember(@Header("Authorization") String accessToken, @Path("gameId") String gameId, @Path("userId") String userId, @Body UpdateMemberDto updateMemberDto);
+
+        @DELETE(MEMBER_PATCH_DELETE_URL)
+        Observable<Response<Member>> deleteMember(@Header("Authorization") String accessToken, @Path("gameId") String gameId, @Path("userId") String userId);
+
+        @POST(MEMBERS_URL)
+        Observable<Response<Member>> joinGame(@Header("Authorization") String accessToken, @Path("gameId") String gameId, @Body CreateMemberDto createMemberDto);
+
+        @GET(MEMBERS_URL)
+        Observable<Response<List<Member>>> getMembers(@Header("Authorization") String accessToken, @Path("gameId") String gameId);
+
     }
 
     Retrofit retrofit = new Retrofit.Builder()
@@ -148,5 +164,33 @@ public class PioneersApiService {
         CreateGroupDto newGroup = new CreateGroupDto(name, members);
         String token = "Bearer " + tokenStorage.getAccessToken();
         return apiServices.createGroup(token, newGroup);
+    }
+
+    /////////////////////// MEMBER ///////////////////////
+    public Observable<Response<Member>> joinGame(String gameId, String password) {
+        String token = "Bearer " + tokenStorage.getAccessToken();
+        CreateMemberDto createMemberDto = new CreateMemberDto(true, password);
+        return apiServices.joinGame(token, gameId, createMemberDto);
+    }
+
+    public Observable<Response<List<Member>>> getMembers(String gameId) {
+        String token = "Bearer " + tokenStorage.getAccessToken();
+        return apiServices.getMembers(token, gameId);
+    }
+
+    public Observable<Response<Member>> patchMember(String gameId, String userId, boolean readyStatus) {
+        String token = "Bearer " + tokenStorage.getAccessToken();
+        UpdateMemberDto updateMemberDto = new UpdateMemberDto(readyStatus);
+        return apiServices.patchMember(token, userId, gameId, updateMemberDto);
+    }
+
+    public Observable<Response<Member>> deleteMember(String gameId, String userId) {
+        String token = "Bearer " + tokenStorage.getAccessToken();
+        return apiServices.deleteMember(token, gameId, userId);
+    }
+
+    public Observable<Response<Member>> getMember(String gameId, String userId) {
+        String token = "Bearer " + tokenStorage.getAccessToken();
+        return apiServices.getMember(token, gameId, userId);
     }
 }

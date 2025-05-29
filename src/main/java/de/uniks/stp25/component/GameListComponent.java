@@ -12,13 +12,11 @@ import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
+import javafx.scene.Parent;
 import javafx.scene.control.ListView;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.ProgressIndicator;
 import javafx.scene.effect.BoxBlur;
-import javafx.scene.image.ImageView;
-import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.util.Duration;
@@ -48,11 +46,13 @@ public class GameListComponent extends StackPane {
     ProgressIndicator loadingIndicator;
     public StackPane container;
 
+
     //// Injections
     @Inject
     App app;
     @Inject
-    EventListener eventListener;
+    public EventListener eventListener;
+
     @Inject
     public PioneersApiService pioneersApiService;
     @Inject
@@ -61,6 +61,7 @@ public class GameListComponent extends StackPane {
     TokenStorage token;
     @Inject
     Provider<GameListEntryComponent> gameListEntryComponentProvider;
+
 
     //// SubComponent
     @SubComponent
@@ -103,7 +104,7 @@ public class GameListComponent extends StackPane {
         new Thread(() -> {
             while (loadingIndicator.getProgress() <= 1) {
                 Platform.runLater(() ->
-                        loadingIndicator.setProgress(loadingIndicator.getProgress() + 0.1));
+                    loadingIndicator.setProgress(loadingIndicator.getProgress() + 0.1));
 
                 try {
                     Thread.sleep(100);
@@ -127,7 +128,7 @@ public class GameListComponent extends StackPane {
                                 ownerIdToName.put(ownerId, userResponse.body().name());
                             }
                         }, throwable ->
-                                throwable.printStackTrace());
+                            throwable.printStackTrace());
                     }
                 }
 
@@ -144,7 +145,7 @@ public class GameListComponent extends StackPane {
                 System.out.println(message);
             }
         }, throwable ->
-                throwable.printStackTrace());
+            throwable.printStackTrace());
 
 
         // connect webSocket
@@ -164,6 +165,7 @@ public class GameListComponent extends StackPane {
             gameListEntryCom.container = this.container;
             return gameListEntryCom;
         }));
+
     }
 
     @OnDestroy

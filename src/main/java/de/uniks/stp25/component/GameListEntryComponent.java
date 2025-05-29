@@ -41,12 +41,16 @@ public class GameListEntryComponent extends HBox implements ReusableItemComponen
     GameDto game;
 
     @Inject
-    public GameListEntryComponent() {}
-     public void joinGame() {
+    public GameListEntryComponent() {
+    }
+
+    public void joinGame() {
         joinGameCom.rootPane = this.rootPane;
         joinGameCom.gameBox = this.gameBox;
         // pass the container to the gameListJoinGameCom
         joinGameCom.container = this.container;
+        //pass the gameId
+        joinGameCom.gameDto = this.game;
 
         gameBox.setDisable(true);
         gameBox.setEffect(new BoxBlur());
@@ -78,3 +82,4 @@ public class GameListEntryComponent extends HBox implements ReusableItemComponen
         this.game = gameDto;
     }
 }
+
