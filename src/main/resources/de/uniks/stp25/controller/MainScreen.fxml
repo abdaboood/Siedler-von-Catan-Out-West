@@ -32,10 +32,7 @@
                         <Font name="System Bold" size="22.0"/>
                      </font>
                   </Label>
-                  <StackPane layoutY="44.0">
-                     <ListView fx:id="onlineUsersList" onMouseClicked="#onMouseClicked" prefHeight="450.0"
-                               prefWidth="166.0" style="-fx-border-color: #543614; -fx-border-width: 3;"
-                               styleClass="users-list" stylesheets="@../styles/styles.css"/>
+                  <StackPane fx:id="userPane" layoutY="44.0">
                      <ProgressIndicator fx:id="loadingIndicator" progress="0.0" stylesheets="@../styles/styles.css"
                                         visible="false"/>
                   </StackPane>

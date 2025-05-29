@@ -7,6 +7,7 @@ import de.uniks.stp25.api.dto.Message;
 import de.uniks.stp25.api.dto.User;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.EventListener;
+import jakarta.websocket.OnClose;
 import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
@@ -19,7 +20,6 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.util.Duration;
-import javafx.util.Subscription;
 import org.controlsfx.control.Notifications;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.event.OnDestroy;
@@ -59,8 +59,6 @@ public class ChatComponent extends StackPane {
     Provider<MessageComponent> messageComponentProvider;
     @Inject
     App app;
-
-    Subscription messageSubscription;
 
     //// Observable lists
     public final ObservableList<Group> groups = FXCollections.observableArrayList();
@@ -206,4 +204,21 @@ public class ChatComponent extends StackPane {
     public void destroy() {
         subscriber.dispose();
     }
+
+    @OnClose
+    public void onClose() {
+        loadingIndicator.setVisible(false);
+        loadingIndicator.setProgress(0);
+
+        messageField.clear();
+        sendMessageButton.setDisable(true);
+
+        messages.clear();
+        chatList.setItems(null);
+
+        currentChatGroup = null;
+        selectedUserName = null;
+    }
+
+
 }
