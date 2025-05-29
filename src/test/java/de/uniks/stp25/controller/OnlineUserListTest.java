@@ -1,7 +1,7 @@
 package de.uniks.stp25.controller;
 
 import de.uniks.stp25.api.PioneersApiService;
-import de.uniks.stp25.api.dto.UserNewDto;
+import de.uniks.stp25.api.dto.User;
 import de.uniks.stp25.component.GameListComponent;
 import de.uniks.stp25.component.LogoutComponent;
 import de.uniks.stp25.component.MainScreenSettingsComponent;
@@ -47,14 +47,14 @@ class OnlineUserListTest {
     @Spy
     Subscriber subscriber;
 
-    final Subject<Event<UserNewDto>> subject = BehaviorSubject.create();
+    final Subject<Event<User>> subject = BehaviorSubject.create();
 
     @FXML
-    ListView<UserNewDto> onlineUsersList = new ListView<>();
+    ListView<User> onlineUsersList = new ListView<>();
 
-    UserNewDto user1 = new UserNewDto("2025-01-01T00:00:00Z", "2025-01-01T01:00:00Z", "user1", "Alice", "online", "avatar1");
-    UserNewDto user2 = new UserNewDto("2025-01-01T00:00:00Z", "2025-01-01T01:00:00Z", "user2", "Bob", "online", "avatar2");
-    UserNewDto userOffline = new UserNewDto("2025-01-01T00:00:00Z", "2025-01-01T01:00:00Z", "user3", "Eve", "offline", "avatar3");
+    User user1 = new User("2025-01-01T00:00:00Z", "2025-01-01T01:00:00Z", "user1", "Alice", "online", "avatar1");
+    User user2 = new User("2025-01-01T00:00:00Z", "2025-01-01T01:00:00Z", "user2", "Bob", "online", "avatar2");
+    User userOffline = new User("2025-01-01T00:00:00Z", "2025-01-01T01:00:00Z", "user3", "Eve", "offline", "avatar3");
 
 
     @BeforeAll
@@ -68,10 +68,10 @@ class OnlineUserListTest {
     void setup() {
         Mockito.when(tokenStorage.getAccessToken()).thenReturn("token");
 
-        Response<List<UserNewDto>> response = Response.success(List.of(user1, user2, userOffline));
+        Response<List<User>> response = Response.success(List.of(user1, user2, userOffline));
         Mockito.when(pioneersApiService.getUsers("token"))
                 .thenReturn(Observable.just(response));
-        Mockito.doReturn(subject).when(eventListener).listen("users.*.*", UserNewDto.class);
+        Mockito.doReturn(subject).when(eventListener).listen("users.*.*", User.class);
     }
 
 
@@ -109,7 +109,7 @@ class OnlineUserListTest {
 
         int oldSize = c.onlineUsersList.getItems().size();
 
-        UserNewDto newUser = new UserNewDto("2024-01-04", "2024-05-04", "user4", "Charlie", "online", "avatar4.png");
+        User newUser = new User("2024-01-04", "2024-05-04", "user4", "Charlie", "online", "avatar4.png");
         subject.onNext(new Event<>("users.4.created", newUser));
 
         try {
@@ -133,7 +133,7 @@ class OnlineUserListTest {
         c.render();
 
         // Bob goes offline
-        UserNewDto updatedUser = new UserNewDto(user2.createdAt(), user2.updatedAt(), user2._id(), user2.name(), "offline", user2.avatar());
+        User updatedUser = new User(user2.createdAt(), user2.updatedAt(), user2._id(), user2.name(), "offline", user2.avatar());
         subject.onNext(new Event<>("users.2.updated", updatedUser));
 
         try {
@@ -156,7 +156,7 @@ class OnlineUserListTest {
         c.init();
         c.render();
         // Bob changes his name and stays online
-        UserNewDto updatedUser = new UserNewDto(user2.createdAt(), user2.updatedAt(), user2._id(), "Bobby", "online", user2.avatar());
+        User updatedUser = new User(user2.createdAt(), user2.updatedAt(), user2._id(), "Bobby", "online", user2.avatar());
         subject.onNext(new Event<>("users.2.updated", updatedUser));
 
         try {
