@@ -52,7 +52,7 @@ public class OnlineUserComponent extends StackPane {
         // load user
         pioneersApiService.getUsers(tokenStorage.getAccessToken()).subscribe(response -> {
             if (response.isSuccessful()) {
-                List<UserNewDto> userList = response.body().stream()
+                List<User> userList = response.body().stream()
                         .filter(user -> "online".equalsIgnoreCase(user.status()))
                         .collect(Collectors.toList());
                 Platform.runLater(() -> users.setAll(userList));
@@ -89,7 +89,7 @@ public class OnlineUserComponent extends StackPane {
         onlineUsersList.setItems(users);
         onlineUsersList.setCellFactory(param -> new ListCell<>() {
             @Override
-            protected void updateItem(UserNewDto user, boolean empty) {
+            protected void updateItem(User user, boolean empty) {
                 super.updateItem(user, empty);
                 setText(empty || user == null ? null : user.name());
             }
