@@ -5,7 +5,10 @@ import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.User;
 import de.uniks.stp25.component.ChatComponent;
 import de.uniks.stp25.component.GameListComponent;
+import de.uniks.stp25.component.LogoutComponent;
 import de.uniks.stp25.component.MainScreenSettingsComponent;
+import de.uniks.stp25.component.OnlineUserComponent;
+
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.EventListener;
 import io.reactivex.rxjava3.disposables.Disposable;
@@ -14,8 +17,8 @@ import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+
 import javafx.fxml.FXML;
-import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.control.ProgressIndicator;
 import javafx.scene.effect.BoxBlur;
@@ -32,6 +35,7 @@ import org.fulib.fx.annotation.event.OnRender;
 import org.fulib.fx.controller.Subscriber;
 
 import javax.inject.Inject;
+
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -93,6 +97,22 @@ public class MainScreenController {
     void render() {
         gameListComponent.container = this.container;
         this.container.getChildren().add(gameListComponent);
+
+
+        // OnlineUsers
+        userPane.getChildren().setAll(onlineUsersComponent);
+
+        onlineUsersComponent.setOnUserDoubleClicked(user -> {
+            if (Objects.equals(user._id(), tokenStorage.getUserId())) {
+                Notifications.create()
+                        .title("Error")
+                        .text("You cannot chat with yourself. Please select another user.")
+                        .showError();
+                return;
+            }
+            chatComponent.handlePrivateChat(user);
+        });
+
 
         chatComponent.chatBox = this.chatBox;
         this.chatBox.getChildren().add(chatComponent);
@@ -163,8 +183,15 @@ public class MainScreenController {
     }
 
     public void logout() {
-        tokenStorage.removeRefreshToken();
-        app.show("/authScreen");
+        logoutComponent.parentPane = this.rootPane;
+        logoutComponent.mainRoot = this.mainBox;
+        mainBox.setDisable(true);
+        mainBox.setEffect(new BoxBlur());
+        rootPane.getChildren().add(logoutComponent);
+
+        logoutComponent.setPrefSize(320, 240);
+        logoutComponent.setMaxSize(320, 240);
+        logoutComponent.setMinSize(320, 240);
     }
 
     public void headToSettings() {
@@ -173,20 +200,6 @@ public class MainScreenController {
         mainBox.setDisable(true);
         mainBox.setEffect(new BoxBlur());
         rootPane.getChildren().add(mainScreenSettingsCom);
-    }
-
-    public void onMouseClicked(MouseEvent event) {
-        User selectedUser = onlineUsersList.getSelectionModel().getSelectedItem();
-        if (event.getClickCount() == 2 && selectedUser != null) {
-            if (Objects.equals(selectedUser._id(), tokenStorage.getUserId())) {
-                Notifications.create()
-                        .title("Error")
-                        .text("You cannot chat with yourself. Please select another user.")
-                        .showError();
-                return;
-            }
-            chatComponent.handlePrivateChat(selectedUser);
-        }
     }
 
     @OnDestroy
@@ -231,3 +244,4 @@ public class MainScreenController {
         }
     }
 }
+
