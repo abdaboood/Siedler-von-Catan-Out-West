@@ -3,6 +3,7 @@ package de.uniks.stp25.controller;
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.User;
+import de.uniks.stp25.api.dto.UserNewDto;
 import de.uniks.stp25.component.ChatComponent;
 import de.uniks.stp25.component.GameListComponent;
 import de.uniks.stp25.component.LogoutComponent;
