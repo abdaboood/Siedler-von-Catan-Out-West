@@ -83,12 +83,14 @@ class OnlineUserListTest {
         c.eventListener = eventListener;
         c.subscriber = subscriber;
         c.onlineUsersList = onlineUsersList;
+
+        c.init();
+        c.render();
         try {
             Thread.sleep(100);
         } catch (InterruptedException e) {}
 
-        c.init();
-        c.render();
+        
 
         assertEquals(2, c.onlineUsersList.getItems().size());
         assertTrue(c.onlineUsersList.getItems().containsAll(List.of(user1, user2)));
