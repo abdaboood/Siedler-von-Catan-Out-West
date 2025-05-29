@@ -48,13 +48,13 @@ public class SignUpComponent extends StackPane {
     public Label rightLabel;
 
     @Inject
-    AuthService authService;
+    public AuthService authService;
     @Inject
     App app;
 
     private String avatar;
     private int count = 0;
-    private final CompositeDisposable subscriptions = new CompositeDisposable();
+    public final CompositeDisposable subscriptions = new CompositeDisposable();
 
     @Inject
     public SignUpComponent() {

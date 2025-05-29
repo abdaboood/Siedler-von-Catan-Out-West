@@ -40,12 +40,12 @@ public class LoginComponent extends StackPane {
     @Inject
     TokenStorage tokenStorage;
     @Inject
-    AuthService authService;
+    public AuthService authService;
 
     @Inject
     App app;
 
-    private final CompositeDisposable subscriptions = new CompositeDisposable();
+    public final CompositeDisposable subscriptions = new CompositeDisposable();
 
     @Inject
     public LoginComponent() {

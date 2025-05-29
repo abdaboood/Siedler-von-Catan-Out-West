@@ -1,5 +1,7 @@
 package de.uniks.stp25.destroyTest;
 
+import de.uniks.stp25.component.LoginComponent;
+import de.uniks.stp25.component.SignUpComponent;
 import de.uniks.stp25.controller.AuthScreenController;
 import de.uniks.stp25.service.AuthService;
 import de.uniks.stp25.service.TokenStorage;
@@ -16,31 +18,34 @@ import org.junit.jupiter.api.*;
 import java.util.concurrent.CountDownLatch;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.*;import io.reactivex.rxjava3.subjects.PublishSubject;
+
 
 class AuthScreenController_destroyTest {
 
     private AuthScreenController controller;
-    AuthService authServiceMock;
-    BehaviorSubject<String> usernameSubject;
+    private AuthService authServiceMock;
     private TokenStorage tokenStorageMock;
     private App dummyApp;
+    private SignUpComponent component;
 
     @BeforeAll
     static void initToolkit() throws InterruptedException {
-        final var latch = new java.util.concurrent.CountDownLatch(1);
-        Platform.startup(() -> latch.countDown());
+        CountDownLatch latch = new CountDownLatch(1);
+        Platform.startup(latch::countDown);
         latch.await();
     }
 
     @BeforeEach
     void setUp() {
-        authServiceMock = mock(AuthService.class);
+        dummyApp = mock(App.class);
+
+        AuthService authServiceMock = mock(AuthService.class);
         tokenStorageMock = mock(TokenStorage.class);
 
-        // Beispiel für einen Observable-Stream, der ein BehaviorSubject simuliert
-        usernameSubject = BehaviorSubject.create();
-         doReturn(usernameSubject).when(authServiceMock).getUsernameObserver();
+        PublishSubject<String> usernameSubject = PublishSubject.create();
+        when(authServiceMock.getUsernameObserver()).thenReturn(usernameSubject);
+
 
         controller = new AuthScreenController(dummyApp);
         controller.authService = authServiceMock;
@@ -54,6 +59,7 @@ class AuthScreenController_destroyTest {
         controller.signUpButton = new Button();
 
         controller.render();
+
 
         // Wir speichern das Subscription-Objekt, um später zu prüfen, ob es disposed wurde
     }
@@ -74,6 +80,7 @@ class AuthScreenController_destroyTest {
 
         // Subcomponents evtl. im Container? (je nachdem was render gemacht hat)
         // Test: Füge manuell Subcomponent zum container (simuliert z.B. LoginComponent)
+        controller.loginComponent = new LoginComponent(); // oder deine echte Komponente
         controller.container.getChildren().add(controller.loginComponent);
 
         controller.destroy();
