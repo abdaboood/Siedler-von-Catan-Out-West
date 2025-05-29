@@ -5,6 +5,7 @@ import de.uniks.stp25.dagger.MainComponent;
 import javafx.scene.input.KeyCode;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
+import kong.unirest.core.Unirest;
 import org.fulib.fx.FulibFxApp;
 
 import javax.inject.Inject;
@@ -82,12 +83,7 @@ public class App extends FulibFxApp {
 
     @Override
     public void stop() {
-        /*TODO Alle Services und Verbindungen abmelden
-            alle CONTROLLER Destroy
-            also logout
-            unirest.shutdown
-            und alle websocket trennen
-        */
+        Unirest.shutDown();
         super.stop();
     }
 }

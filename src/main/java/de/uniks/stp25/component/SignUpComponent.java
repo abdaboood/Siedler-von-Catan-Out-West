@@ -3,20 +3,23 @@ package de.uniks.stp25.component;
 import de.uniks.stp25.App;
 import de.uniks.stp25.service.AuthService;
 import de.uniks.stp25.service.ResourceService;
-import de.uniks.stp25.util.Constants;
+import io.reactivex.rxjava3.disposables.CompositeDisposable;
+import io.reactivex.rxjava3.disposables.Disposable;
 import javafx.application.Platform;
+import javafx.event.ActionEvent;
+import javafx.event.EventHandler;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.scene.image.ImageView;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import javafx.scene.paint.Color;
-import org.controlsfx.control.Notifications;
 import org.controlsfx.control.PopOver;
 import org.fulib.fx.annotation.controller.Component;
+import org.fulib.fx.annotation.event.OnDestroy;
 import org.fulib.fx.annotation.event.OnRender;
 
 import javax.inject.Inject;
@@ -51,6 +54,7 @@ public class SignUpComponent extends StackPane {
 
     private String avatar;
     private int count = 0;
+    private final CompositeDisposable subscriptions = new CompositeDisposable();
 
     @Inject
     public SignUpComponent() {
@@ -61,17 +65,18 @@ public class SignUpComponent extends StackPane {
     public void render() {
         underlineHandler();
 
-        returnButton.setOnAction(event -> app.show("/authScreen"));
+        EventHandler<ActionEvent> returnButtonHandler = event -> app.show("/authScreen");
+        returnButton.setOnAction(returnButtonHandler);
 
-        signUpButton.setOnAction(event -> {
+        EventHandler<ActionEvent> signUpButtonHandler = event -> {
             String username = usernameField.getText();
             String password = passwordField.getText();
             String repeatPassword = repeatPasswordField.getText();
             authService.signUp(username, password, repeatPassword, avatar);
+        };
+        signUpButton.setOnAction(signUpButtonHandler);
 
-        });
-
-        authService.getPasswordErrorObserver().subscribe(result -> Platform.runLater(() -> {
+        Disposable pwdSub = authService.getPasswordErrorObserver().subscribe(result -> Platform.runLater(() -> {
             Label label = new Label(result);
             label.getStylesheets().add("de/uniks/stp25/fonts/style.css");
             label.getStyleClass().add("errorMessage");
@@ -81,50 +86,47 @@ public class SignUpComponent extends StackPane {
             pop.show(passwordField);
         }));
 
-        authService.getUsernameObserver().subscribe(result -> Platform.runLater(() -> {
+        Disposable usernameSub = authService.getUsernameObserver().subscribe(result -> Platform.runLater(() -> {
             if (result.equals(LOGIN_SUCCESSFUL)) {
                 app.show("/mainScreen");
             } else {
-                Label label = new Label(result);
-                label.getStylesheets().add("de/uniks/stp25/fonts/style.css");
-                label.getStyleClass().add("errorMessage");                PopOver pop = new PopOver(label);
-                pop.setArrowLocation(PopOver.ArrowLocation.RIGHT_CENTER);
-                pop.setTitle("Sign Up Failed");
-                pop.show(usernameField);
+                createLabel(result, usernameField);
             }
         }));
 
-        authService.getRepeatPasswordErrorObserver().subscribe(result -> Platform.runLater(() -> {
-            Label label = new Label(result);
-            label.getStylesheets().add("de/uniks/stp25/fonts/style.css");
-            label.getStyleClass().add("errorMessage");
-            PopOver pop = new PopOver(label);
-            pop.setArrowLocation(PopOver.ArrowLocation.RIGHT_CENTER);
-            pop.setTitle("Sign Up Failed");
-            pop.show(repeatPasswordField);
-        }));
+        Disposable repeatPwdSub = authService.getRepeatPasswordErrorObserver().subscribe(result -> Platform.runLater(() -> createLabel(result, repeatPasswordField)));
+
+        subscriptions.addAll(pwdSub, usernameSub, repeatPwdSub);
+
+    }
+
+    private void createLabel(String result, TextField usernameField) {
+        Label label = new Label(result);
+        label.getStylesheets().add("de/uniks/stp25/fonts/style.css");
+        label.getStyleClass().add("errorMessage");
+        PopOver pop = new PopOver(label);
+        pop.setArrowLocation(PopOver.ArrowLocation.RIGHT_CENTER);
+        pop.setTitle("Sign Up Failed");
+        pop.show(usernameField);
     }
 
     @OnRender
     public void setAvatarImageView() {
-        leftLabel.setOnMouseClicked(event -> {
-            if (count > 1) {
-                count = count - 1;
-            }else {
-                count = 5;
-            }
+        EventHandler<MouseEvent> leftLabelClickHandler = event -> {
+            if (count > 1) count--;
+            else count = 5;
             avatarImageView.setImage(ResourceService.loadPlayerAvatar(String.valueOf(count)));
             avatar = ResourceService.loadPlayerAvatar(String.valueOf(count)).getUrl();
-        });
-        rightLabel.setOnMouseClicked(event -> {
-            if (count < 5) {
-                count = count + 1;
-            }else {
-                count = 1;
-            }
+        };
+        leftLabel.setOnMouseClicked(leftLabelClickHandler);
+
+        EventHandler<MouseEvent> rightLabelClickHandler = event -> {
+            if (count < 5) count++;
+            else count = 1;
             avatarImageView.setImage(ResourceService.loadPlayerAvatar(String.valueOf(count)));
             avatar = ResourceService.loadPlayerAvatar(String.valueOf(count)).getUrl();
-        });
+        };
+        rightLabel.setOnMouseClicked(rightLabelClickHandler);
     }
 
     private void underlineHandler() {
@@ -137,4 +139,16 @@ public class SignUpComponent extends StackPane {
         rightLabel.setOnMouseEntered(mouseEvent -> rightLabel.setUnderline(true));
         rightLabel.setOnMouseExited(mouseEvent -> rightLabel.setUnderline(false));
     }
+
+    @OnDestroy
+    public void destroy() {
+        subscriptions.clear();  // dispose reactive subscriptions
+
+        // Remove event handlers explicitly
+        returnButton.setOnAction(null);
+        signUpButton.setOnAction(null);
+        leftLabel.setOnMouseClicked(null);
+        rightLabel.setOnMouseClicked(null);
+    }
+
 }

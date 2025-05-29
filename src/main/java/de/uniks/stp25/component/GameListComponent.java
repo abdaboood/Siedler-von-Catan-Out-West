@@ -12,9 +12,7 @@ import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
-import javafx.scene.Parent;
 import javafx.scene.control.ListView;
-import javafx.scene.control.ScrollPane;
 import javafx.scene.control.ProgressIndicator;
 import javafx.scene.effect.BoxBlur;
 import javafx.scene.layout.StackPane;
@@ -125,10 +123,10 @@ public class GameListComponent extends StackPane {
                     if (!ownerIdToName.containsKey(ownerId)) {
                         pioneersApiService.getUser(token.getAccessToken(), ownerId).subscribe(userResponse -> {
                             if (userResponse.isSuccessful()) {
+                                assert userResponse.body() != null;
                                 ownerIdToName.put(ownerId, userResponse.body().name());
                             }
-                        }, throwable ->
-                            throwable.printStackTrace());
+                        }, Throwable::printStackTrace);
                     }
                 }
 
@@ -139,13 +137,13 @@ public class GameListComponent extends StackPane {
                 delay.setOnFinished(e -> loadingIndicator.setVisible(false));
                 delay.play();
             } else {
+                assert response.errorBody() != null;
                 String errorMessage = response.errorBody().string();
-                JsonObject error = new JsonParser().parseString(errorMessage).getAsJsonObject();
+                JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
                 String message = error.get("message").getAsString();
                 System.out.println(message);
             }
-        }, throwable ->
-            throwable.printStackTrace());
+        }, Throwable::printStackTrace);
 
 
         // connect webSocket
@@ -171,7 +169,20 @@ public class GameListComponent extends StackPane {
     @OnDestroy
     public void destroy() {
         subscriber.dispose();
+
+        loadingIndicator.setProgress(0);
+        loadingIndicator.setVisible(false);
+
+        rootPane.getChildren().remove(gameListCreateGameCom);
+
+        games.clear();
+
+        gameList.setItems(null);
+        gameList.setCellFactory(null);
+
+        ownerIdToName.clear();
     }
+
 
 
 }

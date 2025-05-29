@@ -7,12 +7,12 @@ import javafx.animation.PauseTransition;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
-import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.*;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.util.Duration;
-import org.controlsfx.control.Notifications;
 import org.fulib.fx.annotation.controller.Controller;
+import org.fulib.fx.annotation.event.OnDestroy;
 import org.fulib.fx.annotation.event.OnInit;
 import org.fulib.fx.annotation.event.OnRender;
 
@@ -30,6 +30,8 @@ public class WelcomeScreenController{
     private ImageView background;
 
     private final App app;
+    private PauseTransition delay;
+
 
     @Inject
     public WelcomeScreenController(App app ) {this.app = app;}
@@ -46,15 +48,13 @@ public class WelcomeScreenController{
         background.fitHeightProperty().bind(root.heightProperty());
         background.setPreserveRatio(false);
 
-        // Verstecke die UI-Elemente initial
         pressAnyButton.setVisible(false);
-        container.setVisible(false); // container enthält Label und Button
+        container.setVisible(false);
 
-        // Nach 3 Sekunden langsam einblenden
-        PauseTransition delay = new PauseTransition(Duration.seconds(3));
+        delay = new PauseTransition(Duration.seconds(3));
         delay.setOnFinished(event -> {
-            fadeInNode(container, 1000); // 1 Sekunde Einblendung
-            pressAnyButton.setVisible(true); // optional, da im container enthalten
+            fadeInNode(container);
+            pressAnyButton.setVisible(true);
         });
         delay.play();
 
@@ -62,14 +62,27 @@ public class WelcomeScreenController{
         pressAnyButton.setOnKeyPressed(keyEvent -> app.show("/authScreen"));
     }
 
-    // Helfermethode zur Einblendung
-    private void fadeInNode(Node node, int durationMillis) {
+    private void fadeInNode(Node node) {
         node.setOpacity(0);
         node.setVisible(true);
-        FadeTransition fade = new FadeTransition(Duration.millis(durationMillis), node);
+        FadeTransition fade = new FadeTransition(Duration.millis(1000), node);
         fade.setFromValue(0);
         fade.setToValue(1);
         fade.play();
     }
+
+    @OnDestroy
+    public void destroy() {
+        // Stop and clear the transition
+        if (delay != null) {
+            delay.stop();
+            delay.setOnFinished(null);
+        }
+
+        // Remove listeners
+        pressAnyButton.setOnAction(null);
+        pressAnyButton.setOnKeyPressed(null);
+    }
+
 
 }

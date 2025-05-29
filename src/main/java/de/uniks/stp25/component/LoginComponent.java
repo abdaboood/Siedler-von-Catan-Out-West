@@ -3,15 +3,19 @@ package de.uniks.stp25.component;
 import de.uniks.stp25.App;
 import de.uniks.stp25.service.AuthService;
 import de.uniks.stp25.service.TokenStorage;
+import io.reactivex.rxjava3.disposables.CompositeDisposable;
+import io.reactivex.rxjava3.disposables.Disposable;
 import javafx.application.Platform;
+import javafx.event.ActionEvent;
+import javafx.event.EventHandler;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import javafx.scene.paint.Color;
-import org.controlsfx.control.Notifications;
 import org.controlsfx.control.PopOver;
 import org.fulib.fx.annotation.controller.Component;
+import org.fulib.fx.annotation.event.OnDestroy;
 import org.fulib.fx.annotation.event.OnRender;
 
 import javax.inject.Inject;
@@ -41,6 +45,8 @@ public class LoginComponent extends StackPane {
     @Inject
     App app;
 
+    private final CompositeDisposable subscriptions = new CompositeDisposable();
+
     @Inject
     public LoginComponent() {
     }
@@ -49,14 +55,17 @@ public class LoginComponent extends StackPane {
     public void render() {
         underlineHandler();
 
-        returnButton.setOnAction(event -> app.show("/authScreen"));
+        EventHandler<ActionEvent> returnButtonHandler = event -> app.show("/authScreen");
+        returnButton.setOnAction(returnButtonHandler);
 
-        loginButton.setOnAction(event -> {
+        EventHandler<ActionEvent> loginButtonHandler = event -> {
             String username = usernameField.getText();
             String password = passwordField.getText();
             authService.login(username, password, rememberMeButton.isSelected(), "");
-        });
-        authService.getPasswordErrorObserver().subscribe(result -> Platform.runLater(() -> {
+        };
+        loginButton.setOnAction(loginButtonHandler);
+
+        Disposable pwdSub = authService.getPasswordErrorObserver().subscribe(result -> Platform.runLater(() -> {
             Label label = new Label(result);
             label.getStylesheets().add("de/uniks/stp25/fonts/style.css");
             label.getStyleClass().add("errorMessage");
@@ -66,28 +75,49 @@ public class LoginComponent extends StackPane {
             pop.show(passwordField);
         }));
 
-        authService.getUsernameObserver().subscribe(result -> Platform.runLater(() -> {
+        Disposable usernameSub = authService.getUsernameObserver().subscribe(result -> Platform.runLater(() -> {
             if (result.equals(LOGIN_SUCCESSFUL)) {
                 app.show("/mainScreen");
             } else {
                 Label label = new Label(result);
                 label.getStylesheets().add("de/uniks/stp25/fonts/style.css");
-                label.getStyleClass().add("errorMessage");                PopOver pop = new PopOver(label);
+                label.getStyleClass().add("errorMessage");
+                PopOver pop = new PopOver(label);
                 pop.setArrowLocation(PopOver.ArrowLocation.RIGHT_CENTER);
                 pop.setTitle("Login Failed");
                 pop.show(usernameField);
             }
         }));
+
+        subscriptions.addAll(pwdSub, usernameSub);
     }
+
 
     private void underlineHandler() {
-        loginButton.setOnMouseEntered(mouseEvent -> loginButton.setUnderline(true));
-        loginButton.setOnMouseExited(mouseEvent -> loginButton.setUnderline(false));
-        returnButton.setOnMouseEntered(mouseEvent -> returnButton.setUnderline(true));
-        returnButton.setOnMouseExited(mouseEvent -> returnButton.setUnderline(false));
+        EventHandler<MouseEvent> loginButtonMouseEnterHandler = mouseEvent -> loginButton.setUnderline(true);
+        EventHandler<MouseEvent> loginButtonMouseExitHandler = mouseEvent -> loginButton.setUnderline(false);
+        EventHandler<MouseEvent> returnButtonMouseEnterHandler = mouseEvent -> returnButton.setUnderline(true);
+        EventHandler<MouseEvent> returnButtonMouseExitHandler = mouseEvent -> returnButton.setUnderline(false);
+
+        loginButton.setOnMouseEntered(loginButtonMouseEnterHandler);
+        loginButton.setOnMouseExited(loginButtonMouseExitHandler);
+        returnButton.setOnMouseEntered(returnButtonMouseEnterHandler);
+        returnButton.setOnMouseExited(returnButtonMouseExitHandler);
     }
 
+
+    @OnDestroy
     public void destroy() {
+        subscriptions.clear();  // unsubscribe all reactive subscriptions
+
+        returnButton.setOnAction(null);
+        loginButton.setOnAction(null);
+
+        loginButton.setOnMouseEntered(null);
+        loginButton.setOnMouseExited(null);
+        returnButton.setOnMouseEntered(null);
+        returnButton.setOnMouseExited(null);
     }
+
 
 }

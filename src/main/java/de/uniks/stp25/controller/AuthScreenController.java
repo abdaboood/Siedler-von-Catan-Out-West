@@ -6,6 +6,7 @@ import de.uniks.stp25.component.SignUpComponent;
 import de.uniks.stp25.service.AuthService;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.util.Constants;
+import io.reactivex.rxjava3.disposables.Disposable;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -16,6 +17,7 @@ import javafx.util.Duration;
 import org.controlsfx.control.Notifications;
 import org.fulib.fx.annotation.controller.Controller;
 import org.fulib.fx.annotation.controller.SubComponent;
+import org.fulib.fx.annotation.event.OnDestroy;
 import org.fulib.fx.annotation.event.OnInit;
 import org.fulib.fx.annotation.event.OnRender;
 
@@ -53,6 +55,9 @@ public class AuthScreenController {
         this.app = app;
     }
 
+    private Disposable usernameObserverSubscription;
+
+
 
     @OnInit
     public void getTitle() {
@@ -75,7 +80,7 @@ public class AuthScreenController {
         });
 
         //if a refreshToken exists then change directly to the mainScreen
-        authService.getUsernameObserver().subscribe(result -> Platform.runLater(() -> {
+        usernameObserverSubscription = authService.getUsernameObserver().subscribe(result -> Platform.runLater(() -> {
             if (result.equals("Login successfully")) {
                 ImageView avatar;
                 if (tokenStorage.getAvatar() != null) {
@@ -115,5 +120,28 @@ public class AuthScreenController {
         loginButton.setOnMouseEntered(event -> loginButton.setUnderline(true));
         loginButton.setOnMouseExited(event -> loginButton.setUnderline(false));
     }
+
+    @OnDestroy
+    public void destroy() {
+        // Remove subcomponents from container
+        container.getChildren().remove(loginComponent);
+        container.getChildren().remove(signUpComponent);
+
+        // Dispose subscription
+        if (usernameObserverSubscription != null && !usernameObserverSubscription.isDisposed()) {
+            usernameObserverSubscription.dispose();
+        }
+
+        // Remove action handlers (optional but clean)
+        loginButton.setOnAction(null);
+        signUpButton.setOnAction(null);
+
+        // Remove mouse listeners
+        loginButton.setOnMouseEntered(null);
+        loginButton.setOnMouseExited(null);
+        signUpButton.setOnMouseEntered(null);
+        signUpButton.setOnMouseExited(null);
+    }
+
 
 }

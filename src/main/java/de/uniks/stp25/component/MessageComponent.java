@@ -13,6 +13,7 @@ import javafx.scene.text.Font;
 import javafx.scene.text.Text;
 import javafx.scene.text.TextFlow;
 import org.fulib.fx.annotation.controller.Component;
+import org.fulib.fx.annotation.event.OnDestroy;
 import org.fulib.fx.constructs.listview.ReusableItemComponent;
 import org.fulib.fx.controller.Subscriber;
 import org.jetbrains.annotations.NotNull;
@@ -86,4 +87,10 @@ public class MessageComponent extends VBox implements ReusableItemComponent<Mess
                 },
                 throwable -> System.err.println("Error deleting message: " + throwable.getMessage()));
     }
+
+    @OnDestroy
+    public void destroy() {
+        subscriber.dispose();
+    }
+
 }
