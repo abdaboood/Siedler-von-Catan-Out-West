@@ -88,6 +88,7 @@ class OnlineUserListTest {
         } catch (InterruptedException e) {}
 
         c.init();
+        c.render();
 
         assertEquals(2, c.onlineUsersList.getItems().size());
         assertTrue(c.onlineUsersList.getItems().containsAll(List.of(user1, user2)));
@@ -104,6 +105,7 @@ class OnlineUserListTest {
         c.onlineUsersList = onlineUsersList;
 
         c.init();
+        c.render();
 
         int oldSize = c.onlineUsersList.getItems().size();
 
@@ -128,6 +130,7 @@ class OnlineUserListTest {
         c.subscriber = subscriber;
         c.onlineUsersList = onlineUsersList;
         c.init();
+        c.render();
 
         // Simuliere, dass Bob offline geht
         UserNewDto updatedUser = new UserNewDto(user2.createdAt(), user2.updatedAt(), user2._id(), user2.name(), "offline", user2.avatar());
@@ -151,6 +154,7 @@ class OnlineUserListTest {
         c.subscriber = subscriber;
         c.onlineUsersList = onlineUsersList;
         c.init();
+        c.render();
         // Bob ändert seinen Namen, bleibt aber online
         UserNewDto updatedUser = new UserNewDto(user2.createdAt(), user2.updatedAt(), user2._id(), "Bobby", "online", user2.avatar());
         subject.onNext(new Event<>("users.2.updated", updatedUser));
@@ -172,8 +176,11 @@ class OnlineUserListTest {
         c.subscriber = subscriber;
         c.onlineUsersList = onlineUsersList;
 
-        int oldSize = c.onlineUsersList.getItems().size();
         c.init();
+        c.render();
+        int oldSize = c.onlineUsersList.getItems().size();
+
+
 
         subject.onNext(new Event<>("users.1.deleted", user1));
 

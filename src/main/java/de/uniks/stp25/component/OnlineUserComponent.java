@@ -30,6 +30,8 @@ public class OnlineUserComponent extends StackPane {
     public ListView<UserNewDto> onlineUsersList;
 
 
+
+
     private final ObservableList<UserNewDto> users = FXCollections.observableArrayList();
 
     @Inject
@@ -44,9 +46,10 @@ public class OnlineUserComponent extends StackPane {
     @Inject
     public OnlineUserComponent() {}
 
+
     @OnInit
     public void init() {
-        // Initiale User laden
+        // load user
         pioneersApiService.getUsers(tokenStorage.getAccessToken()).subscribe(response -> {
             if (response.isSuccessful()) {
                 List<UserNewDto> userList = response.body().stream()
@@ -61,19 +64,25 @@ public class OnlineUserComponent extends StackPane {
 
         // connect webSocket
         subscriber.subscribe(eventListener.listen("users.*.*", UserNewDto.class), event -> {
-            System.out.println("Event empfangen: " + event.suffix() + " für User: " + event.data()._id());
-            switch (event.suffix()) {
-                case "created" -> users.add(event.data());
-                case "updated" -> {
-                    if (users.stream().noneMatch(u -> u._id().equals(event.data()._id()))) {
-                        users.add(event.data());
+            Platform.runLater(() -> {
+                System.out.println("Event empfangen: " + event.suffix() + " für User: " + event.data()._id());
+                switch (event.suffix()) {
+                    case "created" -> users.add(event.data());
+
+                    case "updated" -> {
+                        if (users.stream().noneMatch(u -> u._id().equals(event.data()._id()))) {
+                            users.add(event.data());
+                        }
+                        users.replaceAll(u -> u._id().equals(event.data()._id()) ? event.data() : u);
+                        users.removeIf(u -> u.status().equalsIgnoreCase("offline"));
                     }
-                    users.replaceAll(u -> u._id().equals(event.data()._id()) ? event.data() : u);
-                    users.removeIf(u -> u.status().equalsIgnoreCase("offline"));
+
+                    case "deleted" -> users.removeIf(u -> u._id().equals(event.data()._id()));
                 }
-                case "deleted" -> users.removeIf(u -> u._id().equals(event.data()._id()));
-            }
+            });
         });
+
+
 
         /*
         subscriber.subscribe(
