@@ -13,14 +13,22 @@
 .labels {
     -fx-font-family: "Ravie";
     -fx-font-size: 48;
-    -fx-text-fill: black;
+    -fx-text-fill: #543614;
 }
 
 .button {
     -fx-font-family: "Ravie";
     -fx-font-size: 24;
     -fx-background-color: transparent;
-    -fx-text-fill: white;
+    -fx-text-fill: #d4b979;
+    -fx-background-radius: 25;
+    -fx-border-radius: 25;
+}
+.rembutton {
+    -fx-font-family: "Ravie";
+    -fx-font-size: 18;
+    -fx-background-color: transparent;
+    -fx-text-fill: #d4b979;
     -fx-background-radius: 25;
     -fx-border-radius: 25;
 }
@@ -28,11 +36,65 @@
 .label.title {
     -fx-font-family: "Ravie";
     -fx-font-size: 18;
-    -fx-text-fill: white;
+    -fx-text-fill: #d4b979;
+}
+.label.doo {
+    -fx-font-family: "Ravie";
+    -fx-font-size: 18;
+    -fx-text-fill: #543614;
+}
+.label.wtwb {
+    -fx-font-family: "Ravie";
+    -fx-font-size: 28;
+    -fx-text-fill: #543614;
+}
+
+.brown-button {
+    -fx-background-color: #875b36;
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+    -fx-border-color: #3e250f;
+    -fx-cursor: hand;
+    -fx-font-size: 14;
+    -fx-text-fill: #d4b979;
+
+}
+
+.brown-textField {
+    -fx-background-color: #875b36;
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+    -fx-border-color: #3e250f;
+    -fx-font-size: 14;
+    -fx-text-fill: #d4b979;
+
+}
+
+.brown-button:hover {
+    -fx-background-color: #6e492c;
+}
+
+.brown-button:disabled {
+    -fx-background-color: #b0b0b0; /* light gray */
+    -fx-text-fill: black;
 }
 
 .label.subtitle {
     -fx-font-family: "Ravie";
     -fx-font-size: 14;
-    -fx-text-fill: white;
+    -fx-text-fill: #d4b979;
 }
+
+.notification-bar {
+    -fx-background-color: #2b2b2b; /* dunkler Hintergrund */
+    -fx-text-fill: white;
+    -fx-padding: 10;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-font-family: "Ravie";
+}
+
+.notification-label {
+    -fx-text-fill: white; /* Textfarbe */
+}
+

@@ -22,7 +22,7 @@
          <Image url="@../icons/BlackFoot.png" />
       </ImageView>
    </AnchorPane>
-   <Label alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="124.0" prefWidth="526.0" text="Out West" StackPane.alignment="TOP_CENTER">
+   <Label alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="124.0" prefWidth="526.0" styleClass="labels" stylesheets="@../fonts/style.css" text="Out West" StackPane.alignment="TOP_CENTER">
       <font>
          <Font name="System Bold" size="100.0" />
       </font>
@@ -43,7 +43,7 @@
          </VBox.margin>
       </Button>
       <StackPane.margin>
-         <Insets top="30.0" />
+         <Insets right="30.0" top="30.0" />
       </StackPane.margin>
    </VBox>
    <VBox fx:id="mainBox" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="490.0" prefWidth="550.0" StackPane.alignment="CENTER_LEFT">
@@ -58,7 +58,7 @@
                   </StackPane.margin>
                </StackPane>
                <VBox fx:id="chatBox" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="449.0" prefWidth="386.0" StackPane.alignment="BOTTOM_RIGHT" />
-               <Label alignment="CENTER" contentDisplay="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="38.0" prefWidth="549.0" style="-fx-border-color: #543614; -fx-border-width: 3; -fx-background-color: #d3a15b;" text="DEAD OR ONLINE" textFill="#50330e" StackPane.alignment="TOP_CENTER">
+               <Label alignment="CENTER" contentDisplay="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="38.0" prefWidth="549.0" style="-fx-border-color: #543614; -fx-border-width: 3; -fx-background-color: #d3a15b;" styleClass="doo" stylesheets="@../fonts/style.css" text="DEAD OR ONLINE" textFill="#50330e" StackPane.alignment="TOP_CENTER">
                   <font>
                      <Font name="System Bold" size="22.0" />
                   </font>
