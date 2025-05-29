@@ -116,7 +116,7 @@ public class MainScreenController {
 
 
         // OnlineUsers
-        userPane.setContent(onlineUsersComponent);
+        userPane.getChildren().setAll(onlineUsersComponent);
 
 
         chatComponent.chatBox = this.chatBox;
@@ -170,6 +170,7 @@ public class MainScreenController {
                         .showError();
                 return;
             }
+            User convertedUser = new User(selectedUser._id(), selectedUser.name(), selectedUser.status());
             chatComponent.handlePrivateChat(selectedUser);
         }
     }
