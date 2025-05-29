@@ -2,7 +2,6 @@ package de.uniks.stp25;
 
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.GameDto;
-import de.uniks.stp25.api.dto.UserDto;
 import de.uniks.stp25.component.GameListComponent;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.Event;

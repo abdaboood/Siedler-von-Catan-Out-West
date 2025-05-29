@@ -7,11 +7,13 @@ import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.EventListener;
+import jakarta.websocket.OnClose;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.Parent;
-import javafx.scene.control.*;
+import javafx.scene.control.ListView;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.effect.BoxBlur;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
@@ -30,11 +32,11 @@ import javax.inject.Provider;
 public class GameListComponent extends StackPane {
 
     @FXML
-    VBox gameBox;
+    public VBox gameBox;
     @FXML
     ScrollPane gameScroll;
     @FXML
-    StackPane rootPane;
+    public StackPane rootPane;
     @FXML
     public ListView<GameDto> gameList;
     public StackPane container;
@@ -63,7 +65,7 @@ public class GameListComponent extends StackPane {
 
     @SubComponent
     @Inject
-    GameListCreateGameComponent gameListCreateGameCom;
+    public GameListCreateGameComponent gameListCreateGameCom;
 
 
     @Inject
@@ -125,13 +127,41 @@ public class GameListComponent extends StackPane {
     }
 
     //@Override
+    public void setup() {
+    }
+
+
+
     @OnDestroy
     public void destroy() {
         subscriber.dispose();
+
+//        loadingIndicator.setProgress(0);
+//        loadingIndicator.setVisible(false);
+
+        rootPane.getChildren().remove(gameListCreateGameCom);
+
+        games.clear();
+
+        gameList.setItems(null);
+        gameList.setCellFactory(null);
+
+//        ownerIdToName.clear();
     }
 
-    //@Override
-    public void setup() {
+    @OnClose
+    public void onClose() {
+//        loadingIndicator.setVisible(false);
+//        loadingIndicator.setProgress(0);
+
+        gameBox.setDisable(false);
+        gameBox.setEffect(null);
+
+        gameList.getItems().clear();
+
+        if (rootPane != null) {
+            rootPane.getChildren().remove(gameListCreateGameCom);
+        }
     }
 
 
