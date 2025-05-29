@@ -12,6 +12,8 @@ import javafx.scene.effect.BoxBlur;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
+import javafx.scene.media.MediaPlayer;
+import javafx.scene.media.MediaView;
 import javafx.util.Duration;
 import org.controlsfx.control.Notifications;
 import org.fulib.fx.annotation.controller.Controller;
@@ -27,6 +29,8 @@ public class WelcomeScreenController {
     public Button pressAnyButton;
     @FXML
     public VBox container;
+    @FXML
+    public MediaView vid;
     @FXML
     private StackPane root;
     @FXML
@@ -50,10 +54,19 @@ public class WelcomeScreenController {
 
     @OnRender
     public void render() {
-        background.setImage(Constants.BACKGROUND_IMAGE);
-        background.fitWidthProperty().bind(root.widthProperty());
-        background.fitHeightProperty().bind(root.heightProperty());
-        background.setPreserveRatio(false);
+//        background.setImage(Constants.BACKGROUND_IMAGE);
+//        background.fitWidthProperty().bind(root.widthProperty());
+//        background.fitHeightProperty().bind(root.heightProperty());
+//        background.setPreserveRatio(false);
+
+        vid.setMediaPlayer(Constants.BACKGROUND_VIDEO);
+        vid.fitWidthProperty().bind(root.widthProperty());
+        vid.fitHeightProperty().bind(root.heightProperty());
+        vid.setPreserveRatio(false);
+
+        Constants.BACKGROUND_VIDEO.setCycleCount(MediaPlayer.INDEFINITE);
+        Constants.BACKGROUND_VIDEO.setMute(true); // falls kein Ton gewünscht
+        Constants.BACKGROUND_VIDEO.play();
 
         //add MusicSetting
         musicContainer.getChildren().add(musicSettingComponent);

@@ -10,10 +10,12 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.media.MediaView?>
 <?import javafx.scene.text.Font?>
 
 <StackPane fx:id="root" prefHeight="800.0" prefWidth="1600.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.controller.AuthScreenController">
    <ImageView fx:id="background" fitHeight="1.0" fitWidth="1.0" pickOnBounds="true" preserveRatio="true" />
+   <MediaView fx:id="vid" fitHeight="200.0" fitWidth="200.0" />
 
    <AnchorPane>
       <ImageView fitHeight="80.0" fitWidth="80.0" preserveRatio="true" AnchorPane.bottomAnchor="0.0" AnchorPane.rightAnchor="30.0">

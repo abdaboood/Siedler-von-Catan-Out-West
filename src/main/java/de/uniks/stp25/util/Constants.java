@@ -1,7 +1,10 @@
 package de.uniks.stp25.util;
 
 import javafx.scene.image.Image;
+import javafx.scene.media.Media;
+import javafx.scene.media.MediaPlayer;
 
+import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.util.Objects;
@@ -15,6 +18,7 @@ public class Constants {
     public static final String QUESTION_PATH = "https://i.ibb.co/PZnSZpXN/question.png";
 
     public static Image BACKGROUND_IMAGE;
+    public static MediaPlayer BACKGROUND_VIDEO;
 
     static {
         try {
@@ -24,6 +28,16 @@ public class Constants {
                     true
             );
         } catch (FileNotFoundException e) {
+            e.printStackTrace();
+        }
+    }
+
+    static {
+        try {
+            String path = new File("src/main/resources/de/uniks/stp25/icons/bb.mp4").toURI().toString();
+            Media media = new Media(path);
+            BACKGROUND_VIDEO = new MediaPlayer(media);
+        } catch (Exception e) {
             e.printStackTrace();
         }
     }

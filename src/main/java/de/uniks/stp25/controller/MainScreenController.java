@@ -24,6 +24,7 @@ import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.media.MediaView;
 import javafx.util.Duration;
 import org.controlsfx.control.Notifications;
 import org.fulib.fx.annotation.controller.Controller;
@@ -45,11 +46,9 @@ public class MainScreenController {
     @FXML
     public ImageView background;
     @FXML
-    public StackPane foot;
-    @FXML
     public VBox lobby;
     @FXML
-    public HBox vov;
+    public MediaView vid;
     @FXML
     StackPane rootPane;
     @FXML
@@ -106,10 +105,16 @@ public class MainScreenController {
     @SuppressWarnings("BusyWait")
     @OnRender
     void render() {
-        background.setImage(Constants.BACKGROUND_IMAGE);
-        background.fitWidthProperty().bind(rootPane.widthProperty());
-        background.fitHeightProperty().bind(rootPane.heightProperty());
-        background.setPreserveRatio(false);
+//        background.setImage(Constants.BACKGROUND_IMAGE);
+//        background.fitWidthProperty().bind(rootPane.widthProperty());
+//        background.fitHeightProperty().bind(rootPane.heightProperty());
+//        background.setPreserveRatio(false);
+
+        vid.setMediaPlayer(Constants.BACKGROUND_VIDEO);
+        vid.fitWidthProperty().bind(rootPane.widthProperty());
+        vid.fitHeightProperty().bind(rootPane.heightProperty());
+        vid.setPreserveRatio(false);
+
 
         mainBox.prefHeightProperty().bind(rootPane.heightProperty().multiply(0.6));// z. B. 60%
         mainBox.prefWidthProperty().bind(rootPane.widthProperty().multiply(0.5));
