@@ -2,21 +2,29 @@ package de.uniks.stp25.controller;
 
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.PioneersApiService;
-import de.uniks.stp25.api.dto.UserNewDto;
-import de.uniks.stp25.api.dto.Message;
+import de.uniks.stp25.api.dto.User;
+import de.uniks.stp25.component.ChatComponent;
 import de.uniks.stp25.component.GameListComponent;
 import de.uniks.stp25.component.LogoutComponent;
 import de.uniks.stp25.component.MainScreenSettingsComponent;
 import de.uniks.stp25.component.OnlineUserComponent;
+
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.EventListener;
+import javafx.animation.PauseTransition;
+import javafx.application.Platform;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+
 import javafx.fxml.FXML;
 import javafx.scene.control.ListView;
-import javafx.scene.control.ScrollPane;
-import javafx.scene.control.TextField;
+import javafx.scene.control.ProgressIndicator;
 import javafx.scene.effect.BoxBlur;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.util.Duration;
+import org.controlsfx.control.Notifications;
 import org.fulib.fx.annotation.controller.Controller;
 import org.fulib.fx.annotation.controller.SubComponent;
 import org.fulib.fx.annotation.controller.Title;
@@ -27,6 +35,11 @@ import org.fulib.fx.controller.Subscriber;
 
 import javax.inject.Inject;
 
+import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
+
+
 @Controller
 @Title("Out West - MainScreen")
 public class MainScreenController {
@@ -36,17 +49,14 @@ public class MainScreenController {
     @FXML
     VBox mainBox;
     @FXML
-    ListView<UserNewDto> onlineUsersList;
+    ListView<User> onlineUsersList;
     @FXML
     StackPane container;
     @FXML
-    ScrollPane userScroll;
+    VBox chatBox;
     @FXML
-    ScrollPane messageScroll;
-    @FXML
-    ListView<Message> messageList;
-    @FXML
-    TextField messageField;
+    ProgressIndicator loadingIndicator;
+
 
     //// Injections
     @Inject
@@ -60,17 +70,24 @@ public class MainScreenController {
     @Inject
     PioneersApiService pioneersApiService;
 
+
     //// SubComponents
     @SubComponent
     @Inject
-    public GameListComponent gameListComponent;
+    public GameListComponent
+            gameListComponent;
     @SubComponent
     @Inject
     public MainScreenSettingsComponent
             mainScreenSettingsCom;
     @SubComponent
     @Inject
+    public ChatComponent
+            chatComponent;
+    @SubComponent
+    @Inject
     public LogoutComponent logoutComponent;
+
 
     @SubComponent
     @Inject
@@ -78,7 +95,6 @@ public class MainScreenController {
 
     //// Model
     private UserNewDto user;
-
 
     @Inject
     public MainScreenController() {
@@ -88,13 +104,37 @@ public class MainScreenController {
     void init(){
     }
 
+
+    @SuppressWarnings("BusyWait")
     @OnRender
     void render() {
         gameListComponent.container = this.container;
         this.container.getChildren().add(gameListComponent);
 
+
         // OnlineUsers
         userScroll.setContent(onlineUsersComponent);
+
+
+        chatComponent.chatBox = this.chatBox;
+        this.chatBox.getChildren().add(chatComponent);
+
+        loadingIndicator.setVisible(true);
+        loadingIndicator.setProgress(0);
+        // Create a thread for the loading animation
+        new Thread(() -> {
+            while (loadingIndicator.getProgress() <= 1) {
+                Platform.runLater(() -> loadingIndicator.setProgress(loadingIndicator.getProgress() + 0.1));
+                try {
+                    Thread.sleep(100);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt(); // restore interrupt status
+                    break; // exit loop if interrupted
+                }
+            }
+        }).start();
+
+        
     }
 
     public void logout() {
@@ -115,20 +155,26 @@ public class MainScreenController {
         mainBox.setDisable(true);
         mainBox.setEffect(new BoxBlur());
         rootPane.getChildren().add(mainScreenSettingsCom);
-
     }
 
-    public void sendMessage() {
-        if (messageField.getText() == null || messageField.getText().isEmpty()) {
-            return;
+    public void onMouseClicked(MouseEvent event) {
+        User selectedUser = onlineUsersComponent.getSelectedUser();
+        if (event.getClickCount() == 2 && selectedUser != null) {
+            if (Objects.equals(selectedUser._id(), tokenStorage.getUserId())) {
+                Notifications.create()
+                        .title("Error")
+                        .text("You cannot chat with yourself. Please select another user.")
+                        .showError();
+                return;
+            }
+            chatComponent.handlePrivateChat(selectedUser);
         }
-        //TODO: messageService needed
-        messageField.clear();
     }
 
     @OnDestroy
     void destroy(){
-        subscriber.dispose();
+     
     }
+
 
 }

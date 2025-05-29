@@ -82,7 +82,6 @@ public class GameListComponent extends StackPane {
         rootPane.getChildren().add(gameListCreateGameCom);
     }
 
-    //@Override
     @OnInit
     public void init() {
 
@@ -113,7 +112,6 @@ public class GameListComponent extends StackPane {
 
     }
 
-    //@Override
     @OnRender
     public Parent render() {
         gameList.setItems(games);
