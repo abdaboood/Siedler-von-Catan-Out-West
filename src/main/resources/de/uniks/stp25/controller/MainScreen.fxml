@@ -29,12 +29,12 @@
    </Label>
    <HBox fx:id="musicContainer" maxHeight="-Infinity" minHeight="-Infinity" prefHeight="0.0" prefWidth="1326.0" StackPane.alignment="TOP_LEFT" />
    <VBox alignment="TOP_RIGHT" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="90.0" prefWidth="142.0" StackPane.alignment="TOP_RIGHT">
-      <Button fx:id="logoutButton" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" onAction="#logout" prefHeight="44.0" prefWidth="138.0" style="-fx-background-radius: 10; -fx-border-radius: 10; -fx-border-color: #3e250f;" styleClass="brown-button" stylesheets="@../styles/styles.css" text="Logout" textFill="#d4b979">
+      <Button fx:id="logoutButton" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" onAction="#logout" prefHeight="44.0" prefWidth="138.0" style="-fx-background-radius: 10; -fx-border-radius: 10; -fx-border-color: #3e250f;" styleClass="brown-button" stylesheets="@../fonts/style.css" text="Logout" textFill="#d4b979">
          <font>
             <Font name="System Bold" size="17.0" />
          </font>
       </Button>
-      <Button fx:id="settingsButton" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" onAction="#headToSettings" prefHeight="40.0" prefWidth="138.0" style="-fx-background-radius: 10; -fx-border-radius: 10; -fx-border-color: #3e250f;" styleClass="brown-button" stylesheets="@../styles/styles.css" text="Settings" textFill="#d4b979">
+      <Button fx:id="settingsButton" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" onAction="#headToSettings" prefHeight="40.0" prefWidth="138.0" style="-fx-background-radius: 10; -fx-border-radius: 10; -fx-border-color: #3e250f;" styleClass="brown-button" stylesheets="@../fonts/style.css" text="Settings" textFill="#d4b979">
          <font>
             <Font name="System Bold" size="17.0" />
          </font>
