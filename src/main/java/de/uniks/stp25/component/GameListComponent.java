@@ -35,13 +35,13 @@ import java.util.Map;
 public class GameListComponent extends StackPane {
     //// FXML fields
     @FXML
-    VBox gameBox;
+    public VBox gameBox;
     @FXML
-    StackPane rootPane;
+    public StackPane rootPane;
     @FXML
     public ListView<GameDto> gameList;
     @FXML
-    ProgressIndicator loadingIndicator;
+    public ProgressIndicator loadingIndicator;
     public StackPane container;
 
 
@@ -54,7 +54,7 @@ public class GameListComponent extends StackPane {
     @Inject
     public PioneersApiService pioneersApiService;
     @Inject
-    Subscriber subscriber;
+    public Subscriber subscriber;
     @Inject
     TokenStorage token;
     @Inject
@@ -64,7 +64,7 @@ public class GameListComponent extends StackPane {
     //// SubComponent
     @SubComponent
     @Inject
-    GameListCreateGameComponent gameListCreateGameCom;
+    public GameListCreateGameComponent gameListCreateGameCom;
 
     //// Observable lists
     private final ObservableList<GameDto> games = FXCollections.observableArrayList();
