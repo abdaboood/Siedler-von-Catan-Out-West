@@ -20,7 +20,7 @@ import javax.inject.Inject;
 @Component(view = "GameListJoinGame.fxml")
 public class JoinGameComponent extends StackPane {
     @FXML
-    PasswordField lobbyPasswordField;
+    public PasswordField lobbyPasswordField;
     public StackPane rootPane;
     public StackPane container;
     public VBox gameBox;
@@ -29,13 +29,13 @@ public class JoinGameComponent extends StackPane {
 
     @SubComponent
     @Inject
-    GameRoomComponent
+    public GameRoomComponent
             gameRoomCom;
 
     @Inject
     App app;
     @Inject
-    PioneersApiService pioneersApiService;
+    public PioneersApiService pioneersApiService;
 
 
     @Inject
@@ -90,8 +90,5 @@ public class JoinGameComponent extends StackPane {
     }
 
     public void destroy() {
-    }
-
-    public void setup() {
     }
 }

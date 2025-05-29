@@ -7,7 +7,6 @@ import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.Member;
 import de.uniks.stp25.service.TokenStorage;
-import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.ws.EventListener;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
@@ -17,14 +16,12 @@ import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
-import javafx.scene.control.ScrollPane;
 import javafx.scene.effect.BoxBlur;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.controller.SubComponent;
+import org.fulib.fx.annotation.event.OnDestroy;
 import org.fulib.fx.annotation.event.OnInit;
 import org.fulib.fx.annotation.event.OnRender;
 import org.fulib.fx.constructs.listview.ComponentListCell;
@@ -39,19 +36,15 @@ import javax.inject.Provider;
 public class GameRoomComponent extends StackPane implements ReusableItemComponent<GameDto> {
 
     @FXML
-    ListView<Member> gamersList;
+    public ListView<Member> gamersList;
     @FXML
-    Label playersNrOnStart;
+    public Label playersNrOnStart;
     @FXML
-    StackPane rootPane;
+    public StackPane rootPane;
     @FXML
-    VBox lobbyBox;
+    public VBox lobbyBox;
     @FXML
-    Button readyButton;
-    @FXML
-    ImageView userImageView;
-    @FXML
-    ImageView readyImageView;
+    public Button readyButton;
 
     @Inject
     public Subscriber subscriber;
@@ -64,9 +57,9 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
     private Parent parent;
     private String owner;
     @Inject
-    PioneersApiService pioneersApiService;
+    public PioneersApiService pioneersApiService;
     @Inject
-    TokenStorage tokenStorage;
+    public TokenStorage tokenStorage;
     @Inject
     App app;
 
@@ -75,10 +68,10 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
 
     @SubComponent
     @Inject
-    LobbySettingsComponent lobbySettingsCom;
+    public LobbySettingsComponent lobbySettingsCom;
     @SubComponent
     @Inject
-    LeaveLobbyNotifComponent
+    public LeaveLobbyNotifComponent
             leaveLobbyNotifCom;
 
 
@@ -179,7 +172,7 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
                             members.replaceAll(g -> g.userId().equals(event.data().userId()) ? event.data() : g);
                     case "deleted" -> {
                         members.removeIf(g -> g.userId().equals(event.data().userId()));
-                        if(event.data().userId().equals(tokenStorage.getUserId())){
+                        if (event.data().userId().equals(tokenStorage.getUserId())) {
                             this.container.getChildren().remove(this);
                         }
                     }
@@ -202,5 +195,11 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
         }, throwable -> {
             throwable.printStackTrace();
         });
+    }
+
+    @OnDestroy
+    public void destroy() {
+        gamersList.getItems().clear();
+        subscriber.dispose();
     }
 }

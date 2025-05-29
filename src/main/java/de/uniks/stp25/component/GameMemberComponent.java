@@ -43,13 +43,13 @@ public class GameMemberComponent extends HBox implements ReusableItemComponent<M
     public Boolean owner;
 
     @FXML
-    Label memberNameLabel;
+    public Label memberNameLabel;
     @FXML
-    Label memberReadyLabel;
+    public Label memberReadyLabel;
     @FXML
-    ImageView avatarImageView;
+    public ImageView avatarImageView;
     @FXML
-    Button kickButton;
+    public Button kickButton;
 
     @Inject
     App app;
@@ -84,6 +84,7 @@ public class GameMemberComponent extends HBox implements ReusableItemComponent<M
         gameId = member.gameId();
 
         //show Kick-Button if the current-user is the host
+        //only members besides the host can be kicked out
         if (!userId.equals(ownerId) & owner) {
             kickButton.setVisible(true);
         } else {
