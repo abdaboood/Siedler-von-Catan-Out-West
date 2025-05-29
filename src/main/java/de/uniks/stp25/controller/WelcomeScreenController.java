@@ -25,16 +25,18 @@ public class WelcomeScreenController{
     @FXML
     public VBox container;
     @FXML
-    private StackPane root;
+    public StackPane root;
     @FXML
-    private ImageView background;
+    public ImageView background;
 
-    private final App app;
-    private PauseTransition delay;
+    @Inject
+    public App app;
+
+    public PauseTransition delay;
 
 
     @Inject
-    public WelcomeScreenController(App app ) {this.app = app;}
+    public WelcomeScreenController(  ) {}
 
     @OnInit
     public void getTitle() {

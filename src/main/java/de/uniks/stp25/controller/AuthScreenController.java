@@ -32,30 +32,30 @@ public class AuthScreenController {
     @FXML
     public VBox container;
     @FXML
-    private StackPane root;
+    public StackPane root;
     @FXML
-    private ImageView background;
+    public ImageView background;
 
     @SubComponent
     @Inject
-    LoginComponent loginComponent;
+    public LoginComponent loginComponent;
 
     @SubComponent
     @Inject
-    SignUpComponent signUpComponent;
+    public SignUpComponent signUpComponent;
 
     private final App app;
     @Inject
-    TokenStorage tokenStorage;
+    public TokenStorage tokenStorage;
     @Inject
-    AuthService authService;
+    public AuthService authService;
 
     @Inject
     public AuthScreenController(App app) {
         this.app = app;
     }
 
-    private Disposable usernameObserverSubscription;
+    public Disposable usernameObserverSubscription;
 
 
 
