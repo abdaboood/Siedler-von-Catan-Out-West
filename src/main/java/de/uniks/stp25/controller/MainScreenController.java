@@ -8,6 +8,7 @@ import de.uniks.stp25.component.GameListComponent;
 import de.uniks.stp25.component.MainScreenSettingsComponent;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.EventListener;
+import io.reactivex.rxjava3.disposables.Disposable;
 import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
@@ -25,19 +26,20 @@ import org.controlsfx.control.Notifications;
 import org.fulib.fx.annotation.controller.Controller;
 import org.fulib.fx.annotation.controller.SubComponent;
 import org.fulib.fx.annotation.controller.Title;
+import org.fulib.fx.annotation.event.OnDestroy;
 import org.fulib.fx.annotation.event.OnRender;
 import org.fulib.fx.controller.Subscriber;
 
 import javax.inject.Inject;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
-
 
 @Controller
 @Title("Out West - MainScreen")
 public class MainScreenController {
-    //// FXML fields
+
     @FXML
     StackPane rootPane;
     @FXML
@@ -51,8 +53,6 @@ public class MainScreenController {
     @FXML
     ProgressIndicator loadingIndicator;
 
-
-    //// Injections
     @Inject
     TokenStorage tokenStorage;
     @Inject
@@ -64,27 +64,27 @@ public class MainScreenController {
     @Inject
     PioneersApiService pioneersApiService;
 
+    @SubComponent
+    @Inject
+    public GameListComponent gameListComponent;
+    @SubComponent
+    @Inject
+    public MainScreenSettingsComponent mainScreenSettingsCom;
+    @SubComponent
+    @Inject
+    public ChatComponent chatComponent;
 
-    //// SubComponents
-    @SubComponent
-    @Inject
-    public GameListComponent
-            gameListComponent;
-    @SubComponent
-    @Inject
-    public MainScreenSettingsComponent
-            mainScreenSettingsCom;
-    @SubComponent
-    @Inject
-    public ChatComponent
-            chatComponent;
-
-    //// Observable Lists
     private final ObservableList<User> users = FXCollections.observableArrayList();
 
+    // Subscriptions
+    private Disposable userListSubscription;
+
+    // Background loader thread flag
+    private Thread loaderThread;
+    private final AtomicBoolean stopLoader = new AtomicBoolean(false);
+
     @Inject
-    public MainScreenController() {
-    }
+    public MainScreenController() {}
 
     @SuppressWarnings("BusyWait")
     @OnRender
@@ -97,36 +97,42 @@ public class MainScreenController {
 
         loadingIndicator.setVisible(true);
         loadingIndicator.setProgress(0);
-        // Create a thread for the loading animation
-        new Thread(() -> {
-            while (loadingIndicator.getProgress() <= 1) {
-                Platform.runLater(() -> loadingIndicator.setProgress(loadingIndicator.getProgress() + 0.1));
+
+        loaderThread = new Thread(() -> {
+            while (!stopLoader.get() && loadingIndicator.getProgress() <= 1.0) {
+                Platform.runLater(() -> {
+                    double progress = loadingIndicator.getProgress();
+                    if (progress < 1.0) {
+                        loadingIndicator.setProgress(progress + 0.1);
+                    }
+                });
                 try {
                     Thread.sleep(100);
                 } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt(); // restore interrupt status
-                    break; // exit loop if interrupted
+                    Thread.currentThread().interrupt();
+                    break;
                 }
             }
-        }).start();
+        });
+        loaderThread.start();
 
-        pioneersApiService.getUsers(tokenStorage.getAccessToken()).subscribe(response -> {
+        userListSubscription = pioneersApiService.getUsers(tokenStorage.getAccessToken()).subscribe(response -> {
             if (response.isSuccessful()) {
+                assert response.body() != null;
                 List<User> userList = response.body().stream()
                         .filter(user -> "online".equalsIgnoreCase(user.status()))
                         .collect(Collectors.toList());
 
                 Platform.runLater(() -> users.setAll(userList));
                 loadingIndicator.setProgress(1);
-                // Optionally hide after delay
+
                 PauseTransition delay = new PauseTransition(Duration.seconds(0.5));
                 delay.setOnFinished(e -> loadingIndicator.setVisible(false));
                 delay.play();
             } else {
-                System.out.println("Fehler beim Laden der User: " + response.code());
+                System.out.println("Error loading users: " + response.code());
             }
-        }, throwable ->
-                throwable.printStackTrace());
+        }, Throwable::printStackTrace);
 
         onlineUsersList.setItems(users);
         onlineUsersList.setCellFactory(param -> new ListCell<>() {
@@ -137,26 +143,21 @@ public class MainScreenController {
             }
         });
 
-        subscriber.subscribe(eventListener.listen("users.*.*", User.class), event -> {
-            switch (event.suffix()) {
-                case "created" -> users.add(event.data());
-                case "updated" -> {
-                    //System.out.println("Update user: " + event.data().name() + " | Status: " + event.data().status() + " | ID: " + event.data()._id());
-                    // If the user does not exist, add it
-                    if (users.stream().noneMatch(user -> user._id().equals(event.data()._id()))) {
-                        users.add(event.data());
+        subscriber.subscribe(
+                eventListener.listen("users.*.*", User.class),
+                event -> {
+                    switch (event.suffix()) {
+                        case "created" -> users.add(event.data());
+                        case "updated" -> {
+                            if (users.stream().noneMatch(user -> user._id().equals(event.data()._id()))) {
+                                users.add(event.data());
+                            }
+                            users.replaceAll(user -> user._id().equals(event.data()._id()) ? event.data() : user);
+                            users.removeIf(user -> user.status().equals("offline"));
+                        }
+                        case "deleted" -> users.removeIf(user -> user._id().equals(event.data()._id()));
                     }
-                    users.replaceAll(user -> user._id().equals(event.data()._id()) ? event.data() : user);
-                    // Filter out offline users
-                    users.removeIf(user -> user.status().equals("offline"));
-
-
-                }
-                case "deleted" -> users.removeIf(user -> user._id().equals(event.data()._id()));
-            }
-        });
-
-
+                });
     }
 
     public void logout() {
@@ -184,5 +185,34 @@ public class MainScreenController {
             }
             chatComponent.handlePrivateChat(selectedUser);
         }
+    }
+
+    @OnDestroy
+    public void destroy() {
+        subscriber.dispose();
+
+        // Remove subcomponents from container
+        container.getChildren().remove(gameListComponent);
+        chatBox.getChildren().remove(chatComponent);
+        rootPane.getChildren().remove(mainScreenSettingsCom);
+
+        // Dispose subscriptions
+        if (userListSubscription != null && !userListSubscription.isDisposed()) {
+            userListSubscription.dispose();
+        }
+
+        // Stop background thread
+        stopLoader.set(true);
+        if (loaderThread != null && loaderThread.isAlive()) {
+            loaderThread.interrupt();
+        }
+
+        // Clear list view to free bindings
+        onlineUsersList.setItems(null);
+        onlineUsersList.setCellFactory(null);
+
+        // Optional: clear UI effects
+        mainBox.setDisable(false);
+        mainBox.setEffect(null);
     }
 }

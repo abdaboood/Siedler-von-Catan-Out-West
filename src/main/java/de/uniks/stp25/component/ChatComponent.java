@@ -19,7 +19,6 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.util.Duration;
-import javafx.util.Subscription;
 import org.controlsfx.control.Notifications;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.event.OnDestroy;
@@ -59,8 +58,6 @@ public class ChatComponent extends StackPane {
     Provider<MessageComponent> messageComponentProvider;
     @Inject
     App app;
-
-    Subscription messageSubscription;
 
     //// Observable lists
     public final ObservableList<Group> groups = FXCollections.observableArrayList();

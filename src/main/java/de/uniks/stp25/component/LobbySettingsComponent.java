@@ -7,6 +7,7 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import org.fulib.fx.annotation.controller.Component;
+import org.fulib.fx.annotation.event.OnDestroy;
 
 import javax.inject.Inject;
 
@@ -55,4 +56,22 @@ public class LobbySettingsComponent extends StackPane {
         lobbyBox.setEffect(null);
         this.rootPane.getChildren().remove(this);
     }
+
+    @OnDestroy
+    public void destroy() {
+        // Remove this component from its parent container
+        if (rootPane != null) {
+            rootPane.getChildren().remove(this);
+        }
+
+        // Reset styling or disable state in parent (if any was applied)
+        if (lobbyBox != null) {
+            lobbyBox.setDisable(false);
+            lobbyBox.setEffect(null);
+        }
+
+        // Optional: remove listeners (if any were added dynamically)
+        showPasswordCheckBox.setOnAction(null);
+    }
+
 }
