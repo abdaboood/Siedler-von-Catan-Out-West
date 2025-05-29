@@ -1,5 +1,6 @@
 package de.uniks.stp25.component;
 
+import de.uniks.stp25.App;
 import org.fulib.fx.annotation.controller.Component;
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.UserNewDto;
@@ -29,9 +30,6 @@ public class OnlineUserComponent extends StackPane {
     @FXML
     public ListView<UserNewDto> onlineUsersList;
 
-
-
-
     private final ObservableList<UserNewDto> users = FXCollections.observableArrayList();
 
     @Inject
@@ -42,6 +40,8 @@ public class OnlineUserComponent extends StackPane {
     public Subscriber subscriber;
     @Inject
     public EventListener eventListener;
+    @Inject
+    App app;
 
     @Inject
     public OnlineUserComponent() {}
@@ -82,39 +82,6 @@ public class OnlineUserComponent extends StackPane {
             });
         });
 
-
-
-        /*
-        subscriber.subscribe(
-                eventListener.listen("users.*.*", UserNewDto.class),
-                event -> {
-                    System.out.println("🔔 Event empfangen: " + event.suffix() + " | " + event.data());
-
-                    Platform.runLater(() -> {
-                        switch (event.suffix()) {
-                            case "created" -> {
-                                System.out.println("➕ Benutzer erstellt: " + event.data().name());
-                                users.add(event.data());
-                            }
-                            case "updated" -> {
-                                System.out.println("🔄 Benutzer aktualisiert: " + event.data().name() + ", Status: " + event.data().status());
-                                users.removeIf(u -> u._id().equals(event.data()._id()));
-                                if (!event.data().status().equalsIgnoreCase("offline")) {
-                                    users.add(event.data());
-                                }
-                            }
-                            case "deleted" -> {
-                                System.out.println("❌ Benutzer gelöscht: " + event.data().name());
-                                users.removeIf(u -> u._id().equals(event.data()._id()));
-                            }
-                        }
-
-                        // Optional: aktuelle Liste anzeigen
-                        System.out.println("📃 Aktuelle Benutzerliste:");
-                        users.forEach(u -> System.out.println(" - " + u.name() + " (" + u.status() + ")"));
-                    });
-                }
-        );*/
     }
 
     @OnRender

@@ -132,7 +132,7 @@ class OnlineUserListTest {
         c.init();
         c.render();
 
-        // Simuliere, dass Bob offline geht
+        // Bob goes offline
         UserNewDto updatedUser = new UserNewDto(user2.createdAt(), user2.updatedAt(), user2._id(), user2.name(), "offline", user2.avatar());
         subject.onNext(new Event<>("users.2.updated", updatedUser));
 
@@ -140,7 +140,7 @@ class OnlineUserListTest {
             Thread.sleep(100);
         } catch (InterruptedException e) {}
 
-        // Bob muss entfernt worden sein
+        // Bob must no longer be in the list
         assertFalse(c.onlineUsersList.getItems().stream()
                 .anyMatch(u -> u._id().equals(user2._id())));
     }
@@ -155,7 +155,7 @@ class OnlineUserListTest {
         c.onlineUsersList = onlineUsersList;
         c.init();
         c.render();
-        // Bob ändert seinen Namen, bleibt aber online
+        // Bob changes his name and stays online
         UserNewDto updatedUser = new UserNewDto(user2.createdAt(), user2.updatedAt(), user2._id(), "Bobby", "online", user2.avatar());
         subject.onNext(new Event<>("users.2.updated", updatedUser));
 
