@@ -19,8 +19,6 @@ public class App extends FulibFxApp {
     //TODO Alle Dependencies muessen entsprechend gekennzeichnet werden
     // eventuell mit Dagger und Co optimieren -- alles eine Frage der Zeit
 
-    private int count;
-
     @Inject
     public App() {
         super();
@@ -66,19 +64,6 @@ public class App extends FulibFxApp {
             System.err.println("Failed to start application: " + e.getMessage());
             e.printStackTrace(System.err);
         }
-    }
-
-    public void show(String route, int count) {
-        setCount(count);
-        show(route);
-    }
-
-    public void setCount(int count) {
-        this.count = count;
-    }
-
-    public int getCount() {
-        return count;
     }
 
     @Override
