@@ -52,6 +52,8 @@ public class MainScreenController {
     @FXML
     ListView<User> onlineUsersList;
     @FXML
+    ScrollPane userScroll;
+    @FXML
     StackPane container;
     @FXML
     VBox chatBox;
@@ -159,7 +161,7 @@ public class MainScreenController {
     }
 
     public void onMouseClicked(MouseEvent event) {
-        User selectedUser = onlineUsersComponent.getSelectedUser();
+        UserNewDto selectedUser = onlineUsersComponent.getSelectedUser();
         if (event.getClickCount() == 2 && selectedUser != null) {
             if (Objects.equals(selectedUser._id(), tokenStorage.getUserId())) {
                 Notifications.create()
