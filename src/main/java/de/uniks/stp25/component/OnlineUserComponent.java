@@ -96,7 +96,7 @@ public class OnlineUserComponent extends StackPane {
         });
         return this;
     }
-    public UserNewDto getSelectedUser() {
+    public User getSelectedUser() {
         return onlineUsersList.getSelectionModel().getSelectedItem();
     }
 
