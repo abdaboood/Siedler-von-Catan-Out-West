@@ -3,8 +3,8 @@ package de.uniks.stp25.model;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
-public class Message {
-    private String id;
+public class Message {/*
+    /*private String id;
     private String body;
     private LocalDateTime createdAt;
     private User sender;
@@ -66,5 +66,5 @@ public class Message {
     @Override
     public int hashCode() {
         return Objects.hash(id);
-    }
+    }*/
 }
