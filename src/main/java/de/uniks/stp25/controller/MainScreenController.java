@@ -52,7 +52,7 @@ public class MainScreenController {
     @FXML
     ListView<User> onlineUsersList;
     @FXML
-    ScrollPane userScroll;
+    StackPane userPane;
     @FXML
     StackPane container;
     @FXML
@@ -116,7 +116,7 @@ public class MainScreenController {
 
 
         // OnlineUsers
-        userScroll.setContent(onlineUsersComponent);
+        userPane.setContent(onlineUsersComponent);
 
 
         chatComponent.chatBox = this.chatBox;
