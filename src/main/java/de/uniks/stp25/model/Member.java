@@ -3,7 +3,7 @@ package de.uniks.stp25.model;
 import java.util.Objects;
 
 public class Member {/*
-    private String id;
+    /*private String id;
     private Game game;
     private User user;
     private boolean ready;
