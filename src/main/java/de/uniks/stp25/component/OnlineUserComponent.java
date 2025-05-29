@@ -1,8 +1,6 @@
 package de.uniks.stp25.component;
 
 import de.uniks.stp25.App;
-import java.util.function.Consumer;
-import org.fulib.fx.annotation.controller.Component;
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.User;
 import de.uniks.stp25.service.TokenStorage;
@@ -14,20 +12,20 @@ import javafx.fxml.FXML;
 import javafx.scene.Parent;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
-import javafx.scene.control.ScrollPane;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.StackPane;
+import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.event.OnDestroy;
 import org.fulib.fx.annotation.event.OnInit;
 import org.fulib.fx.annotation.event.OnRender;
 import org.fulib.fx.controller.Subscriber;
 
 import javax.inject.Inject;
-import javafx.scene.input.MouseEvent;
 import java.util.List;
-
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
-@Component(view="OnlineUsers.fxml")
+@Component(view = "OnlineUsers.fxml")
 public class OnlineUserComponent extends StackPane {
     @Inject
     public PioneersApiService pioneersApiService;
@@ -58,7 +56,8 @@ public class OnlineUserComponent extends StackPane {
 
 
     @Inject
-    public OnlineUserComponent() {}
+    public OnlineUserComponent() {
+    }
 
 
     @OnInit
@@ -66,9 +65,7 @@ public class OnlineUserComponent extends StackPane {
         // load user
         pioneersApiService.getUsers(tokenStorage.getAccessToken()).subscribe(response -> {
             if (response.isSuccessful()) {
-                List<User> userList = response.body().stream()
-                        .filter(user -> "online".equalsIgnoreCase(user.status()))
-                        .collect(Collectors.toList());
+                List<User> userList = response.body().stream().filter(user -> "online".equalsIgnoreCase(user.status())).collect(Collectors.toList());
                 Platform.runLater(() -> users.setAll(userList));
             } else {
                 System.out.println("Fehler beim Laden der User: " + response.code());
@@ -79,7 +76,7 @@ public class OnlineUserComponent extends StackPane {
         // connect webSocket
         subscriber.subscribe(eventListener.listen("users.*.*", User.class), event -> {
             Platform.runLater(() -> {
-                System.out.println("Event empfangen: " + event.suffix() + " für User: " + event.data()._id());
+
                 switch (event.suffix()) {
                     case "created" -> users.add(event.data());
 
