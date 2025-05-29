@@ -3,7 +3,6 @@ package de.uniks.stp25.service;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import de.uniks.stp25.api.PioneersApiService;
-import de.uniks.stp25.model.User;
 import de.uniks.stp25.util.Constants;
 import io.reactivex.rxjava3.subjects.PublishSubject;
 
@@ -12,7 +11,6 @@ import javax.inject.Inject;
 import static de.uniks.stp25.util.Constants.LOGIN_SUCCESSFUL;
 
 public class AuthService {
-    User user;
     private static final int minSizePassword = 8;
     private final PioneersApiService pioneersApiService;
     private final TokenStorage tokenStorage;
@@ -173,11 +171,6 @@ public class AuthService {
                 passwordErrorObserver.onNext("Password cannot be empty");
             }
         }
-    }
-
-
-    public User getUser() {
-        return user;
     }
 
     public PublishSubject<String> getPasswordErrorObserver() {
