@@ -65,27 +65,13 @@ public class LoginComponent extends StackPane {
         };
         loginButton.setOnAction(loginButtonHandler);
 
-        Disposable pwdSub = authService.getPasswordErrorObserver().subscribe(result -> Platform.runLater(() -> {
-            Label label = new Label(result);
-            label.getStylesheets().add("de/uniks/stp25/fonts/style.css");
-            label.getStyleClass().add("errorMessage");
-            PopOver pop = new PopOver(label);
-            pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
-            pop.setTitle("Login Failed");
-            pop.show(passwordField);
-        }));
+        Disposable pwdSub = authService.getPasswordErrorObserver().subscribe(result -> Platform.runLater(() -> createLabel(result, passwordField)));
 
         Disposable usernameSub = authService.getUsernameObserver().subscribe(result -> Platform.runLater(() -> {
             if (result.equals(LOGIN_SUCCESSFUL)) {
                 app.show("/mainScreen");
             } else {
-                Label label = new Label(result);
-                label.getStylesheets().add("de/uniks/stp25/fonts/style.css");
-                label.getStyleClass().add("errorMessage");
-                PopOver pop = new PopOver(label);
-                pop.setArrowLocation(PopOver.ArrowLocation.RIGHT_CENTER);
-                pop.setTitle("Login Failed");
-                pop.show(usernameField);
+                createLabel(result, usernameField);
             }
         }));
 
@@ -105,6 +91,30 @@ public class LoginComponent extends StackPane {
         returnButton.setOnMouseExited(returnButtonMouseExitHandler);
     }
 
+    private void createLabel(String result, TextField textField) {
+        Label label = new Label(result);
+        label.getStylesheets().add("de/uniks/stp25/fonts/style.css");
+        label.getStyleClass().add("errorMessage");
+        PopOver pop = new PopOver(label);
+        pop.setArrowLocation(PopOver.ArrowLocation.RIGHT_CENTER);
+        pop.setTitle("Sign Up Failed");
+        safeShowPopOver(pop, textField);
+    }
+
+    public void safeShowPopOver(PopOver pop, TextField field) {
+        Platform.runLater(() -> {
+            if (field.getScene() != null && field.localToScreen(field.getBoundsInLocal()) != null) {
+                pop.show(field);
+            } else {
+                // Noch etwas später versuchen
+                Platform.runLater(() -> {
+                    if (field.getScene() != null && field.localToScreen(field.getBoundsInLocal()) != null) {
+                        pop.show(field);
+                    }
+                });
+            }
+        });
+    }
 
     @OnDestroy
     public void destroy() {

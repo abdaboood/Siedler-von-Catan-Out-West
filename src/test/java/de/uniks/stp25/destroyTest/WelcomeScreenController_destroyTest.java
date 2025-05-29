@@ -12,12 +12,15 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class WelcomeScreenController_destroyTest {
-    @BeforeAll
-    static void initToolkit() throws InterruptedException {
-        final var latch = new java.util.concurrent.CountDownLatch(1);
-        Platform.startup(() -> latch.countDown());
-        latch.await();
-    }
+
+    //Bei Durchführen nur von Destroy tests Auskommentar weg machen
+
+//    @BeforeAll
+//    static void initToolkit() throws InterruptedException {
+//        CountDownLatch latch = new CountDownLatch(1);
+//        Platform.startup(latch::countDown);
+//        latch.await();
+//    }
 
     private WelcomeScreenController controller;
 

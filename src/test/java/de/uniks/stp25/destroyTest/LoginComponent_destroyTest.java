@@ -25,12 +25,14 @@ class LoginComponent_destroyTest {
     private App dummyApp;
     private LoginComponent component;
 
-    @BeforeAll
-    static void initToolkit() throws InterruptedException {
-        CountDownLatch latch = new CountDownLatch(1);
-        Platform.startup(latch::countDown);
-        latch.await();
-    }
+//   Bei Durchführen nur von Destroy tests Auskommentar weg machen
+
+//    @BeforeAll
+//    static void initToolkit() throws InterruptedException {
+//        CountDownLatch latch = new CountDownLatch(1);
+//        Platform.startup(latch::countDown);
+//        latch.await();
+//    }
 
     @BeforeEach
     void setUp() {
