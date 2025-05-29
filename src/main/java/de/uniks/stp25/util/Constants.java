@@ -37,13 +37,20 @@ public class Constants {
 
     static {
         try {
-            String path = new File("src/main/resources/de/uniks/stp25/icons/bb.mp4").toURI().toString();
-            Media media = new Media(path);
+             String mediaUrl = String.valueOf(Constants.class.getResource("/de/uniks/stp25/icons/bb.mp4"));
+            if (mediaUrl == null) {
+                throw new RuntimeException("Video not found!");
+            }
+            Media media = new Media(mediaUrl);
             BACKGROUND_VIDEO = new MediaPlayer(media);
+            BACKGROUND_VIDEO.setCycleCount(MediaPlayer.INDEFINITE); // 🔁 endlos
+            BACKGROUND_VIDEO.setAutoPlay(true); // ▶️ automatisch starten
+            BACKGROUND_VIDEO.setMute(true); // 🔇 falls nur visuell
         } catch (Exception e) {
             e.printStackTrace();
         }
     }
+
 
     //    // music icons
     public static Image MUTE_ICON = new Image(Objects.requireNonNull(Constants.class.getResource("/de/uniks/stp25/icons/mute.png")).toString());
