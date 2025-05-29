@@ -7,6 +7,7 @@ import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.EventListener;
+import jakarta.websocket.OnClose;
 import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
@@ -183,6 +184,20 @@ public class GameListComponent extends StackPane {
         ownerIdToName.clear();
     }
 
+    @OnClose
+    public void onClose() {
+        loadingIndicator.setVisible(false);
+        loadingIndicator.setProgress(0);
+
+        gameBox.setDisable(false);
+        gameBox.setEffect(null);
+
+        gameList.getItems().clear();
+
+        if (rootPane != null) {
+            rootPane.getChildren().remove(gameListCreateGameCom);
+        }
+    }
 
 
 }

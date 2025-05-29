@@ -7,6 +7,7 @@ import de.uniks.stp25.service.AuthService;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.util.Constants;
 import io.reactivex.rxjava3.disposables.Disposable;
+import jakarta.websocket.OnClose;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -143,5 +144,18 @@ public class AuthScreenController {
         signUpButton.setOnMouseExited(null);
     }
 
+    @OnClose
+    public void onClose() {
+        if (loginComponent != null && loginComponent.usernameField != null) {
+            loginComponent.usernameField.clear();
+            loginComponent.passwordField.clear();
+        }
 
+        if (signUpComponent != null && signUpComponent.usernameField != null) {
+            signUpComponent.usernameField.clear();
+            signUpComponent.passwordField.clear();
+        }
+
+        tokenStorage = null;
+    }
 }

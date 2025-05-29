@@ -5,6 +5,7 @@ import de.uniks.stp25.service.AuthService;
 import de.uniks.stp25.service.TokenStorage;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import io.reactivex.rxjava3.disposables.Disposable;
+import jakarta.websocket.OnClose;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
@@ -129,5 +130,10 @@ public class LoginComponent extends StackPane {
         returnButton.setOnMouseExited(null);
     }
 
-
+    @OnClose
+    public void onClose() {
+        usernameField.clear();
+        passwordField.clear();
+        rememberMeButton.setSelected(false);
+    }
 }

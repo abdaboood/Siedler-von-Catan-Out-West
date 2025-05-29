@@ -5,6 +5,7 @@ import de.uniks.stp25.service.AuthService;
 import de.uniks.stp25.service.ResourceService;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import io.reactivex.rxjava3.disposables.Disposable;
+import jakarta.websocket.OnClose;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
@@ -156,6 +157,17 @@ public class SignUpComponent extends StackPane {
         signUpButton.setOnAction(null);
         leftLabel.setOnMouseClicked(null);
         rightLabel.setOnMouseClicked(null);
+    }
+
+    @OnClose
+    public void onClose() {
+        usernameField.clear();
+        passwordField.clear();
+        repeatPasswordField.clear();
+
+        count = 1;
+        avatarImageView.setImage(ResourceService.loadPlayerAvatar(String.valueOf(count)));
+        avatar = ResourceService.loadPlayerAvatar(String.valueOf(count)).getUrl();
     }
 
 }

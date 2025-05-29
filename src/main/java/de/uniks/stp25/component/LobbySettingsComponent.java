@@ -1,5 +1,6 @@
 package de.uniks.stp25.component;
 
+import jakarta.websocket.OnClose;
 import javafx.fxml.FXML;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.PasswordField;
@@ -70,8 +71,18 @@ public class LobbySettingsComponent extends StackPane {
             lobbyBox.setEffect(null);
         }
 
-        // Optional: remove listeners (if any were added dynamically)
         showPasswordCheckBox.setOnAction(null);
     }
 
+    @OnClose
+    public void onClose() {
+        passwordField.clear();
+        visiblePasswordField.clear();
+        showPasswordCheckBox.setSelected(false);
+        showPassword();
+
+        gameNameField.clear();
+
+        this.requestFocus();
+    }
 }

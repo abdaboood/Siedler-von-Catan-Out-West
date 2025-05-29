@@ -2,6 +2,7 @@ package de.uniks.stp25.controller;
 
 import de.uniks.stp25.App;
 import de.uniks.stp25.util.Constants;
+import jakarta.websocket.OnClose;
 import javafx.animation.FadeTransition;
 import javafx.animation.PauseTransition;
 import javafx.fxml.FXML;
@@ -86,5 +87,15 @@ public class WelcomeScreenController{
         pressAnyButton.setOnKeyPressed(null);
     }
 
+    @OnClose
+    public void onClose() {
+        if (delay != null) {
+            delay.stop();
+            delay.setOnFinished(null);
+        }
+
+        pressAnyButton.setVisible(false);
+        container.setVisible(false);
+    }
 
 }

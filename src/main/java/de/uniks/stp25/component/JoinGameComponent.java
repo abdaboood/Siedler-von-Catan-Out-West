@@ -6,6 +6,7 @@ import de.uniks.stp25.App;
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.GameDto;
 import io.reactivex.rxjava3.disposables.Disposable;
+import jakarta.websocket.OnClose;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
@@ -98,7 +99,11 @@ public class JoinGameComponent extends StackPane {
             if (rootPane != null) {
                 rootPane.getChildren().remove(this);
             }
-        });    }
+        });
+    }
 
-
+    @OnClose
+    public void onClose() {
+        lobbyPasswordField.clear();
+    }
 }

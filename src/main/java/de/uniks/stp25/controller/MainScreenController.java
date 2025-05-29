@@ -9,6 +9,7 @@ import de.uniks.stp25.component.MainScreenSettingsComponent;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.EventListener;
 import io.reactivex.rxjava3.disposables.Disposable;
+import jakarta.websocket.OnClose;
 import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
@@ -84,7 +85,8 @@ public class MainScreenController {
     public final AtomicBoolean stopLoader = new AtomicBoolean(false);
 
     @Inject
-    public MainScreenController() {}
+    public MainScreenController() {
+    }
 
     @SuppressWarnings("BusyWait")
     @OnRender
@@ -211,8 +213,21 @@ public class MainScreenController {
         onlineUsersList.setItems(null);
         onlineUsersList.setCellFactory(null);
 
-        // Optional: clear UI effects
         mainBox.setDisable(false);
         mainBox.setEffect(null);
+    }
+
+    @OnClose
+    public void onClose() {
+        onlineUsersList.getSelectionModel().clearSelection();
+
+        loadingIndicator.setProgress(0);
+        loadingIndicator.setVisible(false);
+
+        if (rootPane.getChildren().contains(mainScreenSettingsCom)) {
+            rootPane.getChildren().remove(mainScreenSettingsCom);
+            mainBox.setDisable(false);
+            mainBox.setEffect(null);
+        }
     }
 }

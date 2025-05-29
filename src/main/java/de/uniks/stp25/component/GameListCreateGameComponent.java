@@ -6,6 +6,7 @@ import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.service.GameService;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import io.reactivex.rxjava3.disposables.Disposable;
+import jakarta.websocket.OnClose;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.CheckBox;
@@ -152,5 +153,18 @@ public class GameListCreateGameComponent extends StackPane {
             }
         });
     }
+    @OnClose
+    public void onClose() {
+        // Reset Eingabefelder und UI-Status
+        gameNameField.clear();
+        passwordField.clear();
+        visiblePasswordField.clear();
+        showPasswordCheckBox.setSelected(false);
 
+        // UI auf Passwortfeld sichtbar zurücksetzen
+        passwordField.setVisible(true);
+        passwordField.setManaged(true);
+        visiblePasswordField.setVisible(false);
+        visiblePasswordField.setManaged(false);
+    }
 }

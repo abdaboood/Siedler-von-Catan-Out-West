@@ -7,6 +7,7 @@ import de.uniks.stp25.api.dto.Message;
 import de.uniks.stp25.api.dto.User;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.EventListener;
+import jakarta.websocket.OnClose;
 import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
@@ -203,4 +204,21 @@ public class ChatComponent extends StackPane {
     public void destroy() {
         subscriber.dispose();
     }
+
+    @OnClose
+    public void onClose() {
+        loadingIndicator.setVisible(false);
+        loadingIndicator.setProgress(0);
+
+        messageField.clear();
+        sendMessageButton.setDisable(true);
+
+        messages.clear();
+        chatList.setItems(null);
+
+        currentChatGroup = null;
+        selectedUserName = null;
+    }
+
+
 }

@@ -4,6 +4,7 @@ import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.Group;
 import de.uniks.stp25.api.dto.Message;
 import de.uniks.stp25.service.TokenStorage;
+import jakarta.websocket.OnClose;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -91,6 +92,17 @@ public class MessageComponent extends VBox implements ReusableItemComponent<Mess
     @OnDestroy
     public void destroy() {
         subscriber.dispose();
+    }
+
+    @OnClose
+    public void onClose() {
+        item = null;
+        otherUserName = null;
+        textBody.getChildren().clear();
+        usernameLabel.setText("");
+        timeLabel.setText("");
+        deleteMsgButton.setVisible(false);
+        messageBubble.setStyle(null);
     }
 
 }
