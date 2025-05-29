@@ -5,6 +5,8 @@ import com.google.gson.JsonParser;
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.GameDto;
+import io.reactivex.rxjava3.disposables.Disposable;
+import jakarta.websocket.OnClose;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
@@ -14,6 +16,7 @@ import javafx.scene.layout.VBox;
 import org.controlsfx.control.PopOver;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.controller.SubComponent;
+import org.fulib.fx.annotation.event.OnDestroy;
 
 import javax.inject.Inject;
 
@@ -37,6 +40,9 @@ public class JoinGameComponent extends StackPane {
     @Inject
     public PioneersApiService pioneersApiService;
 
+    public Disposable joinGameSubscription;
+
+
 
     @Inject
     public JoinGameComponent() {
@@ -51,7 +57,7 @@ public class JoinGameComponent extends StackPane {
     public void joinGame() {
         //TODO: implement join game button logic
 
-        pioneersApiService.joinGame(gameDto._id(), lobbyPasswordField.getText()).subscribe(response -> {
+       joinGameSubscription = pioneersApiService.joinGame(gameDto._id(), lobbyPasswordField.getText()).subscribe(response -> {
             if (response.isSuccessful()) {
                 Platform.runLater(() -> {
                     // disable gameBox and add blur effect
@@ -84,8 +90,27 @@ public class JoinGameComponent extends StackPane {
 
     public String getTitle() {
         return "";
+
     }
 
+    @OnDestroy
     public void destroy() {
+        if (joinGameSubscription != null && !joinGameSubscription.isDisposed()) {
+            joinGameSubscription.dispose();
+        }
+
+        // Also make sure any UI artifacts are removed
+        Platform.runLater(() -> {
+            if (rootPane != null) {
+                rootPane.getChildren().remove(this);
+            }
+        });
     }
+
+
+    @OnClose
+    public void onClose() {
+        lobbyPasswordField.clear();
+    }
+
 }

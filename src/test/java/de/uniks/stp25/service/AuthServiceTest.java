@@ -84,7 +84,7 @@ public class AuthServiceTest {
 
         when((apiService).signUp(anyString(), anyString(), anyString())).thenReturn(observable);
 
-        authService.signUp("User1", "Password1#", "Password1#", "");
+        authService.signUp("User1", "Password1#", "Password1#","");
 
         verify(apiService, times(1)).signUp(anyString(), anyString(), anyString());
 
@@ -186,6 +186,7 @@ public class AuthServiceTest {
 
         //call the login method
         authService.login("User1", "Password1#", false, "");
+
 
         verify(apiService, times(1)).login(anyString(), anyString(), anyString());
 
