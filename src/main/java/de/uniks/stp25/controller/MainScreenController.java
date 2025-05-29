@@ -6,16 +6,15 @@ import de.uniks.stp25.api.dto.User;
 import de.uniks.stp25.component.ChatComponent;
 import de.uniks.stp25.component.GameListComponent;
 import de.uniks.stp25.component.MainScreenSettingsComponent;
-import de.uniks.stp25.component.MusicSettingComponent;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.ws.EventListener;
-import javafx.animation.PauseTransition;
+import io.reactivex.rxjava3.disposables.Disposable;
+import jakarta.websocket.OnClose;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
-import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.control.ProgressIndicator;
 import javafx.scene.effect.BoxBlur;
@@ -30,14 +29,14 @@ import org.controlsfx.control.Notifications;
 import org.fulib.fx.annotation.controller.Controller;
 import org.fulib.fx.annotation.controller.SubComponent;
 import org.fulib.fx.annotation.controller.Title;
+import org.fulib.fx.annotation.event.OnDestroy;
+import org.fulib.fx.annotation.event.OnInit;
 import org.fulib.fx.annotation.event.OnRender;
 import org.fulib.fx.controller.Subscriber;
 
 import javax.inject.Inject;
-import java.util.List;
 import java.util.Objects;
-import java.util.stream.Collectors;
-
+import java.util.concurrent.atomic.AtomicBoolean;
 
 @Controller
 @Title("Out West - MainScreen")
@@ -50,32 +49,32 @@ public class MainScreenController {
     @FXML
     public MediaView vid;
     @FXML
-    StackPane rootPane;
+    public StackPane rootPane;
     @FXML
-    VBox mainBox;
+    StackPane userPane;
     @FXML
-    ListView<User> onlineUsersList;
+    public VBox mainBox;
     @FXML
-    StackPane container;
+    public ListView<User> onlineUsersList;
     @FXML
-    VBox chatBox;
+    public StackPane container;
     @FXML
-    ProgressIndicator loadingIndicator;
+    public VBox chatBox;
     @FXML
     HBox musicContainer;
+    public ProgressIndicator loadingIndicator;
 
+    @Inject
+    public TokenStorage tokenStorage;
+    @Inject
+    public App app;
+    @Inject
+    public EventListener eventListener;
+    @Inject
+    public Subscriber subscriber;
 
-    //// Injections
     @Inject
-    TokenStorage tokenStorage;
-    @Inject
-    App app;
-    @Inject
-    EventListener eventListener;
-    @Inject
-    Subscriber subscriber;
-    @Inject
-    PioneersApiService pioneersApiService;
+    public PioneersApiService pioneersApiService;
 
 
     //// SubComponents
@@ -89,18 +88,36 @@ public class MainScreenController {
             mainScreenSettingsCom;
     @SubComponent
     @Inject
+    public LogoutComponent logoutComponent;
+
+    @SubComponent
+    @Inject
+    public OnlineUserComponent onlineUsersComponent;
     public ChatComponent
             chatComponent;
     @SubComponent
     @Inject
     public MusicSettingComponent musicSettingComponent;
 
-    //// Observable Lists
+
     private final ObservableList<User> users = FXCollections.observableArrayList();
+
+    // Subscriptions
+    public Disposable userListSubscription;
+
+    // Background loader thread flag
+    public Thread loaderThread;
+    public final AtomicBoolean stopLoader = new AtomicBoolean(false);
 
     @Inject
     public MainScreenController() {
     }
+
+    @OnInit
+    void init(){
+    }
+
+
 
     @SuppressWarnings("BusyWait")
     @OnRender
@@ -125,6 +142,22 @@ public class MainScreenController {
         gameListComponent.container = this.container;
         this.container.getChildren().add(gameListComponent);
 
+
+        // OnlineUsers
+        userPane.getChildren().setAll(onlineUsersComponent);
+
+        onlineUsersComponent.setOnUserDoubleClicked(user -> {
+            if (Objects.equals(user._id(), tokenStorage.getUserId())) {
+                Notifications.create()
+                        .title("Error")
+                        .text("You cannot chat with yourself. Please select another user.")
+                        .showError();
+                return;
+            }
+            chatComponent.handlePrivateChat(user);
+        });
+
+
         chatComponent.chatBox = this.chatBox;
         this.chatBox.getChildren().add(chatComponent);
 
@@ -145,58 +178,18 @@ public class MainScreenController {
             }
         }).start();
 
-        pioneersApiService.getUsers(tokenStorage.getAccessToken()).subscribe(response -> {
-            if (response.isSuccessful()) {
-                List<User> userList = response.body().stream()
-                        .filter(user -> "online".equalsIgnoreCase(user.status()))
-                        .collect(Collectors.toList());
-
-                Platform.runLater(() -> users.setAll(userList));
-                loadingIndicator.setProgress(1);
-                // Optionally hide after delay
-                PauseTransition delay = new PauseTransition(Duration.seconds(0.5));
-                delay.setOnFinished(e -> loadingIndicator.setVisible(false));
-                delay.play();
-            } else {
-                System.out.println("Fehler beim Laden der User: " + response.code());
-            }
-        }, throwable ->
-                throwable.printStackTrace());
-
-        onlineUsersList.setItems(users);
-        onlineUsersList.setCellFactory(param -> new ListCell<>() {
-            @Override
-            protected void updateItem(User user, boolean empty) {
-                super.updateItem(user, empty);
-                setText(empty || user == null ? null : user.name());
-            }
-        });
-
-        subscriber.subscribe(eventListener.listen("users.*.*", User.class), event -> {
-            switch (event.suffix()) {
-                case "created" -> users.add(event.data());
-                case "updated" -> {
-                    //System.out.println("Update user: " + event.data().name() + " | Status: " + event.data().status() + " | ID: " + event.data()._id());
-                    // If the user does not exist, add it
-                    if (users.stream().noneMatch(user -> user._id().equals(event.data()._id()))) {
-                        users.add(event.data());
-                    }
-                    users.replaceAll(user -> user._id().equals(event.data()._id()) ? event.data() : user);
-                    // Filter out offline users
-                    users.removeIf(user -> user.status().equals("offline"));
-
-
-                }
-                case "deleted" -> users.removeIf(user -> user._id().equals(event.data()._id()));
-            }
-        });
-
 
     }
-
     public void logout() {
-        tokenStorage.removeRefreshToken();
-        app.show("/authScreen");
+        logoutComponent.parentPane = this.rootPane;
+        logoutComponent.mainRoot = this.mainBox;
+        mainBox.setDisable(true);
+        mainBox.setEffect(new BoxBlur());
+        rootPane.getChildren().add(logoutComponent);
+
+        logoutComponent.setPrefSize(320, 240);
+        logoutComponent.setMaxSize(320, 240);
+        logoutComponent.setMinSize(320, 240);
     }
 
     public void headToSettings() {
@@ -218,6 +211,49 @@ public class MainScreenController {
                 return;
             }
             chatComponent.handlePrivateChat(selectedUser);
+        }
+    }
+
+    @OnDestroy
+    public void destroy() {
+        subscriber.dispose();
+
+        // Remove subcomponents from container
+        container.getChildren().remove(gameListComponent);
+        chatBox.getChildren().remove(chatComponent);
+        rootPane.getChildren().remove(mainScreenSettingsCom);
+
+        // Dispose subscriptions
+        if (userListSubscription != null && !userListSubscription.isDisposed()) {
+            userListSubscription.dispose();
+        }
+
+        // Stop background thread
+        stopLoader.set(true);
+        if (loaderThread != null && loaderThread.isAlive()) {
+            loaderThread.interrupt();
+        }
+
+        // Clear list view to free bindings
+        if(onlineUsersList != null) {
+            onlineUsersList.setItems(null);
+            onlineUsersList.setCellFactory(null);
+        }
+        mainBox.setDisable(false);
+        mainBox.setEffect(null);
+    }
+
+    @OnClose
+    public void onClose() {
+        onlineUsersList.getSelectionModel().clearSelection();
+
+        loadingIndicator.setProgress(0);
+        loadingIndicator.setVisible(false);
+
+        if (rootPane.getChildren().contains(mainScreenSettingsCom)) {
+            rootPane.getChildren().remove(mainScreenSettingsCom);
+            mainBox.setDisable(false);
+            mainBox.setEffect(null);
         }
     }
 }

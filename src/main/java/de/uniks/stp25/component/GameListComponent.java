@@ -7,17 +7,16 @@ import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.EventListener;
-import javafx.animation.PauseTransition;
-import javafx.application.Platform;
+import jakarta.websocket.OnClose;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.scene.Parent;
 import javafx.scene.control.ListView;
-import javafx.scene.control.ProgressIndicator;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.effect.BoxBlur;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import javafx.util.Duration;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.controller.SubComponent;
 import org.fulib.fx.annotation.event.OnDestroy;
@@ -42,6 +41,7 @@ public class GameListComponent extends StackPane {
     public ProgressIndicator loadingIndicator;
     public StackPane container;
 
+
     //// Injections
     @Inject
     App app;
@@ -55,6 +55,7 @@ public class GameListComponent extends StackPane {
     public TokenStorage token;
     @Inject
     Provider<GameListEntryComponent> gameListEntryComponentProvider;
+    private Parent parent;
 
     //// SubComponent
     @SubComponent
@@ -113,8 +114,6 @@ public class GameListComponent extends StackPane {
                 case "deleted" -> games.removeIf(g -> g._id().equals(event.data()._id()));
             }
         });
-
-
     }
 
     @SuppressWarnings("BusyWait")
@@ -127,7 +126,7 @@ public class GameListComponent extends StackPane {
         new Thread(() -> {
             while (loadingIndicator.getProgress() <= 1) {
                 Platform.runLater(() ->
-                        loadingIndicator.setProgress(loadingIndicator.getProgress() + 0.1));
+                    loadingIndicator.setProgress(loadingIndicator.getProgress() + 0.1));
 
                 try {
                     Thread.sleep(100);
@@ -151,6 +150,33 @@ public class GameListComponent extends StackPane {
     @OnDestroy
     public void destroy() {
         subscriber.dispose();
+
+//        loadingIndicator.setProgress(0);
+//        loadingIndicator.setVisible(false);
+
+        rootPane.getChildren().remove(gameListCreateGameCom);
+
+        games.clear();
+
+        gameList.setItems(null);
+        gameList.setCellFactory(null);
+
+//        ownerIdToName.clear();
+    }
+
+    @OnClose
+    public void onClose() {
+//        loadingIndicator.setVisible(false);
+//        loadingIndicator.setProgress(0);
+
+        gameBox.setDisable(false);
+        gameBox.setEffect(null);
+
+        gameList.getItems().clear();
+
+        if (rootPane != null) {
+            rootPane.getChildren().remove(gameListCreateGameCom);
+        }
     }
 
 

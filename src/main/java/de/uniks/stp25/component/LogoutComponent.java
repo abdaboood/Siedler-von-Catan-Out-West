@@ -1,0 +1,74 @@
+package de.uniks.stp25.component;
+
+import de.uniks.stp25.App;
+import de.uniks.stp25.api.PioneersApiService;
+import de.uniks.stp25.service.AuthService;
+import de.uniks.stp25.service.TokenStorage;
+import javafx.application.Platform;
+import javafx.fxml.FXML;
+import javafx.scene.control.Button;
+import javafx.scene.control.CheckBox;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
+import org.fulib.fx.annotation.controller.Component;
+
+import javax.inject.Inject;
+
+@Component(view="Logout.fxml")
+public class LogoutComponent extends StackPane {
+    @FXML
+    Button logoutButtonPopup;
+
+    @FXML
+    Button returnButton;
+
+    @FXML
+    CheckBox forgetMeCheckBox;
+
+    @Inject
+    TokenStorage tokenStorage;
+    @Inject
+    App app;
+    @Inject
+    PioneersApiService pioneersApiService;
+    @Inject
+    AuthService authService;
+
+    public StackPane parentPane;
+    public VBox contentBox;
+    public Region mainRoot;
+
+
+    @Inject
+    public LogoutComponent(){}
+
+    @FXML
+    public void initialize() {
+        logoutButtonPopup.setOnAction(event -> handleLogout());
+        returnButton.setOnAction(event -> returnToApp());
+    }
+
+    @FXML
+    private void handleLogout() {
+        authService.logout(
+                forgetMeCheckBox.isSelected(),
+                () -> Platform.runLater(() ->
+                        app.show("/welcomeScreen")),
+                throwable -> Platform.runLater(() -> {
+                    System.out.println("Fehler beim Logout: " + throwable.getMessage());
+                })
+        );
+    }
+
+    @FXML
+    private void returnToApp() {
+        if (parentPane != null) {
+            parentPane.getChildren().remove(this);
+        }
+        if (mainRoot != null) {
+            mainRoot.setEffect(null);
+            mainRoot.setDisable(false);
+        }
+    }
+}

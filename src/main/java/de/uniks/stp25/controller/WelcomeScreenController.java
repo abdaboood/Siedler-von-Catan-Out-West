@@ -3,6 +3,7 @@ package de.uniks.stp25.controller;
 import de.uniks.stp25.App;
 import de.uniks.stp25.component.MusicSettingComponent;
 import de.uniks.stp25.util.Constants;
+import jakarta.websocket.OnClose;
 import javafx.animation.FadeTransition;
 import javafx.animation.PauseTransition;
 import javafx.fxml.FXML;
@@ -14,10 +15,12 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.scene.media.MediaPlayer;
 import javafx.scene.media.MediaView;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.util.Duration;
-import org.controlsfx.control.Notifications;
 import org.fulib.fx.annotation.controller.Controller;
 import org.fulib.fx.annotation.controller.SubComponent;
+import org.fulib.fx.annotation.event.OnDestroy;
 import org.fulib.fx.annotation.event.OnInit;
 import org.fulib.fx.annotation.event.OnRender;
 
@@ -32,13 +35,15 @@ public class WelcomeScreenController {
     @FXML
     public MediaView vid;
     @FXML
-    private StackPane root;
+    public StackPane root;
     @FXML
     private ImageView background;
     @FXML
     private HBox musicContainer;
 
-    private final App app;
+    public PauseTransition delay;
+    public App app;
+
 
     @SubComponent
     @Inject
@@ -71,12 +76,10 @@ public class WelcomeScreenController {
         //add MusicSetting
         musicContainer.getChildren().add(musicSettingComponent);
 
-        // Verstecke die UI-Elemente initial
         pressAnyButton.setVisible(false);
-        container.setVisible(false); // container enthält Label und Button
+        container.setVisible(false);
 
-        // Nach 3 Sekunden langsam einblenden
-        PauseTransition delay = new PauseTransition(Duration.seconds(3));
+        delay = new PauseTransition(Duration.seconds(3));
         delay.setOnFinished(event -> {
             fadeInNode(container, 1000); // 1 Sekunde Einblendung
             pressAnyButton.setVisible(true); // optional, da im container enthalten
@@ -96,6 +99,30 @@ public class WelcomeScreenController {
         fade.setFromValue(0);
         fade.setToValue(1);
         fade.play();
+    }
+
+    @OnDestroy
+    public void destroy() {
+        // Stop and clear the transition
+        if (delay != null) {
+            delay.stop();
+            delay.setOnFinished(null);
+        }
+
+        // Remove listeners
+        pressAnyButton.setOnAction(null);
+        pressAnyButton.setOnKeyPressed(null);
+    }
+
+    @OnClose
+    public void onClose() {
+        if (delay != null) {
+            delay.stop();
+            delay.setOnFinished(null);
+        }
+
+        pressAnyButton.setVisible(false);
+        container.setVisible(false);
     }
 
 }
