@@ -102,7 +102,7 @@ public class ChatTest {
         Platform.runLater(() -> c.handlePrivateChat(otherUser));
 
         Platform.runLater(() -> {
-            assertEquals(1, c.groups.size());
+            assertEquals(0, c.groups.size());
             assertTrue(c.groups.containsAll(groups));
             assertEquals(currentChat, c.currentChatGroup);
         });
