@@ -6,7 +6,6 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Slider;
 import javafx.scene.effect.BoxBlur;
-import javafx.scene.image.Image;
 import javafx.scene.layout.HBox;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.event.OnRender;
@@ -14,7 +13,6 @@ import javafx.scene.image.ImageView;
 
 
 import javax.inject.Inject;
-import java.util.Objects;
 
 @Component(view = "MusicSettingComponent.fxml")
 public class MusicSettingComponent extends HBox {

@@ -5,37 +5,28 @@ import javafx.stage.Stage;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.testfx.framework.junit5.ApplicationTest;
+import org.testfx.util.WaitForAsyncUtils;
+
+import java.util.concurrent.TimeUnit;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 
 public class AppTest extends ApplicationTest {
     private Stage stage;
 
-    //    private ClientEndpoint clientEndpoint = Mockito.spy(new ClientEndpoint("wss://localhost"));
-
     @Override
     public void start(Stage stage) {
         this.stage = stage;
         App app = new App();
-        try {
-            // Entferne diese Zeile – sie ist im Headless-Modus problematisch
-            // stage.setMaximized(true);
-
-            // Begrenze die Größe manuell auf eine kleinere, sichere Auflösung
-            stage.setWidth(1024);
-            stage.setHeight(768);
-
-            app.start(stage);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        app.start(stage);
     }
-
 
 
     @Test
     public void testApp() {
         // TODO implement
-        //Assertions.assertEquals(stage.getTitle(), "Out West");
 
         /*TODO
          * die Entwickler koennen hier ihre GUI Test aufrufen,
@@ -45,10 +36,9 @@ public class AppTest extends ApplicationTest {
          *
          * */
 
-        //exampleTest();
-
+        musicPlayerTest();
 //        testAuthScreen();
-        //testMainScreen();
+//        testMainScreen();
     }
 
     public void testAuthScreen() {
@@ -143,7 +133,7 @@ public class AppTest extends ApplicationTest {
         popOver = lookup(".popover").tryQuery().isPresent();
         Assertions.assertTrue(popOver, "PopOver sollte aktiviert sein");
         popOverLabel = lookup(".popover .label").query();
-        Assertions.assertEquals(popOverLabel.getText(),"Password not repeated correctly\n");
+        Assertions.assertEquals(popOverLabel.getText(), "Password not repeated correctly\n");
         doubleClickOn(repeatPassword).write("Password123");
 
         Label left = lookup("#leftLabel").query();
@@ -204,5 +194,46 @@ public class AppTest extends ApplicationTest {
         clickOn("#discardButton");
 
         Assertions.assertEquals(stage.getTitle(), "Out West - MainScreen");
+    }
+
+
+
+    public void musicPlayerTest() {
+
+        // wait for other testClasses to finish
+        WaitForAsyncUtils.waitForFxEvents();
+        WaitForAsyncUtils.sleep(5, TimeUnit.SECONDS);
+
+        assertFalse(lookup("#musicPopUp").query().isVisible());
+        assertTrue(lookup("#musicPopUp").query().isDisabled());
+
+        // open PopUp
+        clickOn("#musicButton");
+
+        // stop/play music
+        clickOn("#stopMusicImage");
+        WaitForAsyncUtils.sleep(1, TimeUnit.SECONDS);
+
+        clickOn("#stopMusicImage");
+
+        // last/next music
+        clickOn("#lastTrackButton");
+        WaitForAsyncUtils.sleep(3, TimeUnit.SECONDS);
+
+        clickOn("#lastTrackButton");
+        WaitForAsyncUtils.sleep(3, TimeUnit.SECONDS);
+
+        clickOn("#nextTrackButton");
+
+        // mute/unmute
+        clickOn("#muteButton");
+        WaitForAsyncUtils.sleep(3, TimeUnit.SECONDS);
+
+        clickOn("#muteButton");
+
+        // close PopUp
+        clickOn("#musicButton");
+        assertFalse(lookup("#musicPopUp").query().isVisible());
+        assertTrue(lookup("#musicPopUp").query().isDisabled());
     }
 }
