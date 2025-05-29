@@ -62,6 +62,7 @@ public class GameRoomComponentTest {
             Platform.startup(() -> {
             });
         } catch (IllegalStateException e) {
+            e.printStackTrace();
         }
     }
 
@@ -80,7 +81,7 @@ public class GameRoomComponentTest {
         gameRoomComponent.gameDto = this.gameDto;
         gameRoomComponent.leaveLobbyNotifCom = this.leaveLobbyNotifCom;
         //initialise fxml components
-        gameRoomComponent.gamersList = new ListView<Member>();
+        gameRoomComponent.gamersList = new ListView<>();
         gameRoomComponent.playersNrOnStart = new Label();
         gameRoomComponent.rootPane = new StackPane();
         gameRoomComponent.lobbyBox = new VBox();

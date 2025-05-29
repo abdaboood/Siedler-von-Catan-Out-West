@@ -50,6 +50,7 @@ public class GameMemberComponentTest {
             Platform.startup(() -> {
             });
         } catch (IllegalStateException e) {
+            e.printStackTrace();
         }
     }
 

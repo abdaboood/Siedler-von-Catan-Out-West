@@ -66,8 +66,9 @@ public class JoinGameComponent extends StackPane {
                 });
             } else {
                 //in case of a failure broadcast the servers error message
+                assert response.errorBody() != null;
                 String errorMessage = response.errorBody().string();
-                JsonObject error = new JsonParser().parseString(errorMessage).getAsJsonObject();
+                JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
                 String message = error.get("message").getAsString();
 
                 Label label = new Label(message);
@@ -76,13 +77,9 @@ public class JoinGameComponent extends StackPane {
                 PopOver pop = new PopOver(label);
                 pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
                 pop.setTitle("Join Game Failed");
-                Platform.runLater(() -> {
-                    pop.show(lobbyPasswordField);
-                });
+                Platform.runLater(() -> pop.show(lobbyPasswordField));
             }
-        }, throwable -> {
-            throwable.printStackTrace();
-        });
+        }, Throwable::printStackTrace);
     }
 
     public String getTitle() {

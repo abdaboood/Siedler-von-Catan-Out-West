@@ -54,8 +54,6 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
     public StackPane container;
     public GameDto gameDto;
     public final ObservableList<Member> members = FXCollections.observableArrayList();
-    private Parent parent;
-    private String owner;
     @Inject
     public PioneersApiService pioneersApiService;
     @Inject
@@ -86,7 +84,7 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
 
     @OnRender
     public Parent render() {
-        this.parent = this;
+        Parent parent = this;
 
         gamersList.setItems(members);
         gamersList.setCellFactory(list -> new ComponentListCell<>(app, () -> {
@@ -96,15 +94,11 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
             component.container = this.container;
             component.ownerId = this.gameDto.owner();
             //show KickButton if current-user is the host
-            if (tokenStorage.getUserId().equals(gameDto.owner())) {
-                component.owner = true;
-            } else {
-                component.owner = false;
-            }
+            component.owner = tokenStorage.getUserId().equals(gameDto.owner());
             return component;
         }));
 
-        return this.parent;
+        return parent;
     }
 
     public void headToSettings() {
@@ -131,6 +125,7 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
         pioneersApiService.getMember(gameDto._id(), tokenStorage.getUserId()).subscribe(result -> {
             if (result.isSuccessful()) {
                 Platform.runLater(() -> {
+                    assert result.body() != null;
                     if (!result.body().ready()) {
                         readyButton.setText("Not Ready");
                         readyButton.setStyle("-fx-background-color:  #d62d30");
@@ -142,14 +137,13 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
                     //change ready status
                     pioneersApiService.patchMember(tokenStorage.getUserId(), gameDto._id(), !result.body().ready()).subscribe(response -> {
                         if (!response.isSuccessful()) {
+                            assert response.errorBody() != null;
                             String errorMessage = response.errorBody().string();
-                            JsonObject error = new JsonParser().parseString(errorMessage).getAsJsonObject();
+                            JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
                             String message = error.get("message").getAsString();
                             System.out.println(message);
                         }
-                    }, throwable -> {
-                        throwable.printStackTrace();
-                    });
+                    }, Throwable::printStackTrace);
                 });
 
             }
@@ -164,37 +158,32 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
     @Override
     public void setItem(@NotNull GameDto gameDto) {
         //connect websocket
-        subscriber.subscribe(eventListener.listen("games." + gameDto._id() + ".members.*.*", Member.class), event -> {
-            Platform.runLater(() -> {
-                switch (event.suffix()) {
-                    case "created" -> members.add(event.data());
-                    case "updated" ->
-                            members.replaceAll(g -> g.userId().equals(event.data().userId()) ? event.data() : g);
-                    case "deleted" -> {
-                        members.removeIf(g -> g.userId().equals(event.data().userId()));
-                        if (event.data().userId().equals(tokenStorage.getUserId())) {
-                            this.container.getChildren().remove(this);
-                        }
+        subscriber.subscribe(eventListener.listen("games." + gameDto._id() + ".members.*.*", Member.class), event -> Platform.runLater(() -> {
+            switch (event.suffix()) {
+                case "created" -> members.add(event.data());
+                case "updated" ->
+                        members.replaceAll(g -> g.userId().equals(event.data().userId()) ? event.data() : g);
+                case "deleted" -> {
+                    members.removeIf(g -> g.userId().equals(event.data().userId()));
+                    if (event.data().userId().equals(tokenStorage.getUserId())) {
+                        this.container.getChildren().remove(this);
                     }
                 }
-            });
-        });
+            }
+        }));
 
         //get Members of the lobby
         pioneersApiService.getMembers(gameDto._id()).subscribe(response -> {
             if (response.isSuccessful()) {
-                Platform.runLater(() -> {
-                    members.setAll(response.body());
-                });
+                Platform.runLater(() -> members.setAll(response.body()));
             } else {
+                assert response.errorBody() != null;
                 String errorMessage = response.errorBody().string();
-                JsonObject error = new JsonParser().parseString(errorMessage).getAsJsonObject();
+                JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
                 String message = error.get("message").getAsString();
                 System.out.println(message);
             }
-        }, throwable -> {
-            throwable.printStackTrace();
-        });
+        }, Throwable::printStackTrace);
     }
 
     @OnDestroy

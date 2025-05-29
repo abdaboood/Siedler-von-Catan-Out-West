@@ -46,6 +46,7 @@ public class JoinComponentTest {
             Platform.startup(() -> {
             });
         } catch (IllegalStateException e) {
+            e.printStackTrace();
         }
     }
 

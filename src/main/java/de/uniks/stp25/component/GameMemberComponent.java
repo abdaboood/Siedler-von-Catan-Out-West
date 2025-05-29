@@ -7,9 +7,7 @@ import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.Member;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.EventListener;
-import io.reactivex.rxjava3.core.Observable;
 import javafx.application.Platform;
-import javafx.beans.value.ObservableBooleanValue;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -66,14 +64,13 @@ public class GameMemberComponent extends HBox implements ReusableItemComponent<M
             pioneersApiService.deleteMember(gameId, userId).subscribe(
                     response -> {
                         if (!response.isSuccessful()) {
+                            assert response.errorBody() != null;
                             String errorMessage = response.errorBody().string();
-                            JsonObject error = new JsonParser().parseString(errorMessage).getAsJsonObject();
+                            JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
                             String message = error.get("message").getAsString();
                             System.out.println(message);
                         }
-                    }, throwable -> {
-                        throwable.printStackTrace();
-                    }
+                    }, Throwable::printStackTrace
             );
         }
     }
@@ -85,15 +82,12 @@ public class GameMemberComponent extends HBox implements ReusableItemComponent<M
 
         //show Kick-Button if the current-user is the host
         //only members besides the host can be kicked out
-        if (!userId.equals(ownerId) & owner) {
-            kickButton.setVisible(true);
-        } else {
-            kickButton.setVisible(false);
-        }
+        kickButton.setVisible(!userId.equals(ownerId) & owner);
 
         pioneersApiService.getUser(tokenStorage.getAccessToken(), member.userId()).subscribe(response -> {
             if (response.isSuccessful()) {
                 Platform.runLater(() -> {
+                    assert response.body() != null;
                     memberNameLabel.setText(response.body().name());
                     memberNameLabel.getStylesheets().add("de/uniks/stp25/fonts/style.css");
                     memberNameLabel.getStyleClass().add("labels");
@@ -114,8 +108,9 @@ public class GameMemberComponent extends HBox implements ReusableItemComponent<M
                     }
                 });
             } else {
+                assert response.errorBody() != null;
                 String errorMessage = response.errorBody().string();
-                JsonObject error = new JsonParser().parseString(errorMessage).getAsJsonObject();
+                JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
                 String message = error.get("message").getAsString();
                 System.out.println(message);
             }
