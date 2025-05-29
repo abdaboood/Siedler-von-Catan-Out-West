@@ -50,9 +50,13 @@ public class App extends FulibFxApp {
                 }
             });
 
-            // Set default window size
-            primaryStage.setWidth(1600);
-            primaryStage.setHeight(800);
+            if (System.getenv("CI") != null) {
+                primaryStage.setWidth(1024);
+                primaryStage.setHeight(768);
+            } else {
+                primaryStage.setWidth(1600);
+                primaryStage.setHeight(800);
+            }
 
             // Set minimal window size
             primaryStage.setMinWidth(1200);
