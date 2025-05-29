@@ -18,6 +18,7 @@ import javafx.scene.control.ProgressIndicator;
 import javafx.scene.effect.BoxBlur;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.util.Duration;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.controller.SubComponent;
 import org.fulib.fx.annotation.event.OnDestroy;
@@ -28,10 +29,12 @@ import org.fulib.fx.controller.Subscriber;
 
 import javax.inject.Inject;
 import javax.inject.Provider;
+import java.util.HashMap;
+import java.util.Map;
 
 @Component(view = "GameList.fxml")
 public class GameListComponent extends StackPane {
-
+    //// FXML fields
     @FXML
     public VBox gameBox;
     @FXML
@@ -40,41 +43,40 @@ public class GameListComponent extends StackPane {
     public ListView<GameDto> gameList;
     @FXML
     public ProgressIndicator loadingIndicator;
-
     public StackPane container;
 
+
+    //// Injections
     @Inject
     App app;
-
     @Inject
     public EventListener eventListener;
 
-    public final ObservableList<GameDto> games = FXCollections.observableArrayList();
-
     @Inject
     public PioneersApiService pioneersApiService;
     @Inject
     public Subscriber subscriber;
     @Inject
-    public PioneersApiService pioneersApiService;
-
-    private Parent parent;
-
+    TokenStorage token;
     @Inject
-    public Subscriber subscriber;
+    Provider<GameListEntryComponent> gameListEntryComponentProvider;
 
-    @Inject
-    public TokenStorage token;
 
+    //// SubComponent
     @SubComponent
     @Inject
     public GameListCreateGameComponent gameListCreateGameCom;
+
+    //// Observable lists
+    private final ObservableList<GameDto> games = FXCollections.observableArrayList();
+
+    //// Map to store ownerId to ownerName
+    private final Map<String, String> ownerIdToName = new HashMap<>();
 
 
     @Inject
     public GameListComponent() {
     }
-
 
     public void createGame() {
         gameListCreateGameCom.rootPane = this.rootPane;
@@ -89,7 +91,28 @@ public class GameListComponent extends StackPane {
 
     @OnInit
     public void init() {
+    }
 
+    @SuppressWarnings("BusyWait")
+    @OnRender
+    public void render() {
+        loadingIndicator.setVisible(true);
+        loadingIndicator.setProgress(0);
+
+        // Create a thread for the loading animation
+        new Thread(() -> {
+            while (loadingIndicator.getProgress() <= 1) {
+                Platform.runLater(() ->
+                        loadingIndicator.setProgress(loadingIndicator.getProgress() + 0.1));
+
+                try {
+                    Thread.sleep(100);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt(); // restore interrupt status
+                    break; // exit loop if interrupted
+                }
+            }
+        }).start();
         // get all games from server
         pioneersApiService.getAllGames(token.getAccessToken()).subscribe(response -> {
             if (response.isSuccessful()) {
@@ -114,7 +137,6 @@ public class GameListComponent extends StackPane {
                 PauseTransition delay = new PauseTransition(Duration.seconds(0.5));
                 delay.setOnFinished(e -> loadingIndicator.setVisible(false));
                 delay.play();
-
             } else {
                 assert response.errorBody() != null;
                 String errorMessage = response.errorBody().string();
@@ -134,21 +156,17 @@ public class GameListComponent extends StackPane {
             }
         });
 
-    }
-
-    @OnRender
-    public Parent render() {
         gameList.setItems(games);
-        gameList.setCellFactory(list -> new ComponentListCell<>(app, gameListEntryComponentProvider));
-        return this.parent;
+        gameList.setCellFactory(list -> new ComponentListCell<>(app, () -> {
+            GameListEntryComponent gameListEntryCom = gameListEntryComponentProvider.get();
+            gameListEntryCom.rootPane = this.rootPane;
+            gameListEntryCom.gameBox = this.gameBox;
+            gameListEntryCom.container = this.container;
+            return gameListEntryCom;
+        }));
+
     }
 
-    //@Override
-    public String getTitle() {
-        return "";
-    }
-
-    //@Override
     @OnDestroy
     public void destroy() {
         subscriber.dispose();
@@ -179,10 +197,6 @@ public class GameListComponent extends StackPane {
         if (rootPane != null) {
             rootPane.getChildren().remove(gameListCreateGameCom);
         }
-    }
-
-    //@Override
-    public void setup() {
     }
 
 
