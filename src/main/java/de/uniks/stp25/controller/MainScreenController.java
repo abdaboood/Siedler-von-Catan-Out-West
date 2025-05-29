@@ -160,7 +160,7 @@ public class MainScreenController {
     }
 
     public void onMouseClicked(MouseEvent event) {
-        UserNewDto selectedUser = onlineUsersComponent.getSelectedUser();
+        User selectedUser = onlineUsersComponent.getSelectedUser();
         if (event.getClickCount() == 2 && selectedUser != null) {
             if (Objects.equals(selectedUser._id(), tokenStorage.getUserId())) {
                 Notifications.create()
