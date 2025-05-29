@@ -1,11 +1,7 @@
 package de.uniks.stp25.destroyTest;
 
-import de.uniks.stp25.App;
 import de.uniks.stp25.controller.WelcomeScreenController;
-import javafx.application.Platform;
 import javafx.scene.control.Button;
-import javafx.stage.Stage;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

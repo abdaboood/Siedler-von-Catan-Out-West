@@ -1,32 +1,28 @@
 package de.uniks.stp25.destroyTest;
 
+import de.uniks.stp25.App;
 import de.uniks.stp25.component.LoginComponent;
 import de.uniks.stp25.component.SignUpComponent;
 import de.uniks.stp25.controller.AuthScreenController;
 import de.uniks.stp25.service.AuthService;
 import de.uniks.stp25.service.TokenStorage;
-import de.uniks.stp25.App;
-import io.reactivex.rxjava3.core.Observable;
-import io.reactivex.rxjava3.subjects.BehaviorSubject;
-import javafx.application.Platform;
+import io.reactivex.rxjava3.subjects.PublishSubject;
 import javafx.scene.control.Button;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import org.junit.jupiter.api.*;
-
-import java.util.concurrent.CountDownLatch;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;import io.reactivex.rxjava3.subjects.PublishSubject;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 
 class AuthScreenController_destroyTest {
 
     private AuthScreenController controller;
     private AuthService authServiceMock;
-    private TokenStorage tokenStorageMock;
-    private App dummyApp;
     private SignUpComponent component;
 
     //Bei Durchführen nur von Destroy tests Auskommentar weg machen
@@ -39,10 +35,10 @@ class AuthScreenController_destroyTest {
 
     @BeforeEach
     void setUp() {
-        dummyApp = mock(App.class);
+        App dummyApp = mock(App.class);
 
         AuthService authServiceMock = mock(AuthService.class);
-        tokenStorageMock = mock(TokenStorage.class);
+        TokenStorage tokenStorageMock = mock(TokenStorage.class);
 
         PublishSubject<String> usernameSubject = PublishSubject.create();
         when(authServiceMock.getUsernameObserver()).thenReturn(usernameSubject);

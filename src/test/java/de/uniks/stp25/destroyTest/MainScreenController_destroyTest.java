@@ -2,7 +2,6 @@ package de.uniks.stp25.destroyTest;
 
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.PioneersApiService;
-import de.uniks.stp25.api.dto.User;
 import de.uniks.stp25.component.ChatComponent;
 import de.uniks.stp25.component.GameListComponent;
 import de.uniks.stp25.component.MainScreenSettingsComponent;
@@ -10,18 +9,16 @@ import de.uniks.stp25.controller.MainScreenController;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.EventListener;
 import io.reactivex.rxjava3.disposables.Disposable;
-import javafx.application.Platform;
-import javafx.collections.ObservableList;
 import javafx.scene.control.ListView;
 import javafx.scene.control.ProgressIndicator;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import org.fulib.fx.controller.Subscriber;
-import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
-import java.util.concurrent.CountDownLatch;
-
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.*;
 
 class MainScreenController_destroyTest {
@@ -31,7 +28,6 @@ class MainScreenController_destroyTest {
     private StackPane container;
     private VBox chatBox;
     private StackPane rootPane;
-    private VBox mainBox;
 
 //    @BeforeAll
 //    static void initToolkit() throws InterruptedException {
@@ -60,6 +56,7 @@ class MainScreenController_destroyTest {
         controller.container = container = new StackPane();
         controller.chatBox = chatBox = new VBox();
         controller.rootPane = rootPane = new StackPane();
+        VBox mainBox;
         controller.mainBox = mainBox = new VBox();
 
         controller.onlineUsersList = new ListView<>();

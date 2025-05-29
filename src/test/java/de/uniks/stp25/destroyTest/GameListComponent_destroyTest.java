@@ -1,16 +1,13 @@
 package de.uniks.stp25.destroyTest;
 
-import de.uniks.stp25.App;
 import de.uniks.stp25.component.GameListComponent;
 import de.uniks.stp25.component.GameListCreateGameComponent;
-import de.uniks.stp25.ws.EventListener;
 import de.uniks.stp25.ws.MockSubscriber;
 import javafx.application.Platform;
 import javafx.scene.control.ListView;
 import javafx.scene.control.ProgressIndicator;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -59,7 +56,7 @@ class GameListComponent_destroyTest {
         assertTrue(latch.await(1, TimeUnit.SECONDS));
 
         // subscriber disposed
-        assertTrue(((MockSubscriber) component.subscriber).isDisposed());
+        assertTrue(component.subscriber.isDisposed());
 
         // UI reset
         assertEquals(0.0, component.loadingIndicator.getProgress(), 0.01);

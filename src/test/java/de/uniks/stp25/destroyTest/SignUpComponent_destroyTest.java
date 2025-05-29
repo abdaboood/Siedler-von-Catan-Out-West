@@ -5,14 +5,10 @@ import de.uniks.stp25.component.SignUpComponent;
 import de.uniks.stp25.service.AuthService;
 import de.uniks.stp25.service.TokenStorage;
 import io.reactivex.rxjava3.subjects.PublishSubject;
-import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.scene.input.MouseEvent;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
-import java.util.concurrent.CountDownLatch;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
@@ -21,8 +17,6 @@ import static org.mockito.Mockito.when;
 class SignUpComponent_destroyTest {
 
     private AuthService authServiceMock;
-    private TokenStorage tokenStorageMock;
-    private App dummyApp;
     private SignUpComponent component;
 
 //  Bei Durchführen nur von Destroy tests Auskommentar weg machen
@@ -36,10 +30,10 @@ class SignUpComponent_destroyTest {
 
     @BeforeEach
     void setUp() {
-        dummyApp = mock(App.class);
+        App dummyApp = mock(App.class);
 
         AuthService authServiceMock = mock(AuthService.class);
-        tokenStorageMock = mock(TokenStorage.class);
+        TokenStorage tokenStorageMock = mock(TokenStorage.class);
 
         // Mock observables for render
         PublishSubject<String> usernameSubject = PublishSubject.create();

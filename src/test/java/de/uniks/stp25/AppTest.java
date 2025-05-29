@@ -1,16 +1,11 @@
 package de.uniks.stp25;
 
-import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import javafx.scene.control.*;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
-import javafx.stage.Window;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.testfx.framework.junit5.ApplicationTest;
-
-import java.util.List;
-import java.util.stream.Collectors;
 
 
 public class AppTest extends ApplicationTest {
