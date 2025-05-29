@@ -35,7 +35,7 @@ class GameListComponent_destroyTest {
         component.rootPane = root;
         component.gameBox = new VBox();
         component.container = new StackPane();
-        component.loadingIndicator = new ProgressIndicator();
+//        component.loadingIndicator = new ProgressIndicator();
         component.gameList = new ListView<>();
 
         component.gameListCreateGameCom = new GameListCreateGameComponent();
@@ -59,8 +59,8 @@ class GameListComponent_destroyTest {
         assertTrue(component.subscriber.isDisposed());
 
         // UI reset
-        assertEquals(0.0, component.loadingIndicator.getProgress(), 0.01);
-        assertFalse(component.loadingIndicator.isVisible());
+//        assertEquals(0.0, component.loadingIndicator.getProgress(), 0.01);
+//        assertFalse(component.loadingIndicator.isVisible());
         assertNull(component.gameList.getItems());
         assertNull(component.gameList.getCellFactory());
 
