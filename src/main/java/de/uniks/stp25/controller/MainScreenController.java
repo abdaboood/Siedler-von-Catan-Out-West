@@ -96,7 +96,7 @@ public class MainScreenController {
     public OnlineUserComponent onlineUsersComponent;
 
     //// Model
-    private UserNewDto user;
+    private User user;
 
     @Inject
     public MainScreenController() {
