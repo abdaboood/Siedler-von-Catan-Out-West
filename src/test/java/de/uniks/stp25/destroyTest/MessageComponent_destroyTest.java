@@ -14,6 +14,14 @@ class MessageComponent_destroyTest {
     private MessageComponent messageComponent;
     private Subscriber subscriberMock;
 
+    //    @BeforeAll
+//    static void initToolkit() throws InterruptedException {
+//        CountDownLatch latch = new CountDownLatch(1);
+//        Platform.startup(latch::countDown);
+//        latch.await();
+//    }
+
+
     @BeforeEach
     void setUp() {
         messageComponent = new MessageComponent();

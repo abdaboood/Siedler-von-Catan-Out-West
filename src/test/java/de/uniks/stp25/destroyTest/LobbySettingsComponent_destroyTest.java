@@ -17,12 +17,12 @@ class LobbySettingsComponent_destroyTest {
 
     LobbySettingsComponent component;
 
-    @BeforeAll
-    static void initFX() throws InterruptedException {
-        CountDownLatch latch = new CountDownLatch(1);
-        Platform.startup(latch::countDown); // Startet JavaFX Toolkit
-        latch.await();
-    }
+//    @BeforeAll
+//    static void initFX() throws InterruptedException {
+//        CountDownLatch latch = new CountDownLatch(1);
+//        Platform.startup(latch::countDown); // Startet JavaFX Toolkit
+//        latch.await();
+//    }
 
     @BeforeEach
     void setUp() {

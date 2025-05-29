@@ -24,12 +24,12 @@ class GameListComponent_destroyTest {
     GameListComponent component;
     StackPane root;
 
-    @BeforeAll
-    static void setupJavaFX() throws InterruptedException {
-        CountDownLatch latch = new CountDownLatch(1);
-        Platform.startup(latch::countDown);
-        latch.await(1, TimeUnit.SECONDS);
-    }
+//    @BeforeAll
+//    static void setupJavaFX() throws InterruptedException {
+//        CountDownLatch latch = new CountDownLatch(1);
+//        Platform.startup(latch::countDown);
+//        latch.await(1, TimeUnit.SECONDS);
+//    }
 
     @BeforeEach
     void setUp() {

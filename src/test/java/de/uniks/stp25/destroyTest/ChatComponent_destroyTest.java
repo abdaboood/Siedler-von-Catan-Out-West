@@ -21,12 +21,12 @@ class ChatComponent_destroyTest {
 
     ChatComponent chatComponent;
 
-    @BeforeAll
-    static void initFX() throws InterruptedException {
-        CountDownLatch latch = new CountDownLatch(1);
-        Platform.startup(latch::countDown);
-        latch.await(1, TimeUnit.SECONDS);
-    }
+//    @BeforeAll
+//    static void initFX() throws InterruptedException {
+//        CountDownLatch latch = new CountDownLatch(1);
+//        Platform.startup(latch::countDown);
+//        latch.await(1, TimeUnit.SECONDS);
+//    }
 
     @BeforeEach
     void setup() {

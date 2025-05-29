@@ -17,13 +17,13 @@ class JoinGameComponent_destroyTest {
 
     JoinGameComponent component;
     StackPane root;
-
-    @BeforeAll
-    static void initFX() throws InterruptedException {
-        CountDownLatch latch = new CountDownLatch(1);
-        Platform.startup(latch::countDown);
-        latch.await();
-    }
+//
+//    @BeforeAll
+//    static void initFX() throws InterruptedException {
+//        CountDownLatch latch = new CountDownLatch(1);
+//        Platform.startup(latch::countDown);
+//        latch.await();
+//    }
 
     @BeforeEach
     void setUp() {

@@ -33,12 +33,12 @@ class MainScreenController_destroyTest {
     private StackPane rootPane;
     private VBox mainBox;
 
-    @BeforeAll
-    static void initToolkit() throws InterruptedException {
-        CountDownLatch latch = new CountDownLatch(1);
-        Platform.startup(latch::countDown);
-        latch.await();
-    }
+//    @BeforeAll
+//    static void initToolkit() throws InterruptedException {
+//        CountDownLatch latch = new CountDownLatch(1);
+//        Platform.startup(latch::countDown);
+//        latch.await();
+//    }
 
     @BeforeEach
     void setUp() {
