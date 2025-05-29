@@ -57,7 +57,7 @@ class MainScreenController_destroyTest {
         controller.chatBox = chatBox = new VBox();
         controller.rootPane = rootPane = new StackPane();
         VBox mainBox;
-        controller.mainBox = mainBox = new VBox();
+        controller.mainBox = new VBox();
 
         controller.onlineUsersList = new ListView<>();
         controller.loadingIndicator = new ProgressIndicator();
