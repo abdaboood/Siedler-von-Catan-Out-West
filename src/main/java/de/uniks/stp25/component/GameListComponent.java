@@ -57,7 +57,7 @@ public class GameListComponent extends StackPane {
     @Inject
     public Subscriber subscriber;
     @Inject
-    TokenStorage token;
+    public TokenStorage token;
     @Inject
     Provider<GameListEntryComponent> gameListEntryComponentProvider;
 
@@ -68,7 +68,7 @@ public class GameListComponent extends StackPane {
     public GameListCreateGameComponent gameListCreateGameCom;
 
     //// Observable lists
-    private final ObservableList<GameDto> games = FXCollections.observableArrayList();
+    public final ObservableList<GameDto> games = FXCollections.observableArrayList();
 
     //// Map to store ownerId to ownerName
     private final Map<String, String> ownerIdToName = new HashMap<>();
