@@ -45,7 +45,7 @@ public class GameListCreateGameComponent extends StackPane {
     @SubComponent
     GameRoomComponent gameRoomCom;
 
-    private final CompositeDisposable subscriptions = new CompositeDisposable();
+    public final CompositeDisposable subscriptions = new CompositeDisposable();
 
 
     @Inject
@@ -144,6 +144,7 @@ public class GameListCreateGameComponent extends StackPane {
 
     @OnDestroy
     public void destroy() {
+        subscriptions.dispose();
         subscriptions.clear(); // Disposes all collected subscriptions
         Platform.runLater(() -> {
             if (rootPane != null) {

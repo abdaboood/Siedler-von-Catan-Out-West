@@ -39,7 +39,7 @@ public class JoinGameComponent extends StackPane {
     @Inject
     PioneersApiService pioneersApiService;
 
-    private Disposable joinGameSubscription;
+    public Disposable joinGameSubscription;
 
 
 
