@@ -1,61 +1,64 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.control.*?>
-<?import javafx.scene.image.*?>
-<?import javafx.scene.layout.*?>
-<?import javafx.scene.text.*?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.ProgressIndicator?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
 
-<StackPane fx:id="rootPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="700.0" prefWidth="1200.0" xmlns="http://javafx.com/javafx/17.0.2-ea" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.controller.MainScreenController">
-   <VBox fx:id="mainBox" prefHeight="200.0" prefWidth="100.0">
-      <AnchorPane prefHeight="703.0" prefWidth="1200.0">
-         <VBox layoutX="31.0" layoutY="166.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="496.0" prefWidth="555.0" style="-fx-border-color: #aba9a2;">
-            <AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" prefHeight="494.0" prefWidth="554.0">
-               <Label alignment="CENTER" contentDisplay="CENTER" prefHeight="60.0" prefWidth="166.0" style="-fx-border-color: #aba9a2; -fx-background-color: WHITE;" text="Online Users">
+<StackPane fx:id="rootPane" prefHeight="800.0" prefWidth="1300.0" style="-fx-background-image: url('/de/uniks/stp25/icons/background.jpg'); -fx-background-size: cover; -fx-background-position: center center; -fx-background-repeat: no-repeat;" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.controller.MainScreenController">
+   <AnchorPane>
+      <ImageView fitHeight="80.0" fitWidth="80.0" pickOnBounds="true" preserveRatio="true" AnchorPane.bottomAnchor="0.0" AnchorPane.rightAnchor="30.0">
+         <Image url="@../icons/BlackFoot.png" />
+      </ImageView>
+      <VBox fx:id="mainBox" prefHeight="200.0" prefWidth="100.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+         <AnchorPane prefHeight="800.0" prefWidth="1200.0">
+            <HBox fx:id="musicContainer" prefHeight="72.0" prefWidth="401.0" />
+            <VBox prefHeight="500.0" prefWidth="550.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="75.0" AnchorPane.rightAnchor="700.0" AnchorPane.topAnchor="200.0">
+               <AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" prefHeight="495.0" prefWidth="550.0">
+                  <Label alignment="CENTER" contentDisplay="CENTER" prefHeight="45.0" prefWidth="550.0" style="-fx-border-color: #543614; -fx-border-width: 3; -fx-background-color: #d3a15b;" text="DEAD OR ONLINE" textFill="#50330e">
+                     <font>
+                        <Font name="System Bold" size="22.0" />
+                     </font>
+                  </Label>
+                  <StackPane layoutY="44.0">
+                     <ListView fx:id="onlineUsersList" onMouseClicked="#onMouseClicked" prefHeight="450.0" prefWidth="166.0" style="-fx-border-color: #543614; -fx-border-width: 3;" styleClass="users-list" stylesheets="@../styles/styles.css" />
+                     <ProgressIndicator fx:id="loadingIndicator" progress="0.0" stylesheets="@../styles/styles.css" visible="false" />
+                  </StackPane>
+                  <VBox fx:id="chatBox" layoutX="166.0" layoutY="44.0" prefHeight="450.0" prefWidth="372.0" />
+               </AnchorPane>
+            </VBox>
+            <VBox layoutX="700.0" prefHeight="500.0" prefWidth="550.0" style="-fx-border-color: BLACK;" AnchorPane.rightAnchor="100.0" AnchorPane.topAnchor="200.0">
+               <StackPane fx:id="container" alignment="CENTER_LEFT" prefHeight="500.0" prefWidth="550.0" style="-fx-border-color: #aba9a2; -fx-background-color: WHITE;" />
+            </VBox>
+            <VBox prefHeight="71.0" prefWidth="137.0" AnchorPane.rightAnchor="50.0" AnchorPane.topAnchor="20.0">
+               <Button fx:id="logoutButton" mnemonicParsing="false" onAction="#logout" prefHeight="44.0" prefWidth="138.0" style="-fx-background-radius: 10; -fx-border-radius: 10; -fx-border-color: #3e250f;" styleClass="brown-button" stylesheets="@../styles/styles.css" text="Logout" textFill="#d4b979">
                   <font>
-                     <Font name="System Bold" size="19.0" />
+                     <Font name="System Bold" size="17.0" />
                   </font>
-               </Label>
-               <ScrollPane fx:id="userScroll" layoutY="59.0" prefHeight="438.0" prefWidth="166.0">
-                  <ListView fx:id="onlineUsersList" prefHeight="428.0" prefWidth="166.0" />
-               </ScrollPane>
-               <ScrollPane fx:id="messageScroll" layoutX="167.0" prefHeight="450.0" prefWidth="386.0" style="-fx-border-color: #aba9a2;">
-                  <content>
-                     <ListView fx:id="messageList" prefHeight="443.0" prefWidth="382.0" />
-                  </content>
-               </ScrollPane>
-               <HBox layoutX="167.0" layoutY="447.0" prefHeight="50.0" prefWidth="386.0" style="-fx-background-color: #abd7f5; -fx-border-color: #418dbf;">
-                  <AnchorPane prefHeight="36.0" prefWidth="385.0">
-                     <TextField fx:id="messageField" layoutX="5.0" layoutY="6.0" prefHeight="34.0" prefWidth="283.0" />
-                     <Button fx:id="sendMessageButton" layoutX="296.0" layoutY="8.0" mnemonicParsing="false" onAction="#sendMessage" prefHeight="31.0" prefWidth="75.0" style="-fx-border-radius: 10; -fx-background-radius: 10; -fx-border-color: #aba9a2; -fx-background-color: #5188db;" text="Send" textFill="WHITE">
-                        <font>
-                           <Font name="System Bold" size="15.0" />
-                        </font>
-                     </Button>
-                  </AnchorPane>
-               </HBox>
-            </AnchorPane>
-         </VBox>
-         <StackPane fx:id="container" layoutX="636.0" layoutY="166.0" prefHeight="496.0" prefWidth="500.0" style="-fx-border-color: #aba9a2; -fx-background-color: WHITE;" />
-         <Label alignment="CENTER" layoutX="336.0" layoutY="21.0" prefHeight="98.0" prefWidth="526.0" style="-fx-background-radius: 10; -fx-background-color: WHITE; -fx-border-radius: 10; -fx-border-color: BLACK;" text="Out West">
-            <font>
-               <Font name="System Bold" size="43.0" />
-            </font>
-         </Label>
-         <Button fx:id="logoutButton" layoutX="1014.0" layoutY="26.0" mnemonicParsing="false" onAction="#logout" prefHeight="44.0" prefWidth="121.0" style="-fx-background-radius: 10; -fx-border-radius: 10; -fx-border-color: BLACK;" text="Logout">
-            <font>
-               <Font name="System Bold" size="17.0" />
-            </font>
-         </Button>
-         <ImageView fitHeight="21.0" fitWidth="22.0" layoutX="1106.0" layoutY="39.0" pickOnBounds="true" preserveRatio="true">
-            <Image url="@../icons/logout.png" />
-         </ImageView>
-         <Button fx:id="settingsButton" layoutX="1014.0" layoutY="75.0" mnemonicParsing="false" onAction="#headToSettings" prefHeight="44.0" prefWidth="121.0" style="-fx-background-radius: 10; -fx-border-radius: 10; -fx-border-color: BLACK;" text="Settings">
-            <font>
-               <Font name="System Bold" size="17.0" />
-            </font>
-         </Button>
-         <HBox fx:id="musicContainer" layoutX="1.0" layoutY="2.0" prefHeight="72.0" prefWidth="401.0" />
-
-      </AnchorPane>
-   </VBox>
+               </Button>
+               <Button fx:id="settingsButton" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" onAction="#headToSettings" prefHeight="40.0" prefWidth="138.0" style="-fx-background-radius: 10; -fx-border-radius: 10; -fx-border-color: #3e250f;" styleClass="brown-button" stylesheets="@../styles/styles.css" text="Settings" textFill="#d4b979">
+                  <font>
+                     <Font name="System Bold" size="17.0" />
+                  </font>
+                  <VBox.margin>
+                     <Insets top="5.0" />
+                  </VBox.margin>
+               </Button>
+            </VBox>
+            <Label alignment="CENTER" layoutY="11.0" prefHeight="71.0" prefWidth="526.0" text="Out West" AnchorPane.leftAnchor="338.0" AnchorPane.rightAnchor="338.0" AnchorPane.topAnchor="10.0">
+               <font>
+                  <Font name="System Bold" size="100.0" />
+               </font>
+            </Label>
+         </AnchorPane>
+      </VBox>
+   </AnchorPane>
 </StackPane>

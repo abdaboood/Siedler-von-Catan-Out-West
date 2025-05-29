@@ -44,6 +44,7 @@ public class MusicSettingComponent extends HBox {
         } else {
             System.out.println("No music service available");
         }
+        stopMusicImage.setImage(Constants.PAUSE_ICON);
 
 
         //set initial volume

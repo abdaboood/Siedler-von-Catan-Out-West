@@ -6,8 +6,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import dagger.Module;
 import dagger.Provides;
 import de.uniks.stp25.App;
-
-//import de.uniks.stp25.api.LobbyApiService;
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.component.MusicSettingComponent;
 import de.uniks.stp25.service.AuthService;
@@ -27,12 +25,12 @@ import javax.inject.Singleton;
 @Module
 public class MainModule {
 
-    @Provides
+    /*@Provides
     @Singleton
     public ObjectMapper provideObjectMapper() {
         return new ObjectMapper();
-    }
-   /* @Provides
+    }*/
+    @Provides
     @Singleton
     ObjectMapper mapper() {
         return new ObjectMapper()
@@ -56,7 +54,7 @@ public class MainModule {
                 .addConverterFactory(GsonConverterFactory.create())
                 .addCallAdapterFactory(RxJava3CallAdapterFactory.create())
                 .build();
-    }*/
+    }
     @Provides
     FulibFxApp fulibFxApp(App app) {
         return app;
