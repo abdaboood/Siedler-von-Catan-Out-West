@@ -3,7 +3,7 @@ package de.uniks.stp25.component;
 import de.uniks.stp25.App;
 import org.fulib.fx.annotation.controller.Component;
 import de.uniks.stp25.api.PioneersApiService;
-import de.uniks.stp25.api.dto.UserNewDto;
+import de.uniks.stp25.api.dto.User;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.EventListener;
 import javafx.application.Platform;
@@ -28,9 +28,9 @@ import java.util.stream.Collectors;
 public class OnlineUserComponent extends StackPane {
 
     @FXML
-    public ListView<UserNewDto> onlineUsersList;
+    public ListView<User> onlineUsersList;
 
-    private final ObservableList<UserNewDto> users = FXCollections.observableArrayList();
+    private final ObservableList<User> users = FXCollections.observableArrayList();
 
     @Inject
     public PioneersApiService pioneersApiService;
@@ -63,7 +63,7 @@ public class OnlineUserComponent extends StackPane {
 
 
         // connect webSocket
-        subscriber.subscribe(eventListener.listen("users.*.*", UserNewDto.class), event -> {
+        subscriber.subscribe(eventListener.listen("users.*.*", User.class), event -> {
             Platform.runLater(() -> {
                 System.out.println("Event empfangen: " + event.suffix() + " für User: " + event.data()._id());
                 switch (event.suffix()) {
