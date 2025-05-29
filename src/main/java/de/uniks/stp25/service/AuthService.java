@@ -3,7 +3,7 @@ package de.uniks.stp25.service;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import de.uniks.stp25.api.PioneersApiService;
-import de.uniks.stp25.model.User;
+
 import de.uniks.stp25.util.Constants;
 import io.reactivex.rxjava3.subjects.PublishSubject;
 
@@ -14,7 +14,7 @@ import io.reactivex.rxjava3.functions.Consumer;
 import static de.uniks.stp25.util.Constants.LOGIN_SUCCESSFUL;
 
 public class AuthService {
-    User user;
+
     private static int minSizePassword = 8;
     private String errorMessage = "";
     @Inject
@@ -178,12 +178,6 @@ public class AuthService {
         }
     }
 
-//    public void updateUser(String username, String password1, String password2, String avatar) {
-//    }
-
-    public User getUser() {
-        return user;
-    }
 
     public PublishSubject<String> getPasswordErrorObserver() {
         return passwordErrorObserver;
