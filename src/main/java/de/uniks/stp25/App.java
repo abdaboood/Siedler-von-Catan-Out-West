@@ -51,12 +51,12 @@ public class App extends FulibFxApp {
             });
 
             // Set default window size
-            primaryStage.setWidth(1200);
+            primaryStage.setWidth(1600);
             primaryStage.setHeight(800);
 
             // Set minimal window size
-            primaryStage.setMinWidth(720);
-            primaryStage.setMinHeight(480);
+            primaryStage.setMinWidth(1200);
+            primaryStage.setMinHeight(750);
             autoRefresher().setup(Path.of("src/main/resources/de/uniks/stp25"));
 
             primaryStage.setTitle("Out West");
