@@ -17,10 +17,10 @@ public class LeaveLobbyNotifComponent extends StackPane {
     public StackPane container;
 
     @Inject
-    PioneersApiService pioneersApiService;
+    public PioneersApiService pioneersApiService;
     @Inject
-    TokenStorage tokenStorage;
-    GameDto gameDto;
+    public TokenStorage tokenStorage;
+    public GameDto gameDto;
 
 
     @Inject
