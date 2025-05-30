@@ -57,7 +57,7 @@ public class MainScreenController {
     @FXML
     public VBox chatBox;
     @FXML
-    HBox musicContainer;
+    public HBox musicContainer;
 
     @Inject
     public TokenStorage tokenStorage;
@@ -185,6 +185,10 @@ public class MainScreenController {
         // Dispose subscriptions
         if (userListSubscription != null && !userListSubscription.isDisposed()) {
             userListSubscription.dispose();
+        }
+
+        if (onlineUsersList != null) {
+            onlineUsersList.getChildren().remove(onlineUsersComponent);
         }
 
         // Stop background thread

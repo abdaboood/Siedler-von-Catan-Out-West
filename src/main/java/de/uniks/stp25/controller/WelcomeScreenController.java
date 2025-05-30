@@ -39,7 +39,7 @@ public class WelcomeScreenController {
     @FXML
     public ImageView background;
     @FXML
-    private HBox musicContainer;
+    public HBox musicContainer;
 
     public PauseTransition delay;
     @Inject
@@ -48,7 +48,7 @@ public class WelcomeScreenController {
 
     @SubComponent
     @Inject
-    MusicSettingComponent musicSettingComponent;
+    public MusicSettingComponent musicSettingComponent;
 
     @Inject
     public WelcomeScreenController( ) {;}

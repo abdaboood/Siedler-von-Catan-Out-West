@@ -34,9 +34,9 @@ import javax.inject.Provider;
 public class GameListComponent extends StackPane {
     //// FXML fields
     @FXML
-    VBox gameBox;
+    public VBox gameBox;
     @FXML
-    StackPane rootPane;
+    public StackPane rootPane;
     @FXML
     public ListView<GameDto> gameList;
     @FXML
@@ -61,7 +61,7 @@ public class GameListComponent extends StackPane {
     //// SubComponent
     @SubComponent
     @Inject
-    GameListCreateGameComponent gameListCreateGameCom;
+    public GameListCreateGameComponent gameListCreateGameCom;
 
     //// Observable lists
     public final ObservableList<GameDto> games = FXCollections.observableArrayList();
