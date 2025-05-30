@@ -24,6 +24,7 @@ import retrofit2.Response;
 
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -82,6 +83,7 @@ public class GameMemberComponentTest {
     @Test
     void initializationTest() {
         CountDownLatch latch = new CountDownLatch(1);
+        AtomicReference<Throwable> error = new AtomicReference<>();
 
         gameMemberComponent.setItem(member);
 
@@ -90,7 +92,9 @@ public class GameMemberComponentTest {
                 assertEquals("user", gameMemberComponent.memberNameLabel.getText());
                 assertEquals("✔", gameMemberComponent.memberReadyLabel.getText());
                 assertFalse(gameMemberComponent.kickButton.isVisible());
-            } finally {
+            } catch (Throwable t) {
+                error.set(t);
+            }finally {
                 latch.countDown();
             }
         });
@@ -99,6 +103,10 @@ public class GameMemberComponentTest {
             assertTrue(latch.await(1, TimeUnit.SECONDS), "UI update not completed in time");
         } catch (InterruptedException e) {
             throw new RuntimeException(e);
+        }
+
+        if (error.get() != null) {
+            fail(error.get());
         }
 
     }

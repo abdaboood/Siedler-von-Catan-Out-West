@@ -21,9 +21,9 @@ import retrofit2.Response;
 
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -74,6 +74,7 @@ public class JoinComponentTest {
     @Test
     void joinGameTest() {
         CountDownLatch latch = new CountDownLatch(1);
+        AtomicReference<Throwable> error = new AtomicReference<>();
 
         joinGameComponent.joinGame();
         verify(pioneersApiService, times(1)).joinGame(game._id(), "password");
@@ -83,7 +84,10 @@ public class JoinComponentTest {
                 assertFalse(joinGameComponent.rootPane.getChildren().contains(joinGameComponent));
                 //check if there is a scene change to GameRoomScreen
                 assertTrue(joinGameComponent.container.getChildren().contains(gameRoomComponent));
-            } finally {
+            } catch (Throwable t){
+                error.set(t);
+            }
+            finally {
                 latch.countDown();
             }
         });
@@ -92,6 +96,10 @@ public class JoinComponentTest {
             assertTrue(latch.await(1, TimeUnit.SECONDS), "UI update not completed in time");
         } catch (InterruptedException e) {
             throw new RuntimeException(e);
+        }
+
+        if (error.get() != null) {
+            fail(error.get());
         }
     }
 
