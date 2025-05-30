@@ -147,7 +147,6 @@ public class AppTest extends ApplicationTest {
         mainScreenController.container = container = new StackPane();
         mainScreenController.chatBox = chatBox = new VBox();
         mainScreenController.rootPane = rootPane = new StackPane();
-        VBox mainBox;
         mainScreenController.mainBox = new VBox();
 
         mainScreenController.onlineUsersList = new VBox();
@@ -352,8 +351,8 @@ public class AppTest extends ApplicationTest {
         messageDestroy();
 
 
-//        musicPlayerTest();
-//        testAuthScreen();
+        musicPlayerTest();
+        testAuthScreen();
         //testMainScreen();
     }
 
