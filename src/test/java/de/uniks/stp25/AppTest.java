@@ -597,7 +597,8 @@ public class AppTest extends ApplicationTest {
 
     public void testAuthScreen() {
         //**************** WelcomeScreen ***************************
-        assertEquals(stage.getTitle(), "Out West - WelcomeScreen");
+        sleep(500); // warte auf Stage-Titelaktualisierung
+        assertEquals("Out West - WelcomeScreen", stage.getTitle());
         StackPane root = lookup("#root").query();
         clickOn(root);
 
