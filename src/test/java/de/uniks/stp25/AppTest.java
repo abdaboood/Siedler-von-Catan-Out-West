@@ -605,6 +605,7 @@ public class AppTest extends ApplicationTest {
         sleep(3500);
         clickOn(pressAnyButton);
 
+
         //**************** AuthScreen - Option ***************************
         assertEquals(stage.getTitle(), "Out West - AuthScreen");
         Button loginButton = lookup("#loginButton").queryButton();
