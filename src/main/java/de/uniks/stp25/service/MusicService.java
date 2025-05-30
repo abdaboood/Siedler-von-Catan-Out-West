@@ -62,10 +62,7 @@ public class MusicService {
         mediaPlayer = new MediaPlayer(media);
         mediaPlayer.setVolume(currentVolume);
 
-        mediaPlayer.setOnEndOfMedia(() -> {
-            currentIndex = (currentIndex + 1) % trackFiles.size();
-            playCurrentTrack();
-        });
+        mediaPlayer.setOnEndOfMedia(this::nextTrack);
 
         mediaPlayer.play();
     }

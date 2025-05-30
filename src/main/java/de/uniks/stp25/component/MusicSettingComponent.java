@@ -37,12 +37,21 @@ public class MusicSettingComponent extends HBox {
 
     @OnRender
     public void render() {
-        if (musicService != null) {
+        if (musicService != null && !musicService.isPaused()) {
             musicService.playMusic();
-        } else {
-            System.out.println("No music service available");
         }
-        stopMusicImage.setImage(Constants.PAUSE_ICON);
+
+        if (musicService != null && !musicService.isMuted()) {
+            muteImage.setImage(Constants.UNMUTE_ICON);
+        } else {
+            muteImage.setImage(Constants.MUTE_ICON);
+        }
+
+        if (musicService.isPaused()) {
+            stopMusicImage.setImage(Constants.PLAY_ICON);
+        } else {
+            stopMusicImage.setImage(Constants.PAUSE_ICON);
+        }
 
 
         //set initial volume
@@ -82,7 +91,7 @@ public class MusicSettingComponent extends HBox {
     }
 
     public void playPause() {
-        boolean wasPlaying = !musicService.isPaused(); // Musik lief vorher?
+        boolean wasPlaying = !musicService.isPaused();
         musicService.pauseMusic();
         if (wasPlaying) {
             stopMusicImage.setImage(Constants.PLAY_ICON);
