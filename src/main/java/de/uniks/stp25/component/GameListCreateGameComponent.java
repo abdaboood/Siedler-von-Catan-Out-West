@@ -94,13 +94,13 @@ public class GameListCreateGameComponent extends StackPane {
                         //set ready-status of host on true
                         assert response.body() != null;
                         pioneersApiService.patchMember(response.body().owner(), response.body()._id(), true).subscribe(pathResponse -> {
-                            if (!pathResponse.isSuccessful()) {
-                                assert response.errorBody() != null;
-                                String errorMessage = response.errorBody().string();
-                                JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
-                                String message = error.get("message").getAsString();
-                                System.out.println(message);
-                            }
+                            //if the error-message is needed
+                            //if (!pathResponse.isSuccessful()) {
+                            //    assert response.errorBody() != null;
+                            //    String errorMessage = response.errorBody().string();
+                            //    JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
+                            //    String message = error.get("message").getAsString();
+                            //}
                         });
                         // switch to game room
                         // disable gameBox and add blur effect
@@ -153,6 +153,7 @@ public class GameListCreateGameComponent extends StackPane {
             }
         });
     }
+
     @OnClose
     public void onClose() {
         // Reset Eingabefelder und UI-Status

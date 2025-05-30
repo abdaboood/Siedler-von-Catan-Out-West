@@ -49,10 +49,17 @@ public class GameListComponent extends StackPane {
     App app;
     @Inject
     public EventListener eventListener;
+
+    public final ObservableList<GameDto> games = FXCollections.observableArrayList();
+
+    @Inject
+    Provider<GameListEntryComponent> gameListEntryComponentProvider;
+
     @Inject
     public PioneersApiService pioneersApiService;
     @Inject
     public Subscriber subscriber;
+
     @Inject
     public TokenStorage token;
     @Inject
@@ -70,6 +77,7 @@ public class GameListComponent extends StackPane {
     public GameListComponent() {
     }
 
+
     public void createGame() {
         gameListCreateGameCom.rootPane = this.rootPane;
         gameListCreateGameCom.gameBox = this.gameBox;
@@ -83,6 +91,7 @@ public class GameListComponent extends StackPane {
 
     @OnInit
     public void init() {
+
         // get all games from server
         pioneersApiService.getAllGames(token.getAccessToken()).subscribe(response -> {
             if (response.isSuccessful()) {
@@ -98,13 +107,13 @@ public class GameListComponent extends StackPane {
                 });
 
             } else {
+                assert response.errorBody() != null;
                 String errorMessage = response.errorBody().string();
-                JsonObject error = new JsonParser().parseString(errorMessage).getAsJsonObject();
+                JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
                 String message = error.get("message").getAsString();
                 System.out.println(message);
             }
-        }, throwable ->
-                throwable.printStackTrace());
+        }, Throwable::printStackTrace);
 
 
         // connect webSocket
@@ -115,6 +124,7 @@ public class GameListComponent extends StackPane {
                 case "deleted" -> games.removeIf(g -> g._id().equals(event.data()._id()));
             }
         });
+
     }
 
     @SuppressWarnings("BusyWait")
