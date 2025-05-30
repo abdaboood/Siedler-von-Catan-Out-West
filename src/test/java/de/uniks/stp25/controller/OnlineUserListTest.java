@@ -2,9 +2,6 @@ package de.uniks.stp25.controller;
 
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.User;
-import de.uniks.stp25.component.GameListComponent;
-import de.uniks.stp25.component.LogoutComponent;
-import de.uniks.stp25.component.MainScreenSettingsComponent;
 import de.uniks.stp25.component.OnlineUserComponent;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.Event;
@@ -14,13 +11,7 @@ import io.reactivex.rxjava3.subjects.BehaviorSubject;
 import io.reactivex.rxjava3.subjects.Subject;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
-import javafx.scene.Scene;
 import javafx.scene.control.ListView;
-import javafx.scene.control.ScrollPane;
-import javafx.scene.control.TextField;
-import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
-import javafx.stage.Stage;
 import org.fulib.fx.controller.Subscriber;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -31,9 +22,10 @@ import org.mockito.Mockito;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import retrofit2.Response;
-import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 
 @ExtendWith(MockitoExtension.class)
@@ -60,8 +52,10 @@ class OnlineUserListTest {
     @BeforeAll
     public static void initJavaFX() {
         try {
-            Platform.startup(() -> {});
-        } catch (IllegalStateException ignored) {}
+            Platform.startup(() -> {
+            });
+        } catch (IllegalStateException ignored) {
+        }
     }
 
     @BeforeEach
@@ -77,7 +71,7 @@ class OnlineUserListTest {
 
     @Test
     void renderShouldLoadOnlyOnlineUsers() {
-        OnlineUserComponent c= new OnlineUserComponent();
+        OnlineUserComponent c = new OnlineUserComponent();
         c.tokenStorage = tokenStorage;
         c.pioneersApiService = pioneersApiService;
         c.eventListener = eventListener;
@@ -88,9 +82,9 @@ class OnlineUserListTest {
         c.render();
         try {
             Thread.sleep(100);
-        } catch (InterruptedException e) {}
+        } catch (InterruptedException e) {
+        }
 
-        
 
         assertEquals(2, c.onlineUsersList.getItems().size());
         assertTrue(c.onlineUsersList.getItems().containsAll(List.of(user1, user2)));
@@ -99,7 +93,7 @@ class OnlineUserListTest {
 
     @Test
     void websocketShouldAddUserOnCreatedEvent() {
-        OnlineUserComponent c= new OnlineUserComponent();
+        OnlineUserComponent c = new OnlineUserComponent();
         c.tokenStorage = tokenStorage;
         c.pioneersApiService = pioneersApiService;
         c.eventListener = eventListener;
@@ -116,16 +110,17 @@ class OnlineUserListTest {
 
         try {
             Thread.sleep(100);
-        } catch (InterruptedException e) {}
+        } catch (InterruptedException e) {
+        }
 
 
-       // assertEquals(oldSize + 1, c.onlineUsersList.getItems().size());
+        // assertEquals(oldSize + 1, c.onlineUsersList.getItems().size());
         assertTrue(c.onlineUsersList.getItems().contains(newUser));
     }
 
     @Test
     void websocketShouldUpdateUserAndFilterOffline() {
-        OnlineUserComponent c= new OnlineUserComponent();
+        OnlineUserComponent c = new OnlineUserComponent();
         c.tokenStorage = tokenStorage;
         c.pioneersApiService = pioneersApiService;
         c.eventListener = eventListener;
@@ -140,7 +135,8 @@ class OnlineUserListTest {
 
         try {
             Thread.sleep(100);
-        } catch (InterruptedException e) {}
+        } catch (InterruptedException e) {
+        }
 
         // Bob must no longer be in the list
         assertFalse(c.onlineUsersList.getItems().stream()
@@ -149,7 +145,7 @@ class OnlineUserListTest {
 
     @Test
     void websocketShouldUpdateUserAndKeepOnline() {
-        OnlineUserComponent c= new OnlineUserComponent();
+        OnlineUserComponent c = new OnlineUserComponent();
         c.tokenStorage = tokenStorage;
         c.pioneersApiService = pioneersApiService;
         c.eventListener = eventListener;
@@ -163,7 +159,8 @@ class OnlineUserListTest {
 
         try {
             Thread.sleep(100);
-        } catch (InterruptedException e) {}
+        } catch (InterruptedException e) {
+        }
 
         assertTrue(c.onlineUsersList.getItems().stream()
                 .anyMatch(u -> u._id().equals(user2._id()) && u.name().equals("Bobby")));
@@ -171,7 +168,7 @@ class OnlineUserListTest {
 
     @Test
     void websocketShouldRemoveUserOnDeletedEvent() {
-        OnlineUserComponent c= new OnlineUserComponent();
+        OnlineUserComponent c = new OnlineUserComponent();
         c.tokenStorage = tokenStorage;
         c.pioneersApiService = pioneersApiService;
         c.eventListener = eventListener;
@@ -183,12 +180,12 @@ class OnlineUserListTest {
         int oldSize = c.onlineUsersList.getItems().size();
 
 
-
         subject.onNext(new Event<>("users.1.deleted", user1));
 
         try {
             Thread.sleep(100);
-        } catch (InterruptedException e) {}
+        } catch (InterruptedException e) {
+        }
 
         //assertEquals(oldSize - 1, c.onlineUsersList.getItems().size());
         assertFalse(c.onlineUsersList.getItems().contains(user1));
