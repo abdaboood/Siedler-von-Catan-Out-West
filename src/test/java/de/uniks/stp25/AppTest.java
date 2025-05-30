@@ -104,11 +104,11 @@ public class AppTest extends ApplicationTest {
         when(authServiceMock.getRepeatPasswordErrorObserver()).thenReturn(repeatPasswordSubject);
 
 
-//        welcomeControllerSetup();
-//        authControllerSetup(dummyApp, authServiceMock, tokenStorageMock);
+        welcomeControllerSetup();
+        authControllerSetup(dummyApp, authServiceMock, tokenStorageMock);
         signUpComponentSetup(authServiceMock);
         loginComponentSetup(authServiceMock);
-//        mainScreenSetup();
+        mainScreenSetup();
         chatSetup();
         gameListSetup();
         creatGameSetup();
@@ -338,11 +338,11 @@ public class AppTest extends ApplicationTest {
          *
          * */
 
-//        welcomeDestroy();
-//        authControllerDestroy();
+        welcomeDestroy();
+        authControllerDestroy();
         loginDestroy();
         signUpDestroy();
-//        mainScreenDestroy();
+        mainScreenDestroy();
         chatDestroy();
         gameListDestroy();
         creatGameDestroy();
@@ -352,7 +352,7 @@ public class AppTest extends ApplicationTest {
 
 
 //        musicPlayerTest();
-        testAuthScreen();
+//        testAuthScreen();
         //testMainScreen();
     }
 
