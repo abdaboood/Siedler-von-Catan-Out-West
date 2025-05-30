@@ -1,15 +1,12 @@
 package de.uniks.stp25.component;
 
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
+
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.Member;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.EventListener;
-import io.reactivex.rxjava3.core.Observable;
 import javafx.application.Platform;
-import javafx.beans.value.ObservableBooleanValue;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -43,13 +40,13 @@ public class GameMemberComponent extends HBox implements ReusableItemComponent<M
     public Boolean owner;
 
     @FXML
-    Label memberNameLabel;
+    public Label memberNameLabel;
     @FXML
-    Label memberReadyLabel;
+    public Label memberReadyLabel;
     @FXML
-    ImageView avatarImageView;
+    public ImageView avatarImageView;
     @FXML
-    Button kickButton;
+    public Button kickButton;
 
     @Inject
     App app;
@@ -65,15 +62,14 @@ public class GameMemberComponent extends HBox implements ReusableItemComponent<M
         if (userId != null) {
             pioneersApiService.deleteMember(gameId, userId).subscribe(
                     response -> {
-                        if (!response.isSuccessful()) {
-                            String errorMessage = response.errorBody().string();
-                            JsonObject error = new JsonParser().parseString(errorMessage).getAsJsonObject();
-                            String message = error.get("message").getAsString();
-                            System.out.println(message);
-                        }
-                    }, throwable -> {
-                        throwable.printStackTrace();
-                    }
+                        //if the error-message is needed
+                        //if (!response.isSuccessful()) {
+                        //    assert response.errorBody() != null;
+                        //    String errorMessage = response.errorBody().string();
+                        //    JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
+                        //    String message = error.get("message").getAsString();
+                        //}
+                    }, Throwable::printStackTrace
             );
         }
     }
@@ -84,15 +80,13 @@ public class GameMemberComponent extends HBox implements ReusableItemComponent<M
         gameId = member.gameId();
 
         //show Kick-Button if the current-user is the host
-        if (!userId.equals(ownerId) & owner) {
-            kickButton.setVisible(true);
-        } else {
-            kickButton.setVisible(false);
-        }
+        //only members besides the host can be kicked out
+        kickButton.setVisible(!userId.equals(ownerId) & owner);
 
         pioneersApiService.getUser(tokenStorage.getAccessToken(), member.userId()).subscribe(response -> {
             if (response.isSuccessful()) {
                 Platform.runLater(() -> {
+                    assert response.body() != null;
                     memberNameLabel.setText(response.body().name());
                     memberNameLabel.getStylesheets().add("de/uniks/stp25/fonts/style.css");
                     memberNameLabel.getStyleClass().add("labels");
@@ -112,12 +106,14 @@ public class GameMemberComponent extends HBox implements ReusableItemComponent<M
                         avatarImageView.setImage(new Image(QUESTION_PATH, true));
                     }
                 });
-            } else {
-                String errorMessage = response.errorBody().string();
-                JsonObject error = new JsonParser().parseString(errorMessage).getAsJsonObject();
-                String message = error.get("message").getAsString();
-                System.out.println(message);
             }
+            //if the error-message is needed
+            //else {
+            //    assert response.errorBody() != null;
+            //    String errorMessage = response.errorBody().string();
+            //    JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
+            //    String message = error.get("message").getAsString();
+            //}
         });
     }
 }

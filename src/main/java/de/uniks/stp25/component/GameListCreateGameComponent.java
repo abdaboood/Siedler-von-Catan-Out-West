@@ -4,6 +4,9 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.service.GameService;
+import io.reactivex.rxjava3.disposables.CompositeDisposable;
+import io.reactivex.rxjava3.disposables.Disposable;
+import jakarta.websocket.OnClose;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.CheckBox;
@@ -15,6 +18,7 @@ import javafx.scene.layout.VBox;
 import org.controlsfx.control.PopOver;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.controller.SubComponent;
+import org.fulib.fx.annotation.event.OnDestroy;
 import org.fulib.fx.annotation.event.OnRender;
 
 import javax.inject.Inject;
@@ -42,6 +46,9 @@ public class GameListCreateGameComponent extends StackPane {
     @SubComponent
     GameRoomComponent gameRoomCom;
 
+    public final CompositeDisposable subscriptions = new CompositeDisposable();
+
+
     @Inject
     public GameListCreateGameComponent() {
     }
@@ -54,30 +61,29 @@ public class GameListCreateGameComponent extends StackPane {
 
     @OnRender
     public void render() {
-        gameService.getCreateGamePasswordErrorObserver().subscribe(result -> {
+        Disposable passwordSub = gameService.getCreateGamePasswordErrorObserver().subscribe(result -> {
             Label label = new Label(result);
             label.getStylesheets().add("de/uniks/stp25/fonts/style.css");
             label.getStyleClass().add("errorMessage");
             PopOver pop = new PopOver(label);
             pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
             pop.setTitle("Create Game Failed");
-            Platform.runLater(() -> {
-                pop.show(passwordField);
-            });
+            Platform.runLater(() -> pop.show(passwordField));
         });
-        gameService.getCreateGameUsernameErrorObserver().subscribe(result -> {
+
+        Disposable usernameSub = gameService.getCreateGameUsernameErrorObserver().subscribe(result -> {
             Label label = new Label(result);
             label.getStylesheets().add("de/uniks/stp25/fonts/style.css");
             label.getStyleClass().add("errorMessage");
             PopOver pop = new PopOver(label);
             pop.setArrowLocation(PopOver.ArrowLocation.RIGHT_CENTER);
             pop.setTitle("Create Game Failed");
-            Platform.runLater(() -> {
-                pop.show(gameNameField);
-            });
+            Platform.runLater(() -> pop.show(gameNameField));
         });
 
+        subscriptions.addAll(passwordSub, usernameSub);
     }
+
 
     public void createGame() {
         //TODO: implement create game logic
@@ -86,13 +92,15 @@ public class GameListCreateGameComponent extends StackPane {
                 if (response.isSuccessful()) {
                     Platform.runLater(() -> {
                         //set ready-status of host on true
+                        assert response.body() != null;
                         pioneersApiService.patchMember(response.body().owner(), response.body()._id(), true).subscribe(pathResponse -> {
-                            if (!pathResponse.isSuccessful()) {
-                                String errorMessage = response.errorBody().string();
-                                JsonObject error = new JsonParser().parseString(errorMessage).getAsJsonObject();
-                                String message = error.get("message").getAsString();
-                                System.out.println(message);
-                            }
+                            //if the error-message is needed
+                            //if (!pathResponse.isSuccessful()) {
+                            //    assert response.errorBody() != null;
+                            //    String errorMessage = response.errorBody().string();
+                            //    JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
+                            //    String message = error.get("message").getAsString();
+                            //}
                         });
                         // switch to game room
                         // disable gameBox and add blur effect
@@ -106,8 +114,9 @@ public class GameListCreateGameComponent extends StackPane {
                         this.container.getChildren().add(gameRoomCom);
                     });
                 } else {
+                    assert response.errorBody() != null;
                     String errorMessage = response.errorBody().string();
-                    JsonObject error = new JsonParser().parseString(errorMessage).getAsJsonObject();
+                    JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
                     String message = error.get("message").getAsString();
                     gameService.getCreateGamePasswordErrorObserver().onNext(message);
                 }
@@ -132,5 +141,31 @@ public class GameListCreateGameComponent extends StackPane {
         } else {
             passwordField.setText(visiblePasswordField.getText());
         }
+    }
+
+    @OnDestroy
+    public void destroy() {
+        subscriptions.dispose();
+        subscriptions.clear(); // Disposes all collected subscriptions
+        Platform.runLater(() -> {
+            if (rootPane != null) {
+                rootPane.getChildren().remove(this);
+            }
+        });
+    }
+
+    @OnClose
+    public void onClose() {
+        // Reset Eingabefelder und UI-Status
+        gameNameField.clear();
+        passwordField.clear();
+        visiblePasswordField.clear();
+        showPasswordCheckBox.setSelected(false);
+
+        // UI auf Passwortfeld sichtbar zurücksetzen
+        passwordField.setVisible(true);
+        passwordField.setManaged(true);
+        visiblePasswordField.setVisible(false);
+        visiblePasswordField.setManaged(false);
     }
 }

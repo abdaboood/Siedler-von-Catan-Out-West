@@ -1,13 +1,10 @@
 package de.uniks.stp25.component;
 
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.Member;
 import de.uniks.stp25.service.TokenStorage;
-import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.ws.EventListener;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
@@ -17,14 +14,12 @@ import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
-import javafx.scene.control.ScrollPane;
 import javafx.scene.effect.BoxBlur;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.controller.SubComponent;
+import org.fulib.fx.annotation.event.OnDestroy;
 import org.fulib.fx.annotation.event.OnInit;
 import org.fulib.fx.annotation.event.OnRender;
 import org.fulib.fx.constructs.listview.ComponentListCell;
@@ -39,19 +34,15 @@ import javax.inject.Provider;
 public class GameRoomComponent extends StackPane implements ReusableItemComponent<GameDto> {
 
     @FXML
-    ListView<Member> gamersList;
+    public ListView<Member> gamersList;
     @FXML
-    Label playersNrOnStart;
+    public Label playersNrOnStart;
     @FXML
-    StackPane rootPane;
+    public StackPane rootPane;
     @FXML
-    VBox lobbyBox;
+    public VBox lobbyBox;
     @FXML
-    Button readyButton;
-    @FXML
-    ImageView userImageView;
-    @FXML
-    ImageView readyImageView;
+    public Button readyButton;
 
     @Inject
     public Subscriber subscriber;
@@ -61,12 +52,10 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
     public StackPane container;
     public GameDto gameDto;
     public final ObservableList<Member> members = FXCollections.observableArrayList();
-    private Parent parent;
-    private String owner;
     @Inject
-    PioneersApiService pioneersApiService;
+    public PioneersApiService pioneersApiService;
     @Inject
-    TokenStorage tokenStorage;
+    public TokenStorage tokenStorage;
     @Inject
     App app;
 
@@ -75,10 +64,10 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
 
     @SubComponent
     @Inject
-    LobbySettingsComponent lobbySettingsCom;
+    public LobbySettingsComponent lobbySettingsCom;
     @SubComponent
     @Inject
-    LeaveLobbyNotifComponent
+    public LeaveLobbyNotifComponent
             leaveLobbyNotifCom;
 
 
@@ -93,7 +82,7 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
 
     @OnRender
     public Parent render() {
-        this.parent = this;
+        Parent parent = this;
 
         gamersList.setItems(members);
         gamersList.setCellFactory(list -> new ComponentListCell<>(app, () -> {
@@ -103,15 +92,11 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
             component.container = this.container;
             component.ownerId = this.gameDto.owner();
             //show KickButton if current-user is the host
-            if (tokenStorage.getUserId().equals(gameDto.owner())) {
-                component.owner = true;
-            } else {
-                component.owner = false;
-            }
+            component.owner = tokenStorage.getUserId().equals(gameDto.owner());
             return component;
         }));
 
-        return this.parent;
+        return parent;
     }
 
     public void headToSettings() {
@@ -138,6 +123,7 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
         pioneersApiService.getMember(gameDto._id(), tokenStorage.getUserId()).subscribe(result -> {
             if (result.isSuccessful()) {
                 Platform.runLater(() -> {
+                    assert result.body() != null;
                     if (!result.body().ready()) {
                         readyButton.setText("Not Ready");
                         readyButton.setStyle("-fx-background-color:  #d62d30");
@@ -148,15 +134,14 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
 
                     //change ready status
                     pioneersApiService.patchMember(tokenStorage.getUserId(), gameDto._id(), !result.body().ready()).subscribe(response -> {
-                        if (!response.isSuccessful()) {
-                            String errorMessage = response.errorBody().string();
-                            JsonObject error = new JsonParser().parseString(errorMessage).getAsJsonObject();
-                            String message = error.get("message").getAsString();
-                            System.out.println(message);
-                        }
-                    }, throwable -> {
-                        throwable.printStackTrace();
-                    });
+                        //if the error-message is needed
+                        //if (!response.isSuccessful()) {
+                        //    assert response.errorBody() != null;
+                        //    String errorMessage = response.errorBody().string();
+                        //    JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
+                        //    String message = error.get("message").getAsString();
+                        //}
+                    }, Throwable::printStackTrace);
                 });
 
             }
@@ -171,36 +156,37 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
     @Override
     public void setItem(@NotNull GameDto gameDto) {
         //connect websocket
-        subscriber.subscribe(eventListener.listen("games." + gameDto._id() + ".members.*.*", Member.class), event -> {
-            Platform.runLater(() -> {
-                switch (event.suffix()) {
-                    case "created" -> members.add(event.data());
-                    case "updated" ->
-                            members.replaceAll(g -> g.userId().equals(event.data().userId()) ? event.data() : g);
-                    case "deleted" -> {
-                        members.removeIf(g -> g.userId().equals(event.data().userId()));
-                        if(event.data().userId().equals(tokenStorage.getUserId())){
-                            this.container.getChildren().remove(this);
-                        }
+        subscriber.subscribe(eventListener.listen("games." + gameDto._id() + ".members.*.*", Member.class), event -> Platform.runLater(() -> {
+            switch (event.suffix()) {
+                case "created" -> members.add(event.data());
+                case "updated" -> members.replaceAll(g -> g.userId().equals(event.data().userId()) ? event.data() : g);
+                case "deleted" -> {
+                    members.removeIf(g -> g.userId().equals(event.data().userId()));
+                    if (event.data().userId().equals(tokenStorage.getUserId())) {
+                        this.container.getChildren().remove(this);
                     }
                 }
-            });
-        });
+            }
+        }));
 
         //get Members of the lobby
         pioneersApiService.getMembers(gameDto._id()).subscribe(response -> {
             if (response.isSuccessful()) {
-                Platform.runLater(() -> {
-                    members.setAll(response.body());
-                });
-            } else {
-                String errorMessage = response.errorBody().string();
-                JsonObject error = new JsonParser().parseString(errorMessage).getAsJsonObject();
-                String message = error.get("message").getAsString();
-                System.out.println(message);
+                Platform.runLater(() -> members.setAll(response.body()));
             }
-        }, throwable -> {
-            throwable.printStackTrace();
-        });
+            //if the error-message is needed
+            //else {
+            //    assert response.errorBody() != null;
+            //    String errorMessage = response.errorBody().string();
+            //    JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
+            //    String message = error.get("message").getAsString();
+            //}
+        }, Throwable::printStackTrace);
+    }
+
+    @OnDestroy
+    public void destroy() {
+        gamersList.getItems().clear();
+        subscriber.dispose();
     }
 }

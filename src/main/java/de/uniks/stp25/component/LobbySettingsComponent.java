@@ -1,5 +1,6 @@
 package de.uniks.stp25.component;
 
+import jakarta.websocket.OnClose;
 import javafx.fxml.FXML;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.PasswordField;
@@ -7,6 +8,7 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import org.fulib.fx.annotation.controller.Component;
+import org.fulib.fx.annotation.event.OnDestroy;
 
 import javax.inject.Inject;
 
@@ -20,7 +22,7 @@ public class LobbySettingsComponent extends StackPane {
     @FXML
     TextField gameNameField;
     @FXML
-    CheckBox showPasswordCheckBox;
+    public CheckBox showPasswordCheckBox;
 
     public VBox lobbyBox;
     public StackPane rootPane;
@@ -54,5 +56,33 @@ public class LobbySettingsComponent extends StackPane {
         lobbyBox.setDisable(false);
         lobbyBox.setEffect(null);
         this.rootPane.getChildren().remove(this);
+    }
+
+    @OnDestroy
+    public void destroy() {
+        // Remove this component from its parent container
+        if (rootPane != null) {
+            rootPane.getChildren().remove(this);
+        }
+
+        // Reset styling or disable state in parent (if any was applied)
+        if (lobbyBox != null) {
+            lobbyBox.setDisable(false);
+            lobbyBox.setEffect(null);
+        }
+
+        showPasswordCheckBox.setOnAction(null);
+    }
+
+    @OnClose
+    public void onClose() {
+        passwordField.clear();
+        visiblePasswordField.clear();
+        showPasswordCheckBox.setSelected(false);
+        showPassword();
+
+        gameNameField.clear();
+
+        this.requestFocus();
     }
 }

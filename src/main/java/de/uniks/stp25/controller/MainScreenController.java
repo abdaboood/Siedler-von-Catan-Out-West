@@ -3,19 +3,14 @@ package de.uniks.stp25.controller;
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.User;
-import de.uniks.stp25.component.ChatComponent;
-import de.uniks.stp25.component.GameListComponent;
-import de.uniks.stp25.component.LogoutComponent;
-import de.uniks.stp25.component.MainScreenSettingsComponent;
-import de.uniks.stp25.component.OnlineUserComponent;
-
+import de.uniks.stp25.component.*;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.EventListener;
-import javafx.animation.PauseTransition;
+import io.reactivex.rxjava3.disposables.Disposable;
+import jakarta.websocket.OnClose;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
-
 import javafx.fxml.FXML;
 import javafx.scene.control.ListView;
 import javafx.scene.control.ProgressIndicator;
@@ -23,7 +18,6 @@ import javafx.scene.effect.BoxBlur;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import javafx.util.Duration;
 import org.controlsfx.control.Notifications;
 import org.fulib.fx.annotation.controller.Controller;
 import org.fulib.fx.annotation.controller.SubComponent;
@@ -34,67 +28,65 @@ import org.fulib.fx.annotation.event.OnRender;
 import org.fulib.fx.controller.Subscriber;
 
 import javax.inject.Inject;
-
-import java.util.List;
 import java.util.Objects;
-import java.util.stream.Collectors;
-
+import java.util.concurrent.atomic.AtomicBoolean;
 
 @Controller
 @Title("Out West - MainScreen")
 public class MainScreenController {
-    //// FXML fields
+
     @FXML
-    StackPane rootPane;
+    public StackPane rootPane;
     @FXML
-    VBox mainBox;
+    public VBox mainBox;
     @FXML
     StackPane userPane;
     @FXML
-    StackPane container;
+    public ListView<User> onlineUsersList;
     @FXML
-    VBox chatBox;
+    public StackPane container;
     @FXML
-    ProgressIndicator loadingIndicator;
+    public VBox chatBox;
+    @FXML
+    public ProgressIndicator loadingIndicator;
 
+    @Inject
+    public TokenStorage tokenStorage;
+    @Inject
+    public App app;
+    @Inject
+    public EventListener eventListener;
+    @Inject
+    public Subscriber subscriber;
+    @Inject
+    public PioneersApiService pioneersApiService;
 
-    //// Injections
-    @Inject
-    TokenStorage tokenStorage;
-    @Inject
-    App app;
-    @Inject
-    EventListener eventListener;
-    @Inject
-    Subscriber subscriber;
-    @Inject
-    PioneersApiService pioneersApiService;
-
-
-    //// SubComponents
     @SubComponent
     @Inject
-    public GameListComponent
-            gameListComponent;
+    public GameListComponent gameListComponent;
     @SubComponent
     @Inject
-    public MainScreenSettingsComponent
-            mainScreenSettingsCom;
+    public MainScreenSettingsComponent mainScreenSettingsCom;
     @SubComponent
     @Inject
-    public ChatComponent
-            chatComponent;
+    public ChatComponent chatComponent;
     @SubComponent
     @Inject
     public LogoutComponent logoutComponent;
-
 
     @SubComponent
     @Inject
     public OnlineUserComponent onlineUsersComponent;
 
-    //// Model
-    private User user;
+
+    private final ObservableList<User> users = FXCollections.observableArrayList();
+
+    // Subscriptions
+    public Disposable userListSubscription;
+
+    // Background loader thread flag
+    public Thread loaderThread;
+    public final AtomicBoolean stopLoader = new AtomicBoolean(false);
 
     @Inject
     public MainScreenController() {
@@ -103,6 +95,7 @@ public class MainScreenController {
     @OnInit
     void init(){
     }
+
 
 
     @SuppressWarnings("BusyWait")
@@ -145,9 +138,8 @@ public class MainScreenController {
             }
         }).start();
 
-        
-    }
 
+    }
     public void logout() {
         logoutComponent.parentPane = this.rootPane;
         logoutComponent.mainRoot = this.mainBox;
@@ -168,10 +160,60 @@ public class MainScreenController {
         rootPane.getChildren().add(mainScreenSettingsCom);
     }
 
-    @OnDestroy
-    void destroy(){
-     
+    public void onMouseClicked(MouseEvent event) {
+        User selectedUser = onlineUsersList.getSelectionModel().getSelectedItem();
+        if (event.getClickCount() == 2 && selectedUser != null) {
+            if (Objects.equals(selectedUser._id(), tokenStorage.getUserId())) {
+                Notifications.create()
+                        .title("Error")
+                        .text("You cannot chat with yourself. Please select another user.")
+                        .showError();
+                return;
+            }
+            chatComponent.handlePrivateChat(selectedUser);
+        }
     }
 
+    @OnDestroy
+    public void destroy() {
+        subscriber.dispose();
 
+        // Remove subcomponents from container
+        container.getChildren().remove(gameListComponent);
+        chatBox.getChildren().remove(chatComponent);
+        rootPane.getChildren().remove(mainScreenSettingsCom);
+
+        // Dispose subscriptions
+        if (userListSubscription != null && !userListSubscription.isDisposed()) {
+            userListSubscription.dispose();
+        }
+
+        // Stop background thread
+        stopLoader.set(true);
+        if (loaderThread != null && loaderThread.isAlive()) {
+            loaderThread.interrupt();
+        }
+
+        // Clear list view to free bindings
+        if(onlineUsersList != null) {
+            onlineUsersList.setItems(null);
+            onlineUsersList.setCellFactory(null);
+        }
+        mainBox.setDisable(false);
+        mainBox.setEffect(null);
+    }
+
+    @OnClose
+    public void onClose() {
+        onlineUsersList.getSelectionModel().clearSelection();
+
+        loadingIndicator.setProgress(0);
+        loadingIndicator.setVisible(false);
+
+        if (rootPane.getChildren().contains(mainScreenSettingsCom)) {
+            rootPane.getChildren().remove(mainScreenSettingsCom);
+            mainBox.setDisable(false);
+            mainBox.setEffect(null);
+        }
+    }
 }

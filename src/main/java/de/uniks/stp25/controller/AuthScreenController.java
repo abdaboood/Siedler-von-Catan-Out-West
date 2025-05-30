@@ -6,6 +6,8 @@ import de.uniks.stp25.component.SignUpComponent;
 import de.uniks.stp25.service.AuthService;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.util.Constants;
+import io.reactivex.rxjava3.disposables.Disposable;
+import jakarta.websocket.OnClose;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -16,6 +18,7 @@ import javafx.util.Duration;
 import org.controlsfx.control.Notifications;
 import org.fulib.fx.annotation.controller.Controller;
 import org.fulib.fx.annotation.controller.SubComponent;
+import org.fulib.fx.annotation.event.OnDestroy;
 import org.fulib.fx.annotation.event.OnInit;
 import org.fulib.fx.annotation.event.OnRender;
 
@@ -30,28 +33,31 @@ public class AuthScreenController {
     @FXML
     public VBox container;
     @FXML
-    private StackPane root;
+    public StackPane root;
     @FXML
-    private ImageView background;
+    public ImageView background;
 
     @SubComponent
     @Inject
-    LoginComponent loginComponent;
+    public LoginComponent loginComponent;
 
     @SubComponent
     @Inject
-    SignUpComponent signUpComponent;
+    public SignUpComponent signUpComponent;
 
     private final App app;
     @Inject
-    TokenStorage tokenStorage;
+    public TokenStorage tokenStorage;
     @Inject
-    AuthService authService;
+    public AuthService authService;
 
     @Inject
     public AuthScreenController(App app) {
         this.app = app;
     }
+
+    public Disposable usernameObserverSubscription;
+
 
 
     @OnInit
@@ -75,7 +81,7 @@ public class AuthScreenController {
         });
 
         //if a refreshToken exists then change directly to the mainScreen
-        authService.getUsernameObserver().subscribe(result -> Platform.runLater(() -> {
+        usernameObserverSubscription = authService.getUsernameObserver().subscribe(result -> Platform.runLater(() -> {
             if (result.equals("Login successfully")) {
                 ImageView avatar;
                 if (tokenStorage.getAvatar() != null) {
@@ -116,4 +122,40 @@ public class AuthScreenController {
         loginButton.setOnMouseExited(event -> loginButton.setUnderline(false));
     }
 
+    @OnDestroy
+    public void destroy() {
+        // Remove subcomponents from container
+        container.getChildren().remove(loginComponent);
+        container.getChildren().remove(signUpComponent);
+
+        // Dispose subscription
+        if (usernameObserverSubscription != null && !usernameObserverSubscription.isDisposed()) {
+            usernameObserverSubscription.dispose();
+        }
+
+        // Remove action handlers (optional but clean)
+        loginButton.setOnAction(null);
+        signUpButton.setOnAction(null);
+
+        // Remove mouse listeners
+        loginButton.setOnMouseEntered(null);
+        loginButton.setOnMouseExited(null);
+        signUpButton.setOnMouseEntered(null);
+        signUpButton.setOnMouseExited(null);
+    }
+
+    @OnClose
+    public void onClose() {
+        if (loginComponent != null && loginComponent.usernameField != null) {
+            loginComponent.usernameField.clear();
+            loginComponent.passwordField.clear();
+        }
+
+        if (signUpComponent != null && signUpComponent.usernameField != null) {
+            signUpComponent.usernameField.clear();
+            signUpComponent.passwordField.clear();
+        }
+
+        tokenStorage = null;
+    }
 }
