@@ -23,7 +23,7 @@ import javax.inject.Inject;
 @Component(view = "GameListJoinGame.fxml")
 public class JoinGameComponent extends StackPane {
     @FXML
-    PasswordField lobbyPasswordField;
+    public PasswordField lobbyPasswordField;
     public StackPane rootPane;
     public StackPane container;
     public VBox gameBox;
@@ -32,13 +32,13 @@ public class JoinGameComponent extends StackPane {
 
     @SubComponent
     @Inject
-    GameRoomComponent
+    public GameRoomComponent
             gameRoomCom;
 
     @Inject
     App app;
     @Inject
-    PioneersApiService pioneersApiService;
+    public PioneersApiService pioneersApiService;
 
     public Disposable joinGameSubscription;
 
@@ -88,6 +88,11 @@ public class JoinGameComponent extends StackPane {
         }, Throwable::printStackTrace);
     }
 
+    public String getTitle() {
+        return "";
+
+    }
+
     @OnDestroy
     public void destroy() {
         if (joinGameSubscription != null && !joinGameSubscription.isDisposed()) {
@@ -102,8 +107,10 @@ public class JoinGameComponent extends StackPane {
         });
     }
 
+
     @OnClose
     public void onClose() {
         lobbyPasswordField.clear();
     }
+
 }

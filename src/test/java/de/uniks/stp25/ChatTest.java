@@ -52,14 +52,12 @@ public class ChatTest {
     ListView<Message> chatList = new ListView<>();
 
     Message message1 = new Message("2025-04-20T10:00:00Z", "2025-05-20T10:05:00Z", "user1", "group1", "Hello");
-    Message message2 = new Message("2025-04-20T10:00:00Z", "2025-05-20T10:05:00Z", "user1", "group1", "Hello again");
     User otherUser = new User("2025-04-20T10:00:00Z", "2025-05-20T10:05:00Z", "user2", "Nima", "online", "avatar1.png");
     User currentUser = new User("2025-04-20T10:00:00Z", "2025-05-20T10:05:00Z", "user1", "Haneen", "online", "avatar2.png");
     Group group = new Group("2025-04-20T10:00:00Z", "2025-05-20T10:05:00Z", "group1", otherUser.name(), List.of(currentUser.name(), otherUser.name()));
     Group currentChat = new Group("2025-04-20T10:00:00Z", "2025-05-20T10:05:00Z", "group1", otherUser.name(), List.of(currentUser.name(), otherUser.name()));
 
     List<Group> groups = List.of(group);
-    List<Message> messages = List.of(message1, message2);
 
     @BeforeAll
     public static void initJfxToolkit() {
@@ -67,6 +65,7 @@ public class ChatTest {
             Platform.startup(() -> {
             });
         } catch (IllegalStateException e) {
+            e.printStackTrace();
         }
     }
 

@@ -2,11 +2,11 @@ package de.uniks.stp25.service;
 
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.LoginResultDto;
-import de.uniks.stp25.util.Constants;
 import io.reactivex.rxjava3.core.Observable;
 import okhttp3.MediaType;
 import okhttp3.ResponseBody;
 import okio.BufferedSource;
+import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
 import retrofit2.Response;
 
@@ -84,7 +84,7 @@ public class AuthServiceTest {
 
         when((apiService).signUp(anyString(), anyString(), anyString())).thenReturn(observable);
 
-        authService.signUp("User1", "Password1#", "Password1#", Constants.QUESTION_PATH);
+        authService.signUp("User1", "Password1#", "Password1#","");
 
         verify(apiService, times(1)).signUp(anyString(), anyString(), anyString());
 
@@ -122,7 +122,7 @@ public class AuthServiceTest {
         when((apiService).signUp(anyString(), anyString(), anyString())).thenReturn(observable);
 
         //call the sign-up method
-        authService.signUp("User1", "Password1#", "Password1#", Constants.QUESTION_PATH);
+        authService.signUp("User1", "Password1#", "Password1#", "");
 
         verify(apiService, times(1)).signUp(anyString(), anyString(), anyString());
 
@@ -148,7 +148,7 @@ public class AuthServiceTest {
 
         when((apiService).login(anyString(), anyString(), anyString())).thenReturn(observable);
 
-        authService.login("User1", "Password1#", false, Constants.QUESTION_PATH);
+        authService.login("User1", "Password1#", false, "");
 
         verify(apiService, times(1)).login(anyString(), anyString(), anyString());
 
@@ -176,7 +176,7 @@ public class AuthServiceTest {
             }
 
             @Override
-            public BufferedSource source() {
+            public @NotNull BufferedSource source() {
                 return null;
             }
         });
@@ -185,7 +185,8 @@ public class AuthServiceTest {
         when((apiService).login(anyString(), anyString(), anyString())).thenReturn(observable);
 
         //call the login method
-        authService.login("User1", "Password1#", false, Constants.QUESTION_PATH);
+        authService.login("User1", "Password1#", false, "");
+
 
         verify(apiService, times(1)).login(anyString(), anyString(), anyString());
 
