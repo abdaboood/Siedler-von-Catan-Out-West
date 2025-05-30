@@ -49,12 +49,8 @@ public class GameListComponent extends StackPane {
     App app;
     @Inject
     public EventListener eventListener;
-
-    public final ObservableList<GameDto> games = FXCollections.observableArrayList();
-
     @Inject
     Provider<GameListEntryComponent> gameListEntryComponentProvider;
-
     @Inject
     public PioneersApiService pioneersApiService;
     @Inject
@@ -62,8 +58,6 @@ public class GameListComponent extends StackPane {
 
     @Inject
     public TokenStorage token;
-    @Inject
-    Provider<GameListEntryComponent> gameListEntryComponentProvider;
 
     //// SubComponent
     @SubComponent
