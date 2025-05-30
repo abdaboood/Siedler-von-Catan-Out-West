@@ -38,7 +38,15 @@ public class AppTest extends ApplicationTest {
     public void start(Stage stage) {
         this.stage = stage;
         App app = new App();
-        app.start(stage);
+        try {
+            stage.setMaximized(true);
+// oder
+            stage.setWidth(1280);
+            stage.setHeight(720);
+            app.start(stage);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
     @BeforeEach
     public void setUp() {
@@ -60,8 +68,8 @@ public class AppTest extends ApplicationTest {
          *
          * */
 
-        //musicPlayerTest();
-//        testAuthScreen();
+        musicPlayerTest();
+        testAuthScreen();
         //testMainScreen();
     }
 
@@ -130,13 +138,21 @@ public class AppTest extends ApplicationTest {
         clickOn(rememberMe);
         clickOn(login);
 
-        sleep(15000);
+        sleep(5000);
 
 
         //**************** MainScreen ***************************
-        Assertions.assertEquals(stage.getTitle(), "Out West - MainScreen");
-        Button logout = lookup("#logoutButton").query();
-        clickOn(logout);
+        testLogoutPopup_returnKeepsMainScreen();
+        testLogoutPopup_changeToWelcomeScreen();
+
+        //**************** WelcomeScreen ***************************
+        Assertions.assertEquals(stage.getTitle(), "Out West - WelcomeScreen");
+        root = lookup("#root").query();
+        clickOn(root);
+
+        pressAnyButton = lookup("#pressAnyButton").queryButton();
+        sleep(3500);
+        clickOn(pressAnyButton);
 
         //**************** AuthScreen - Option ***************************
         Assertions.assertEquals(stage.getTitle(), "Out West - AuthScreen");
@@ -276,6 +292,9 @@ public class AppTest extends ApplicationTest {
 
         waitForFxEvents();
         Assertions.assertTrue(lookup("#contentBox").tryQuery().isPresent());
+
+        Assertions.assertTrue(lookup("#forgetMeCheckBox").tryQuery().isPresent());
+        clickOn("#forgetMeCheckBox");
 
         Assertions.assertTrue(lookup("#logoutButtonPopup").tryQuery().isPresent());
         clickOn("#logoutButtonPopup");
