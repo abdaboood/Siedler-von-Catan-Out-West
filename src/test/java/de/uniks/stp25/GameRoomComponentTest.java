@@ -33,7 +33,9 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.lenient;
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 public class GameRoomComponentTest {
@@ -55,8 +57,12 @@ public class GameRoomComponentTest {
     Member secondMember = new Member(null, null, "gamId", "user2", true);
     Member firstMember = new Member(null, null, "gamId", "user1", true);
     Member thirdMember = new Member(null, null, "gamId", "user3", true);
+    Member updatedMember = new Member(null, null, "gamId", "user1", false);
     List<Member> members = List.of(firstMember, secondMember, thirdMember);
+
     Response<List<Member>> mockResponse = Response.success(members);
+    Response<Member>mockResponse2 = Response.success(firstMember);
+    Response<Member>mockResponse3 = Response.success(updatedMember);
 
     @BeforeAll
     public static void initJfxToolkit() {
@@ -74,6 +80,8 @@ public class GameRoomComponentTest {
         lenient().when(tokenStorage.getUserId()).thenReturn("user1");
         lenient().when(pioneersApiService.getMembers(gameDto._id())).thenReturn(Observable.just(mockResponse));
         lenient().doReturn(memberSubject).when(eventListener).listen("games." + gameDto._id() + ".members.*.*", Member.class);
+        lenient().when(pioneersApiService.getMember(anyString(),anyString())).thenReturn(Observable.just(mockResponse2));
+        lenient().when(pioneersApiService.patchMember(anyString(),anyString(),anyBoolean())).thenReturn(Observable.just(mockResponse3));
 
         //insert mocks
         gameRoomComponent.pioneersApiService = this.pioneersApiService;
@@ -241,6 +249,17 @@ public class GameRoomComponentTest {
         assertFalse(gameRoomComponent.rootPane.getChildren().contains(lobbySettingsComponent));
         gameRoomComponent.headToSettings();
         assertTrue(gameRoomComponent.rootPane.getChildren().contains(lobbySettingsComponent));
+    }
+
+    @Test
+    void readyTest(){
+        //first Player is ready so the readyButton methode should change it to not ready
+        assertTrue(firstMember.ready());
+        gameRoomComponent.setItem(gameDto);
+        gameRoomComponent.ReadyButton();
+
+        verify(pioneersApiService,times(1)).getMember(gameDto._id(),tokenStorage.getUserId());
+        verify(pioneersApiService, times(1)).patchMember(tokenStorage.getUserId(), gameDto._id(), false);
     }
 
 }
