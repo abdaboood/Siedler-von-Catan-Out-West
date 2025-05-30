@@ -2,9 +2,6 @@ package de.uniks.stp25.controller;
 
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.User;
-import de.uniks.stp25.component.GameListComponent;
-import de.uniks.stp25.component.LogoutComponent;
-import de.uniks.stp25.component.MainScreenSettingsComponent;
 import de.uniks.stp25.component.OnlineUserComponent;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.Event;
@@ -14,13 +11,7 @@ import io.reactivex.rxjava3.subjects.BehaviorSubject;
 import io.reactivex.rxjava3.subjects.Subject;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
-import javafx.scene.Scene;
 import javafx.scene.control.ListView;
-import javafx.scene.control.ScrollPane;
-import javafx.scene.control.TextField;
-import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
-import javafx.stage.Stage;
 import org.fulib.fx.controller.Subscriber;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -34,6 +25,8 @@ import retrofit2.Response;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 
 @ExtendWith(MockitoExtension.class)
@@ -56,7 +49,6 @@ class OnlineUserListTest {
     User user2 = new User("2025-01-01T00:00:00Z", "2025-01-01T01:00:00Z", "user2", "Bob", "online", "avatar2");
     User userOffline = new User("2025-01-01T00:00:00Z", "2025-01-01T01:00:00Z", "user3", "Eve", "offline", "avatar3");
 
-
     @BeforeAll
     public static void initJavaFX() {
         try {
@@ -67,130 +59,139 @@ class OnlineUserListTest {
     @BeforeEach
     void setup() {
         Mockito.when(tokenStorage.getAccessToken()).thenReturn("token");
-
         Response<List<User>> response = Response.success(List.of(user1, user2, userOffline));
-        Mockito.when(pioneersApiService.getUsers("token"))
-                .thenReturn(Observable.just(response));
+        Mockito.when(pioneersApiService.getUsers("token")).thenReturn(Observable.just(response));
         Mockito.doReturn(subject).when(eventListener).listen("users.*.*", User.class);
     }
 
-
-    @Test
-    void renderShouldLoadOnlyOnlineUsers() {
-        OnlineUserComponent c= new OnlineUserComponent();
+    private OnlineUserComponent createComponent() {
+        OnlineUserComponent c = new OnlineUserComponent();
         c.tokenStorage = tokenStorage;
         c.pioneersApiService = pioneersApiService;
         c.eventListener = eventListener;
         c.subscriber = subscriber;
         c.onlineUsersList = onlineUsersList;
 
-        c.init();
-        c.render();
-        try {
-            Thread.sleep(100);
-        } catch (InterruptedException e) {}
-
-        
-
-        assertEquals(2, c.onlineUsersList.getItems().size());
-        assertTrue(c.onlineUsersList.getItems().containsAll(List.of(user1, user2)));
-        assertFalse(c.onlineUsersList.getItems().contains(userOffline));
+        return c;
     }
 
     @Test
-    void websocketShouldAddUserOnCreatedEvent() {
-        OnlineUserComponent c= new OnlineUserComponent();
-        c.tokenStorage = tokenStorage;
-        c.pioneersApiService = pioneersApiService;
-        c.eventListener = eventListener;
-        c.subscriber = subscriber;
-        c.onlineUsersList = onlineUsersList;
-
+    void renderShouldLoadOnlyOnlineUsers() throws InterruptedException {
+        CountDownLatch latch = new CountDownLatch(1);
+        OnlineUserComponent c = createComponent();
         c.init();
         c.render();
+        Platform.runLater(() -> {
+            try {
+                assertEquals(2, c.onlineUsersList.getItems().size());
+                assertTrue(c.onlineUsersList.getItems().containsAll(List.of(user1, user2)));
+                assertFalse(c.onlineUsersList.getItems().contains(userOffline));
+            } finally {
+                latch.countDown();
+            }
 
-        int oldSize = c.onlineUsersList.getItems().size();
+        });
+
+    }
+
+    @Test
+    void websocketShouldAddUserOnCreatedEvent() throws InterruptedException {
+        CountDownLatch latch = new CountDownLatch(1);
+        OnlineUserComponent c = createComponent();
+        c.init();
+        c.render();
 
         User newUser = new User("2024-01-04", "2024-05-04", "user4", "Charlie", "online", "avatar4.png");
+        int oldSize = c.onlineUsersList.getItems().size();
         subject.onNext(new Event<>("users.4.created", newUser));
 
-        try {
-            Thread.sleep(100);
-        } catch (InterruptedException e) {}
+        Platform.runLater(() -> {
+            try {
+                assertEquals(oldSize + 1, c.onlineUsersList.getItems().size());
+                assertTrue(c.onlineUsersList.getItems().contains(newUser));
+            } finally {
+                latch.countDown();
+            }
+            try {
+                assertTrue(latch.await(1, TimeUnit.SECONDS), "UI update not completed in time");
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
+        });
 
-
-        assertEquals(oldSize + 1, c.onlineUsersList.getItems().size());
-        assertTrue(c.onlineUsersList.getItems().contains(newUser));
     }
 
     @Test
-    void websocketShouldUpdateUserAndFilterOffline() {
-        OnlineUserComponent c= new OnlineUserComponent();
-        c.tokenStorage = tokenStorage;
-        c.pioneersApiService = pioneersApiService;
-        c.eventListener = eventListener;
-        c.subscriber = subscriber;
-        c.onlineUsersList = onlineUsersList;
+    void websocketShouldUpdateUserAndFilterOffline() throws InterruptedException {
+        CountDownLatch latch = new CountDownLatch(1);
+        OnlineUserComponent c = createComponent();
         c.init();
-        c.render();
 
-        // Bob goes offline
         User updatedUser = new User(user2.createdAt(), user2.updatedAt(), user2._id(), user2.name(), "offline", user2.avatar());
         subject.onNext(new Event<>("users.2.updated", updatedUser));
 
-        try {
-            Thread.sleep(100);
-        } catch (InterruptedException e) {}
+        Platform.runLater(() -> {
+            try {
+                assertFalse(c.onlineUsersList.getItems().stream()
+                        .anyMatch(u -> u._id().equals(user2._id())));
+            } finally {
+                latch.countDown();
+            }
 
-        // Bob must no longer be in the list
-        assertFalse(c.onlineUsersList.getItems().stream()
-                .anyMatch(u -> u._id().equals(user2._id())));
+        });
+        assertTrue(latch.await(1, TimeUnit.SECONDS), "UI update not completed in time");
+
     }
 
     @Test
-    void websocketShouldUpdateUserAndKeepOnline() {
-        OnlineUserComponent c= new OnlineUserComponent();
-        c.tokenStorage = tokenStorage;
-        c.pioneersApiService = pioneersApiService;
-        c.eventListener = eventListener;
-        c.subscriber = subscriber;
-        c.onlineUsersList = onlineUsersList;
+    void websocketShouldUpdateUserAndKeepOnline() throws InterruptedException {
+        CountDownLatch latch = new CountDownLatch(1);
+        OnlineUserComponent c = createComponent();
         c.init();
-        c.render();
-        // Bob changes his name and stays online
         User updatedUser = new User(user2.createdAt(), user2.updatedAt(), user2._id(), "Bobby", "online", user2.avatar());
         subject.onNext(new Event<>("users.2.updated", updatedUser));
+        c.render();
+        Platform.runLater(() -> {
+            try {
+                assertTrue(c.onlineUsersList.getItems().stream()
+                        .anyMatch(u -> u._id().equals(user2._id()) && u.name().equals("Bobby")));
+            } finally {
+                latch.countDown();
+            }
+            try {
+                assertTrue(latch.await(1, TimeUnit.SECONDS), "UI update not completed in time");
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
+        });
 
-        try {
-            Thread.sleep(100);
-        } catch (InterruptedException e) {}
-
-        assertTrue(c.onlineUsersList.getItems().stream()
-                .anyMatch(u -> u._id().equals(user2._id()) && u.name().equals("Bobby")));
     }
 
     @Test
-    void websocketShouldRemoveUserOnDeletedEvent() {
-        OnlineUserComponent c= new OnlineUserComponent();
-        c.tokenStorage = tokenStorage;
-        c.pioneersApiService = pioneersApiService;
-        c.eventListener = eventListener;
-        c.subscriber = subscriber;
-        c.onlineUsersList = onlineUsersList;
-
+    void websocketShouldRemoveUserOnDeletedEvent() throws InterruptedException {
+        CountDownLatch latch = new CountDownLatch(1);
+        OnlineUserComponent c = createComponent();
         c.init();
         c.render();
         int oldSize = c.onlineUsersList.getItems().size();
-
 
 
         subject.onNext(new Event<>("users.1.deleted", user1));
 
-        try {
-            Thread.sleep(100);
-        } catch (InterruptedException e) {}
+        Platform.runLater(() -> {
+            try {
+                assertEquals(oldSize - 1, c.onlineUsersList.getItems().size());
+                assertFalse(c.onlineUsersList.getItems().contains(user1));
+            } finally {
+                latch.countDown();
+            }
+            try {
+                assertTrue(latch.await(1, TimeUnit.SECONDS), "UI update not completed in time");
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
+        });
 
-        assertEquals(oldSize - 1, c.onlineUsersList.getItems().size());
-        assertFalse(c.onlineUsersList.getItems().contains(user1));
     }
+}
 }
