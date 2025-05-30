@@ -37,11 +37,12 @@ public class WelcomeScreenController {
     @FXML
     public StackPane root;
     @FXML
-    private ImageView background;
+    public ImageView background;
     @FXML
     private HBox musicContainer;
 
     public PauseTransition delay;
+    @Inject
     public App app;
 
 
@@ -50,7 +51,7 @@ public class WelcomeScreenController {
     MusicSettingComponent musicSettingComponent;
 
     @Inject
-    public WelcomeScreenController(App app ) {this.app = app;}
+    public WelcomeScreenController( ) {;}
 
     @OnInit
     public void getTitle() {

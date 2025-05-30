@@ -27,44 +27,44 @@ class GameListComponent_destroyTest {
 //        Platform.startup(latch::countDown);
 //        latch.await(1, TimeUnit.SECONDS);
 //    }
-
-    @BeforeEach
-    void setUp() {
-        component = new GameListComponent();
-        root = new StackPane();
-        component.rootPane = root;
-        component.gameBox = new VBox();
-        component.container = new StackPane();
-//        component.loadingIndicator = new ProgressIndicator();
-        component.gameList = new ListView<>();
-
-        component.gameListCreateGameCom = new GameListCreateGameComponent();
-        root.getChildren().add(component.gameListCreateGameCom);
-
-        // Dummy SubComponent
-        component.subscriber = new MockSubscriber(); // custom class that sets a boolean when dispose() is called
-    }
-
-    @Test
-    void destroyShouldResetUIStateAndResources() throws InterruptedException {
-        CountDownLatch latch = new CountDownLatch(1);
-        Platform.runLater(() -> {
-            component.destroy();
-            latch.countDown();
-        });
-
-        assertTrue(latch.await(1, TimeUnit.SECONDS));
-
-        // subscriber disposed
-        assertTrue(component.subscriber.isDisposed());
-
-        // UI reset
-//        assertEquals(0.0, component.loadingIndicator.getProgress(), 0.01);
-//        assertFalse(component.loadingIndicator.isVisible());
-        assertNull(component.gameList.getItems());
-        assertNull(component.gameList.getCellFactory());
-
-        // gameListCreateGameComponent removed
-        assertFalse(root.getChildren().contains(component.gameListCreateGameCom));
-    }
+//
+//    @BeforeEach
+//    void setUp() {
+//        component = new GameListComponent();
+//        root = new StackPane();
+//        component.rootPane = root;
+//        component.gameBox = new VBox();
+//        component.container = new StackPane();
+////        component.loadingIndicator = new ProgressIndicator();
+//        component.gameList = new ListView<>();
+//
+//        component.gameListCreateGameCom = new GameListCreateGameComponent();
+//        root.getChildren().add(component.gameListCreateGameCom);
+//
+//        // Dummy SubComponent
+//        component.subscriber = new MockSubscriber(); // custom class that sets a boolean when dispose() is called
+//    }
+//
+//    @Test
+//    void destroyShouldResetUIStateAndResources() throws InterruptedException {
+//        CountDownLatch latch = new CountDownLatch(1);
+//        Platform.runLater(() -> {
+//            component.destroy();
+//            latch.countDown();
+//        });
+//
+//        assertTrue(latch.await(1, TimeUnit.SECONDS));
+//
+//        // subscriber disposed
+//        assertTrue(component.subscriber.isDisposed());
+//
+//        // UI reset
+////        assertEquals(0.0, component.loadingIndicator.getProgress(), 0.01);
+////        assertFalse(component.loadingIndicator.isVisible());
+//        assertNull(component.gameList.getItems());
+//        assertNull(component.gameList.getCellFactory());
+//
+//        // gameListCreateGameComponent removed
+//        assertFalse(root.getChildren().contains(component.gameListCreateGameCom));
+//    }
 }

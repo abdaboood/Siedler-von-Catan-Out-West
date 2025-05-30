@@ -3,9 +3,7 @@ package de.uniks.stp25.controller;
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.User;
-import de.uniks.stp25.component.ChatComponent;
-import de.uniks.stp25.component.GameListComponent;
-import de.uniks.stp25.component.MainScreenSettingsComponent;
+import de.uniks.stp25.component.*;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.ws.EventListener;
@@ -55,7 +53,7 @@ public class MainScreenController {
     @FXML
     public VBox mainBox;
     @FXML
-    public ListView<User> onlineUsersList;
+    public VBox onlineUsersList;
     @FXML
     public StackPane container;
     @FXML
@@ -93,6 +91,8 @@ public class MainScreenController {
     @SubComponent
     @Inject
     public OnlineUserComponent onlineUsersComponent;
+    @SubComponent
+    @Inject
     public ChatComponent
             chatComponent;
     @SubComponent
@@ -142,9 +142,9 @@ public class MainScreenController {
         gameListComponent.container = this.container;
         this.container.getChildren().add(gameListComponent);
 
-
         // OnlineUsers
-        userPane.getChildren().setAll(onlineUsersComponent);
+        onlineUsersList.getChildren().add(onlineUsersComponent);
+
 
         onlineUsersComponent.setOnUserDoubleClicked(user -> {
             if (Objects.equals(user._id(), tokenStorage.getUserId())) {
@@ -157,14 +157,14 @@ public class MainScreenController {
             chatComponent.handlePrivateChat(user);
         });
 
-
         chatComponent.chatBox = this.chatBox;
         this.chatBox.getChildren().add(chatComponent);
+
+        musicContainer.getChildren().add(musicSettingComponent);
 
         loadingIndicator.setVisible(true);
         loadingIndicator.setProgress(0);
 
-        musicContainer.getChildren().add(musicSettingComponent);
         // Create a thread for the loading animation
         new Thread(() -> {
             while (loadingIndicator.getProgress() <= 1) {
@@ -200,20 +200,6 @@ public class MainScreenController {
         rootPane.getChildren().add(mainScreenSettingsCom);
     }
 
-    public void onMouseClicked(MouseEvent event) {
-        User selectedUser = onlineUsersList.getSelectionModel().getSelectedItem();
-        if (event.getClickCount() == 2 && selectedUser != null) {
-            if (Objects.equals(selectedUser._id(), tokenStorage.getUserId())) {
-                Notifications.create()
-                        .title("Error")
-                        .text("You cannot chat with yourself. Please select another user.")
-                        .showError();
-                return;
-            }
-            chatComponent.handlePrivateChat(selectedUser);
-        }
-    }
-
     @OnDestroy
     public void destroy() {
         subscriber.dispose();
@@ -234,18 +220,18 @@ public class MainScreenController {
             loaderThread.interrupt();
         }
 
-        // Clear list view to free bindings
-        if(onlineUsersList != null) {
-            onlineUsersList.setItems(null);
-            onlineUsersList.setCellFactory(null);
-        }
+//        // Clear list view to free bindings
+//        if(onlineUsersList != null) {
+//            onlineUsersList.setItems(null);
+//            onlineUsersList.setCellFactory(null);
+//        }
         mainBox.setDisable(false);
         mainBox.setEffect(null);
     }
 
     @OnClose
     public void onClose() {
-        onlineUsersList.getSelectionModel().clearSelection();
+        //onlineUsersList.getSelectionModel().clearSelection();
 
         loadingIndicator.setProgress(0);
         loadingIndicator.setVisible(false);

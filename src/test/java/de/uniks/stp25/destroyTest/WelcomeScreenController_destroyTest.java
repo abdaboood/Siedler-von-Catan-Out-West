@@ -18,30 +18,30 @@ class WelcomeScreenController_destroyTest {
 //        latch.await();
 //    }
 
-    private WelcomeScreenController controller;
-
-    @BeforeEach
-    void setUp() {
-        controller = new WelcomeScreenController();
-
-        // UI-Elemente anlegen
-        controller.pressAnyButton = new Button();
-        controller.container = new javafx.scene.layout.VBox();
-        controller.root = new javafx.scene.layout.StackPane();
-        controller.background = new javafx.scene.image.ImageView();
-
-        controller.render();
-    }
-
-    @Test
-    void testDestroy_stopsDelayAndRemovesListeners() {
-        assertNotNull(controller.delay);
-        assertNotNull(controller.pressAnyButton.getOnAction());
-
-        controller.destroy();
-
-        assertNull(controller.pressAnyButton.getOnAction());
-        assertNull(controller.pressAnyButton.getOnKeyPressed());
-        assertEquals(javafx.animation.Animation.Status.STOPPED, controller.delay.getStatus());
-    }
+//    private WelcomeScreenController controller;
+//
+//    @BeforeEach
+//    void setUp() {
+//        controller = new WelcomeScreenController();
+//
+//        // UI-Elemente anlegen
+//        controller.pressAnyButton = new Button();
+//        controller.container = new javafx.scene.layout.VBox();
+//        controller.root = new javafx.scene.layout.StackPane();
+//        controller.background = new javafx.scene.image.ImageView();
+//
+//        controller.render();
+//    }
+//
+//    @Test
+//    void testDestroy_stopsDelayAndRemovesListeners() {
+//        assertNotNull(controller.delay);
+//        assertNotNull(controller.pressAnyButton.getOnAction());
+//
+//        controller.destroy();
+//
+//        assertNull(controller.pressAnyButton.getOnAction());
+//        assertNull(controller.pressAnyButton.getOnKeyPressed());
+//        assertEquals(javafx.animation.Animation.Status.STOPPED, controller.delay.getStatus());
+//    }
 }

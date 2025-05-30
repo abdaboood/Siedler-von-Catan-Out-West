@@ -42,7 +42,7 @@ public class OnlineUserComponent extends StackPane {
     public ListView<User> onlineUsersList;
     private Consumer<User> onUserDoubleClicked;
 
-    private final ObservableList<User> users = FXCollections.observableArrayList();
+    public final ObservableList<User> users = FXCollections.observableArrayList();
 
     @FXML
     private void onMouseClicked(MouseEvent event) {
