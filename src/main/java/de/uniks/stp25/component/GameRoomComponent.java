@@ -141,7 +141,6 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
                             String errorMessage = response.errorBody().string();
                             JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
                             String message = error.get("message").getAsString();
-                            System.out.println(message);
                         }
                     }, Throwable::printStackTrace);
                 });
@@ -181,7 +180,6 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
                 String errorMessage = response.errorBody().string();
                 JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
                 String message = error.get("message").getAsString();
-                System.out.println(message);
             }
         }, Throwable::printStackTrace);
     }

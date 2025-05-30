@@ -44,7 +44,6 @@ public class LeaveLobbyNotifComponent extends StackPane {
                 String errorMessage = response.errorBody().string();
                 JsonObject error = new JsonParser().parseString(errorMessage).getAsJsonObject();
                 String message = error.get("message").getAsString();
-                System.out.println(message);
             }
         });
         // disable lobbyBox and add blur effect

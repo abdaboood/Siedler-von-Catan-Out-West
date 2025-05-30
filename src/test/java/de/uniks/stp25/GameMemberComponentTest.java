@@ -22,8 +22,10 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import retrofit2.Response;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.lenient;
 
@@ -79,13 +81,25 @@ public class GameMemberComponentTest {
 
     @Test
     void initializationTest() {
+        CountDownLatch latch = new CountDownLatch(1);
+
         gameMemberComponent.setItem(member);
 
         Platform.runLater(() -> {
-            assertEquals("user", gameMemberComponent.memberNameLabel.getText());
-            assertEquals("✔", gameMemberComponent.memberReadyLabel.getText());
-            assertFalse(gameMemberComponent.kickButton.isVisible());
+            try {
+                assertEquals("user", gameMemberComponent.memberNameLabel.getText());
+                assertEquals("✔", gameMemberComponent.memberReadyLabel.getText());
+                assertFalse(gameMemberComponent.kickButton.isVisible());
+            } finally {
+                latch.countDown();
+            }
         });
+
+        try {
+            assertTrue(latch.await(1, TimeUnit.SECONDS), "UI update not completed in time");
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
 
     }
 

@@ -25,11 +25,11 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.testfx.api.FxToolkit;
 import retrofit2.Response;
 
 import java.util.List;
-import java.util.concurrent.TimeoutException;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.lenient;
@@ -93,10 +93,13 @@ public class GameRoomComponentTest {
 
     @Test
     void testMemberListInitialization() {
+        CountDownLatch latch = new CountDownLatch(1);
+
         gameRoomComponent.render();
         gameRoomComponent.setItem(gameDto);
 
-            Platform.runLater(() -> {
+        Platform.runLater(() -> {
+            try {
                 //ObservableList
                 assertEquals(3, gameRoomComponent.members.size());
                 assertTrue(gameRoomComponent.members.contains(secondMember));
@@ -107,12 +110,24 @@ public class GameRoomComponentTest {
                 assertTrue(gameRoomComponent.gamersList.getItems().contains(secondMember));
                 assertTrue(gameRoomComponent.gamersList.getItems().contains(firstMember));
                 assertTrue(gameRoomComponent.gamersList.getItems().contains(thirdMember));
-            });
+            } finally {
+                latch.countDown();
+            }
+
+            try {
+                assertTrue(latch.await(1, TimeUnit.SECONDS), "UI update not completed in time");
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
+
+        });
 
     }
 
     @Test
     void createNewMemberTest() {
+        CountDownLatch latch = new CountDownLatch(1);
+
         gameRoomComponent.render();
         gameRoomComponent.setItem(gameDto);
 
@@ -121,18 +136,29 @@ public class GameRoomComponentTest {
         memberSubject.onNext(memberEvent);
 
         Platform.runLater(() -> {
-            //ObservableList
-            assertEquals(4, gameRoomComponent.members.size());
-            assertTrue(gameRoomComponent.members.contains(newMember));
-            //ListView
-            assertEquals(4, gameRoomComponent.gamersList.getItems().size());
-            assertTrue(gameRoomComponent.gamersList.getItems().contains(newMember));
+            try {
+                //ObservableList
+                assertEquals(4, gameRoomComponent.members.size());
+                assertTrue(gameRoomComponent.members.contains(newMember));
+                //ListView
+                assertEquals(4, gameRoomComponent.gamersList.getItems().size());
+                assertTrue(gameRoomComponent.gamersList.getItems().contains(newMember));
+            } finally {
+                latch.countDown();
+            }
         });
+        try {
+            assertTrue(latch.await(1, TimeUnit.SECONDS), "UI update not completed in time");
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
 
     }
 
     @Test
     void deleteMemberTest() {
+        CountDownLatch latch = new CountDownLatch(1);
+
         gameRoomComponent.render();
         gameRoomComponent.setItem(gameDto);
 
@@ -140,15 +166,28 @@ public class GameRoomComponentTest {
         memberSubject.onNext(memberEvent);
 
         Platform.runLater(() -> {
-            //ObservableList
-            assertFalse(gameRoomComponent.members.contains(secondMember));
-            //ListView
-            assertFalse(gameRoomComponent.gamersList.getItems().contains(secondMember));
+            try {
+                //ObservableList
+                assertFalse(gameRoomComponent.members.contains(secondMember));
+                //ListView
+                assertFalse(gameRoomComponent.gamersList.getItems().contains(secondMember));
+            } finally {
+                latch.countDown();
+            }
         });
+
+        try {
+            assertTrue(latch.await(1, TimeUnit.SECONDS), "UI update not completed in time");
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
+
     }
 
     @Test
     void updateMemberTest() {
+        CountDownLatch latch = new CountDownLatch(1);
+
         gameRoomComponent.render();
         gameRoomComponent.setItem(gameDto);
 
@@ -157,16 +196,25 @@ public class GameRoomComponentTest {
         memberSubject.onNext(memberEvent);
 
         Platform.runLater(() -> {
-            //ObservableList
-            assertTrue(gameRoomComponent.members.contains(thirdMember));
-            int index = gameRoomComponent.members.indexOf(thirdMember);
-            assertEquals(false, gameRoomComponent.members.get(index).ready());
-            //ListView
-            assertTrue(gameRoomComponent.gamersList.getItems().contains(thirdMember));
-            int index2 = gameRoomComponent.gamersList.getItems().indexOf(thirdMember);
-            assertEquals(false, gameRoomComponent.gamersList.getItems().get(index2).ready());
-
+            try {
+                //ObservableList
+                assertTrue(gameRoomComponent.members.contains(thirdMember));
+                int index = gameRoomComponent.members.indexOf(thirdMember);
+                assertEquals(false, gameRoomComponent.members.get(index).ready());
+                //ListView
+                assertTrue(gameRoomComponent.gamersList.getItems().contains(thirdMember));
+                int index2 = gameRoomComponent.gamersList.getItems().indexOf(thirdMember);
+                assertEquals(false, gameRoomComponent.gamersList.getItems().get(index2).ready());
+            } finally {
+                latch.countDown();
+            }
         });
+
+        try {
+            assertTrue(latch.await(1, TimeUnit.SECONDS), "UI update not completed in time");
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
 
     }
 
