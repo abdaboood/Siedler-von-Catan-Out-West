@@ -5,6 +5,7 @@ import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.Member;
 import de.uniks.stp25.component.GameRoomComponent;
 import de.uniks.stp25.component.LeaveLobbyNotifComponent;
+import de.uniks.stp25.component.LobbySettingsComponent;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.Event;
 import de.uniks.stp25.ws.EventListener;
@@ -49,6 +50,7 @@ public class GameRoomComponentTest {
 
     GameRoomComponent gameRoomComponent = new GameRoomComponent();
     LeaveLobbyNotifComponent leaveLobbyNotifCom = new LeaveLobbyNotifComponent();
+    LobbySettingsComponent lobbySettingsComponent = new LobbySettingsComponent();
     GameDto gameDto = new GameDto(null, null, "gameId", "game", "user1", 2);
     Member secondMember = new Member(null, null, "gamId", "user2", true);
     Member firstMember = new Member(null, null, "gamId", "user1", true);
@@ -79,7 +81,10 @@ public class GameRoomComponentTest {
         gameRoomComponent.eventListener = this.eventListener;
         gameRoomComponent.subscriber = this.subscriber;
         gameRoomComponent.gameDto = this.gameDto;
+
         gameRoomComponent.leaveLobbyNotifCom = this.leaveLobbyNotifCom;
+        gameRoomComponent.lobbySettingsCom = this.lobbySettingsComponent;
+
         //initialise fxml components
         gameRoomComponent.gamersList = new ListView<>();
         gameRoomComponent.playersNrOnStart = new Label();
@@ -226,6 +231,16 @@ public class GameRoomComponentTest {
         assertFalse(gameRoomComponent.rootPane.getChildren().contains(leaveLobbyNotifCom));
         gameRoomComponent.leaveLobby();
         assertTrue(gameRoomComponent.rootPane.getChildren().contains(leaveLobbyNotifCom));
+    }
+
+    @Test
+    void lobbySettingsTest(){
+        gameRoomComponent.setItem(gameDto);
+
+        //check scene change to LeaveLobbyNotifComponent
+        assertFalse(gameRoomComponent.rootPane.getChildren().contains(lobbySettingsComponent));
+        gameRoomComponent.headToSettings();
+        assertTrue(gameRoomComponent.rootPane.getChildren().contains(lobbySettingsComponent));
     }
 
 }

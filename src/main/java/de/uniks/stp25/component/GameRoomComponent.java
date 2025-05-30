@@ -1,7 +1,5 @@
 package de.uniks.stp25.component;
 
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.GameDto;
@@ -136,12 +134,13 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
 
                     //change ready status
                     pioneersApiService.patchMember(tokenStorage.getUserId(), gameDto._id(), !result.body().ready()).subscribe(response -> {
-                        if (!response.isSuccessful()) {
-                            assert response.errorBody() != null;
-                            String errorMessage = response.errorBody().string();
-                            JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
-                            String message = error.get("message").getAsString();
-                        }
+                        //if the error-message is needed
+                        //if (!response.isSuccessful()) {
+                        //    assert response.errorBody() != null;
+                        //    String errorMessage = response.errorBody().string();
+                        //    JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
+                        //    String message = error.get("message").getAsString();
+                        //}
                     }, Throwable::printStackTrace);
                 });
 
@@ -160,8 +159,7 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
         subscriber.subscribe(eventListener.listen("games." + gameDto._id() + ".members.*.*", Member.class), event -> Platform.runLater(() -> {
             switch (event.suffix()) {
                 case "created" -> members.add(event.data());
-                case "updated" ->
-                        members.replaceAll(g -> g.userId().equals(event.data().userId()) ? event.data() : g);
+                case "updated" -> members.replaceAll(g -> g.userId().equals(event.data().userId()) ? event.data() : g);
                 case "deleted" -> {
                     members.removeIf(g -> g.userId().equals(event.data().userId()));
                     if (event.data().userId().equals(tokenStorage.getUserId())) {
@@ -175,12 +173,14 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
         pioneersApiService.getMembers(gameDto._id()).subscribe(response -> {
             if (response.isSuccessful()) {
                 Platform.runLater(() -> members.setAll(response.body()));
-            } else {
-                assert response.errorBody() != null;
-                String errorMessage = response.errorBody().string();
-                JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
-                String message = error.get("message").getAsString();
             }
+            //if the error-message is needed
+            //else {
+            //    assert response.errorBody() != null;
+            //    String errorMessage = response.errorBody().string();
+            //    JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
+            //    String message = error.get("message").getAsString();
+            //}
         }, Throwable::printStackTrace);
     }
 

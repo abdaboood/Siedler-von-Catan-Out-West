@@ -13,7 +13,6 @@ import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.Parent;
 import javafx.scene.control.ListView;
-import javafx.scene.control.ScrollPane;
 import javafx.scene.effect.BoxBlur;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
@@ -33,8 +32,6 @@ public class GameListComponent extends StackPane {
 
     @FXML
     public VBox gameBox;
-    @FXML
-    ScrollPane gameScroll;
     @FXML
     public StackPane rootPane;
     @FXML
@@ -86,6 +83,7 @@ public class GameListComponent extends StackPane {
 
     @OnInit
     public void init() {
+        parent = this;
 
         // get all games from server
         pioneersApiService.getAllGames(token.getAccessToken()).subscribe(response -> {
@@ -93,14 +91,13 @@ public class GameListComponent extends StackPane {
                 this.games.setAll(response.body());
 
             } else {
+                assert response.errorBody() != null;
                 String errorMessage = response.errorBody().string();
-                JsonObject error = new JsonParser().parseString(errorMessage).getAsJsonObject();
+                JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
                 String message = error.get("message").getAsString();
                 System.out.println(message);
             }
-        }, throwable -> {
-            throwable.printStackTrace();
-        });
+        }, Throwable::printStackTrace);
 
 
         // connect webSocket
@@ -117,7 +114,13 @@ public class GameListComponent extends StackPane {
     @OnRender
     public Parent render() {
         gameList.setItems(games);
-        gameList.setCellFactory(list -> new ComponentListCell<>(app, gameListEntryComponentProvider));
+        gameList.setCellFactory(list -> new ComponentListCell<>(app, () -> {
+            GameListEntryComponent component = gameListEntryComponentProvider.get();
+            component.gameBox = this.gameBox;
+            component.container = this.container;
+            component.rootPane = this.rootPane;
+            return component;
+        }));
         return this.parent;
     }
 
@@ -129,7 +132,6 @@ public class GameListComponent extends StackPane {
     //@Override
     public void setup() {
     }
-
 
 
     @OnDestroy

@@ -1,8 +1,6 @@
 package de.uniks.stp25.component;
 
 
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.Member;
@@ -64,13 +62,13 @@ public class GameMemberComponent extends HBox implements ReusableItemComponent<M
         if (userId != null) {
             pioneersApiService.deleteMember(gameId, userId).subscribe(
                     response -> {
-                        if (!response.isSuccessful()) {
-                            assert response.errorBody() != null;
-                            String errorMessage = response.errorBody().string();
-                            JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
-                            String message = error.get("message").getAsString();
-                            System.out.println(message);
-                        }
+                        //if the error-message is needed
+                        //if (!response.isSuccessful()) {
+                        //    assert response.errorBody() != null;
+                        //    String errorMessage = response.errorBody().string();
+                        //    JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
+                        //    String message = error.get("message").getAsString();
+                        //}
                     }, Throwable::printStackTrace
             );
         }
@@ -108,13 +106,14 @@ public class GameMemberComponent extends HBox implements ReusableItemComponent<M
                         avatarImageView.setImage(new Image(QUESTION_PATH, true));
                     }
                 });
-            } else {
-                assert response.errorBody() != null;
-                String errorMessage = response.errorBody().string();
-                JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
-                String message = error.get("message").getAsString();
-                System.out.println(message);
             }
+            //if the error-message is needed
+            //else {
+            //    assert response.errorBody() != null;
+            //    String errorMessage = response.errorBody().string();
+            //    JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
+            //    String message = error.get("message").getAsString();
+            //}
         });
     }
 }
