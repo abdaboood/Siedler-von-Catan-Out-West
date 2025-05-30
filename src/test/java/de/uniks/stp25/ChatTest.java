@@ -26,14 +26,19 @@ import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
 
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
 public class ChatTest {
     @Mock
     PioneersApiService pioneersApiService;
@@ -47,7 +52,6 @@ public class ChatTest {
     final Subject<Event<Group>> groupSubject = BehaviorSubject.create();
     final Subject<Event<Message>> messageSubject = BehaviorSubject.create();
 
-
     @FXML
     ListView<Message> chatList = new ListView<>();
 
@@ -55,183 +59,168 @@ public class ChatTest {
     User otherUser = new User("2025-04-20T10:00:00Z", "2025-05-20T10:05:00Z", "user2", "Nima", "online", "avatar1.png");
     User currentUser = new User("2025-04-20T10:00:00Z", "2025-05-20T10:05:00Z", "user1", "Haneen", "online", "avatar2.png");
     Group group = new Group("2025-04-20T10:00:00Z", "2025-05-20T10:05:00Z", "group1", otherUser.name(), List.of(currentUser.name(), otherUser.name()));
-    Group currentChat = new Group("2025-04-20T10:00:00Z", "2025-05-20T10:05:00Z", "group1", otherUser.name(), List.of(currentUser.name(), otherUser.name()));
-
     List<Group> groups = List.of(group);
 
     @BeforeAll
     public static void initJfxToolkit() {
         try {
-            Platform.startup(() -> {
-            });
-        } catch (IllegalStateException e) {
-            e.printStackTrace();
-        }
+            Platform.startup(() -> {});
+        } catch (IllegalStateException ignored) {}
+    }
+
+    private ChatComponent createComponent() {
+        ChatComponent c = new ChatComponent();
+        c.tokenStorage = tokenStorage;
+        c.pioneersApiService = pioneersApiService;
+        c.eventListener = eventListener;
+        c.subscriber = subscriber;
+        c.chatList = chatList;
+
+        c.messageField = new TextField("Hello");
+        c.sendMessageButton = new Button();
+        c.sendMessageButton.setDisable(false);
+        c.loadingIndicator = new ProgressIndicator();
+
+        return c;
     }
 
     @BeforeEach
     void setup() {
         Mockito.lenient().when(tokenStorage.getAccessToken()).thenReturn("token");
+        Mockito.lenient().when(tokenStorage.getUserId()).thenReturn(currentUser._id());
 
-        List<Group> chat = List.of(group);
         Mockito.lenient().when(pioneersApiService.getGroupsWithMember(otherUser._id()))
-                .thenReturn(Observable.just(chat));
+                .thenReturn(Observable.just(groups));
 
-        Mockito.doReturn(groupSubject).when(eventListener).listen("groups.*.*", Group.class);
-        Mockito.lenient().doReturn(messageSubject).when(eventListener).listen("groups.group1.messages.*.*", Message.class);
+        Mockito.when(eventListener.listen(Mockito.startsWith("groups."), Mockito.eq(Group.class)))
+                .thenReturn(groupSubject);
+
+        Mockito.when(eventListener.listen(Mockito.startsWith("groups.group1.messages"), Mockito.eq(Message.class)))
+                .thenReturn(messageSubject);
+
+        Mockito.lenient().when(pioneersApiService.getChatMessages(group._id()))
+                .thenReturn(Observable.just(new ArrayList<>(List.of(message1))));
     }
 
     @Test
-    void testChatInitialization() {
-        ChatComponent c = new ChatComponent();
-        c.tokenStorage = tokenStorage;
-        c.pioneersApiService = pioneersApiService;
-        c.eventListener = eventListener;
-        c.subscriber = subscriber;
-        c.chatList = chatList;
+    void testChatInitialization() throws Exception {
+        ChatComponent c = createComponent();
 
-        // Manually initialize FXML components
-        c.messageField = new TextField("Hello");
-        c.sendMessageButton = new Button();
-        c.sendMessageButton.setDisable(false);
-        c.loadingIndicator = new ProgressIndicator();
-
-        c.init();
-
-        Platform.runLater(() -> c.handlePrivateChat(otherUser));
-
+        CountDownLatch latch = new CountDownLatch(1);
         Platform.runLater(() -> {
-            assertEquals(1, c.groups.size());
-            assertTrue(c.groups.containsAll(groups));
-            assertEquals(currentChat, c.currentChatGroup);
+            c.init();
+            c.render();
+            c.groups.setAll(groups);
+            c.loadChat(group);
+
+            latch.countDown();
         });
 
-        c.render();
+        assertTrue(latch.await(2, TimeUnit.SECONDS), "JavaFX Thread timeout");
+        Thread.sleep(300);
 
-        Platform.runLater(() ->
-                assertEquals(2, c.chatList.getItems().size())
-        );
+        assertEquals(1, c.groups.size());
+        assertTrue(c.groups.containsAll(groups));
+        assertEquals(group, c.currentChatGroup);
+        assertEquals(1, c.chatList.getItems().size());
     }
 
+
     @Test
-    void websocketShouldAddNewMsgOnCreatedEvent() {
-        ChatComponent c = new ChatComponent();
-        c.tokenStorage = tokenStorage;
-        c.pioneersApiService = pioneersApiService;
-        c.eventListener = eventListener;
-        c.subscriber = subscriber;
-        c.chatList = chatList;
+    void websocketShouldAddNewMsgOnCreatedEvent() throws Exception {
+        ChatComponent c = createComponent();
 
-        // Manually initialize FXML components
-        c.messageField = new TextField("Hello");
-        c.sendMessageButton = new Button();
-        c.sendMessageButton.setDisable(false);
-        c.loadingIndicator = new ProgressIndicator();
+        CountDownLatch latch = new CountDownLatch(1);
+        Platform.runLater(() -> {
+            c.init();
+            c.render();
 
-        c.init();
+            c.groups.setAll(groups);
+            c.loadChat(group);
 
-        Message newMessage = new Message(
-                "2025-04-20T10:00:00Z",
-                "2025-05-20T10:05:00Z", "123",
-                "user1",
-                "New message in group 2");
+            latch.countDown();
+        });
+
+        assertTrue(latch.await(2, TimeUnit.SECONDS));
+        Thread.sleep(300);
+
+        Message newMessage = new Message("2025-04-20T10:00:00Z", "2025-05-20T10:05:00Z", "123", "user1", "New message");
         Event<Message> messageEvent = new Event<>("groups.group1.messages.*.created", newMessage);
 
-        messageSubject.onNext(messageEvent);
+        Platform.runLater(() -> {
+            messageSubject.onNext(messageEvent);
+        });
 
-        c.render();
+        Thread.sleep(300);
 
-        Platform.runLater(() ->
-                assertEquals(3, c.chatList.getItems().size())
-        );
+        assertEquals(2, c.chatList.getItems().size());
     }
 
     @Test
-    void websocketShouldUpdateMsgOnUpdatedEvent() {
-        ChatComponent c = new ChatComponent();
-        c.tokenStorage = tokenStorage;
-        c.pioneersApiService = pioneersApiService;
-        c.eventListener = eventListener;
-        c.subscriber = subscriber;
-        c.chatList = chatList;
+    void websocketShouldUpdateMsgOnUpdatedEvent() throws Exception {
+        ChatComponent c = createComponent();
 
-        // Manually initialize FXML components
-        c.messageField = new TextField("Hello");
-        c.sendMessageButton = new Button();
-        c.sendMessageButton.setDisable(false);
-        c.loadingIndicator = new ProgressIndicator();
+        CountDownLatch latch = new CountDownLatch(1);
+        Platform.runLater(() -> {
+            c.init();
+            c.render();
 
-        c.init();
+            c.groups.setAll(groups);
 
-        c.render();
-        Platform.runLater(() ->
-                assertEquals(3, c.chatList.getItems().size())
-        );
+            c.loadChat(group);
 
-        Platform.runLater(() -> assertTrue(c.messages.stream().anyMatch(m ->
-                m._id().equals(message1._id()) && Objects.equals(m.body(), message1.body())
-        )));
+            latch.countDown();
+        });
 
+        assertTrue(latch.await(2, TimeUnit.SECONDS));
+        Thread.sleep(300);
 
         Message updatedMessage = new Message(
                 message1.createdAt(),
                 message1.updatedAt(),
                 message1._id(),
                 message1.sender(),
-                "Updated message in group 1"
+                "Updated text"
         );
-        Event<Message> messageEvent = new Event<>(
-                "groups.group1.messages." + message1._id() + ".updated",
-                updatedMessage);
-
+        Event<Message> messageEvent = new Event<>("groups.group1.messages." + message1._id() + ".updated", updatedMessage);
         messageSubject.onNext(messageEvent);
 
-        // Assertion: message body should now be updated
-        Platform.runLater(() -> assertTrue(c.messages.stream().anyMatch(m ->
-                m._id().equals(message1._id()) && Objects.equals(m.body(), "Updated message in group 1")
-        )));
+        Thread.sleep(300);
+
+        // check if the message was updated
+        assertTrue(c.messages.stream()
+                .anyMatch(m -> m._id().equals(message1._id()) && m.body().equals("Updated text")));
     }
 
     @Test
-    void websocketShouldRemoveMsgOnDeletedEvent() {
-        ChatComponent c = new ChatComponent();
-        c.tokenStorage = tokenStorage;
-        c.pioneersApiService = pioneersApiService;
-        c.eventListener = eventListener;
-        c.subscriber = subscriber;
-        c.chatList = chatList;
+    void websocketShouldRemoveMsgOnDeletedEvent() throws Exception {
+        ChatComponent c = createComponent();
 
-        // Manually initialize FXML components
-        c.messageField = new TextField("Hello");
-        c.sendMessageButton = new Button();
-        c.sendMessageButton.setDisable(false);
-        c.loadingIndicator = new ProgressIndicator();
+        CountDownLatch latch = new CountDownLatch(1);
+        Platform.runLater(() -> {
+            c.init();
+            c.render();
 
-        c.init();
+            c.groups.setAll(groups);
 
-        c.render();
-        Platform.runLater(() ->
-                assertEquals(3, c.chatList.getItems().size())
-        );
+            c.loadChat(group);
 
-        Message deletedMessage = new Message(
-                message1.createdAt(),
-                message1.updatedAt(),
-                message1._id(),
-                message1.sender(),
-                "Deleted message in group 1"
-        );
-        Event<Message> messageEvent = new Event<>(
-                "groups.group1.messages." + message1._id() + ".deleted",
-                deletedMessage);
+            latch.countDown();
+        });
 
-        messageSubject.onNext(messageEvent);
+        assertTrue(latch.await(2, TimeUnit.SECONDS));
+        Thread.sleep(300);
 
-        // Assertion: message should be removed
-        Platform.runLater(() -> assertTrue(c.messages.stream().noneMatch(m ->
-                m._id().equals(message1._id())
-        )));
+        // simulate a delete event
+        Event<Message> deleteEvent = new Event<>("groups.group1.messages." + message1._id() + ".deleted", message1);
+        messageSubject.onNext(deleteEvent);
 
-        Platform.runLater(() -> assertEquals(2, c.chatList.getItems().size()));
+        Thread.sleep(300);
+
+        // check if the message was removed
+        assertEquals(0, c.messages.size());
+        assertTrue(c.messages.stream().noneMatch(m -> m._id().equals(message1._id())));
+        assertEquals(0, c.chatList.getItems().size());
     }
+
 }
