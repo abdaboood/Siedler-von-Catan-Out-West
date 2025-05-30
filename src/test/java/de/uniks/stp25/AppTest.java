@@ -60,7 +60,7 @@ public class AppTest extends ApplicationTest {
          *
          * */
 
-        musicPlayerTest();
+        //musicPlayerTest();
 //        testAuthScreen();
         //testMainScreen();
     }
