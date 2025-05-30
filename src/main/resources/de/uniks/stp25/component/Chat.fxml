@@ -9,7 +9,7 @@
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.text.Font?>
 
-<fx:root maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="450.0" prefWidth="383.0" styleClass="pane-color" stylesheets="@../styles/styles.css" type="StackPane" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.ChatComponent">
+<fx:root maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="450.0" prefWidth="383.0" styleClass="pane-color" stylesheets="@../styles/styles.css" type="StackPane" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.ChatComponent">
    <AnchorPane prefHeight="450.0" prefWidth="383.0" styleClass="pane-color" stylesheets="@../styles/styles.css">
       <StackPane>
          <ListView fx:id="chatList" prefHeight="397.0" prefWidth="383.0" style="-fx-border-color: #543614; -fx-border-width: 3;" styleClass="chat-list" stylesheets="@../styles/styles.css" />
