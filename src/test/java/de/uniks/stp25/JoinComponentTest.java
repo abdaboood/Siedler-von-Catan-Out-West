@@ -94,4 +94,12 @@ public class JoinComponentTest {
             throw new RuntimeException(e);
         }
     }
+
+    @Test
+    void returnToGameListTest(){
+        //check if the scene gets changed
+        assertTrue(joinGameComponent.rootPane.getChildren().contains(joinGameComponent));
+        joinGameComponent.returnToGameList();
+        assertFalse(joinGameComponent.rootPane.getChildren().contains(joinGameComponent));
+    }
 }
