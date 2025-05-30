@@ -49,8 +49,6 @@ public class MainScreenController {
     @FXML
     public StackPane rootPane;
     @FXML
-    StackPane userPane;
-    @FXML
     public VBox mainBox;
     @FXML
     public VBox onlineUsersList;
@@ -98,9 +96,6 @@ public class MainScreenController {
     @Inject
     public MusicSettingComponent musicSettingComponent;
 
-
-    private final ObservableList<User> users = FXCollections.observableArrayList();
-
     // Subscriptions
     public Disposable userListSubscription;
 
@@ -121,10 +116,6 @@ public class MainScreenController {
     @SuppressWarnings("BusyWait")
     @OnRender
     void render() {
-//        background.setImage(Constants.BACKGROUND_IMAGE);
-//        background.fitWidthProperty().bind(rootPane.widthProperty());
-//        background.fitHeightProperty().bind(rootPane.heightProperty());
-//        background.setPreserveRatio(false);
 
         vid.setMediaPlayer(Constants.BACKGROUND_VIDEO);
         vid.fitWidthProperty().bind(rootPane.widthProperty());

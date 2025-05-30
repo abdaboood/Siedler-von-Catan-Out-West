@@ -13,7 +13,6 @@ import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
-import javafx.scene.Parent;
 import javafx.scene.control.ListView;
 import javafx.scene.control.ProgressIndicator;
 import javafx.scene.effect.BoxBlur;
@@ -58,7 +57,6 @@ public class GameListComponent extends StackPane {
     public TokenStorage token;
     @Inject
     Provider<GameListEntryComponent> gameListEntryComponentProvider;
-    private Parent parent;
 
     //// SubComponent
     @SubComponent
