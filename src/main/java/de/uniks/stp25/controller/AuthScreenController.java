@@ -49,11 +49,11 @@ public class AuthScreenController {
     @Inject
     public SignUpComponent signUpComponent;
     @FXML
-    private HBox musicContainer;
+    public HBox musicContainer;
 
     @SubComponent
     @Inject
-    MusicSettingComponent musicSettingComponent;
+    public MusicSettingComponent musicSettingComponent;
 
     private final App app;
     @Inject
