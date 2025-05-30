@@ -16,7 +16,6 @@ import javafx.fxml.FXML;
 import javafx.scene.Parent;
 import javafx.scene.control.ListView;
 import javafx.scene.control.ProgressIndicator;
-import javafx.scene.control.ScrollPane;
 import javafx.scene.effect.BoxBlur;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
@@ -155,9 +154,6 @@ public class GameListComponent extends StackPane {
     public void destroy() {
         subscriber.dispose();
 
-//        loadingIndicator.setProgress(0);
-//        loadingIndicator.setVisible(false);
-
         rootPane.getChildren().remove(gameListCreateGameCom);
 
         games.clear();
@@ -165,13 +161,10 @@ public class GameListComponent extends StackPane {
         gameList.setItems(null);
         gameList.setCellFactory(null);
 
-//        ownerIdToName.clear();
     }
 
     @OnClose
     public void onClose() {
-//        loadingIndicator.setVisible(false);
-//        loadingIndicator.setProgress(0);
 
         gameBox.setDisable(false);
         gameBox.setEffect(null);

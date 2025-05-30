@@ -60,7 +60,6 @@ public class MainScreenController {
     public VBox chatBox;
     @FXML
     HBox musicContainer;
-    public ProgressIndicator loadingIndicator;
 
     @Inject
     public TokenStorage tokenStorage;
@@ -162,23 +161,6 @@ public class MainScreenController {
 
         musicContainer.getChildren().add(musicSettingComponent);
 
-        loadingIndicator.setVisible(true);
-        loadingIndicator.setProgress(0);
-
-        // Create a thread for the loading animation
-        new Thread(() -> {
-            while (loadingIndicator.getProgress() <= 1) {
-                Platform.runLater(() -> loadingIndicator.setProgress(loadingIndicator.getProgress() + 0.1));
-                try {
-                    Thread.sleep(100);
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt(); // restore interrupt status
-                    break; // exit loop if interrupted
-                }
-            }
-        }).start();
-
-
     }
     public void logout() {
         logoutComponent.parentPane = this.rootPane;
@@ -220,21 +202,12 @@ public class MainScreenController {
             loaderThread.interrupt();
         }
 
-//        // Clear list view to free bindings
-//        if(onlineUsersList != null) {
-//            onlineUsersList.setItems(null);
-//            onlineUsersList.setCellFactory(null);
-//        }
         mainBox.setDisable(false);
         mainBox.setEffect(null);
     }
 
     @OnClose
     public void onClose() {
-        //onlineUsersList.getSelectionModel().clearSelection();
-
-        loadingIndicator.setProgress(0);
-        loadingIndicator.setVisible(false);
 
         if (rootPane.getChildren().contains(mainScreenSettingsCom)) {
             rootPane.getChildren().remove(mainScreenSettingsCom);
