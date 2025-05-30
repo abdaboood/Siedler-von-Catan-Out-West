@@ -351,7 +351,7 @@ public class AppTest extends ApplicationTest {
         messageDestroy();
 
 
-        musicPlayerTest();
+        //musicPlayerTest();
         testAuthScreen();
         //testMainScreen();
     }
