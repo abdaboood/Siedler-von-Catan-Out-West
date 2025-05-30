@@ -31,7 +31,7 @@
                <Font name="Ravie" size="18.0" />
             </font>
          </Label>
-         <TextField fx:id="usernameField" alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="30.0" prefWidth="350.0" promptText="please enter your username" style="-fx-border-radius: 200; -fx-background-radius: 200; -fx-border-color: #000000;">
+         <TextField fx:id="usernameField" alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="30.0" prefWidth="350.0" promptText="please enter your username" style="-fx-border-radius: 200; -fx-background-radius: 200; -fx-border-color: #000000;" styleClass="brown-textField" stylesheets="@../fonts/style.css">
             <VBox.margin>
                <Insets bottom="10.0" />
             </VBox.margin>
@@ -54,7 +54,7 @@
                <Font size="24.0" />
             </font>
          </Label>
-         <PasswordField fx:id="passwordField" alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="30.0" prefWidth="350.0" promptText="please enter your password" style="-fx-background-radius: 200; -fx-border-radius: 200; -fx-border-color: #000000;">
+         <PasswordField fx:id="passwordField" alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="30.0" prefWidth="350.0" promptText="please enter your password" style="-fx-background-radius: 200; -fx-border-radius: 200; -fx-border-color: #000000;" styleClass="brown-textField" stylesheets="@../fonts/style.css">
             <VBox.margin>
                <Insets bottom="10.0" />
             </VBox.margin>
@@ -62,12 +62,12 @@
                <Cursor fx:constant="TEXT" />
             </cursor>
          </PasswordField>
-         <CheckBox fx:id="rememberMeButton" mnemonicParsing="false" styleClass="title" stylesheets="@../fonts/style.css" text="Remember Me" textFill="WHITE">
+         <CheckBox fx:id="rememberMeButton" mnemonicParsing="false" prefHeight="50.0" prefWidth="215.0" styleClass="rembutton" stylesheets="@../fonts/style.css" text="Remember Me" textFill="WHITE">
             <VBox.margin>
                <Insets left="-140.0" />
             </VBox.margin>
             <font>
-               <Font name="Ravie" size="18.0" />
+               <Font name="AGA Arabesque" size="18.0" />
             </font>
          </CheckBox>
       </VBox>

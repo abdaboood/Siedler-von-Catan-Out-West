@@ -2,6 +2,7 @@ package de.uniks.stp25.controller;
 
 import de.uniks.stp25.App;
 import de.uniks.stp25.component.LoginComponent;
+import de.uniks.stp25.component.MusicSettingComponent;
 import de.uniks.stp25.component.SignUpComponent;
 import de.uniks.stp25.service.AuthService;
 import de.uniks.stp25.service.TokenStorage;
@@ -14,6 +15,7 @@ import javafx.scene.control.Button;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
+import javafx.scene.media.MediaView;
 import javafx.util.Duration;
 import org.controlsfx.control.Notifications;
 import org.fulib.fx.annotation.controller.Controller;
@@ -33,6 +35,8 @@ public class AuthScreenController {
     @FXML
     public VBox container;
     @FXML
+    public MediaView vid;
+    @FXML
     public StackPane root;
     @FXML
     public ImageView background;
@@ -44,6 +48,12 @@ public class AuthScreenController {
     @SubComponent
     @Inject
     public SignUpComponent signUpComponent;
+    @FXML
+    public HBox musicContainer;
+
+    @SubComponent
+    @Inject
+    public MusicSettingComponent musicSettingComponent;
 
     private final App app;
     @Inject
@@ -67,10 +77,19 @@ public class AuthScreenController {
 
     @OnRender
     public void render() {
-        background.setImage(Constants.BACKGROUND_IMAGE);
-        background.fitWidthProperty().bind(root.widthProperty());
-        background.fitHeightProperty().bind(root.heightProperty());
-        background.setPreserveRatio(false);
+//        background.setImage(Constants.BACKGROUND_IMAGE);
+//        background.fitWidthProperty().bind(root.widthProperty());
+//        background.fitHeightProperty().bind(root.heightProperty());
+//        background.setPreserveRatio(false);
+
+        vid.setMediaPlayer(Constants.BACKGROUND_VIDEO);
+        vid.fitWidthProperty().bind(root.widthProperty());
+        vid.fitHeightProperty().bind(root.heightProperty());
+        vid.setPreserveRatio(false);
+
+        //add MusicSetting
+        musicContainer.getChildren().add(musicSettingComponent);
+
 
         setUnderline();
 

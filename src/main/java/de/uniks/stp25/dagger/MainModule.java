@@ -7,8 +7,10 @@ import dagger.Module;
 import dagger.Provides;
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.PioneersApiService;
+import de.uniks.stp25.component.MusicSettingComponent;
 import de.uniks.stp25.service.AuthService;
 import de.uniks.stp25.service.GameService;
+import de.uniks.stp25.service.MusicService;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.util.Constants;
 import okhttp3.OkHttpClient;
@@ -62,6 +64,18 @@ public class MainModule {
     @Singleton
     public AuthService authService(PioneersApiService apiService, TokenStorage tokenStorage, GameService gameService) {
         return new AuthService(apiService, tokenStorage);
+    }
+
+    @Provides
+    @Singleton
+    MusicService musicService() {
+        return new MusicService();
+    }
+
+    @Provides
+    @Singleton
+    MusicSettingComponent musicSettingComponent(MusicService musicService) {
+        return new MusicSettingComponent(musicService);
     }
 
 }

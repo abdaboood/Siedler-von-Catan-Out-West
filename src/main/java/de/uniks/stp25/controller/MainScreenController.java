@@ -5,6 +5,7 @@ import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.User;
 import de.uniks.stp25.component.*;
 import de.uniks.stp25.service.TokenStorage;
+import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.ws.EventListener;
 import io.reactivex.rxjava3.disposables.Disposable;
 import jakarta.websocket.OnClose;
@@ -15,9 +16,13 @@ import javafx.fxml.FXML;
 import javafx.scene.control.ListView;
 import javafx.scene.control.ProgressIndicator;
 import javafx.scene.effect.BoxBlur;
+import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseEvent;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.media.MediaView;
+import javafx.util.Duration;
 import org.controlsfx.control.Notifications;
 import org.fulib.fx.annotation.controller.Controller;
 import org.fulib.fx.annotation.controller.SubComponent;
@@ -34,21 +39,25 @@ import java.util.concurrent.atomic.AtomicBoolean;
 @Controller
 @Title("Out West - MainScreen")
 public class MainScreenController {
-
+    //// FXML fields
+    @FXML
+    public ImageView background;
+    @FXML
+    public VBox lobby;
+    @FXML
+    public MediaView vid;
     @FXML
     public StackPane rootPane;
     @FXML
     public VBox mainBox;
     @FXML
-    StackPane userPane;
-    @FXML
-    public ListView<User> onlineUsersList;
+    public VBox onlineUsersList;
     @FXML
     public StackPane container;
     @FXML
     public VBox chatBox;
     @FXML
-    public ProgressIndicator loadingIndicator;
+    public HBox musicContainer;
 
     @Inject
     public TokenStorage tokenStorage;
@@ -58,18 +67,20 @@ public class MainScreenController {
     public EventListener eventListener;
     @Inject
     public Subscriber subscriber;
+
     @Inject
     public PioneersApiService pioneersApiService;
 
+
+    //// SubComponents
     @SubComponent
     @Inject
-    public GameListComponent gameListComponent;
+    public GameListComponent
+            gameListComponent;
     @SubComponent
     @Inject
-    public MainScreenSettingsComponent mainScreenSettingsCom;
-    @SubComponent
-    @Inject
-    public ChatComponent chatComponent;
+    public MainScreenSettingsComponent
+            mainScreenSettingsCom;
     @SubComponent
     @Inject
     public LogoutComponent logoutComponent;
@@ -77,9 +88,13 @@ public class MainScreenController {
     @SubComponent
     @Inject
     public OnlineUserComponent onlineUsersComponent;
-
-
-    private final ObservableList<User> users = FXCollections.observableArrayList();
+    @SubComponent
+    @Inject
+    public ChatComponent
+            chatComponent;
+    @SubComponent
+    @Inject
+    public MusicSettingComponent musicSettingComponent;
 
     // Subscriptions
     public Disposable userListSubscription;
@@ -101,12 +116,25 @@ public class MainScreenController {
     @SuppressWarnings("BusyWait")
     @OnRender
     void render() {
+
+        vid.setMediaPlayer(Constants.BACKGROUND_VIDEO);
+        vid.fitWidthProperty().bind(rootPane.widthProperty());
+        vid.fitHeightProperty().bind(rootPane.heightProperty());
+        vid.setPreserveRatio(false);
+
+
+        mainBox.prefHeightProperty().bind(rootPane.heightProperty().multiply(0.6));// z. B. 60%
+        mainBox.prefWidthProperty().bind(rootPane.widthProperty().multiply(0.5));
+
+        lobby.prefHeightProperty().bind(rootPane.heightProperty().multiply(0.6));// z. B. 60%
+        lobby.prefWidthProperty().bind(rootPane.widthProperty().multiply(0.5));
+
         gameListComponent.container = this.container;
         this.container.getChildren().add(gameListComponent);
 
-
         // OnlineUsers
-        userPane.getChildren().setAll(onlineUsersComponent);
+        onlineUsersList.getChildren().add(onlineUsersComponent);
+
 
         onlineUsersComponent.setOnUserDoubleClicked(user -> {
             if (Objects.equals(user._id(), tokenStorage.getUserId())) {
@@ -119,25 +147,10 @@ public class MainScreenController {
             chatComponent.handlePrivateChat(user);
         });
 
-
         chatComponent.chatBox = this.chatBox;
         this.chatBox.getChildren().add(chatComponent);
 
-        loadingIndicator.setVisible(true);
-        loadingIndicator.setProgress(0);
-        // Create a thread for the loading animation
-        new Thread(() -> {
-            while (loadingIndicator.getProgress() <= 1) {
-                Platform.runLater(() -> loadingIndicator.setProgress(loadingIndicator.getProgress() + 0.1));
-                try {
-                    Thread.sleep(100);
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt(); // restore interrupt status
-                    break; // exit loop if interrupted
-                }
-            }
-        }).start();
-
+        musicContainer.getChildren().add(musicSettingComponent);
 
     }
     public void logout() {
@@ -160,20 +173,6 @@ public class MainScreenController {
         rootPane.getChildren().add(mainScreenSettingsCom);
     }
 
-    public void onMouseClicked(MouseEvent event) {
-        User selectedUser = onlineUsersList.getSelectionModel().getSelectedItem();
-        if (event.getClickCount() == 2 && selectedUser != null) {
-            if (Objects.equals(selectedUser._id(), tokenStorage.getUserId())) {
-                Notifications.create()
-                        .title("Error")
-                        .text("You cannot chat with yourself. Please select another user.")
-                        .showError();
-                return;
-            }
-            chatComponent.handlePrivateChat(selectedUser);
-        }
-    }
-
     @OnDestroy
     public void destroy() {
         subscriber.dispose();
@@ -188,27 +187,22 @@ public class MainScreenController {
             userListSubscription.dispose();
         }
 
+        if (onlineUsersList != null) {
+            onlineUsersList.getChildren().remove(onlineUsersComponent);
+        }
+
         // Stop background thread
         stopLoader.set(true);
         if (loaderThread != null && loaderThread.isAlive()) {
             loaderThread.interrupt();
         }
 
-        // Clear list view to free bindings
-        if(onlineUsersList != null) {
-            onlineUsersList.setItems(null);
-            onlineUsersList.setCellFactory(null);
-        }
         mainBox.setDisable(false);
         mainBox.setEffect(null);
     }
 
     @OnClose
     public void onClose() {
-        onlineUsersList.getSelectionModel().clearSelection();
-
-        loadingIndicator.setProgress(0);
-        loadingIndicator.setVisible(false);
 
         if (rootPane.getChildren().contains(mainScreenSettingsCom)) {
             rootPane.getChildren().remove(mainScreenSettingsCom);

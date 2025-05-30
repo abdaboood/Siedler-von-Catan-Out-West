@@ -10,13 +10,16 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.media.MediaView?>
 <?import javafx.scene.text.Font?>
 
 <StackPane fx:id="root" prefHeight="800.0" prefWidth="1600.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.controller.WelcomeScreenController">
 
    <ImageView fx:id="background" mouseTransparent="true" />
+   <MediaView fx:id="vid" />
 
-   <VBox fx:id="container" alignment="CENTER" prefHeight="385.0" prefWidth="1600.0" spacing="30.0">
+   <VBox fx:id="container" alignment="TOP_CENTER" prefHeight="385.0" prefWidth="1600.0" spacing="30.0">
+      <HBox fx:id="musicContainer" prefHeight="72.0" prefWidth="401.0" />
       <HBox alignment="TOP_CENTER" prefHeight="59.0" prefWidth="1600.0">
          <Label alignment="TOP_CENTER" styleClass="labels" stylesheets="@../fonts/style.css" text="Out West">
             <font>
@@ -35,6 +38,9 @@
             <cursor>
                <Cursor fx:constant="HAND" />
             </cursor>
+            <HBox.margin>
+               <Insets bottom="30.0" />
+            </HBox.margin>
          </Button>
       </HBox>
    </VBox>
@@ -43,5 +49,6 @@
       <ImageView fitHeight="80.0" fitWidth="80.0" preserveRatio="true" AnchorPane.bottomAnchor="0.0" AnchorPane.rightAnchor="30.0">
          <Image url="@../icons/BlackFoot.png" />
       </ImageView>
+
    </AnchorPane>
 </StackPane>
