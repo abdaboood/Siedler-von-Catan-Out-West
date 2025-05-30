@@ -1,33 +1,21 @@
 package de.uniks.stp25;
 
-import de.uniks.stp25.api.PioneersApiService;
-import de.uniks.stp25.api.dto.LoginResultDto;
-import de.uniks.stp25.service.TokenStorage;
-import io.reactivex.rxjava3.core.Observable;
+
 import io.reactivex.rxjava3.plugins.RxJavaPlugins;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 import javafx.scene.control.*;
+import javafx.scene.input.MouseButton;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mock;
-import org.testfx.api.FxToolkit;
 import org.testfx.framework.junit5.ApplicationTest;
 import org.testfx.util.WaitForAsyncUtils;
 
 import java.util.concurrent.TimeUnit;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import org.testfx.util.WaitForAsyncUtils;
-import retrofit2.Response;
-
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.testfx.util.WaitForAsyncUtils.waitForFxEvents;
 
 
@@ -75,7 +63,7 @@ public class AppTest extends ApplicationTest {
 
     public void testAuthScreen() {
         //**************** WelcomeScreen ***************************
-        Assertions.assertEquals(stage.getTitle(), "Out West - WelcomeScreen");
+        assertEquals(stage.getTitle(), "Out West - WelcomeScreen");
         StackPane root = lookup("#root").query();
         clickOn(root);
 
@@ -84,7 +72,7 @@ public class AppTest extends ApplicationTest {
         clickOn(pressAnyButton);
 
         //**************** AuthScreen - Option ***************************
-        Assertions.assertEquals(stage.getTitle(), "Out West - AuthScreen");
+        assertEquals(stage.getTitle(), "Out West - AuthScreen");
         Button loginButton = lookup("#loginButton").queryButton();
         clickOn(loginButton);
 
@@ -146,7 +134,7 @@ public class AppTest extends ApplicationTest {
         testLogoutPopup_changeToWelcomeScreen();
 
         //**************** WelcomeScreen ***************************
-        Assertions.assertEquals(stage.getTitle(), "Out West - WelcomeScreen");
+        assertEquals(stage.getTitle(), "Out West - WelcomeScreen");
         root = lookup("#root").query();
         clickOn(root);
 
@@ -155,7 +143,7 @@ public class AppTest extends ApplicationTest {
         clickOn(pressAnyButton);
 
         //**************** AuthScreen - Option ***************************
-        Assertions.assertEquals(stage.getTitle(), "Out West - AuthScreen");
+        assertEquals(stage.getTitle(), "Out West - AuthScreen");
         Button signUpButton = lookup("#signUpButton").queryButton();
         clickOn(signUpButton);
 
@@ -182,7 +170,7 @@ public class AppTest extends ApplicationTest {
 
         // Optional: Text im PopOver testing
         popOverLabel = lookup(".popover .label").query();
-        Assertions.assertEquals(popOverLabel.getText(), """
+        assertEquals(popOverLabel.getText(), """
                 Password should contain one letter in Uppercase
                 Password should contain one digit
                 Password should contain one special character
@@ -201,7 +189,7 @@ public class AppTest extends ApplicationTest {
         popOver = lookup(".popover").tryQuery().isPresent();
         Assertions.assertTrue(popOver, "PopOver sollte aktiviert sein");
         popOverLabel = lookup(".popover .label").query();
-        Assertions.assertEquals(popOverLabel.getText(), "Password not repeated correctly\n");
+        assertEquals(popOverLabel.getText(), "Password not repeated correctly\n");
         doubleClickOn(repeatPassword).write("Password123");
 
 // count = 5 → click right → count = 1 (sonst-Zweig)
@@ -217,17 +205,17 @@ public class AppTest extends ApplicationTest {
 
         clickOn(returnButton);
 
-        Assertions.assertEquals(stage.getTitle(), "Out West - AuthScreen");
+        assertEquals(stage.getTitle(), "Out West - AuthScreen");
     }
 
 
 
     public void testMainScreen() {
-        Assertions.assertEquals(stage.getTitle(), "Out West - MainScreen");
+        assertEquals(stage.getTitle(), "Out West - MainScreen");
 
         TextField messageField = lookup("#messageField").query();
         clickOn(messageField).write("Test message");
-        Assertions.assertEquals("Test message", messageField.getText());
+        assertEquals("Test message", messageField.getText());
         clickOn("#sendMessageButton");
 
         //// Create-Game Test
@@ -239,14 +227,14 @@ public class AppTest extends ApplicationTest {
         Assertions.assertTrue(lookup("#visiblePasswordField").query().isVisible());
 
         TextField passwordField = lookup("#passwordField").query();
-        Assertions.assertEquals("TestPassword", passwordField.getText());
+        assertEquals("TestPassword", passwordField.getText());
         clickOn("#returnButton");
 
         //// Main Settings -Game Test
         clickOn("#settingsButton");
         TextField userNameField = lookup("#usernameField").query();
         clickOn(userNameField).write("TestName");
-        Assertions.assertEquals("TestName", userNameField.getText());
+        assertEquals("TestName", userNameField.getText());
         clickOn("#firstPasswordField").write("TestPassword");
         clickOn("#secondPasswordField").write("TestPassword");
         Assertions.assertTrue(lookup("#firstPasswordField").query().isVisible());
@@ -262,12 +250,12 @@ public class AppTest extends ApplicationTest {
 
         clickOn("#discardButton");
 
-        Assertions.assertEquals(stage.getTitle(), "Out West - MainScreen");
+        assertEquals(stage.getTitle(), "Out West - MainScreen");
     }
 
 
     public void testLogoutPopup_returnKeepsMainScreen() {
-        Assertions.assertEquals(stage.getTitle(), "Out West - MainScreen");
+        assertEquals(stage.getTitle(), "Out West - MainScreen");
 
         clickOn("#logoutButton");
 
@@ -279,14 +267,14 @@ public class AppTest extends ApplicationTest {
         Assertions.assertFalse(lookup("#contentBox").tryQuery().isPresent(), "Confirm dialog sollte verschwunden sein");
 
         // we stay in MainScreen
-        Assertions.assertEquals(stage.getTitle(), "Out West - MainScreen");
+        assertEquals(stage.getTitle(), "Out West - MainScreen");
 
     }
 
 
     public void testLogoutPopup_changeToWelcomeScreen() {
 
-        Assertions.assertEquals(stage.getTitle(), "Out West - MainScreen");
+        assertEquals(stage.getTitle(), "Out West - MainScreen");
 
         clickOn("#logoutButton");
 
@@ -300,7 +288,7 @@ public class AppTest extends ApplicationTest {
         clickOn("#logoutButtonPopup");
 
         WaitForAsyncUtils.waitForFxEvents();
-        Assertions.assertEquals("Out West - WelcomeScreen", stage.getTitle());
+        assertEquals("Out West - WelcomeScreen", stage.getTitle());
 
     }
 
@@ -317,6 +305,8 @@ public class AppTest extends ApplicationTest {
 
         // open PopUp
         clickOn("#musicButton");
+        assertTrue(lookup("#musicPopUp").query().isVisible());
+        assertFalse(lookup("#musicPopUp").query().isDisabled());
 
         // stop/play music
         clickOn("#stopMusicImage");
@@ -337,7 +327,16 @@ public class AppTest extends ApplicationTest {
         clickOn("#muteButton");
         WaitForAsyncUtils.sleep(3, TimeUnit.SECONDS);
 
+
         clickOn("#muteButton");
+
+        // slider musicVolume
+        Slider slider = lookup("#volumeSlider").queryAs(Slider.class);
+        assertEquals(0.2, slider.getValue());
+        moveTo("#volumeSlider").press(MouseButton.PRIMARY).moveBy(80, 0).release(MouseButton.PRIMARY);
+        assertEquals(1.0, slider.getValue());
+        moveTo("#volumeSlider").press(MouseButton.PRIMARY).moveBy(-80, 0).release(MouseButton.PRIMARY);
+        assertEquals(0.0, slider.getValue());
 
         // close PopUp
         clickOn("#musicButton");
