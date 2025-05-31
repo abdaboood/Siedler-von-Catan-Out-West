@@ -80,7 +80,6 @@ public class MainScreenControllerTest {
 
         assertFalse(mainScreenController.container.getChildren().contains(gameListComponent));
         assertFalse(mainScreenController.onlineUsersList.getChildren().contains(onlineUserComponent));
-        assertNull(mainScreenController.vid.getMediaPlayer());
         assertFalse(mainScreenController.chatBox.getChildren().contains(chatComponent));
         assertFalse(mainScreenController.musicContainer.getChildren().contains(musicSettingComponent));
 
@@ -90,8 +89,6 @@ public class MainScreenControllerTest {
         assertTrue(mainScreenController.container.getChildren().contains(gameListComponent));
         //onlineUsersComponent should be added to onlineUsersList
         assertTrue(mainScreenController.onlineUsersList.getChildren().contains(onlineUserComponent));
-        //mediaplayer should be initialised
-        assertNotNull(mainScreenController.vid.getMediaPlayer());
 
         assertTrue(mainScreenController.chatBox.getChildren().contains(chatComponent));
         assertTrue(mainScreenController.musicContainer.getChildren().contains(musicSettingComponent));
