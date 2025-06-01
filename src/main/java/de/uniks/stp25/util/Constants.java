@@ -4,11 +4,11 @@ import javafx.scene.image.Image;
 import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
 
-import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.util.Objects;
 
+@SuppressWarnings("ALL")
 public class Constants {
     public static final String B_PATH = "https://i.ibb.co/4ZCKZp8f/black-hair-woman.jpg";
     public static final String F_PATH = "https://i.ibb.co/BH2Dx9Vw/fat-gun.jpg";
@@ -37,7 +37,7 @@ public class Constants {
 
     static {
         try {
-             String mediaUrl = String.valueOf(Constants.class.getResource("/de/uniks/stp25/icons/bb.mp4"));
+            String mediaUrl = String.valueOf(Constants.class.getResource("/de/uniks/stp25/icons/bb.mp4"));
             if (mediaUrl == null) {
                 throw new RuntimeException("Video not found!");
             }
@@ -74,7 +74,6 @@ public class Constants {
 
     public static final String LOGIN_SUCCESSFUL = "Login successfully";
     public static final String ONLINE = "online";
-    public static final String OFFLINE = "offline";
 
     // TrackFiles
     public static final String TRACK_1 = Objects.requireNonNull(Constants.class.getResource("/de/uniks/stp25/music/country-whistle-western-hopeful-loop-307236.mp3")).toExternalForm();

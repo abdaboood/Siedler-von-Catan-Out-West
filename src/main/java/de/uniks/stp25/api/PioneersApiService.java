@@ -43,6 +43,9 @@ public class PioneersApiService {
         @POST(GAMES_URL)
         Observable<Response<GameDto>> createGame(@Header("Authorization") String accessToken, @Body CreateGameDto game);
 
+        @DELETE(GAMES_URL + "/{id}")
+        Observable<Response<GameDto>> deleteGame(@Header("Authorization") String accessToken, @Path("id") String id);
+
         @PATCH(PATCH_URL)
         Observable<Response<LoginResultDto>> patchUser(@Header("Authorization") String accessToken, @Path("id") String id, @Body UpdateUserDto status);
 
@@ -193,4 +196,10 @@ public class PioneersApiService {
         String token = "Bearer " + tokenStorage.getAccessToken();
         return apiServices.getMember(token, gameId, userId);
     }
+
+    public Observable<Response<GameDto>> deleteGame(String gameId) {
+        String token = "Bearer " + tokenStorage.getAccessToken();
+        return apiServices.deleteGame(token, gameId);
+    }
+
 }
