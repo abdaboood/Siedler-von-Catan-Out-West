@@ -22,11 +22,11 @@ public class MusicSettingComponent extends HBox {
     @FXML
     public HBox musicPopUp;
     @FXML
-    private Slider volumeSlider;
+    public Slider volumeSlider;
     @FXML
-    private ImageView stopMusicImage;
+    public ImageView stopMusicImage;
     @FXML
-    private ImageView muteImage;
+    public ImageView muteImage;
 
     public MusicService musicService;
 

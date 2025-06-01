@@ -53,7 +53,7 @@ public class MusicService {
         playCurrentTrack();
     }
 
-    private void playCurrentTrack() {
+    public void playCurrentTrack() {
         if (mediaPlayer != null) {
             mediaPlayer.stop();
         }
