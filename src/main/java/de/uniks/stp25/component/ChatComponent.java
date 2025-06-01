@@ -135,6 +135,7 @@ public class ChatComponent extends StackPane {
                     .orElse(null);
             if (privateChat != null) {
                 Platform.runLater(() -> loadChat(privateChat));
+
             } else {
                 createPrivateChat(selectedUserId, selectedUserName);
             }
@@ -151,7 +152,7 @@ public class ChatComponent extends StackPane {
 
 
     @SuppressWarnings("BusyWait")
-    private void loadChat(Group privateChat) {
+    public void loadChat(Group privateChat) {
         messages.clear();
         this.currentChatGroup = privateChat;
         // Set the loading indicator
