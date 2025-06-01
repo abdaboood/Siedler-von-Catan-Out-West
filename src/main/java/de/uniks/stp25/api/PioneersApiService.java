@@ -44,7 +44,7 @@ public class PioneersApiService {
         Observable<Response<GameDto>> createGame(@Header("Authorization") String accessToken, @Body CreateGameDto game);
 
         @DELETE(GAMES_URL + "/{id}")
-        Observable<Response<GameDto>> deleteGame(@Header("Authorization") String accessToken, @Path("id") String id);
+        Observable<Response<GameDto>> deleteGame(@Header("Authorization") String accessToken, @Path("id") String gameId);
 
         @PATCH(PATCH_URL)
         Observable<Response<LoginResultDto>> patchUser(@Header("Authorization") String accessToken, @Path("id") String id, @Body UpdateUserDto status);

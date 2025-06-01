@@ -8,6 +8,7 @@ import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.EventListener;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
+import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.Parent;
@@ -18,6 +19,8 @@ import javafx.scene.effect.BoxBlur;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.util.Duration;
+import org.controlsfx.control.Notifications;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.controller.SubComponent;
 import org.fulib.fx.annotation.event.OnDestroy;
@@ -55,7 +58,6 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
     public StackPane container;
     public GameDto gameDto;
     public final ObservableList<Member> members = FXCollections.observableArrayList();
-    public final ObservableList<Member> readyMember = FXCollections.observableArrayList();
     @Inject
     public PioneersApiService pioneersApiService;
     @Inject
@@ -98,8 +100,11 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
             component.gameDto = this.gameDto;
             //show KickButton if current-user is the host
             component.owner = tokenStorage.getUserId().equals(gameDto.owner());
+            updateStartButton();
             return component;
         }));
+
+
         return parent;
     }
 
@@ -155,39 +160,45 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
 
 
     @Override
-    public void setItem(@NotNull GameDto gameDto) {
-        updateStartButton();
-
-        //connect websocket for games
-        //if the game is deleted all the players should be back at the gamesList
-        subscriber.subscribe(eventListener.listen("games." + gameDto._id() +".*.*", GameDto.class), event -> Platform.runLater(() -> {
-            if(event.suffix().equals("deleted")){
-                this.container.getChildren().remove(this);
-            }
-        }));
-
+    public void setItem(@NotNull GameDto newGameDto) {
+        this.gameDto = newGameDto;
 
         //connect websocket for members
-        subscriber.subscribe(eventListener.listen("games." + gameDto._id() + ".members.*.*", Member.class), event -> Platform.runLater(() -> {
+        subscriber.subscribe(eventListener.listen("games." + newGameDto._id() + ".members.*.*", Member.class), event -> Platform.runLater(() -> {
             switch (event.suffix()) {
-                case "created" -> members.add(event.data());
+                case "created" -> {
+                    members.add(event.data());
+                    updateStartButton();
+                }
                 case "updated" -> {
                     members.replaceAll(g -> g.userId().equals(event.data().userId()) ? event.data() : g);
                     updateStartButton();
                 }
                 case "deleted" -> {
                     members.removeIf(g -> g.userId().equals(event.data().userId()));
+                    updateStartButton();
                     if (event.data().userId().equals(tokenStorage.getUserId())) {
+                        kickedOutNotification("The Man in Charge kicked you out");
                         this.container.getChildren().remove(this);
                     }
                 }
             }
         }));
 
+        //if the host leaves the game and all the members get kicked out, show game-list
+        members.addListener((ListChangeListener<? super Member>) change -> {
+            if (members.isEmpty()) {
+                kickedOutNotification("The Boss left the game");
+                this.container.getChildren().remove(this);
+            }
+        });
+
+
         //get Members of the lobby
-        pioneersApiService.getMembers(gameDto._id()).subscribe(response -> {
+        pioneersApiService.getMembers(newGameDto._id()).subscribe(response -> {
             if (response.isSuccessful()) {
                 Platform.runLater(() -> members.setAll(response.body()));
+                updateStartButton();
             }
             //if the error-message is needed
             //else {
@@ -197,11 +208,22 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
             //    String message = error.get("message").getAsString();
             //}
         }, Throwable::printStackTrace);
+
+    }
+
+    private void kickedOutNotification(String message) {
+        Notifications.create()
+                .darkStyle()
+                .title("KICKED OUT")
+                .text(message)
+                .hideAfter(Duration.seconds(2))
+                .show();
     }
 
     @OnDestroy
     public void destroy() {
         gamersList.getItems().clear();
+        members.clear();
         subscriber.dispose();
     }
 
@@ -209,9 +231,9 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
         boolean ready = true;
         int count = 0;
         for (Member member : members) {
-            if(!member.ready()){
+            if (!member.ready()) {
                 ready = false;
-            }else{
+            } else {
                 count++;
             }
         }
@@ -220,18 +242,18 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
         playersNrOnStart.setText(count + " / " + (members.size()));
 
         //Start-Button
-        if(!ready) {
+        if (!ready) {
             startButton.setStyle("-fx-background-color:  grey;");
             return false;
-        }else{
+        } else {
             startButton.setStyle("-fx-background-color:  #d62d30;");
             return true;
         }
     }
 
     public void startGame() {
-        if(updateStartButton() && tokenStorage.getUserId().equals(gameDto.owner())){
-            System.out.println("Worked");
+        if (updateStartButton() && tokenStorage.getUserId().equals(gameDto.owner())) {
+            System.out.println("Only the Boss can start the game");
         }
     }
 }

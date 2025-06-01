@@ -58,9 +58,6 @@ public class LeaveLobbyNotifComponent extends StackPane {
                 lobbyBox.setDisable(false);
                 lobbyBox.setEffect(null);
                 this.rootPane.getChildren().remove(this);
-
-                // return to game list
-                this.container.getChildren().remove(1);
             });
         } else {
             //if the error-message is needed
