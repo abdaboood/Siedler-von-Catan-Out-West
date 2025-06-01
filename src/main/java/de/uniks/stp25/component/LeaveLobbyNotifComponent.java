@@ -5,6 +5,7 @@ import com.google.gson.JsonParser;
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.service.TokenStorage;
+import javafx.application.Platform;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import org.fulib.fx.annotation.controller.Component;
@@ -52,13 +53,15 @@ public class LeaveLobbyNotifComponent extends StackPane {
     @SuppressWarnings("rawtypes")
     public void responseHandler(Response response) throws IOException {
         if (response.isSuccessful()) {
-            // disable lobbyBox and add blur effect
-            lobbyBox.setDisable(false);
-            lobbyBox.setEffect(null);
-            this.rootPane.getChildren().remove(this);
+            Platform.runLater(() -> {
+                // disable lobbyBox and add blur effect
+                lobbyBox.setDisable(false);
+                lobbyBox.setEffect(null);
+                this.rootPane.getChildren().remove(this);
 
-            // return to game list
-            this.container.getChildren().remove(1);
+                // return to game list
+                this.container.getChildren().remove(1);
+            });
         } else {
             //if the error-message is needed
             assert response.errorBody() != null;

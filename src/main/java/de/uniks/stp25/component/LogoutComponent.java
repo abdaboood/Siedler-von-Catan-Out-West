@@ -55,9 +55,7 @@ public class LogoutComponent extends StackPane {
                 forgetMeCheckBox.isSelected(),
                 () -> Platform.runLater(() ->
                         app.show("/welcomeScreen")),
-                throwable -> Platform.runLater(() -> {
-                    System.out.println("Fehler beim Logout: " + throwable.getMessage());
-                })
+                throwable -> Platform.runLater(() -> System.out.println("Fehler beim Logout: " + throwable.getMessage()))
         );
     }
 

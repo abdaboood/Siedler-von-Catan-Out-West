@@ -2,6 +2,7 @@ package de.uniks.stp25;
 
 
 import de.uniks.stp25.api.PioneersApiService;
+import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.Member;
 import de.uniks.stp25.api.dto.UserDto;
 import de.uniks.stp25.component.GameMemberComponent;
@@ -40,6 +41,7 @@ public class GameMemberComponentTest {
     EventListener eventListener;
 
     GameMemberComponent gameMemberComponent = new GameMemberComponent();
+    GameDto gameDto = new GameDto(null, null, "gameId", "game", "user", 2);
     Member member = new Member(null, null, "gameId", "user", true);
     UserDto user = new UserDto("user", null, "password");
 
@@ -66,9 +68,9 @@ public class GameMemberComponentTest {
         gameMemberComponent.eventListener = this.eventListener;
         gameMemberComponent.tokenStorage = this.tokenStorage;
         gameMemberComponent.owner = false;
-        gameMemberComponent.ownerId = "ownerId";
         gameMemberComponent.userId = "userId";
         gameMemberComponent.gameId = "gameId";
+        gameMemberComponent.gameDto = this.gameDto;
 
         //initialise fxml components
         gameMemberComponent.memberNameLabel = new Label();

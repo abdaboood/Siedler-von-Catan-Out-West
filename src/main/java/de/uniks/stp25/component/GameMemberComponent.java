@@ -3,6 +3,7 @@ package de.uniks.stp25.component;
 
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.PioneersApiService;
+import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.Member;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.EventListener;
@@ -36,7 +37,7 @@ public class GameMemberComponent extends HBox implements ReusableItemComponent<M
     public StackPane container;
     public String userId;
     public String gameId;
-    public String ownerId;
+    public GameDto gameDto;
     public Boolean owner;
 
     @FXML
@@ -81,13 +82,20 @@ public class GameMemberComponent extends HBox implements ReusableItemComponent<M
 
         //show Kick-Button if the current-user is the host
         //only members besides the host can be kicked out
-        kickButton.setVisible(!userId.equals(ownerId) & owner);
+        kickButton.setVisible(!userId.equals(gameDto.owner()) & owner);
 
         pioneersApiService.getUser(tokenStorage.getAccessToken(), member.userId()).subscribe(response -> {
             if (response.isSuccessful()) {
                 Platform.runLater(() -> {
                     assert response.body() != null;
-                    memberNameLabel.setText(response.body().name());
+
+                    //mark the game-host
+                    if(userId.equals(gameDto.owner())) {
+                        memberNameLabel.setText(response.body().name() + " (BOSS)");
+                    }else{
+                        memberNameLabel.setText(response.body().name());
+                    }
+
                     memberNameLabel.getStylesheets().add("de/uniks/stp25/fonts/style.css");
                     memberNameLabel.getStyleClass().add("labels");
                     memberNameLabel.setStyle("-fx-font-size: 15px");

@@ -15,6 +15,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.effect.BoxBlur;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import org.fulib.fx.annotation.controller.Component;
@@ -43,6 +44,8 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
     public VBox lobbyBox;
     @FXML
     public Button readyButton;
+    @FXML
+    public HBox startButton;
 
     @Inject
     public Subscriber subscriber;
@@ -52,6 +55,7 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
     public StackPane container;
     public GameDto gameDto;
     public final ObservableList<Member> members = FXCollections.observableArrayList();
+    public final ObservableList<Member> readyMember = FXCollections.observableArrayList();
     @Inject
     public PioneersApiService pioneersApiService;
     @Inject
@@ -84,18 +88,18 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
     public Parent render() {
         Parent parent = this;
 
+        //create GameMemberComponents
         gamersList.setItems(members);
         gamersList.setCellFactory(list -> new ComponentListCell<>(app, () -> {
             GameMemberComponent component = gameMemberComponentProvider.get();
             component.rootPane = this.rootPane;
             component.lobbyBox = this.lobbyBox;
             component.container = this.container;
-            component.ownerId = this.gameDto.owner();
+            component.gameDto = this.gameDto;
             //show KickButton if current-user is the host
             component.owner = tokenStorage.getUserId().equals(gameDto.owner());
             return component;
         }));
-
         return parent;
     }
 
@@ -149,17 +153,28 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
 
     }
 
-    public void startGame() {
-    }
-
 
     @Override
     public void setItem(@NotNull GameDto gameDto) {
-        //connect websocket
+        updateStartButton();
+
+        //connect websocket for games
+        //if the game is deleted all the players should be back at the gamesList
+        subscriber.subscribe(eventListener.listen("games." + gameDto._id() +".*.*", GameDto.class), event -> Platform.runLater(() -> {
+            if(event.suffix().equals("deleted")){
+                this.container.getChildren().remove(this);
+            }
+        }));
+
+
+        //connect websocket for members
         subscriber.subscribe(eventListener.listen("games." + gameDto._id() + ".members.*.*", Member.class), event -> Platform.runLater(() -> {
             switch (event.suffix()) {
                 case "created" -> members.add(event.data());
-                case "updated" -> members.replaceAll(g -> g.userId().equals(event.data().userId()) ? event.data() : g);
+                case "updated" -> {
+                    members.replaceAll(g -> g.userId().equals(event.data().userId()) ? event.data() : g);
+                    updateStartButton();
+                }
                 case "deleted" -> {
                     members.removeIf(g -> g.userId().equals(event.data().userId()));
                     if (event.data().userId().equals(tokenStorage.getUserId())) {
@@ -188,5 +203,35 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
     public void destroy() {
         gamersList.getItems().clear();
         subscriber.dispose();
+    }
+
+    public boolean updateStartButton() {
+        boolean ready = true;
+        int count = 0;
+        for (Member member : members) {
+            if(!member.ready()){
+                ready = false;
+            }else{
+                count++;
+            }
+        }
+
+        //ready-players count
+        playersNrOnStart.setText(count + " / " + (members.size()));
+
+        //Start-Button
+        if(!ready) {
+            startButton.setStyle("-fx-background-color:  grey;");
+            return false;
+        }else{
+            startButton.setStyle("-fx-background-color:  #d62d30;");
+            return true;
+        }
+    }
+
+    public void startGame() {
+        if(updateStartButton() && tokenStorage.getUserId().equals(gameDto.owner())){
+            System.out.println("Worked");
+        }
     }
 }
