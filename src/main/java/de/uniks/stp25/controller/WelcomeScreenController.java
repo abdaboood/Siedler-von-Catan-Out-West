@@ -9,8 +9,6 @@ import javafx.animation.PauseTransition;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
-import javafx.scene.effect.BoxBlur;
-import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.scene.media.MediaPlayer;
@@ -51,7 +49,7 @@ public class WelcomeScreenController {
     public MusicSettingComponent musicSettingComponent;
 
     @Inject
-    public WelcomeScreenController( ) {;}
+    public WelcomeScreenController() {}
 
     @OnInit
     public void getTitle() {
@@ -75,7 +73,9 @@ public class WelcomeScreenController {
         Constants.BACKGROUND_VIDEO.play();
 
         //add MusicSetting
-        musicContainer.getChildren().add(musicSettingComponent);
+        if (musicSettingComponent != null) {
+            musicContainer.getChildren().add(musicSettingComponent);
+        }
 
         pressAnyButton.setVisible(false);
         container.setVisible(false);
