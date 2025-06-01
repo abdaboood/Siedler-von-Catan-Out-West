@@ -26,25 +26,25 @@ import javax.inject.Inject;
 @Component(view = "GameListCreateGame.fxml")
 public class GameListCreateGameComponent extends StackPane {
     @FXML
-    CheckBox showPasswordCheckBox;
+    public CheckBox showPasswordCheckBox;
     @FXML
-    TextField visiblePasswordField;
+    public TextField visiblePasswordField;
     @FXML
-    PasswordField passwordField;
+    public PasswordField passwordField;
     @FXML
-    TextField gameNameField;
+    public TextField gameNameField;
     public VBox gameBox;
     public StackPane rootPane;
     public StackPane container;
 
 
     @Inject
-    GameService gameService;
+    public GameService gameService;
     @Inject
-    PioneersApiService pioneersApiService;
+    public PioneersApiService pioneersApiService;
     @Inject
     @SubComponent
-    GameRoomComponent gameRoomCom;
+    public GameRoomComponent gameRoomCom;
 
     public final CompositeDisposable subscriptions = new CompositeDisposable();
 
