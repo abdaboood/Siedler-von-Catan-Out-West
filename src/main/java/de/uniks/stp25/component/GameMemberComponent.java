@@ -1,6 +1,8 @@
 package de.uniks.stp25.component;
 
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.GameDto;
@@ -38,7 +40,6 @@ public class GameMemberComponent extends HBox implements ReusableItemComponent<M
     public String userId;
     public String gameId;
     public GameDto gameDto;
-    public Boolean owner;
 
     @FXML
     public Label memberNameLabel;
@@ -64,12 +65,13 @@ public class GameMemberComponent extends HBox implements ReusableItemComponent<M
             pioneersApiService.deleteMember(gameId, userId).subscribe(
                     response -> {
                         //if the error-message is needed
-                        //if (!response.isSuccessful()) {
-                        //    assert response.errorBody() != null;
-                        //    String errorMessage = response.errorBody().string();
-                        //    JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
-                        //    String message = error.get("message").getAsString();
-                        //}
+                        if (!response.isSuccessful()) {
+                            assert response.errorBody() != null;
+                            String errorMessage = response.errorBody().string();
+                            JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
+                            String message = error.get("message").getAsString();
+                            System.out.println("GameMemberComponent.kickMember: " + message);
+                        }
                     }, Throwable::printStackTrace
             );
         }
@@ -82,7 +84,7 @@ public class GameMemberComponent extends HBox implements ReusableItemComponent<M
 
         //show Kick-Button if the current-user is the host
         //only members besides the host can be kicked out
-        kickButton.setVisible(!userId.equals(gameDto.owner()) & owner);
+        kickButton.setVisible(!userId.equals(gameDto.owner()) && tokenStorage.getUserId().equals(gameDto.owner()));
 
         pioneersApiService.getUser(tokenStorage.getAccessToken(), member.userId()).subscribe(response -> {
             if (response.isSuccessful()) {
@@ -116,12 +118,13 @@ public class GameMemberComponent extends HBox implements ReusableItemComponent<M
                 });
             }
             //if the error-message is needed
-            //else {
-            //    assert response.errorBody() != null;
-            //    String errorMessage = response.errorBody().string();
-            //    JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
-            //    String message = error.get("message").getAsString();
-            //}
+            else {
+                assert response.errorBody() != null;
+                String errorMessage = response.errorBody().string();
+                JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
+                String message = error.get("message").getAsString();
+                System.out.println("GameMemberComponent.setItem: " + message);
+            }
         });
     }
 }

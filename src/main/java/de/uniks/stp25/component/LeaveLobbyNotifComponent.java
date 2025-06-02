@@ -50,7 +50,6 @@ public class LeaveLobbyNotifComponent extends StackPane {
 
     }
 
-    @SuppressWarnings("rawtypes")
     public void responseHandler(Response response) throws IOException {
         if (response.isSuccessful()) {
             Platform.runLater(() -> {

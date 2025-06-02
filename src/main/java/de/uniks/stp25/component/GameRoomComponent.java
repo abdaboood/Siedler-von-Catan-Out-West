@@ -1,5 +1,7 @@
 package de.uniks.stp25.component;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.GameDto;
@@ -99,8 +101,7 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
             component.lobbyBox = this.lobbyBox;
             component.container = this.container;
             component.gameDto = this.gameDto;
-            //show KickButton if current-user is the host
-            component.owner = tokenStorage.getUserId().equals(gameDto.owner());
+
             updateStartButton();
             return component;
         }));
@@ -205,12 +206,13 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
 
             }
             //if the error-message is needed
-            //else {
-            //    assert response.errorBody() != null;
-            //    String errorMessage = response.errorBody().string();
-            //    JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
-            //    String message = error.get("message").getAsString();
-            //}
+            else {
+                assert response.errorBody() != null;
+                String errorMessage = response.errorBody().string();
+                JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
+                String message = error.get("message").getAsString();
+                System.out.println("GameRoomComponent.setItem/getMembers: " + message);
+            }
         }, Throwable::printStackTrace);
 
     }
