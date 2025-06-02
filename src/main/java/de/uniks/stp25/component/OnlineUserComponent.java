@@ -65,6 +65,7 @@ public class OnlineUserComponent extends StackPane {
         // load user
         pioneersApiService.getUsers(tokenStorage.getAccessToken()).subscribe(response -> {
             if (response.isSuccessful()) {
+                assert response.body() != null;
                 List<User> userList = response.body().stream().filter(user -> "online".equalsIgnoreCase(user.status())).collect(Collectors.toList());
                 Platform.runLater(() -> users.setAll(userList));
             } else {
@@ -74,24 +75,22 @@ public class OnlineUserComponent extends StackPane {
 
 
         // connect webSocket
-        subscriber.subscribe(eventListener.listen("users.*.*", User.class), event -> {
-            Platform.runLater(() -> {
+        subscriber.subscribe(eventListener.listen("users.*.*", User.class), event -> Platform.runLater(() -> {
 
-                switch (event.suffix()) {
-                    case "created" -> users.add(event.data());
+            switch (event.suffix()) {
+                case "created" -> users.add(event.data());
 
-                    case "updated" -> {
-                        if (users.stream().noneMatch(u -> u._id().equals(event.data()._id()))) {
-                            users.add(event.data());
-                        }
-                        users.replaceAll(u -> u._id().equals(event.data()._id()) ? event.data() : u);
-                        users.removeIf(u -> u.status().equalsIgnoreCase("offline"));
+                case "updated" -> {
+                    if (users.stream().noneMatch(u -> u._id().equals(event.data()._id()))) {
+                        users.add(event.data());
                     }
-
-                    case "deleted" -> users.removeIf(u -> u._id().equals(event.data()._id()));
+                    users.replaceAll(u -> u._id().equals(event.data()._id()) ? event.data() : u);
+                    users.removeIf(u -> u.status().equalsIgnoreCase("offline"));
                 }
-            });
-        });
+
+                case "deleted" -> users.removeIf(u -> u._id().equals(event.data()._id()));
+            }
+        }));
 
     }
 

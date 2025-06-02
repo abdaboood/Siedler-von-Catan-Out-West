@@ -11,6 +11,7 @@ import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -197,8 +198,11 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
         //get Members of the lobby
         pioneersApiService.getMembers(newGameDto._id()).subscribe(response -> {
             if (response.isSuccessful()) {
-                Platform.runLater(() -> members.setAll(response.body()));
-                updateStartButton();
+                Platform.runLater(() -> {
+                    members.setAll(response.body());
+                    updateStartButton();
+                });
+
             }
             //if the error-message is needed
             //else {
@@ -216,6 +220,7 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
                 .darkStyle()
                 .title("KICKED OUT")
                 .text(message)
+                .position(Pos.BOTTOM_RIGHT)
                 .hideAfter(Duration.seconds(2))
                 .show();
     }
@@ -246,7 +251,7 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
             startButton.setStyle("-fx-background-color:  grey;");
             return false;
         } else {
-            startButton.setStyle("-fx-background-color:  #d62d30;");
+            startButton.setStyle("-fx-background-color:  #f7bf79;");
             return true;
         }
     }

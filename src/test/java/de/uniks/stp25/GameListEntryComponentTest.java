@@ -2,6 +2,7 @@ package de.uniks.stp25;
 
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.GameDto;
+import de.uniks.stp25.api.dto.User;
 import de.uniks.stp25.api.dto.UserDto;
 import de.uniks.stp25.component.GameListEntryComponent;
 import de.uniks.stp25.component.JoinGameComponent;
@@ -37,8 +38,8 @@ public class GameListEntryComponentTest {
     GameListEntryComponent gameListEntryComponent = new GameListEntryComponent();
     JoinGameComponent joinGameComponent = new JoinGameComponent();
     GameDto gameDto = new GameDto(null, null, "gameId", "game", "user1", 2);
-    UserDto userDto = new UserDto("user1", null, "password");
-    Response<UserDto> response = Response.success(userDto);
+    User user = new User(null, null,"user1","user1", "online", "password");
+    Response<User> response = Response.success(user);
 
     @BeforeAll
     public static void initJfxToolkit() {

@@ -4,7 +4,7 @@ package de.uniks.stp25;
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.Member;
-import de.uniks.stp25.api.dto.UserDto;
+import de.uniks.stp25.api.dto.User;
 import de.uniks.stp25.component.GameMemberComponent;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.EventListener;
@@ -43,9 +43,8 @@ public class GameMemberComponentTest {
     GameMemberComponent gameMemberComponent = new GameMemberComponent();
     GameDto gameDto = new GameDto(null, null, "gameId", "game", "user", 2);
     Member member = new Member(null, null, "gameId", "user", true);
-    UserDto user = new UserDto("user", null, "password");
-
-    Response<UserDto> mockResponse = Response.success(user);
+    User user = new User(null, null, "user1", "user1", "online", "password");
+    Response<User> mockResponse = Response.success(user);
 
     @BeforeAll
     public static void initJfxToolkit() {
@@ -91,12 +90,12 @@ public class GameMemberComponentTest {
 
         Platform.runLater(() -> {
             try {
-                assertEquals("user", gameMemberComponent.memberNameLabel.getText());
+                assertEquals("user1 (BOSS)", gameMemberComponent.memberNameLabel.getText());
                 assertEquals("✔", gameMemberComponent.memberReadyLabel.getText());
                 assertFalse(gameMemberComponent.kickButton.isVisible());
             } catch (Throwable t) {
                 error.set(t);
-            }finally {
+            } finally {
                 latch.countDown();
             }
         });

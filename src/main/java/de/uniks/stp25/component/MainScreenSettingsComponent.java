@@ -13,11 +13,9 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.event.OnRender;
-import de.uniks.stp25.util.Constants.*;
 
 import javax.inject.Inject;
 import java.util.Map;
-import java.util.Objects;
 
 import static de.uniks.stp25.util.Constants.*;
 

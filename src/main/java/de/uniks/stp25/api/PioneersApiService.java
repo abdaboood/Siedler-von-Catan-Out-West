@@ -35,7 +35,7 @@ public class PioneersApiService {
 
 
         @GET(PATCH_URL)
-        Observable<Response<UserDto>> getUser(@Header("Authorization") String accessToken, @Path("id") String userId);
+        Observable<Response<User>> getUser(@Header("Authorization") String accessToken, @Path("id") String userId);
 
         @GET(GAMES_URL)
         Observable<Response<List<GameDto>>> getAllGames(@Header("Authorization") String accessToken);
@@ -116,7 +116,7 @@ public class PioneersApiService {
         return apiServices.getAllGames(token);
     }
 
-    public Observable<Response<UserDto>> getUser(String accessToken, String userId) {
+    public Observable<Response<User>> getUser(String accessToken, String userId) {
         String token = "Bearer " + accessToken;
         return apiServices.getUser(token, userId);
     }
