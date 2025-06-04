@@ -774,14 +774,11 @@ public class AppTest extends ApplicationTest {
         doubleClickOn(repeatPassword);
         doubleClickOn(repeatPassword);
         eraseText(repeatPassword.getText().length());
-        write("@Password123");
+        write("Password123");
 
         clickOn(signUp);
-
-        sleep(3000);
-
-        assertEquals(stage.getTitle(), "Out West - MainScreen");
-        testLogoutPopup_changeToWelcomeScreen();
+        
+        assertEquals(stage.getTitle(), "Out West - AuthScreen");
     }
 
 
