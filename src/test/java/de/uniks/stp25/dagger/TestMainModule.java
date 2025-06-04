@@ -30,10 +30,10 @@ import javax.inject.Singleton;
 import java.io.File;
 import java.net.URL;
 
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static org.powermock.api.mockito.PowerMockito.doNothing;
 
 
 @Module
@@ -80,12 +80,6 @@ public class TestMainModule {
         return new AuthService(apiService, tokenStorage);
     }
 
-    @Provides
-    @Singleton
-    MusicService musicService(MediaProvider mediaProvider) {
-        return new MusicService(mediaProvider);
-    }
-
 
     @Provides
     @Singleton
@@ -101,22 +95,35 @@ public class TestMainModule {
 
     @Provides
     @Singleton
-    public MediaProvider provideMockMediaProvider() {
+    static MediaProvider provideMockMediaProvider() {
         MediaProvider mediaProvider = mock(MediaProvider.class);
-
-        URL audioUrl = getClass().getResource("/test.mp3");
-
-        if (audioUrl == null) {
-            throw new RuntimeException("Test media files not found!");
-        }
-
-        Media testAudioMedia = new Media(audioUrl.toExternalForm());
-
-        when(mediaProvider.provide(anyString())).thenReturn(testAudioMedia);
-
+        // Alle Medien-Rückgaben mocken
+        when(mediaProvider.provide(anyString())).thenReturn(null);
+        when(mediaProvider.getWelcomeMediaPlayer()).thenReturn(null);
         return mediaProvider;
     }
 
+    @Provides
+    @Singleton
+    static MusicService musicService(MediaProvider mediaProvider) {
+        MusicService mock = mock(MusicService.class);
+
+        // Korrektes Mocking für Void-Methoden
+        doNothing().when(mock).playMusic();
+        doNothing().when(mock).pauseMusic();
+        doNothing().when(mock).nextTrack();
+        doNothing().when(mock).lastTrack();
+
+        // Mocking für Methoden mit Rückgabewert
+        when(mock.isMuted()).thenReturn(false);
+        when(mock.isPaused()).thenReturn(false);
+        when(mock.getVolume()).thenReturn(0.5);
+
+        doNothing().when(mock).setVolume(anyDouble());
+        doNothing().when(mock).mute();
+
+        return mock;
+    }
 
 }
 

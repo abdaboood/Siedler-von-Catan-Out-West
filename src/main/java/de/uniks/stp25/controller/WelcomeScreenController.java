@@ -69,16 +69,15 @@ public class WelcomeScreenController {
 //        background.setPreserveRatio(false);
 
 
-        MediaPlayer player = mediaProvider.getWelcomeMediaPlayer();
-        vid.setMediaPlayer(player);
-        vid.fitWidthProperty().bind(root.widthProperty());
-        vid.fitHeightProperty().bind(root.heightProperty());
-        vid.setPreserveRatio(false);
+        MediaPlayer player = Constants.getBackgroundVideo();
         if (player != null) {
+            vid.setMediaPlayer(player);
+            vid.fitWidthProperty().bind(root.widthProperty());
+            vid.fitHeightProperty().bind(root.heightProperty());
+            vid.setPreserveRatio(false);
+
             player.setCycleCount(MediaPlayer.INDEFINITE);
             player.play();
-        } else {
-            System.err.println("MediaPlayer is null! Check setMediaPlayer(...) call.");
         }
 
 

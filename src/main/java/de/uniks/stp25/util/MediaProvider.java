@@ -4,6 +4,15 @@ import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
 
 public interface MediaProvider {
+    Media provide(String source);
     MediaPlayer getWelcomeMediaPlayer();
-    Media provide(String resourcePath);
+    MediaPlayer getMediaPlayer(String source);
+
+    default Media safeProvide(String source) {
+        try {
+            return provide(source);
+        } catch (Exception e) {
+            return null;
+        }
+    }
 }

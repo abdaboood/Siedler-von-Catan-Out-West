@@ -122,11 +122,13 @@ public class MainScreenController {
     @OnRender
     void render() {
 
-        MediaPlayer player = mediaProvider.getWelcomeMediaPlayer();
-        vid.setMediaPlayer(player);
-        vid.fitWidthProperty().bind(rootPane.widthProperty());
-        vid.fitHeightProperty().bind(rootPane.heightProperty());
-        vid.setPreserveRatio(false);
+        MediaPlayer player = Constants.getBackgroundVideo();
+        if (player != null) {
+            vid.setMediaPlayer(player);
+            vid.fitWidthProperty().bind(rootPane.widthProperty());
+            vid.fitHeightProperty().bind(rootPane.heightProperty());
+            vid.setPreserveRatio(false);
+        }
 
 
         mainBox.prefHeightProperty().bind(rootPane.heightProperty().multiply(0.6));// z. B. 60%
