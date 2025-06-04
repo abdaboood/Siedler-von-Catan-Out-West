@@ -20,22 +20,22 @@ import javax.inject.Inject;
 @Component(view = "GameListEntry.fxml")
 public class GameListEntryComponent extends HBox implements ReusableItemComponent<GameDto> {
     @FXML
-    Label lobbyNameLabel;
+    public Label lobbyNameLabel;
     @FXML
-    Label hostLabel;
+    public Label hostLabel;
     @FXML
-    Label playersCountLabel;
+    public Label playersCountLabel;
     public StackPane rootPane;
     public VBox gameBox;
     public StackPane container;
     @Inject
-    PioneersApiService pioneersApiService;
+    public PioneersApiService pioneersApiService;
     @Inject
-    TokenStorage tokenStorage;
+    public TokenStorage tokenStorage;
 
     @SubComponent
     @Inject
-    JoinGameComponent joinGameCom;
+    public JoinGameComponent joinGameCom;
     GameDto game;
 
     @Inject
