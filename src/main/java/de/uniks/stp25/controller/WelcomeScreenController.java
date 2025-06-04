@@ -3,6 +3,7 @@ package de.uniks.stp25.controller;
 import de.uniks.stp25.App;
 import de.uniks.stp25.component.MusicSettingComponent;
 import de.uniks.stp25.util.Constants;
+import de.uniks.stp25.util.MediaProvider;
 import jakarta.websocket.OnClose;
 import javafx.animation.FadeTransition;
 import javafx.animation.PauseTransition;
@@ -51,6 +52,10 @@ public class WelcomeScreenController {
     @Inject
     public WelcomeScreenController() {}
 
+    @Inject
+    public MediaProvider mediaProvider;
+
+
     @OnInit
     public void getTitle() {
         app.stage().setTitle("Out West - WelcomeScreen");
@@ -63,14 +68,16 @@ public class WelcomeScreenController {
 //        background.fitHeightProperty().bind(root.heightProperty());
 //        background.setPreserveRatio(false);
 
-        vid.setMediaPlayer(Constants.BACKGROUND_VIDEO);
+
+        MediaPlayer player = mediaProvider.getWelcomeMediaPlayer();
+        vid.setMediaPlayer(player);
         vid.fitWidthProperty().bind(root.widthProperty());
         vid.fitHeightProperty().bind(root.heightProperty());
         vid.setPreserveRatio(false);
+        player.setCycleCount(MediaPlayer.INDEFINITE);
+        player.setMute(true);
+        player.play();
 
-        Constants.BACKGROUND_VIDEO.setCycleCount(MediaPlayer.INDEFINITE);
-        Constants.BACKGROUND_VIDEO.setMute(true); // falls kein Ton gewünscht
-        Constants.BACKGROUND_VIDEO.play();
 
         //add MusicSetting
         if (musicSettingComponent != null) {
