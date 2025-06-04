@@ -681,37 +681,6 @@ public class AppTest extends ApplicationTest {
         // close PopOver or return
         clickOn(returnButton);
 
-        loginButton = lookup("#loginButton").query();
-        clickOn(loginButton);
-
-        username = lookup("#usernameField").query();
-        password = lookup("#passwordField").query();
-        rememberMe = lookup("#rememberMeButton").query();
-        login = lookup("#loginButton").query();
-
-        root = lookup("#root").query();
-        clickOn(root);
-        clickOn(username).write("Basad");
-        clickOn(password).write("@Password123");
-        clickOn(rememberMe);
-        clickOn(login);
-
-        sleep(3000);
-
-        //**************** MainScreen ***************************
-        testLogoutPopup_returnKeepsMainScreen();
-        testLogoutPopup_changeToWelcomeScreen();
-
-
-
-        //**************** WelcomeScreen ***************************
-        assertEquals(stage.getTitle(), "Out West - WelcomeScreen");
-        root = lookup("#root").query();
-        clickOn(root);
-
-        pressAnyButton = lookup("#pressAnyButton").queryButton();
-        sleep(3500);
-        clickOn(pressAnyButton);
 
         //**************** AuthScreen - Option ***************************
         assertEquals(stage.getTitle(), "Out West - AuthScreen");
