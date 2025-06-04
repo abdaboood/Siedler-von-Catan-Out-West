@@ -767,7 +767,10 @@ public class AppTest extends ApplicationTest {
 // count = 1 → click left → count = 5 (sonst-Zweig)
         for (int i = 0; i < 2; i++) clickOn("#leftLabel");
 
-        doubleClickOn(repeatPassword).write("@Password123");
+        doubleClickOn(repeatPassword);
+        doubleClickOn(repeatPassword);
+        eraseText(repeatPassword.getText().length());
+        write("@Password123");
 
         clickOn(signUp);
 
