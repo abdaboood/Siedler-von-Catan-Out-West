@@ -28,8 +28,10 @@ import retrofit2.converter.gson.GsonConverterFactory;
 import javax.inject.Singleton;
 
 import java.io.File;
+import java.net.URL;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -101,11 +103,20 @@ public class TestMainModule {
     @Singleton
     public MediaProvider provideMockMediaProvider() {
         MediaProvider mediaProvider = mock(MediaProvider.class);
-        String mediaPath = new File("src/test/resources/test.mp3").toURI().toString();
-        Media testMedia = new Media(mediaPath);
-        when(mediaProvider.provide(any())).thenReturn(testMedia);
+
+        URL audioUrl = getClass().getResource("/test.mp3");
+
+        if (audioUrl == null) {
+            throw new RuntimeException("Test media files not found!");
+        }
+
+        Media testAudioMedia = new Media(audioUrl.toExternalForm());
+
+        when(mediaProvider.provide(anyString())).thenReturn(testAudioMedia);
+
         return mediaProvider;
     }
+
 
 }
 
