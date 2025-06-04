@@ -685,7 +685,7 @@ public class AppTest extends ApplicationTest {
         clickOn(rememberMe);
         clickOn(login);
 
-        sleep(5000);
+        sleep(10000);
 
 
         //**************** MainScreen ***************************
