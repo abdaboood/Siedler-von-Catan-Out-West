@@ -1,6 +1,7 @@
 package de.uniks.stp25.service;
 
 import de.uniks.stp25.util.Constants;
+import de.uniks.stp25.util.MediaProvider;
 import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
 
@@ -8,6 +9,8 @@ import javax.inject.Inject;
 import java.util.List;
 
 public class MusicService {
+    private final MediaProvider mediaProvider;
+
     private MediaPlayer mediaPlayer;
     private final List<String> trackFiles = List.of(Constants.TRACK_1, Constants.TRACK_2, Constants.TRACK_3, Constants.TRACK_4);
     private final String currentTrack = trackFiles.get(1);
@@ -15,7 +18,8 @@ public class MusicService {
     private double currentVolume = 0.2;
 
     @Inject
-    public MusicService() {
+    public MusicService(MediaProvider mediaProvider) {
+        this.mediaProvider = mediaProvider;
         playMusic();
     }
 
@@ -31,7 +35,7 @@ public class MusicService {
     public void playMusic() {
         if (mediaPlayer == null) {
             //start music
-            Media media = new Media(currentTrack);
+            Media media = mediaProvider.provide(currentTrack);
             mediaPlayer = new MediaPlayer(media);
             mediaPlayer.setVolume(currentVolume);
             mediaPlayer.setOnReady(this::playCurrentTrack);
@@ -58,7 +62,7 @@ public class MusicService {
             mediaPlayer.stop();
         }
 
-        Media media = new Media(trackFiles.get(currentIndex));
+        Media media = mediaProvider.provide(trackFiles.get(currentIndex));
         mediaPlayer = new MediaPlayer(media);
         mediaPlayer.setVolume(currentVolume);
 

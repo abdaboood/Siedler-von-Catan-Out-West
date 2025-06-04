@@ -70,10 +70,9 @@ public class MainModule {
 
     @Provides
     @Singleton
-    MusicService musicService() {
-        return new MusicService();
+    MusicService musicService(MediaProvider mediaProvider) {
+        return new MusicService(mediaProvider);
     }
-
     @Provides
     @Singleton
     MusicSettingComponent musicSettingComponent(MusicService musicService) {

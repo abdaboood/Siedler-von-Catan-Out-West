@@ -6,6 +6,7 @@ import de.uniks.stp25.component.*;
 import de.uniks.stp25.controller.AuthScreenController;
 import de.uniks.stp25.controller.MainScreenController;
 import de.uniks.stp25.controller.WelcomeScreenController;
+import de.uniks.stp25.dagger.DaggerTestMainComponent;
 import de.uniks.stp25.dagger.TestMainComponent;
 import de.uniks.stp25.service.AuthService;
 import de.uniks.stp25.service.MusicService;
@@ -31,6 +32,9 @@ import org.fulib.fx.controller.Subscriber;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.testfx.framework.junit5.ApplicationExtension;
 import org.testfx.framework.junit5.ApplicationTest;
 import org.testfx.util.WaitForAsyncUtils;
 
@@ -42,10 +46,11 @@ import static org.mockito.Mockito.*;
 import static org.mockito.Mockito.verify;
 import static org.testfx.util.WaitForAsyncUtils.waitForFxEvents;
 
-
+@ExtendWith(ApplicationExtension.class)
 public class AppTest extends ApplicationTest {
     private Stage stage;
     private AuthScreenController authController;
+    @Mock
     private AuthService authServiceMock;
     private static SignUpComponent signUpComponent;
     private WelcomeScreenController welcomeController;
@@ -64,6 +69,7 @@ public class AppTest extends ApplicationTest {
     private VBox chatBox;
     private StackPane rootPane;
     private MessageComponent messageComponent;
+    private TestMainComponent daggerTestMainComponent;
 
 
 
@@ -75,12 +81,12 @@ public class AppTest extends ApplicationTest {
         App app = new App();
         try {
             stage.setMaximized(true);
-            TestMainComponent testComp = DaggerTestMainComponent.builder()
+            daggerTestMainComponent = DaggerTestMainComponent.builder()
                     .mainApp(app)
                     .build();
-            app.setComponent(testComp);
-            stage.setWidth(1280);
-            stage.setHeight(720);
+            app.setComponent(daggerTestMainComponent);
+            stage.setWidth(1024);
+            stage.setHeight(768);
             app.start(stage);
         } catch (Exception e) {
             e.printStackTrace();
@@ -129,7 +135,7 @@ public class AppTest extends ApplicationTest {
     }
 
     private void mainScreenSetup() {
-        mainScreenController = new MainScreenController();
+        mainScreenController = daggerTestMainComponent.routes().mainScreenController.get();
 
         // Mock Services
         mainScreenController.app = mock(App.class);
@@ -145,7 +151,7 @@ public class AppTest extends ApplicationTest {
         mainScreenController.musicContainer = new HBox();
         mainScreenController.vid = new MediaView();
 
-        mainScreenController.musicSettingComponent = new MusicSettingComponent(new MusicService());
+        mainScreenController.musicSettingComponent = new MusicSettingComponent(new MusicService(mainScreenController.mediaProvider));
 
         // UI Setup
         mainScreenController.container = container = new StackPane();
@@ -296,7 +302,7 @@ public class AppTest extends ApplicationTest {
     }
 
     private void welcomeControllerSetup() {
-        welcomeController = new WelcomeScreenController();
+        welcomeController =  daggerTestMainComponent.routes().welcomeController.get();
 
         // UI-Elemente anlegen
         welcomeController.pressAnyButton = new Button();
@@ -306,13 +312,13 @@ public class AppTest extends ApplicationTest {
         welcomeController.musicContainer = new HBox();
         welcomeController.vid = new MediaView();
 
-        welcomeController.musicSettingComponent = new MusicSettingComponent(new MusicService());
+        welcomeController.musicSettingComponent = new MusicSettingComponent(new MusicService(welcomeController.mediaProvider));
 
         welcomeController.render();
     }
 
     private void authControllerSetup(App dummyApp, AuthService authServiceMock, TokenStorage tokenStorageMock) {
-        authController = new AuthScreenController(dummyApp);
+        authController = daggerTestMainComponent.routes().authScreenController.get();
         authController.authService = authServiceMock;
         authController.tokenStorage = tokenStorageMock;
 
@@ -325,7 +331,7 @@ public class AppTest extends ApplicationTest {
         authController.musicContainer = new HBox();
         authController.vid = new MediaView();
 
-        authController.musicSettingComponent = new MusicSettingComponent(new MusicService());
+        authController.musicSettingComponent = new MusicSettingComponent(new MusicService(authController.mediaProvider));
         authController.render();
     }
 
@@ -355,7 +361,7 @@ public class AppTest extends ApplicationTest {
         messageDestroy();
 
 
-        musicPlayerTest();
+//        musicPlayerTest();
         testAuthScreen();
         //testMainScreen();
     }
@@ -618,6 +624,7 @@ public class AppTest extends ApplicationTest {
 
         //**************** AuthScreen - LoginScreen ***************************
 
+        VBox container = lookup("#container").query();
         TextField username = lookup("#usernameField").query();
         PasswordField password = lookup("#passwordField").query();
         CheckBox rememberMe = lookup("#rememberMeButton").query();

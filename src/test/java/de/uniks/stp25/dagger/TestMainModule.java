@@ -15,6 +15,8 @@ import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.util.DefaultMediaProvider;
 import de.uniks.stp25.util.MediaProvider;
+import javafx.beans.property.SimpleObjectProperty;
+import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
 import okhttp3.OkHttpClient;
 
@@ -25,7 +27,11 @@ import retrofit2.converter.gson.GsonConverterFactory;
 
 import javax.inject.Singleton;
 
+import java.io.File;
+
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 
 @Module
@@ -74,9 +80,10 @@ public class TestMainModule {
 
     @Provides
     @Singleton
-    MusicService musicService() {
-        return new MusicService();
+    MusicService musicService(MediaProvider mediaProvider) {
+        return new MusicService(mediaProvider);
     }
+
 
     @Provides
     @Singleton
@@ -84,17 +91,20 @@ public class TestMainModule {
         return new MusicSettingComponent(musicService);
     }
 
-    @Provides
-    @Singleton
-    public MediaProvider provideMediaProvider(DefaultMediaProvider provider) {
-        return provider;
-    }
+//    @Provides
+//    @Singleton
+//    public MediaProvider provideMediaProvider(DefaultMediaProvider provider) {
+//        return provider;
+//    }
 
     @Provides
     @Singleton
     public MediaProvider provideMockMediaProvider() {
-        MediaPlayer mediaPlayer = mock(MediaPlayer.class); // Funktioniert nur, wenn Mockito eingebunden ist!
-        return () -> mediaPlayer;
+        MediaProvider mediaProvider = mock(MediaProvider.class);
+        String mediaPath = new File("src/test/resources/test.mp3").toURI().toString();
+        Media testMedia = new Media(mediaPath);
+        when(mediaProvider.provide(any())).thenReturn(testMedia);
+        return mediaProvider;
     }
 
 }

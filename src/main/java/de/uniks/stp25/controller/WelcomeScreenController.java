@@ -74,9 +74,13 @@ public class WelcomeScreenController {
         vid.fitWidthProperty().bind(root.widthProperty());
         vid.fitHeightProperty().bind(root.heightProperty());
         vid.setPreserveRatio(false);
-        player.setCycleCount(MediaPlayer.INDEFINITE);
-        player.setMute(true);
-        player.play();
+        if (player != null) {
+            player.setCycleCount(MediaPlayer.INDEFINITE);
+            player.play();
+        } else {
+            System.err.println("MediaPlayer is null! Check setMediaPlayer(...) call.");
+        }
+
 
 
         //add MusicSetting

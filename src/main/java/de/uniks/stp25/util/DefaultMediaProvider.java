@@ -4,6 +4,7 @@ import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
 
 import javax.inject.Inject;
+import java.net.URL;
 
 public class DefaultMediaProvider implements MediaProvider {
     @Inject
@@ -11,7 +12,11 @@ public class DefaultMediaProvider implements MediaProvider {
 
     @Override
     public MediaPlayer getWelcomeMediaPlayer() {
-        Media media = new Media(getClass().getResource("/videos/background.mp4").toExternalForm());
-        return new MediaPlayer(media);
+        return Constants.BACKGROUND_VIDEO;
+    }
+
+    @Override
+    public Media provide(String resourcePath) {
+        return new Media(resourcePath);
     }
 }
