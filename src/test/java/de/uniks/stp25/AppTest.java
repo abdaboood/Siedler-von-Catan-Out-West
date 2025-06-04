@@ -91,10 +91,10 @@ public class AppTest extends ApplicationTest {
 
         try {
             stage.setMaximized(true);
-//            daggerTestMainComponent = DaggerTestMainComponent.builder()
-//                    .mainApp(app)
-//                    .build();
-//            app.setComponent(daggerTestMainComponent);
+            daggerTestMainComponent = DaggerTestMainComponent.builder()
+                    .mainApp(app)
+                    .build();
+            app.setComponent(daggerTestMainComponent);
             stage.setWidth(1024);
             stage.setHeight(768);
             app.start(stage);
@@ -777,7 +777,7 @@ public class AppTest extends ApplicationTest {
         write("Password123");
 
         clickOn(signUp);
-        
+
         assertEquals(stage.getTitle(), "Out West - AuthScreen");
     }
 
