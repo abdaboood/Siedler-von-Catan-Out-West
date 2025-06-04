@@ -663,6 +663,7 @@ public class AppTest extends ApplicationTest {
         Assertions.assertTrue(rememberMe.isSelected(), "RememberMe Checkbox has to be activated");
 
         clickOn(login);
+        clickOn(login);
 
         // wait for popOver
         sleep(1000);
