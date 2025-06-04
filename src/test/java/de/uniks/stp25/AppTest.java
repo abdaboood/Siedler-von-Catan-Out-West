@@ -91,10 +91,10 @@ public class AppTest extends ApplicationTest {
 
         try {
             stage.setMaximized(true);
-            daggerTestMainComponent = DaggerTestMainComponent.builder()
-                    .mainApp(app)
-                    .build();
-            app.setComponent(daggerTestMainComponent);
+//            daggerTestMainComponent = DaggerTestMainComponent.builder()
+//                    .mainApp(app)
+//                    .build();
+//            app.setComponent(daggerTestMainComponent);
             stage.setWidth(1024);
             stage.setHeight(768);
             app.start(stage);
@@ -696,12 +696,12 @@ public class AppTest extends ApplicationTest {
         clickOn(rememberMe);
         clickOn(login);
 
-        sleep(10000);
+        sleep(3000);
 
 
         //**************** MainScreen ***************************
         testLogoutPopup_returnKeepsMainScreen();
-        testLogoutPopup_changeToWelcomeScreen();
+//        testLogoutPopup_changeToWelcomeScreen();
 
 
 
@@ -727,7 +727,7 @@ public class AppTest extends ApplicationTest {
         Button signUp = lookup("#signUpButton").queryButton();
         returnButton = lookup("#returnButton").queryButton();
 
-        clickOn(username).write("newUser");
+        clickOn(username).write("The Elder");
         clickOn(password).write("newpassword");
         clickOn(repeatPassword).write("newpassword");
 
@@ -777,6 +777,8 @@ public class AppTest extends ApplicationTest {
         write("@Password123");
 
         clickOn(signUp);
+
+        sleep(3000);
 
         assertEquals(stage.getTitle(), "Out West - MainScreen");
         testLogoutPopup_changeToWelcomeScreen();

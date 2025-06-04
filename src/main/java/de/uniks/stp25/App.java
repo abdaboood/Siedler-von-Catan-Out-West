@@ -2,6 +2,7 @@ package de.uniks.stp25;
 
 import de.uniks.stp25.dagger.DaggerMainComponent;
 import de.uniks.stp25.dagger.MainComponent;
+import de.uniks.stp25.service.AuthService;
 import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.ws.ClientEndpoint;
 import javafx.scene.input.KeyCode;
@@ -46,7 +47,6 @@ public class App extends FulibFxApp {
                 throw new RuntimeException(e);
             }
         }
-
         try {
 
             // Starting the framework, initializes all the necessary components
