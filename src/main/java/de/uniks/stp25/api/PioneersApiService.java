@@ -46,24 +46,24 @@ public class PioneersApiService {
         @PATCH(PATCH_URL)
         Observable<Response<LoginResultDto>> patchUser(@Header("Authorization") String accessToken, @Path("id") String id, @Body UpdateUserDto status);
 
-        @GET("/api/v1/users")
+        @GET("/api/v2/users")
         Observable<Response<List<User>>> getUsers(@Header("Authorization") String accessToken);
 
         /////////////////////// MESSAGES ///////////////////////
-        @POST("/api/v1/{namespace}/{parent}/messages")
+        @POST("/api/v2/{namespace}/{parent}/messages")
         Observable<Message> createMessage(@Header("Authorization") String accessToken, @Path("namespace") String namespace, @Path("parent") String parent, @Body CreateMessageDto message);
 
-        @GET("/api/v1/{namespace}/{parent}/messages")
+        @GET("/api/v2/{namespace}/{parent}/messages")
         Observable<List<Message>> getMessages(@Header("Authorization") String accessToken, @Path("namespace") String namespace, @Path("parent") String parent);
 
-        @DELETE("/api/v1/{namespace}/{parent}/messages/{id}")
+        @DELETE("/api/v2/{namespace}/{parent}/messages/{id}")
         Observable<Response<Void>> deleteMessage(@Header("Authorization") String accessToken, @Path("namespace") String namespace, @Path("parent") String parent, @Path("id") String id);
 
         /////////////////////// GROUPS ///////////////////////
-        @POST("/api/v1/groups")
+        @POST("/api/v2/groups")
         Observable<Group> createGroup(@Header("Authorization") String accessToken, @Body CreateGroupDto group);
 
-        @GET("/api/v1/groups")
+        @GET("/api/v2/groups")
         Observable<List<Group>> getAllGroups(@Header("Authorization") String accessToken, @Query("members") String members);
 
         /////////////////////// MEMBER ///////////////////////
