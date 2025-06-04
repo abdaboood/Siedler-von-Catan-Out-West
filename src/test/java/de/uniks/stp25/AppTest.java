@@ -698,7 +698,6 @@ public class AppTest extends ApplicationTest {
 
         sleep(3000);
 
-
         //**************** MainScreen ***************************
         testLogoutPopup_returnKeepsMainScreen();
 //        testLogoutPopup_changeToWelcomeScreen();
