@@ -2,6 +2,8 @@ package de.uniks.stp25;
 
 import de.uniks.stp25.dagger.DaggerMainComponent;
 import de.uniks.stp25.dagger.MainComponent;
+import de.uniks.stp25.util.Constants;
+import de.uniks.stp25.ws.ClientEndpoint;
 import javafx.scene.input.KeyCode;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
@@ -9,12 +11,16 @@ import kong.unirest.core.Unirest;
 import org.fulib.fx.FulibFxApp;
 
 import javax.inject.Inject;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.nio.file.Path;
+import java.util.Objects;
 
 import static javafx.scene.input.KeyEvent.KEY_PRESSED;
 
 public class App extends FulibFxApp {
     private MainComponent mainComp;
+    private ClientEndpoint endpoint;
 
     //TODO Alle Dependencies muessen entsprechend gekennzeichnet werden
     // eventuell mit Dagger und Co optimieren -- alles eine Frage der Zeit
@@ -33,6 +39,13 @@ public class App extends FulibFxApp {
     @Override
     public void start(Stage primaryStage) {
         Font.loadFont(getClass().getResourceAsStream("/icons/Ravie Regular.ttf"), 12);
+        if (Objects.isNull(endpoint)) {
+            try {
+                endpoint = new ClientEndpoint(new URI(Constants.WS_URL));
+            } catch (URISyntaxException e) {
+                throw new RuntimeException(e);
+            }
+        }
 
         try {
 
@@ -74,5 +87,9 @@ public class App extends FulibFxApp {
     public void stop() {
         Unirest.shutDown();
         super.stop();
+    }
+
+    public void seedWebSockets(ClientEndpoint clientEndpoint) {
+        this.endpoint = clientEndpoint;
     }
 }
