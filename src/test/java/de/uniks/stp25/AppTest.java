@@ -700,7 +700,7 @@ public class AppTest extends ApplicationTest {
 
         //**************** MainScreen ***************************
         testLogoutPopup_returnKeepsMainScreen();
-//        testLogoutPopup_changeToWelcomeScreen();
+        testLogoutPopup_changeToWelcomeScreen();
 
 
 

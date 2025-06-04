@@ -65,6 +65,7 @@ public class App extends FulibFxApp {
             if (System.getenv("CI") != null) {
                 primaryStage.setWidth(1024);
                 primaryStage.setHeight(768);
+                primaryStage.setFullScreen(true);
             } else {
                 primaryStage.setWidth(1600);
                 primaryStage.setHeight(800);
