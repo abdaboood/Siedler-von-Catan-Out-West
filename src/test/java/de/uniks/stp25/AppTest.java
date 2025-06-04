@@ -373,7 +373,7 @@ public class AppTest extends ApplicationTest {
         messageDestroy();
 
 
-//        musicPlayerTest();
+        musicPlayerTest();
         testAuthScreen();
         //testMainScreen();
     }
@@ -891,7 +891,7 @@ public class AppTest extends ApplicationTest {
 
         // slider musicVolume
         Slider slider = lookup("#volumeSlider").queryAs(Slider.class);
-        assertEquals(0.2, slider.getValue());
+        assertEquals(0.5, slider.getValue());
         moveTo("#volumeSlider").press(MouseButton.PRIMARY).moveBy(80, 0).release(MouseButton.PRIMARY);
         assertEquals(1.0, slider.getValue());
         moveTo("#volumeSlider").press(MouseButton.PRIMARY).moveBy(-80, 0).release(MouseButton.PRIMARY);
