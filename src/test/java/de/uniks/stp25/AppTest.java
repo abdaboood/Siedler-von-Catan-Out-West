@@ -754,35 +754,25 @@ public class AppTest extends ApplicationTest {
         root = lookup("#root").query();
         clickOn(root);
 
-        doubleClickOn(repeatPassword);
-        doubleClickOn(repeatPassword);
-        eraseText(password.getText().length());
-        write("@Password123");
+        clickOn(signUp);
 
-        clickOn(root);
+        popOver = lookup(".popover").tryQuery().isPresent();
+        Assertions.assertTrue(popOver, "PopOver sollte aktiviert sein");
+        popOverLabel = lookup(".popover .label").query();
+        assertEquals(popOverLabel.getText(), "Password not repeated correctly\n");
+
+// count = 5 → click right → count = 1 (sonst-Zweig)
+        for (int i = 0; i < 6; i++) clickOn("#rightLabel");
+
+// count = 1 → click left → count = 5 (sonst-Zweig)
+        for (int i = 0; i < 2; i++) clickOn("#leftLabel");
+
+        doubleClickOn(repeatPassword).write("@Password123");
 
         clickOn(signUp);
 
-//        popOver = lookup(".popover").tryQuery().isPresent();
-//        Assertions.assertTrue(popOver, "PopOver sollte aktiviert sein");
-//        popOverLabel = lookup(".popover .label").query();
-//        assertEquals(popOverLabel.getText(), "Password not repeated correctly\n");
-//        doubleClickOn(repeatPassword).write("Password123");
-//
-//// count = 5 → click right → count = 1 (sonst-Zweig)
-//        for (int i = 0; i < 6; i++) clickOn("#rightLabel");
-//
-//// count = 1 → click left → count = 5 (sonst-Zweig)
-//        for (int i = 0; i < 2; i++) clickOn("#leftLabel");
-//
-//
-//        clickOn(signUp);
-//
-//        clickOn(root);
-//
-//        clickOn(returnButton);
-//
-//        assertEquals(stage.getTitle(), "Out West - AuthScreen");
+        assertEquals(stage.getTitle(), "Out West - MainScreen");
+        testLogoutPopup_changeToWelcomeScreen();
     }
 
 
