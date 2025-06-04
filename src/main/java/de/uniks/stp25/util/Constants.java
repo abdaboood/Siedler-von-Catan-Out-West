@@ -59,11 +59,11 @@ public class Constants {
     public static Image PAUSE_ICON = new Image(Objects.requireNonNull(Constants.class.getResource("/de/uniks/stp25/icons/stopTrack.png")).toString());
 
 
-    public static final String WS_URL = "wss://pioneers.uniks.de/ws/v1/events";
-    public static final String BASE_API_URL = "https://pioneers.uniks.de/api/v1/#/";
+    public static final String WS_URL = "wss://pioneers.uniks.de/ws/v2/events";
+    public static final String BASE_API_URL = "https://pioneers.uniks.de/api/v2/#/";
 
     //PioneersApiService Retrofit
-    public static final String BASE_URL = "https://pioneers.uniks.de/api/v1/";
+    public static final String BASE_URL = "https://pioneers.uniks.de/api/v2/";
     public static final String USERS_URL = "users";
     public static final String LOGIN_URL = "auth/login";
     public static final String REFRESH_URL = "auth/refresh";
