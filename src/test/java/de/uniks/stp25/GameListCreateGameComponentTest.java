@@ -1,0 +1,124 @@
+package de.uniks.stp25;
+
+import de.uniks.stp25.api.PioneersApiService;
+import de.uniks.stp25.api.dto.GameDto;
+import de.uniks.stp25.api.dto.Member;
+import de.uniks.stp25.component.GameListCreateGameComponent;
+import de.uniks.stp25.component.GameRoomComponent;
+import de.uniks.stp25.service.GameService;
+import io.reactivex.rxjava3.core.Observable;
+import javafx.application.Platform;
+import javafx.scene.control.CheckBox;
+import javafx.scene.control.PasswordField;
+import javafx.scene.control.TextField;
+import javafx.scene.effect.BoxBlur;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import retrofit2.Response;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.*;
+
+
+@ExtendWith(MockitoExtension.class)
+public class GameListCreateGameComponentTest {
+
+    @Mock
+    GameService gameService;
+    @Mock
+    PioneersApiService pioneersApiService;
+
+    GameListCreateGameComponent gameListCreateGameComponent = new GameListCreateGameComponent();
+    GameRoomComponent gameRoomComponent = new GameRoomComponent();
+    GameDto gameDto = new GameDto(null, null, "gameId", "game", "user1", 2);
+    Member firstMember = new Member(null, null, "gamId", "user1", true);
+
+
+    Response<GameDto> response = Response.success(gameDto);
+    Response<Member> response2 = Response.success(firstMember);
+
+    @BeforeAll
+    public static void initJfxToolkit() {
+        try {
+            Platform.startup(() -> {
+            });
+        } catch (IllegalStateException e) {
+            e.printStackTrace();
+        }
+    }
+
+    @BeforeEach
+    void setup() {
+        lenient().when(gameService.isValid(anyString(), anyString())).thenReturn(true);
+        lenient().when(pioneersApiService.createGame(anyString(), anyString())).thenReturn(Observable.just(response));
+        lenient().when(pioneersApiService.patchMember(anyString(), anyString(), anyBoolean())).thenReturn(Observable.just(response2));
+        //insert mocks
+        gameListCreateGameComponent.pioneersApiService = this.pioneersApiService;
+        gameListCreateGameComponent.gameService = this.gameService;
+        gameListCreateGameComponent.gameRoomCom = this.gameRoomComponent;
+
+        //initialise fxml components
+        gameListCreateGameComponent.showPasswordCheckBox = new CheckBox();
+        gameListCreateGameComponent.visiblePasswordField = new TextField();
+        gameListCreateGameComponent.passwordField = new PasswordField();
+        gameListCreateGameComponent.gameNameField = new TextField();
+
+        gameListCreateGameComponent.gameBox = new VBox();
+        gameListCreateGameComponent.rootPane = new StackPane();
+        gameListCreateGameComponent.container = new StackPane();
+
+        gameListCreateGameComponent.rootPane.getChildren().add(gameListCreateGameComponent);
+        gameListCreateGameComponent.gameBox.setDisable(true);
+        gameListCreateGameComponent.gameBox.setEffect(new BoxBlur());
+        gameListCreateGameComponent.showPasswordCheckBox.setSelected(true);
+
+        gameListCreateGameComponent.visiblePasswordField.setVisible(false);
+        gameListCreateGameComponent.passwordField.setVisible(true);
+        gameListCreateGameComponent.visiblePasswordField.setManaged(false);
+        gameListCreateGameComponent.passwordField.setManaged(true);
+    }
+
+    @Test
+    void returnToGameListTest() {
+        assertTrue(gameListCreateGameComponent.gameBox.isDisable());
+        assertNotNull(gameListCreateGameComponent.gameBox.getEffect());
+        assertTrue(gameListCreateGameComponent.rootPane.getChildren().contains(gameListCreateGameComponent));
+
+        gameListCreateGameComponent.returnToGameList();
+
+        assertFalse(gameListCreateGameComponent.isDisable());
+        assertNull(gameListCreateGameComponent.gameBox.getEffect());
+        assertFalse(gameListCreateGameComponent.rootPane.getChildren().contains(gameListCreateGameComponent));
+    }
+
+    @Test
+    void createGameTest() {
+        gameListCreateGameComponent.createGame();
+
+        verify(gameService, times(1)).isValid(anyString(), anyString());
+        verify(pioneersApiService, times(1)).createGame(anyString(), anyString());
+
+    }
+
+    @Test
+    void showPasswordTest(){
+        assertFalse(gameListCreateGameComponent.visiblePasswordField.isVisible());
+        assertFalse(gameListCreateGameComponent.visiblePasswordField.isManaged());
+        assertTrue(gameListCreateGameComponent.passwordField.isVisible());
+        assertTrue(gameListCreateGameComponent.passwordField.isManaged());
+
+        gameListCreateGameComponent.showPassword();
+
+        assertTrue(gameListCreateGameComponent.visiblePasswordField.isVisible());
+        assertTrue(gameListCreateGameComponent.visiblePasswordField.isManaged());
+        assertFalse(gameListCreateGameComponent.passwordField.isVisible());
+        assertFalse(gameListCreateGameComponent.passwordField.isManaged());
+    }
+}

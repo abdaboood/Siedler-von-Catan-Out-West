@@ -7,14 +7,13 @@ import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.EventListener;
+import jakarta.websocket.OnClose;
 import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
-import javafx.scene.Parent;
 import javafx.scene.control.ListView;
-import javafx.scene.control.ScrollPane;
 import javafx.scene.control.ProgressIndicator;
 import javafx.scene.effect.BoxBlur;
 import javafx.scene.layout.StackPane;
@@ -30,20 +29,18 @@ import org.fulib.fx.controller.Subscriber;
 
 import javax.inject.Inject;
 import javax.inject.Provider;
-import java.util.HashMap;
-import java.util.Map;
 
 @Component(view = "GameList.fxml")
 public class GameListComponent extends StackPane {
     //// FXML fields
     @FXML
-    VBox gameBox;
+    public VBox gameBox;
     @FXML
-    StackPane rootPane;
+    public StackPane rootPane;
     @FXML
     public ListView<GameDto> gameList;
     @FXML
-    ProgressIndicator loadingIndicator;
+    public ProgressIndicator loadingIndicator;
     public StackPane container;
 
 
@@ -52,32 +49,28 @@ public class GameListComponent extends StackPane {
     App app;
     @Inject
     public EventListener eventListener;
-
+    @Inject
+    Provider<GameListEntryComponent> gameListEntryComponentProvider;
     @Inject
     public PioneersApiService pioneersApiService;
     @Inject
-    Subscriber subscriber;
-    @Inject
-    TokenStorage token;
-    @Inject
-    Provider<GameListEntryComponent> gameListEntryComponentProvider;
+    public Subscriber subscriber;
 
+    @Inject
+    public TokenStorage token;
 
     //// SubComponent
     @SubComponent
     @Inject
-    GameListCreateGameComponent gameListCreateGameCom;
+    public GameListCreateGameComponent gameListCreateGameCom;
 
     //// Observable lists
-    private final ObservableList<GameDto> games = FXCollections.observableArrayList();
-
-    //// Map to store ownerId to ownerName
-    private final Map<String, String> ownerIdToName = new HashMap<>();
-
+    public final ObservableList<GameDto> games = FXCollections.observableArrayList();
 
     @Inject
     public GameListComponent() {
     }
+
 
     public void createGame() {
         gameListCreateGameCom.rootPane = this.rootPane;
@@ -92,6 +85,40 @@ public class GameListComponent extends StackPane {
 
     @OnInit
     public void init() {
+
+        // get all games from server
+        pioneersApiService.getAllGames(token.getAccessToken()).subscribe(response -> {
+            if (response.isSuccessful()) {
+                this.games.setAll(response.body());
+
+                // Complete the loading animation
+                Platform.runLater(() -> {
+                    loadingIndicator.setProgress(1);
+                    // Optionally hide after delay
+                    PauseTransition delay = new PauseTransition(Duration.seconds(0.5));
+                    delay.setOnFinished(e -> loadingIndicator.setVisible(false));
+                    delay.play();
+                });
+
+            } else {
+                assert response.errorBody() != null;
+                String errorMessage = response.errorBody().string();
+                JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
+                String message = error.get("message").getAsString();
+                System.out.println(message);
+            }
+        }, Throwable::printStackTrace);
+
+
+        // connect webSocket
+        subscriber.subscribe(eventListener.listen("games.*.*", GameDto.class), event -> {
+            switch (event.suffix()) {
+                case "created" -> games.add(event.data());
+                case "updated" -> games.replaceAll(g -> g._id().equals(event.data()._id()) ? event.data() : g);
+                case "deleted" -> games.removeIf(g -> g._id().equals(event.data()._id()));
+            }
+        });
+
     }
 
     @SuppressWarnings("BusyWait")
@@ -114,49 +141,7 @@ public class GameListComponent extends StackPane {
                 }
             }
         }).start();
-        // get all games from server
-        pioneersApiService.getAllGames(token.getAccessToken()).subscribe(response -> {
-            if (response.isSuccessful()) {
-                this.games.setAll(response.body());
-
-                // get ownerName with ownerId
-                for (GameDto gameDto : this.games) {
-                    String ownerId = gameDto.owner();
-                    if (!ownerIdToName.containsKey(ownerId)) {
-                        pioneersApiService.getUser(token.getAccessToken(), ownerId).subscribe(userResponse -> {
-                            if (userResponse.isSuccessful()) {
-                                ownerIdToName.put(ownerId, userResponse.body().name());
-                            }
-                        }, throwable ->
-                            throwable.printStackTrace());
-                    }
-                }
-
-                // Complete the loading animation
-                loadingIndicator.setProgress(1);
-                // Optionally hide after delay
-                PauseTransition delay = new PauseTransition(Duration.seconds(0.5));
-                delay.setOnFinished(e -> loadingIndicator.setVisible(false));
-                delay.play();
-            } else {
-                String errorMessage = response.errorBody().string();
-                JsonObject error = new JsonParser().parseString(errorMessage).getAsJsonObject();
-                String message = error.get("message").getAsString();
-                System.out.println(message);
-            }
-        }, throwable ->
-            throwable.printStackTrace());
-
-
-        // connect webSocket
-        subscriber.subscribe(eventListener.listen("games.*.*", GameDto.class), event -> {
-            switch (event.suffix()) {
-                case "created" -> games.add(event.data());
-                case "updated" -> games.replaceAll(g -> g._id().equals(event.data()._id()) ? event.data() : g);
-                case "deleted" -> games.removeIf(g -> g._id().equals(event.data()._id()));
-            }
-        });
-
+        // Set the items of the gameList
         gameList.setItems(games);
         gameList.setCellFactory(list -> new ComponentListCell<>(app, () -> {
             GameListEntryComponent gameListEntryCom = gameListEntryComponentProvider.get();
@@ -165,12 +150,32 @@ public class GameListComponent extends StackPane {
             gameListEntryCom.container = this.container;
             return gameListEntryCom;
         }));
-
     }
 
     @OnDestroy
     public void destroy() {
         subscriber.dispose();
+
+        rootPane.getChildren().remove(gameListCreateGameCom);
+
+        games.clear();
+
+        gameList.setItems(null);
+        gameList.setCellFactory(null);
+
+    }
+
+    @OnClose
+    public void onClose() {
+
+        gameBox.setDisable(false);
+        gameBox.setEffect(null);
+
+        gameList.getItems().clear();
+
+        if (rootPane != null) {
+            rootPane.getChildren().remove(gameListCreateGameCom);
+        }
     }
 
 

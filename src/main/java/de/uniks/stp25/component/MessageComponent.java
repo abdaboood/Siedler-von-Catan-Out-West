@@ -4,6 +4,7 @@ import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.Group;
 import de.uniks.stp25.api.dto.Message;
 import de.uniks.stp25.service.TokenStorage;
+import jakarta.websocket.OnClose;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -13,6 +14,7 @@ import javafx.scene.text.Font;
 import javafx.scene.text.Text;
 import javafx.scene.text.TextFlow;
 import org.fulib.fx.annotation.controller.Component;
+import org.fulib.fx.annotation.event.OnDestroy;
 import org.fulib.fx.constructs.listview.ReusableItemComponent;
 import org.fulib.fx.controller.Subscriber;
 import org.jetbrains.annotations.NotNull;
@@ -36,11 +38,11 @@ public class MessageComponent extends VBox implements ReusableItemComponent<Mess
     @FXML
     Text timeLabel;
     @Inject
-    TokenStorage tokenStorage;
+    public TokenStorage tokenStorage;
     @Inject
-    PioneersApiService pioneersApiService;
+    public PioneersApiService pioneersApiService;
     @Inject
-    Subscriber subscriber;
+    public Subscriber subscriber;
     public String otherUserName;
     Message item;
     Group group;
@@ -86,4 +88,21 @@ public class MessageComponent extends VBox implements ReusableItemComponent<Mess
                 },
                 throwable -> System.err.println("Error deleting message: " + throwable.getMessage()));
     }
+
+    @OnDestroy
+    public void destroy() {
+        subscriber.dispose();
+    }
+
+    @OnClose
+    public void onClose() {
+        item = null;
+        otherUserName = null;
+        textBody.getChildren().clear();
+        usernameLabel.setText("");
+        timeLabel.setText("");
+        deleteMsgButton.setVisible(false);
+        messageBubble.setStyle(null);
+    }
+
 }

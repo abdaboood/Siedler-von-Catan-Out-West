@@ -5,6 +5,7 @@ import de.uniks.stp25.dagger.MainComponent;
 import javafx.scene.input.KeyCode;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
+import kong.unirest.core.Unirest;
 import org.fulib.fx.FulibFxApp;
 
 import javax.inject.Inject;
@@ -17,8 +18,6 @@ public class App extends FulibFxApp {
 
     //TODO Alle Dependencies muessen entsprechend gekennzeichnet werden
     // eventuell mit Dagger und Co optimieren -- alles eine Frage der Zeit
-
-    private int count;
 
     @Inject
     public App() {
@@ -50,9 +49,13 @@ public class App extends FulibFxApp {
                 }
             });
 
-            // Set default window size
-            primaryStage.setWidth(1600);
-            primaryStage.setHeight(800);
+            if (System.getenv("CI") != null) {
+                primaryStage.setWidth(1024);
+                primaryStage.setHeight(768);
+            } else {
+                primaryStage.setWidth(1600);
+                primaryStage.setHeight(800);
+            }
 
             // Set minimal window size
             primaryStage.setMinWidth(1200);
@@ -67,27 +70,9 @@ public class App extends FulibFxApp {
         }
     }
 
-    public void show(String route, int count) {
-        setCount(count);
-        show(route);
-    }
-
-    public void setCount(int count) {
-        this.count = count;
-    }
-
-    public int getCount() {
-        return count;
-    }
-
     @Override
     public void stop() {
-        /*TODO Alle Services und Verbindungen abmelden
-            alle CONTROLLER Destroy
-            also logout
-            unirest.shutdown
-            und alle websocket trennen
-        */
+        Unirest.shutDown();
         super.stop();
     }
 }

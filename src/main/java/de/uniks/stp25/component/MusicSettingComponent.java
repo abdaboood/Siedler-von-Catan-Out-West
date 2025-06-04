@@ -6,7 +6,6 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Slider;
 import javafx.scene.effect.BoxBlur;
-import javafx.scene.image.Image;
 import javafx.scene.layout.HBox;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.event.OnRender;
@@ -14,7 +13,6 @@ import javafx.scene.image.ImageView;
 
 
 import javax.inject.Inject;
-import java.util.Objects;
 
 @Component(view = "MusicSettingComponent.fxml")
 public class MusicSettingComponent extends HBox {
@@ -24,11 +22,11 @@ public class MusicSettingComponent extends HBox {
     @FXML
     public HBox musicPopUp;
     @FXML
-    private Slider volumeSlider;
+    public Slider volumeSlider;
     @FXML
-    private ImageView stopMusicImage;
+    public ImageView stopMusicImage;
     @FXML
-    private ImageView muteImage;
+    public ImageView muteImage;
 
     public MusicService musicService;
 
@@ -39,12 +37,21 @@ public class MusicSettingComponent extends HBox {
 
     @OnRender
     public void render() {
-        if (musicService != null) {
+        if (musicService != null && !musicService.isPaused()) {
             musicService.playMusic();
-        } else {
-            System.out.println("No music service available");
         }
-        stopMusicImage.setImage(Constants.PAUSE_ICON);
+
+        if (musicService != null && !musicService.isMuted()) {
+            muteImage.setImage(Constants.UNMUTE_ICON);
+        } else {
+            muteImage.setImage(Constants.MUTE_ICON);
+        }
+
+        if (musicService.isPaused()) {
+            stopMusicImage.setImage(Constants.PLAY_ICON);
+        } else {
+            stopMusicImage.setImage(Constants.PAUSE_ICON);
+        }
 
 
         //set initial volume
@@ -84,7 +91,7 @@ public class MusicSettingComponent extends HBox {
     }
 
     public void playPause() {
-        boolean wasPlaying = !musicService.isPaused(); // Musik lief vorher?
+        boolean wasPlaying = !musicService.isPaused();
         musicService.pauseMusic();
         if (wasPlaying) {
             stopMusicImage.setImage(Constants.PLAY_ICON);
