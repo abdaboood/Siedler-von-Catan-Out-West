@@ -703,6 +703,8 @@ public class AppTest extends ApplicationTest {
         testLogoutPopup_returnKeepsMainScreen();
         testLogoutPopup_changeToWelcomeScreen();
 
+
+
         //**************** WelcomeScreen ***************************
         assertEquals(stage.getTitle(), "Out West - WelcomeScreen");
         root = lookup("#root").query();
@@ -725,7 +727,7 @@ public class AppTest extends ApplicationTest {
         Button signUp = lookup("#signUpButton").queryButton();
         returnButton = lookup("#returnButton").queryButton();
 
-        clickOn(username).write("newUasser");
+        clickOn(username).write("newUser");
         clickOn(password).write("newpassword");
         clickOn(repeatPassword).write("newpassword");
 
@@ -766,6 +768,8 @@ public class AppTest extends ApplicationTest {
 
 // count = 1 → click left → count = 5 (sonst-Zweig)
         for (int i = 0; i < 2; i++) clickOn("#leftLabel");
+
+        clickOn(root);
 
         doubleClickOn(repeatPassword);
         doubleClickOn(repeatPassword);
