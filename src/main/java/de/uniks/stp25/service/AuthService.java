@@ -25,18 +25,18 @@ public class AuthService {
     private final PublishSubject<String> passwordErrorObserver = PublishSubject.create();
     private final PublishSubject<String> repeatPasswordErrorObserver = PublishSubject.create();
     private final PublishSubject<String> usernameObserver = PublishSubject.create();
-
+    @Inject
     public AuthService(PioneersApiService pioneersApiService, TokenStorage tokenStorage) {
         this.pioneersApiService = pioneersApiService;
         this.tokenStorage = tokenStorage;
     }
 
-    @Inject
-    public AuthService() {
-        tokenStorage = new TokenStorage();
-        pioneersApiService = new PioneersApiService(tokenStorage);
-
-    }
+//    @Inject
+//    public AuthService() {
+//        tokenStorage = new TokenStorage();
+//        pioneersApiService = new PioneersApiService(tokenStorage);
+//
+//    }
 
     //----------------------------------------isValid----------------------------------------//
     public boolean isValid(String user1, String password1, String password2) {

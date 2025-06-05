@@ -4,6 +4,7 @@ import dagger.Module;
 import dagger.Provides;
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.service.TokenStorage;
+import retrofit2.Retrofit;
 
 import javax.inject.Singleton;
 
@@ -12,8 +13,8 @@ public class HttpModule {
 
     @Provides
     @Singleton
-    public PioneersApiService apiService(TokenStorage tokenStorage) {
-        return new PioneersApiService(tokenStorage);
+    public PioneersApiService apiService(Retrofit retorfit, TokenStorage tokenStorage) {
+        return new PioneersApiService(retorfit, tokenStorage);
     }
 
     @Provides
