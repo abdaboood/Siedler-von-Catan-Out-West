@@ -69,6 +69,11 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
     @Inject
     public LeaveLobbyNotifComponent
             leaveLobbyNotifCom;
+    @SubComponent
+    @Inject
+    public LeaveLobbyPopupComponent
+            leaveLobbyPopupCom;
+
 
 
     @Inject
@@ -108,6 +113,18 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
     }
 
     public void leaveLobby() {
+        leaveLobbyPopupCom.mainBox = this.lobbyBox;
+        leaveLobbyPopupCom.setGameDto(this.gameDto);
+        lobbyBox.setDisable(true);
+        lobbyBox.setEffect(new BoxBlur());
+        //rootPane.getChildren().add(leaveLobbyPopupCom);
+
+
+        // Popup nur einmal einfügen
+        if (!rootPane.getChildren().contains(leaveLobbyPopupCom)) {
+            rootPane.getChildren().add(leaveLobbyPopupCom);
+        }
+        /*
         leaveLobbyNotifCom.rootPane = this.rootPane;
         leaveLobbyNotifCom.lobbyBox = this.lobbyBox;
         leaveLobbyNotifCom.gameDto = this.gameDto;
@@ -116,7 +133,7 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
 
         lobbyBox.setDisable(true);
         lobbyBox.setEffect(new BoxBlur());
-        rootPane.getChildren().add(leaveLobbyNotifCom);
+        rootPane.getChildren().add(leaveLobbyNotifCom);*/
     }
 
     public void ReadyButton() {

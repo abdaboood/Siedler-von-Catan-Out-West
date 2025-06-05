@@ -82,6 +82,16 @@ public class PioneersApiService {
         @GET(MEMBERS_URL)
         Observable<Response<List<Member>>> getMembers(@Header("Authorization") String accessToken, @Path("gameId") String gameId);
 
+        @GET(GAME_PATCH_DELETE_URL)
+        Observable<Response<GameDto>> getGame(@Header("Authorization") String accessToken, @Path("gameId") String gameId);
+
+        @DELETE(GAME_PATCH_DELETE_URL)
+        Observable<Response<GameDto>> deleteGame(@Header("Authorization") String accessToken, @Path("gameId") String gameId);
+
+        @PATCH(GAME_PATCH_DELETE_URL)
+        Observable<Response<GameDto>> patchGame(@Header("Authorization") String accessToken, @Path("gameId") String gameId, @Body UpdateGameDto dto);
+
+
     }
 
     Retrofit retrofit = new Retrofit.Builder()
@@ -192,5 +202,21 @@ public class PioneersApiService {
     public Observable<Response<Member>> getMember(String gameId, String userId) {
         String token = "Bearer " + tokenStorage.getAccessToken();
         return apiServices.getMember(token, gameId, userId);
+    }
+    /////////////////////// GAME ///////////////////////
+    public Observable<Response<GameDto>> deleteGame(String gameId) {
+        String token = "Bearer " + tokenStorage.getAccessToken();
+        return apiServices.deleteGame(token, gameId);
+    }
+
+    public Observable<Response<GameDto>> patchGame(String gameId, String newOwnerUserId, String name, String password) {
+        UpdateGameDto dto = new UpdateGameDto(name, newOwnerUserId, password);
+        String token = "Bearer " + tokenStorage.getAccessToken();
+        return apiServices.patchGame(token, gameId, dto);
+    }
+
+    public Observable<Response<GameDto>> getGame(String gameId) {
+        String token = "Bearer " + tokenStorage.getAccessToken();
+        return apiServices.getGame(token, gameId);
     }
 }
