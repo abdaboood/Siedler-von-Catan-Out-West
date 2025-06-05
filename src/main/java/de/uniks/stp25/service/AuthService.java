@@ -10,6 +10,8 @@ import javax.inject.Inject;
 
 import io.reactivex.rxjava3.functions.Consumer;
 
+import java.util.Objects;
+
 import static de.uniks.stp25.util.Constants.LOGIN_SUCCESSFUL;
 
 public class AuthService {
@@ -107,6 +109,9 @@ public class AuthService {
         if (isValid(username, password1, password2)) {
             pioneersApiService.signUp(username, avatar, password1).subscribe(response -> {
                 if (response.isSuccessful()) {
+                    //fixing potential conflict between new user and former "remember-me" feature
+                    if(Objects.nonNull(tokenStorage.loadRefreshToken()))tokenStorage.removeRefreshToken();
+
                     //login with the new username and password
                     login(username, password1, false, avatar);
 
