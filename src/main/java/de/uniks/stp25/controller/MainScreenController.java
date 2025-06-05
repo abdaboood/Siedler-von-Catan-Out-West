@@ -6,6 +6,7 @@ import de.uniks.stp25.api.dto.User;
 import de.uniks.stp25.component.*;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.util.Constants;
+import de.uniks.stp25.util.MediaProvider;
 import de.uniks.stp25.ws.EventListener;
 import io.reactivex.rxjava3.disposables.Disposable;
 import jakarta.websocket.OnClose;
@@ -21,6 +22,7 @@ import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.media.MediaPlayer;
 import javafx.scene.media.MediaView;
 import javafx.util.Duration;
 import org.controlsfx.control.Notifications;
@@ -96,6 +98,9 @@ public class MainScreenController {
     @Inject
     public MusicSettingComponent musicSettingComponent;
 
+    @Inject
+    public MediaProvider mediaProvider;
+
     // Subscriptions
     public Disposable userListSubscription;
 
@@ -117,10 +122,13 @@ public class MainScreenController {
     @OnRender
     void render() {
 
-        vid.setMediaPlayer(Constants.BACKGROUND_VIDEO);
-        vid.fitWidthProperty().bind(rootPane.widthProperty());
-        vid.fitHeightProperty().bind(rootPane.heightProperty());
-        vid.setPreserveRatio(false);
+        MediaPlayer player = Constants.getBackgroundVideo();
+        if (player != null) {
+            vid.setMediaPlayer(player);
+            vid.fitWidthProperty().bind(rootPane.widthProperty());
+            vid.fitHeightProperty().bind(rootPane.heightProperty());
+            vid.setPreserveRatio(false);
+        }
 
 
         mainBox.prefHeightProperty().bind(rootPane.heightProperty().multiply(0.6));// z. B. 60%

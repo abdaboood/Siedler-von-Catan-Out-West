@@ -1,22 +1,32 @@
 package de.uniks.stp25.service;
 
 import de.uniks.stp25.util.Constants;
+import de.uniks.stp25.util.MediaProvider;
 import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
 
 import javax.inject.Inject;
 import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public class MusicService {
+    private static final Logger LOGGER = Logger.getLogger(MusicService.class.getName());
+
+    private final MediaProvider mediaProvider;
     private MediaPlayer mediaPlayer;
-    private final List<String> trackFiles = List.of(Constants.TRACK_1, Constants.TRACK_2, Constants.TRACK_3, Constants.TRACK_4);
-    private final String currentTrack = trackFiles.get(1);
+    private final List<String> trackFiles;
     private int currentIndex = 1;
     private double currentVolume = 0.2;
 
     @Inject
-    public MusicService() {
-        playMusic();
+    public MusicService(MediaProvider mediaProvider) {
+        this.mediaProvider = mediaProvider;
+        this.trackFiles = List.of(Constants.TRACK_1, Constants.TRACK_2, Constants.TRACK_3, Constants.TRACK_4);
+
+        if (!Constants.isRunningInCI()) {
+            playMusic();
+        }
     }
 
     public void pauseMusic() {
@@ -29,42 +39,53 @@ public class MusicService {
     }
 
     public void playMusic() {
+        if (Constants.isRunningInCI()) {
+            return;
+        }
+
         if (mediaPlayer == null) {
-            //start music
-            Media media = new Media(currentTrack);
-            mediaPlayer = new MediaPlayer(media);
-            mediaPlayer.setVolume(currentVolume);
-            mediaPlayer.setOnReady(this::playCurrentTrack);
+            playCurrentTrack();
         } else {
-            //resume music
             mediaPlayer.play();
         }
     }
 
     public void nextTrack() {
-        //get next Track from list
+        if (Constants.isRunningInCI()) return;
         currentIndex = (currentIndex + 1) % trackFiles.size();
         playCurrentTrack();
     }
 
     public void lastTrack() {
-        //get previous Track from list
+        if (Constants.isRunningInCI()) return;
         currentIndex = (currentIndex - 1 + trackFiles.size()) % trackFiles.size();
         playCurrentTrack();
     }
 
-    public void playCurrentTrack() {
-        if (mediaPlayer != null) {
-            mediaPlayer.stop();
+    private void playCurrentTrack() {
+        if (Constants.isRunningInCI()) return;
+
+        String track = trackFiles.get(currentIndex);
+        Media media = mediaProvider.provide(track);
+
+        if (media == null) {
+            LOGGER.log(Level.WARNING, "Media is null for track: " + track);
+            return;
         }
 
-        Media media = new Media(trackFiles.get(currentIndex));
-        mediaPlayer = new MediaPlayer(media);
-        mediaPlayer.setVolume(currentVolume);
+        if (mediaPlayer != null) {
+            mediaPlayer.stop();
+            mediaPlayer.dispose();
+        }
 
-        mediaPlayer.setOnEndOfMedia(this::nextTrack);
-
-        mediaPlayer.play();
+        try {
+            mediaPlayer = new MediaPlayer(media);
+            mediaPlayer.setVolume(currentVolume);
+            mediaPlayer.setOnEndOfMedia(this::nextTrack);
+            mediaPlayer.play();
+        } catch (Exception e) {
+            LOGGER.log(Level.SEVERE, "Error creating media player: " + e.getMessage());
+        }
     }
 
     public void mute() {

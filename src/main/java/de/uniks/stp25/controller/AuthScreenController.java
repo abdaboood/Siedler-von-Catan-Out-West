@@ -7,6 +7,7 @@ import de.uniks.stp25.component.SignUpComponent;
 import de.uniks.stp25.service.AuthService;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.util.Constants;
+import de.uniks.stp25.util.MediaProvider;
 import io.reactivex.rxjava3.disposables.Disposable;
 import jakarta.websocket.OnClose;
 import javafx.application.Platform;
@@ -15,6 +16,7 @@ import javafx.scene.control.Button;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
+import javafx.scene.media.MediaPlayer;
 import javafx.scene.media.MediaView;
 import javafx.util.Duration;
 import org.controlsfx.control.Notifications;
@@ -60,6 +62,8 @@ public class AuthScreenController {
     public TokenStorage tokenStorage;
     @Inject
     public AuthService authService;
+    @Inject
+    public MediaProvider mediaProvider;
 
     @Inject
     public AuthScreenController(App app) {
@@ -82,10 +86,13 @@ public class AuthScreenController {
 //        background.fitHeightProperty().bind(root.heightProperty());
 //        background.setPreserveRatio(false);
 
-        vid.setMediaPlayer(Constants.BACKGROUND_VIDEO);
-        vid.fitWidthProperty().bind(root.widthProperty());
-        vid.fitHeightProperty().bind(root.heightProperty());
-        vid.setPreserveRatio(false);
+        MediaPlayer player = Constants.getBackgroundVideo();
+        if (player != null) {
+            vid.setMediaPlayer(player);
+            vid.fitWidthProperty().bind(root.widthProperty());
+            vid.fitHeightProperty().bind(root.heightProperty());
+            vid.setPreserveRatio(false);
+        }
 
         //add MusicSetting
         musicContainer.getChildren().add(musicSettingComponent);
@@ -116,6 +123,7 @@ public class AuthScreenController {
                         .text("Welcome to Out West")
                         .hideAfter(Duration.seconds(4))
                         .graphic(avatar)
+                        .owner(app.stage())
                         .show();
                 app.show("/mainScreen");
             }

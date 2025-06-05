@@ -13,6 +13,8 @@ import de.uniks.stp25.service.GameService;
 import de.uniks.stp25.service.MusicService;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.util.Constants;
+import de.uniks.stp25.util.DefaultMediaProvider;
+import de.uniks.stp25.util.MediaProvider;
 import okhttp3.OkHttpClient;
 
 import org.fulib.fx.FulibFxApp;
@@ -68,14 +70,19 @@ public class MainModule {
 
     @Provides
     @Singleton
-    MusicService musicService() {
-        return new MusicService();
+    MusicService musicService(MediaProvider mediaProvider) {
+        return new MusicService(mediaProvider);
     }
-
     @Provides
     @Singleton
     MusicSettingComponent musicSettingComponent(MusicService musicService) {
         return new MusicSettingComponent(musicService);
+    }
+
+    @Provides
+    @Singleton
+    public MediaProvider provideMediaProvider(DefaultMediaProvider provider) {
+        return provider;
     }
 
 }
