@@ -66,7 +66,7 @@ public class Constants {
 
     public static final String WS_URL = "wss://pioneers.uniks.de/ws/v2/events";
     public static final String BASE_API_URL = "https://pioneers.uniks.de/api/v2/#/";
-
+    //TODO structure URLs more appropriately
     //PioneersApiService Retrofit
     public static final String BASE_URL = "https://pioneers.uniks.de/api/v2/";
     public static final String USERS_URL = "users";
@@ -76,6 +76,11 @@ public class Constants {
     public static final String PATCH_URL = "users/{id}";
     public static final String MEMBERS_URL = "games/{gameId}/members";
     public static final String MEMBER_PATCH_DELETE_URL = "games/{gameId}/members/{userId}";
+
+
+    ///////////////////// FRIENDS API ///////////////////////
+    public static final String USERS_FRIENDS_URL = "users/{from}/friends"; // Für GET
+    public static final String USERS_FRIENDS_WITH_TO_URL = "users/{from}/friends/{to}"; // Für PUT, PATCH, DELETE
 
     public static final String LOGIN_SUCCESSFUL = "Login successfully";
     public static final String ONLINE = "online";
