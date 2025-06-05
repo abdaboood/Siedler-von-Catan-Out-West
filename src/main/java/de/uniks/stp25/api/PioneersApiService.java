@@ -16,11 +16,13 @@ import java.util.Objects;
 import static de.uniks.stp25.util.Constants.*;
 
 public class PioneersApiService {
-    TokenStorage tokenStorage;
+    private final TokenStorage tokenStorage;
+    private final ApiServices apiServices;
 
     @Inject
-    public PioneersApiService(TokenStorage tokenStorage) {
+    public PioneersApiService(Retrofit retrofit, TokenStorage tokenStorage) {
         this.tokenStorage = tokenStorage;
+        this.apiServices = retrofit.create(ApiServices.class);
     }
 
     interface ApiServices {
@@ -84,13 +86,7 @@ public class PioneersApiService {
 
     }
 
-    Retrofit retrofit = new Retrofit.Builder()
-            .baseUrl(BASE_URL)
-            .addConverterFactory(GsonConverterFactory.create())
-            .addCallAdapterFactory(RxJava3CallAdapterFactory.create())
-            .build();
 
-    ApiServices apiServices = retrofit.create(ApiServices.class);
 
     public Observable<Response<LoginResultDto>> signUp(String username, String avatar, String password) {
         UserDto newUser = new UserDto(username, avatar, password);
