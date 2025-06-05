@@ -82,6 +82,8 @@ public class PioneersApiService {
         @GET(MEMBERS_URL)
         Observable<Response<List<Member>>> getMembers(@Header("Authorization") String accessToken, @Path("gameId") String gameId);
 
+        /////////////////////// GAME ///////////////////////
+
         @GET(GAME_PATCH_DELETE_URL)
         Observable<Response<GameDto>> getGame(@Header("Authorization") String accessToken, @Path("gameId") String gameId);
 

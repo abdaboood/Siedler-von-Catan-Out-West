@@ -119,7 +119,6 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
         lobbyBox.setEffect(new BoxBlur());
         //rootPane.getChildren().add(leaveLobbyPopupCom);
 
-
         // Popup nur einmal einfügen
         if (!rootPane.getChildren().contains(leaveLobbyPopupCom)) {
             rootPane.getChildren().add(leaveLobbyPopupCom);

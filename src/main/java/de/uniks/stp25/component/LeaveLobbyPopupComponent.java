@@ -53,7 +53,6 @@ public class LeaveLobbyPopupComponent extends StackPane {
 
     @FXML
     private void initialize() {
-
         //Platform.runLater(this::initIfPossible);
     }
 
