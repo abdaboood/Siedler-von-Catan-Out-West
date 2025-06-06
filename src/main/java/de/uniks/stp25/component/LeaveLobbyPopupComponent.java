@@ -48,8 +48,8 @@ public class LeaveLobbyPopupComponent extends StackPane {
     public TokenStorage tokenStorage;
 
     public GameDto gameDto;
-    private String currentGameId;
-    private String currentUserId;
+    public String currentGameId;
+    public String currentUserId;
 
     @Inject
     public LeaveLobbyPopupComponent() {}
@@ -152,7 +152,7 @@ public class LeaveLobbyPopupComponent extends StackPane {
 
 
     @FXML
-    private void onLeaveAsHostClicked() {
+    public void onLeaveAsHostClicked() {
         Member selected = memberComboBox.getValue();
         if (selected == null) {
             System.out.println("Kein Member ausgewählt!");
@@ -185,7 +185,7 @@ public class LeaveLobbyPopupComponent extends StackPane {
     }
 
     @FXML
-    private void onDeleteGameClicked() {
+    public void onDeleteGameClicked() {
         System.out.println("Versuche, das Spiel zu löschen...");
         apiService.deleteGame(currentGameId)
                 .subscribe(response -> {
@@ -201,7 +201,7 @@ public class LeaveLobbyPopupComponent extends StackPane {
     }
 
     @FXML
-    private void onLeaveAsMemberClicked() {
+    public void onLeaveAsMemberClicked() {
         if (memberSection.isVisible()) {
             System.out.println("Warnung: Host klickt auf Member-Leave!");
             return;
@@ -221,7 +221,7 @@ public class LeaveLobbyPopupComponent extends StackPane {
     }
 
     @FXML
-    private void onCloseClicked() {
+    public void onCloseClicked() {
         if (getParent() instanceof Pane parent) {
             parent.getChildren().remove(this);
         }

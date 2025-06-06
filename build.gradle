@@ -81,6 +81,7 @@ dependencies {
     testImplementation group: 'org.hamcrest', name: 'hamcrest', version: hamcrestVersion
     testAnnotationProcessor group: 'com.google.dagger', name: 'dagger-compiler', version: daggerVersion
     testImplementation 'org.powermock:powermock-api-mockito2:2.0.9'
+    implementation "org.openjfx:javafx-swing:21"
 
     // fulibScenarios
     fulibScenarios group: 'org.fulib', name: 'fulibScenarios', version: '1.7.0'

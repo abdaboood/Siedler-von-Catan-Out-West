@@ -2,6 +2,7 @@ package de.uniks.stp25.controller;
 
 import de.uniks.stp25.App;
 import de.uniks.stp25.component.MusicSettingComponent;
+import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.util.MediaProvider;
 import jakarta.websocket.OnClose;
@@ -50,6 +51,9 @@ public class WelcomeScreenController {
     public MusicSettingComponent musicSettingComponent;
 
     @Inject
+    TokenStorage token;
+
+    @Inject
     public WelcomeScreenController() {}
 
     @Inject
@@ -63,6 +67,7 @@ public class WelcomeScreenController {
 
     @OnRender
     public void render() {
+        token.removeRefreshToken();
 //        background.setImage(Constants.BACKGROUND_IMAGE);
 //        background.fitWidthProperty().bind(root.widthProperty());
 //        background.fitHeightProperty().bind(root.heightProperty());
