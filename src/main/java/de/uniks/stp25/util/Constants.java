@@ -25,10 +25,10 @@ public class Constants {
     public static final String OFFLINE = "offline";
     public static final String LOGIN_SUCCESSFUL = "Login successfully";
 
-    //TODO structure URLs more appropriately
+    //TODO maybe delete one of the base url
     // General
     public static final String WS_URL = "wss://pioneers.uniks.de/ws/v2/events";
-    public static final String BASE_API_URL = "https://pioneers.uniks.de/api/v2/#/";
+    public static final String BASE_API_URL = "https://pioneers.uniks.de/api/v2/";
     public static final String BASE_URL = "https://pioneers.uniks.de/api/v2/";
     // Authentication
     public static final String LOGIN_URL = "auth/login";
@@ -39,16 +39,16 @@ public class Constants {
     // Games
     public static final String GAMES_URL = "games";
     // Friends
-    //TODO
+    public static final String USERS_FRIENDS_URL = "users/{from}/friends";
+    public static final String USERS_FRIENDS_WITH_TO_URL = "users/{from}/friends/{to}";
     // Groups
     public static final String GROUPS_URL = "groups";
     // Messages
     public static final String MESSAGES_URL = "{namespace}/{parent}/messages";
     public static final String MESSAGES_DELETE_URL = "{namespace}/{parent}/messages/{id}";
     // Pioneers
-    //TODO check validity of following constants
-    public static final String USERS_FRIENDS_URL = "users/{from}/friends"; // Für GET
-    public static final String USERS_FRIENDS_WITH_TO_URL = "users/{from}/friends/{to}"; // Für PUT, PATCH, DELETE
+    //TODO implement pioneers
+
     // Users
     public static final String USERS_URL = "users";
     public static final String PATCH_URL = "users/{id}";
