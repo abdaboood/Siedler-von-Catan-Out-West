@@ -14,6 +14,7 @@ import javax.inject.Inject;
 import java.util.List;
 
 import static de.uniks.stp25.util.Constants.PATCH_URL;
+import static de.uniks.stp25.util.Constants.USERS_URL;
 
 public class UsersApi {
     private final TokenStorage tokenStorage;
@@ -49,7 +50,7 @@ public class UsersApi {
         @PATCH(PATCH_URL)
         Observable<Response<LoginResultDto>> patchUser(@Header("Authorization") String accessToken, @Path("id") String id, @Body UpdateUserDto status);
 
-        @GET("/api/v2/users")
+        @GET(USERS_URL)
         Observable<Response<List<User>>> getUsers(@Header("Authorization") String accessToken);
 
     }

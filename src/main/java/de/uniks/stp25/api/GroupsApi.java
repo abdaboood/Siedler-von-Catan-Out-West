@@ -10,6 +10,8 @@ import retrofit2.http.*;
 import javax.inject.Inject;
 import java.util.List;
 
+import static de.uniks.stp25.util.Constants.GROUPS_URL;
+
 public class GroupsApi {
     private final TokenStorage tokenStorage;
     private final GroupsRetrofitService groupsRetrofitService;
@@ -32,10 +34,10 @@ public class GroupsApi {
     }
 
     interface GroupsRetrofitService {
-        @POST("/api/v2/groups")
+        @POST(GROUPS_URL)
         Observable<Group> createGroup(@Header("Authorization") String accessToken, @Body CreateGroupDto group);
 
-        @GET("/api/v2/groups")
+        @GET(GROUPS_URL)
         Observable<List<Group>> getAllGroups(@Header("Authorization") String accessToken, @Query("members") String members);
 
     }

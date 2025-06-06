@@ -11,6 +11,9 @@ import retrofit2.http.*;
 import javax.inject.Inject;
 import java.util.List;
 
+import static de.uniks.stp25.util.Constants.MESSAGES_DELETE_URL;
+import static de.uniks.stp25.util.Constants.MESSAGES_URL;
+
 public class MessagesApi {
     private final TokenStorage tokenStorage;
     private final MessagesRetrofitService messagesRetrofitService;
@@ -38,13 +41,13 @@ public class MessagesApi {
     }
 
     interface MessagesRetrofitService {
-        @GET("/api/v2/{namespace}/{parent}/messages")
+        @GET(MESSAGES_URL)
         Observable<List<Message>> getMessages(@Header("Authorization") String accessToken, @Path("namespace") String namespace, @Path("parent") String parent);
 
-        @POST("/api/v2/{namespace}/{parent}/messages")
+        @POST(MESSAGES_URL)
         Observable<Message> createMessage(@Header("Authorization") String accessToken, @Path("namespace") String namespace, @Path("parent") String parent, @Body CreateMessageDto message);
 
-        @DELETE("/api/v2/{namespace}/{parent}/messages/{id}")
+        @DELETE(MESSAGES_DELETE_URL)
         Observable<Response<Void>> deleteMessage(@Header("Authorization") String accessToken, @Path("namespace") String namespace, @Path("parent") String parent, @Path("id") String id);
 
     }
