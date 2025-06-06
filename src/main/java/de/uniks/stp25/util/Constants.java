@@ -4,11 +4,11 @@ import javafx.scene.image.Image;
 import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
 
+import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.util.Objects;
 
-@SuppressWarnings("ALL")
 public class Constants {
     public static final String B_PATH = "https://i.ibb.co/4ZCKZp8f/black-hair-woman.jpg";
     public static final String F_PATH = "https://i.ibb.co/BH2Dx9Vw/fat-gun.jpg";
@@ -20,35 +20,40 @@ public class Constants {
     public static final String USER_PATH = "https://i.ibb.co/Pv3tY3cy/User.png";
     public static final String READY_PATH = "https://i.ibb.co/JjCBrLRL/Ready.png";
 
-    public static Image BACKGROUND_IMAGE;
-    public static MediaPlayer BACKGROUND_VIDEO;
+    private static Image backgroundImage;
+    private static MediaPlayer backgroundVideo;
 
-    static {
-        try {
-            BACKGROUND_IMAGE = new Image(new FileInputStream("src/main/resources/de/uniks/stp25/icons/background.jpg"),
-                    1600, 800,
-                    false,
-                    true
-            );
-        } catch (FileNotFoundException e) {
-            e.printStackTrace();
+    public static Image getBackgroundImage() {
+        if (backgroundImage == null && !isRunningInCI()) {
+            try {
+                backgroundImage = new Image(new FileInputStream("src/main/resources/de/uniks/stp25/icons/background.jpg"),
+                        1600, 800, false, true);
+            } catch (FileNotFoundException e) {
+                // Fallback für Tests
+            }
         }
+        return backgroundImage;
     }
 
-    static {
-        try {
-            String mediaUrl = String.valueOf(Constants.class.getResource("/de/uniks/stp25/icons/bb.mp4"));
-            if (mediaUrl == null) {
-                throw new RuntimeException("Video not found!");
+    public static MediaPlayer getBackgroundVideo() {
+        if (backgroundVideo == null && !isRunningInCI()) {
+            try {
+                String mediaUrl = String.valueOf(Constants.class.getResource("/de/uniks/stp25/icons/bb.mp4"));
+                if (mediaUrl != null) {
+                    backgroundVideo = new MediaPlayer(new Media(mediaUrl));
+                    backgroundVideo.setCycleCount(MediaPlayer.INDEFINITE);
+                    backgroundVideo.setAutoPlay(true);
+                    backgroundVideo.setMute(true);
+                }
+            } catch (Exception e) {
+                // Fallback für Tests
             }
-            Media media = new Media(mediaUrl);
-            BACKGROUND_VIDEO = new MediaPlayer(media);
-            BACKGROUND_VIDEO.setCycleCount(MediaPlayer.INDEFINITE); // 🔁 endlos
-            BACKGROUND_VIDEO.setAutoPlay(true); // ▶️ automatisch starten
-            BACKGROUND_VIDEO.setMute(true); // 🔇 falls nur visuell
-        } catch (Exception e) {
-            e.printStackTrace();
         }
+        return backgroundVideo;
+    }
+
+    public static boolean isRunningInCI() {
+        return "true".equals(System.getenv("CI"));
     }
 
 
@@ -74,6 +79,7 @@ public class Constants {
 
     public static final String LOGIN_SUCCESSFUL = "Login successfully";
     public static final String ONLINE = "online";
+    public static final String OFFLINE = "offline";
 
     // TrackFiles
     public static final String TRACK_1 = Objects.requireNonNull(Constants.class.getResource("/de/uniks/stp25/music/country-whistle-western-hopeful-loop-307236.mp3")).toExternalForm();
