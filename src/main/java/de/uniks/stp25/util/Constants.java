@@ -47,8 +47,13 @@ public class Constants {
     public static final String MESSAGES_URL = "{namespace}/{parent}/messages";
     public static final String MESSAGES_DELETE_URL = "{namespace}/{parent}/messages/{id}";
     // Pioneers
-    //TODO implement pioneers
-
+    public static final String PIONEERS_MAP = "games/{gameId}/map";
+    public static final String PIONEERS_PLAYERS = "games/{gameId}/players";
+    public static final String PIONEERS_PLAYERS_BY_ID = "games/{gameId}/players/{userId}";
+    public static final String PIONEERS_STATE = "games/{gameId}/state";
+    public static final String PIONEERS_BUILDING = "games/{gameId}/buildings/{buildingId}";
+    public static final String PIONEERS_BUILDINGS = "games/{gameId}/buildings";
+    public static final String PIONEERS_MOVE = "games/{gameId}/moves";
     // Users
     public static final String USERS_URL = "users";
     public static final String PATCH_URL = "users/{id}";
