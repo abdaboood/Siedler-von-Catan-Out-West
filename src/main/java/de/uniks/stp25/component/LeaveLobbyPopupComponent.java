@@ -133,7 +133,10 @@ public class LeaveLobbyPopupComponent extends StackPane {
 
     @FXML
     private void onLeaveAsHostClicked() {
+        System.out.println("Leave-Button wurde geklickt");
+
         Member selected = memberComboBox.getValue();
+        System.out.println("Ausgewählter Member: " + (selected != null ? selected.userId() : "null"));
         if (selected == null) {
             System.out.println("Kein Member ausgewählt!");
             return;
@@ -142,7 +145,7 @@ public class LeaveLobbyPopupComponent extends StackPane {
         System.out.println("Starte Host-Transfer an: " + selected.userId());
         System.out.println("Aktueller Host (UserID): " + currentUserId);
 
-        apiService.patchGame(currentGameId, selected.userId(), null, null)
+        apiService.patchGame(currentGameId, selected.userId(), gameDto.name(), null)
                 .flatMap(response -> {
                     if (response.isSuccessful()) {
                         System.out.println("Host erfolgreich übertragen.");

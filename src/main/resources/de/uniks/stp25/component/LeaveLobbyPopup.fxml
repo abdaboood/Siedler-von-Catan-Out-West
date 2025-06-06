@@ -101,7 +101,6 @@
             <ComboBox fx:id="memberComboBox"
                       promptText="Pick a member"
                       prefWidth="260"
-                      editable="true"
                       styleClass="yellow-dropdown"
                       stylesheets="@../fonts/style.css">
             </ComboBox>
