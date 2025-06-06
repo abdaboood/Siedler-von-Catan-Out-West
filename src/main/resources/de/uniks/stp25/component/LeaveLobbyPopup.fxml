@@ -14,16 +14,15 @@
 
     <AnchorPane fx:id="popupBackground" prefWidth="512" prefHeight="472">
 
-        <!-- Hintergrundbild -->
         <ImageView fitWidth="512" fitHeight="472" layoutX="0" layoutY="0">
             <image>
                 <Image url="@/de/uniks/stp25/icons/leaveSignpost.png" preserveRatio="false"/>
             </image>
         </ImageView>
 
-        <!-- Schließen-Button -->
+        <!-- X-Button -->
         <Button text="X"
-                layoutX="470" layoutY="10"
+                layoutX="430" layoutY="30"
                 onAction="#onCloseClicked"
                 styleClass="rembutton"
                 stylesheets="@../fonts/style.css">
@@ -105,7 +104,7 @@
                       stylesheets="@../fonts/style.css">
             </ComboBox>
 
-            <!-- Leave Button (oben, direkt nach Dropdown) -->
+            <!-- Leave Button  -->
             <Button fx:id="leaveAsHostButton"
                     text="Leave"
                     disable="true"
@@ -120,7 +119,7 @@
                 </VBox.margin>
             </Button>
 
-            <!-- Delete Button (alleinstehend unten) -->
+            <!-- Delete Button -->
             <Button fx:id="deleteGameButton"
                     text="Delete"
                     onAction="#onDeleteGameClicked"
@@ -134,7 +133,6 @@
                 </VBox.margin>
             </Button>
         </VBox>
-
 
     </AnchorPane>
 </fx:root>
