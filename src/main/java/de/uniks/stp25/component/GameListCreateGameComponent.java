@@ -2,6 +2,7 @@ package de.uniks.stp25.component;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import de.uniks.stp25.App;
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.service.GameService;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
@@ -45,6 +46,8 @@ public class GameListCreateGameComponent extends StackPane {
     @Inject
     @SubComponent
     public GameRoomComponent gameRoomCom;
+    @Inject
+    App app;
 
     public final CompositeDisposable subscriptions = new CompositeDisposable();
 
@@ -86,6 +89,9 @@ public class GameListCreateGameComponent extends StackPane {
 
 
     public void createGame() {
+        // comment in to show new lobbyScreen, temporary, as this controller will need to be reworked
+        // app.show("/lobbyScreen");
+
         //TODO: implement create game logic
         if (gameService.isValid(gameNameField.getText(), passwordField.getText())) {
             pioneersApiService.createGame(gameNameField.getText(), passwordField.getText()).subscribe(response -> {
@@ -122,7 +128,6 @@ public class GameListCreateGameComponent extends StackPane {
                 }
             });
         }
-
     }
 
     public void showPassword() {
