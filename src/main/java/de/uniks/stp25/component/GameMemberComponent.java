@@ -3,6 +3,7 @@ package de.uniks.stp25.component;
 
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.PioneersApiService;
+import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.api.dto.Member;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.EventListener;
@@ -27,10 +28,6 @@ import static de.uniks.stp25.util.Constants.QUESTION_PATH;
 @Component(view = "GameMember.fxml")
 public class GameMemberComponent extends HBox implements ReusableItemComponent<Member> {
 
-    @Inject
-    public GameMemberComponent() {
-    }
-
     public StackPane rootPane;
     public VBox lobbyBox;
     public StackPane container;
@@ -38,7 +35,6 @@ public class GameMemberComponent extends HBox implements ReusableItemComponent<M
     public String gameId;
     public String ownerId;
     public Boolean owner;
-
     @FXML
     public Label memberNameLabel;
     @FXML
@@ -47,16 +43,19 @@ public class GameMemberComponent extends HBox implements ReusableItemComponent<M
     public ImageView avatarImageView;
     @FXML
     public Button kickButton;
-
-    @Inject
-    App app;
-
     @Inject
     public EventListener eventListener;
     @Inject
     public PioneersApiService pioneersApiService;
     @Inject
     public TokenStorage tokenStorage;
+    @Inject
+    App app;
+    @Inject
+    public UsersApi usersApi;
+    @Inject
+    public GameMemberComponent() {
+    }
 
     public void kickMember() {
         if (userId != null) {
@@ -83,7 +82,8 @@ public class GameMemberComponent extends HBox implements ReusableItemComponent<M
         //only members besides the host can be kicked out
         kickButton.setVisible(!userId.equals(ownerId) & owner);
 
-        pioneersApiService.getUser(tokenStorage.getAccessToken(), member.userId()).subscribe(response -> {
+        String accessToken = tokenStorage.getAccessToken();
+        usersApi.getUser(accessToken, member.userId()).subscribe(response -> {
             if (response.isSuccessful()) {
                 Platform.runLater(() -> {
                     assert response.body() != null;

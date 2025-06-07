@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import de.uniks.stp25.api.AuthenticationApi;
 import de.uniks.stp25.api.PioneersApiService;
+import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.api.dto.LoginResultDto;
 import io.reactivex.rxjava3.core.Observable;
 import org.junit.jupiter.api.BeforeEach;
@@ -22,6 +23,8 @@ public class AuthServiceLogoutTest {
     @Mock
     PioneersApiService apiService;
     @Mock
+    UsersApi usersApi;
+    @Mock
     AuthenticationApi authenticationApi;
     @Mock
     TokenStorage tokenStorage;
@@ -30,7 +33,7 @@ public class AuthServiceLogoutTest {
     @BeforeEach
     void setup() {
         MockitoAnnotations.openMocks(this);
-        authService = new AuthService(apiService, tokenStorage, authenticationApi);
+        authService = new AuthService(apiService, tokenStorage, authenticationApi,usersApi);
     }
 
     @Test
@@ -38,7 +41,12 @@ public class AuthServiceLogoutTest {
         // simulate a successful logout response
         Response<LoginResultDto> response = Response.success(200, null);
 
-        when(apiService.patchUser(any(), any(), any(), any(), any())).thenReturn(Observable.just(response));
+        String id = any();
+        String name = any();
+        String status = any();
+        String avatar = any();
+        String password = any();
+        when(usersApi.patchUser(id, name, status, avatar, password)).thenReturn(Observable.just(response));
         when(tokenStorage.getUserId()).thenReturn("user123");
 
         AtomicBoolean onSuccessCalled = new AtomicBoolean(false);
@@ -58,7 +66,12 @@ public class AuthServiceLogoutTest {
     @Test
     void logoutSuccess_clearsTokens_forgetMeFalse() {
         Response<LoginResultDto> response = Response.success(200, null);
-        when(apiService.patchUser(any(), any(), any(), any(), any())).thenReturn(Observable.just(response));
+        String id = any();
+        String name = any();
+        String status = any();
+        String avatar = any();
+        String password = any();
+        when(usersApi.patchUser(id, name, status, avatar, password)).thenReturn(Observable.just(response));
         when(tokenStorage.getUserId()).thenReturn("user123");
 
         AtomicBoolean onSuccessCalled = new AtomicBoolean(false);
@@ -76,7 +89,12 @@ public class AuthServiceLogoutTest {
     @Test
     void logoutError_callsOnError_and_doesNotClearTokens() {
         when(tokenStorage.getUserId()).thenReturn("user123");
-        when(apiService.patchUser(any(), any(), any(), any(), any())).thenReturn(Observable.error(new RuntimeException("Server error")));
+        String id = any();
+        String name = any();
+        String status = any();
+        String avatar = any();
+        String password = any();
+        when(usersApi.patchUser(id, name, status, avatar, password)).thenReturn(Observable.error(new RuntimeException("Server error")));
 
         AtomicBoolean onErrorCalled = new AtomicBoolean(false);
 

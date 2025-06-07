@@ -2,6 +2,7 @@ package de.uniks.stp25;
 
 
 import de.uniks.stp25.api.PioneersApiService;
+import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.api.dto.Member;
 import de.uniks.stp25.api.dto.UserDto;
 import de.uniks.stp25.component.GameMemberComponent;
@@ -35,6 +36,8 @@ public class GameMemberComponentTest {
     @Mock
     PioneersApiService pioneersApiService;
     @Mock
+    UsersApi usersApi;
+    @Mock
     TokenStorage tokenStorage;
     @Mock
     EventListener eventListener;
@@ -59,7 +62,9 @@ public class GameMemberComponentTest {
     void setUp() {
         lenient().when(tokenStorage.getAccessToken()).thenReturn("token");
         lenient().when(tokenStorage.getUserId()).thenReturn("userId");
-        lenient().when(pioneersApiService.getUser(anyString(), anyString())).thenReturn(Observable.just(mockResponse));
+        String accessToken = anyString();
+        String userId = anyString();
+        lenient().when(usersApi.getUser(accessToken, userId)).thenReturn(Observable.just(mockResponse));
 
         //insert mocks
         gameMemberComponent.pioneersApiService = this.pioneersApiService;
@@ -69,6 +74,8 @@ public class GameMemberComponentTest {
         gameMemberComponent.ownerId = "ownerId";
         gameMemberComponent.userId = "userId";
         gameMemberComponent.gameId = "gameId";
+        gameMemberComponent.usersApi = this.usersApi;
+
 
         //initialise fxml components
         gameMemberComponent.memberNameLabel = new Label();

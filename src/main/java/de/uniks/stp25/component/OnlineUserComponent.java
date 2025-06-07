@@ -60,7 +60,8 @@ public class OnlineUserComponent extends StackPane {
     @OnInit
     public void init() {
         // load user
-        pioneersApiService.getUsers(tokenStorage.getAccessToken()).subscribe(response -> {
+        String accessToken = tokenStorage.getAccessToken();
+        pioneersApiService.usersApi.getUsers(accessToken).subscribe(response -> {
             if (response.isSuccessful()) {
                 List<User> userList = response.body().stream()
                         .filter(user -> "online".equalsIgnoreCase(user.status()))

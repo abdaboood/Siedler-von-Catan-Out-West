@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import de.uniks.stp25.api.AuthenticationApi;
 import de.uniks.stp25.api.PioneersApiService;
+import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.util.Constants;
 import io.reactivex.rxjava3.subjects.PublishSubject;
 
@@ -18,6 +19,7 @@ import static de.uniks.stp25.util.Constants.LOGIN_SUCCESSFUL;
 public class AuthService {
     private static final int minSizePassword = 8;
     private final PioneersApiService pioneersApiService;
+    private final UsersApi usersApi;
     private final TokenStorage tokenStorage;
     private final AuthenticationApi authenticationApi;
 
@@ -28,10 +30,11 @@ public class AuthService {
     private final PublishSubject<String> repeatPasswordErrorObserver = PublishSubject.create();
     private final PublishSubject<String> usernameObserver = PublishSubject.create();
     @Inject
-    public AuthService(PioneersApiService pioneersApiService, TokenStorage tokenStorage, AuthenticationApi authenticationApi) {
+    public AuthService(PioneersApiService pioneersApiService, TokenStorage tokenStorage, AuthenticationApi authenticationApi, UsersApi usersApi) {
         this.pioneersApiService = pioneersApiService;
         this.tokenStorage = tokenStorage;
         this.authenticationApi = authenticationApi;
+        this.usersApi = usersApi;
     }
 
 //    @Inject
@@ -157,7 +160,7 @@ public class AuthService {
                     usernameObserver.onNext(LOGIN_SUCCESSFUL);
 
                     //set online status on "online"
-                    pioneersApiService.patchUser(response.body()._id(), null, "online", null, null).subscribe();
+                    usersApi.patchUser(response.body()._id(), null, "online", null, null).subscribe();
 
 
                     //save the refresh-token for rememberMe function
@@ -203,7 +206,7 @@ public class AuthService {
         String userId = tokenStorage.getUserId();
 
         if (userId != null) {
-            pioneersApiService.patchUser(userId, null, "offline", null, null)
+            usersApi.patchUser(userId, null, "offline", null, null)
                     .subscribe(response -> {
                         if (!response.isSuccessful()) {
                             onError.accept(new RuntimeException("Logout fehlgeschlagen mit Code: " + response.code()));

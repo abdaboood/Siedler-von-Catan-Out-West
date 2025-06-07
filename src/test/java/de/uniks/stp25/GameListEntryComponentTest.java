@@ -1,6 +1,8 @@
 package de.uniks.stp25;
 
+import de.uniks.stp25.api.GamesApi;
 import de.uniks.stp25.api.PioneersApiService;
+import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.UserDto;
 import de.uniks.stp25.component.GameListEntryComponent;
@@ -32,6 +34,8 @@ public class GameListEntryComponentTest {
     @Mock
     PioneersApiService pioneersApiService;
     @Mock
+    UsersApi usersApi;
+    @Mock
     TokenStorage tokenStorage;
 
     GameListEntryComponent gameListEntryComponent = new GameListEntryComponent();
@@ -54,11 +58,14 @@ public class GameListEntryComponentTest {
     void setup() {
         lenient().when(tokenStorage.getAccessToken()).thenReturn("token");
         lenient().when(tokenStorage.getUserId()).thenReturn("user1");
-        lenient().when(pioneersApiService.getUser(anyString(), anyString())).thenReturn(Observable.just(response));
+        String accessToken = anyString();
+        String userId = anyString();
+        lenient().when(usersApi.getUser(accessToken, userId)).thenReturn(Observable.just(response));
 
         //insert mocks
         gameListEntryComponent.pioneersApiService = this.pioneersApiService;
         gameListEntryComponent.tokenStorage = this.tokenStorage;
+        gameListEntryComponent.usersApi = this.usersApi;
 
         gameListEntryComponent.joinGameCom = this.joinGameComponent;
 
@@ -79,7 +86,10 @@ public class GameListEntryComponentTest {
 
         gameListEntryComponent.setItem(gameDto);
 
-        verify(pioneersApiService, times(1)).getUser(anyString(), anyString());
+        verify(usersApi, times(1));
+        String accessToken = anyString();
+        String userId = anyString();
+        usersApi.getUser(accessToken, userId);
 
         //check if the labels for host, lobbyname and members are initialised correctly
         Platform.runLater(() -> {

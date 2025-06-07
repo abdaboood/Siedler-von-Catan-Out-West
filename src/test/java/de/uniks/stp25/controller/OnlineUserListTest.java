@@ -63,7 +63,7 @@ class OnlineUserListTest {
         Mockito.when(tokenStorage.getAccessToken()).thenReturn("token");
 
         Response<List<User>> response = Response.success(List.of(user1, user2, userOffline));
-        Mockito.when(pioneersApiService.getUsers("token"))
+        Mockito.when(pioneersApiService.usersApi.getUsers("token"))
                 .thenReturn(Observable.just(response));
         Mockito.doReturn(subject).when(eventListener).listen("users.*.*", User.class);
     }

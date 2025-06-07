@@ -8,6 +8,7 @@ import dagger.Provides;
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.AuthenticationApi;
 import de.uniks.stp25.api.PioneersApiService;
+import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.component.MusicSettingComponent;
 import de.uniks.stp25.service.AuthService;
 import de.uniks.stp25.service.GameService;
@@ -70,8 +71,8 @@ public class TestMainModule {
 
     @Provides
     @Singleton
-    public AuthService authService(PioneersApiService apiService, TokenStorage tokenStorage, AuthenticationApi authenticationApi) {
-        return new AuthService(apiService, tokenStorage, authenticationApi);
+    public AuthService authService(PioneersApiService apiService, TokenStorage tokenStorage, AuthenticationApi authenticationApi, UsersApi usersApi) {
+        return new AuthService(apiService, tokenStorage, authenticationApi, usersApi);
     }
 
 
