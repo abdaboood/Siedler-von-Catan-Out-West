@@ -1,8 +1,9 @@
 package de.uniks.stp25.controller;
 
 import de.uniks.stp25.App;
+import de.uniks.stp25.api.GamesApi;
 import de.uniks.stp25.api.PioneersApiService;
-import de.uniks.stp25.api.dto.User;
+import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.component.*;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.util.Constants;
@@ -10,21 +11,14 @@ import de.uniks.stp25.util.MediaProvider;
 import de.uniks.stp25.ws.EventListener;
 import io.reactivex.rxjava3.disposables.Disposable;
 import jakarta.websocket.OnClose;
-import javafx.application.Platform;
-import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
-import javafx.scene.control.ListView;
-import javafx.scene.control.ProgressIndicator;
 import javafx.scene.effect.BoxBlur;
 import javafx.scene.image.ImageView;
-import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.media.MediaPlayer;
 import javafx.scene.media.MediaView;
-import javafx.util.Duration;
 import org.controlsfx.control.Notifications;
 import org.fulib.fx.annotation.controller.Controller;
 import org.fulib.fx.annotation.controller.SubComponent;
@@ -41,7 +35,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 @Controller
 @Title("Out West - MainScreen")
 public class MainScreenController {
-    //// FXML fields
+    public final AtomicBoolean stopLoader = new AtomicBoolean(false);
+    /// / FXML fields
     @FXML
     public ImageView background;
     @FXML
@@ -60,7 +55,6 @@ public class MainScreenController {
     public VBox chatBox;
     @FXML
     public HBox musicContainer;
-
     @Inject
     public TokenStorage tokenStorage;
     @Inject
@@ -68,54 +62,46 @@ public class MainScreenController {
     @Inject
     public EventListener eventListener;
     @Inject
-    public Subscriber subscriber;
-
+    public UsersApi usersApi;
+    @Inject
+    public GamesApi gamesApi;
     @Inject
     public PioneersApiService pioneersApiService;
-
-
-    //// SubComponents
+    @Inject
+    public Subscriber subscriber;
+    /// / SubComponents
     @SubComponent
     @Inject
-    public GameListComponent
-            gameListComponent;
+    public GameListComponent gameListComponent;
     @SubComponent
     @Inject
-    public MainScreenSettingsComponent
-            mainScreenSettingsCom;
+    public MainScreenSettingsComponent mainScreenSettingsCom;
     @SubComponent
     @Inject
     public LogoutComponent logoutComponent;
-
     @SubComponent
     @Inject
     public OnlineUserComponent onlineUsersComponent;
     @SubComponent
     @Inject
-    public ChatComponent
-            chatComponent;
+    public ChatComponent chatComponent;
     @SubComponent
     @Inject
     public MusicSettingComponent musicSettingComponent;
-
     @Inject
     public MediaProvider mediaProvider;
-
     // Subscriptions
     public Disposable userListSubscription;
-
     // Background loader thread flag
     public Thread loaderThread;
-    public final AtomicBoolean stopLoader = new AtomicBoolean(false);
 
     @Inject
     public MainScreenController() {
     }
 
     @OnInit
-    void init(){
+    void init() {
     }
-
 
 
     @SuppressWarnings("BusyWait")
@@ -161,6 +147,7 @@ public class MainScreenController {
         musicContainer.getChildren().add(musicSettingComponent);
 
     }
+
     public void logout() {
         logoutComponent.parentPane = this.rootPane;
         logoutComponent.mainRoot = this.mainBox;

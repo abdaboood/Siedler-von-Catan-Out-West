@@ -1,5 +1,6 @@
 package de.uniks.stp25;
 
+import de.uniks.stp25.api.GamesApi;
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.component.GameListComponent;
@@ -35,6 +36,8 @@ public class GameListTest {
     @Mock
     PioneersApiService pioneersApiService;
     @Mock
+    GamesApi gamesApi;
+    @Mock
     TokenStorage tokenStorage;
     @Mock
     EventListener eventListener;
@@ -65,7 +68,7 @@ public class GameListTest {
         Mockito.when(tokenStorage.getAccessToken()).thenReturn("token");
 
         Response<List<GameDto>> gamesResponse = Response.success(List.of(game1, game2));
-        Mockito.when(pioneersApiService.getAllGames("token"))
+        Mockito.when(gamesApi.getAllGames("token"))
                 .thenReturn(Observable.just(gamesResponse));
 
         Mockito.doReturn(subject).when(eventListener).listen("games.*.*", GameDto.class);
@@ -83,6 +86,8 @@ public class GameListTest {
         c.subscriber = subscriber;
         c.gameList = gameList;
         c.loadingIndicator = loadingIndicator;
+        c.gamesApi = gamesApi;
+
 
         c.init();
 
@@ -104,7 +109,7 @@ public class GameListTest {
         c.subscriber = subscriber;
         c.gameList = gameList;
         c.loadingIndicator = loadingIndicator;
-
+        c.gamesApi = gamesApi;
         c.init();
 
         int oldSize = c.games.size();
@@ -133,6 +138,8 @@ public class GameListTest {
         c.subscriber = subscriber;
         c.gameList = gameList;
         c.loadingIndicator = loadingIndicator;
+        c.gamesApi = gamesApi;
+
 
         c.init();
 
@@ -166,6 +173,7 @@ public class GameListTest {
         c.subscriber = subscriber;
         c.gameList = gameList;
         c.loadingIndicator = loadingIndicator;
+        c.gamesApi = gamesApi;
 
         c.init();
 

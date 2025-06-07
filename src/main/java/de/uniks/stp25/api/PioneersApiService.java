@@ -37,7 +37,6 @@ public class PioneersApiService {
                               UsersApi usersApi) {
 //        this.apiServices = retrofit.create(ApiServices.class);
         this.tokenStorage = tokenStorage;
-
         // TODO will be deleted when done refactoring
         this.authenticationApi = authenticationApi;
         this.friendsApi = friendsApi;
@@ -47,33 +46,6 @@ public class PioneersApiService {
         this.messagesApi = messagesApi;
         this.pioneersApi = pioneersApi;
         this.usersApi = usersApi;
-    }
-
-
-    /// //////////////// Games //////////////////
-
-    public Observable<Response<List<GameDto>>> getAllGames(String accessToken) {
-        return gamesApi.getAllGames(accessToken);
-    }
-
-    public Observable<Response<GameDto>> createGame(String name, String password) {
-        return gamesApi.createGame(name, password);
-    }
-
-
-    /// //////////////// Users //////////////////
-
-
-    public Observable<Response<UserDto>> getUser(String accessToken, String userId) {
-        return usersApi.getUser(accessToken, userId);
-    }
-
-    public Observable<Response<LoginResultDto>> patchUser(String id, String name, String status, String avatar, String password) {
-        return usersApi.patchUser(id, name, status, avatar, password);
-    }
-
-    public Observable<Response<List<User>>> getUsers(String accessToken) {
-        return usersApi.getUsers(accessToken);
     }
 
 

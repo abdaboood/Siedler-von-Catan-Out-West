@@ -3,6 +3,7 @@ package de.uniks.stp25.component;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import de.uniks.stp25.App;
+import de.uniks.stp25.api.GamesApi;
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.service.GameService;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
@@ -26,6 +27,7 @@ import javax.inject.Inject;
 
 @Component(view = "GameListCreateGame.fxml")
 public class GameListCreateGameComponent extends StackPane {
+    public final CompositeDisposable subscriptions = new CompositeDisposable();
     @FXML
     public CheckBox showPasswordCheckBox;
     @FXML
@@ -37,8 +39,6 @@ public class GameListCreateGameComponent extends StackPane {
     public VBox gameBox;
     public StackPane rootPane;
     public StackPane container;
-
-
     @Inject
     public GameService gameService;
     @Inject
@@ -47,9 +47,9 @@ public class GameListCreateGameComponent extends StackPane {
     @SubComponent
     public GameRoomComponent gameRoomCom;
     @Inject
+    public GamesApi gamesApi;
+    @Inject
     App app;
-
-    public final CompositeDisposable subscriptions = new CompositeDisposable();
 
 
     @Inject
@@ -94,7 +94,9 @@ public class GameListCreateGameComponent extends StackPane {
 
         //TODO: implement create game logic
         if (gameService.isValid(gameNameField.getText(), passwordField.getText())) {
-            pioneersApiService.createGame(gameNameField.getText(), passwordField.getText()).subscribe(response -> {
+            String name = gameNameField.getText();
+            String password = passwordField.getText();
+            gamesApi.createGame(name, password).subscribe(response -> {
                 if (response.isSuccessful()) {
                     Platform.runLater(() -> {
                         //set ready-status of host on true

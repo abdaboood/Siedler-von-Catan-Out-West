@@ -3,6 +3,7 @@ package de.uniks.stp25.component;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import de.uniks.stp25.App;
+import de.uniks.stp25.api.GamesApi;
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.service.TokenStorage;
@@ -54,6 +55,8 @@ public class GameListComponent extends StackPane {
     @Inject
     public PioneersApiService pioneersApiService;
     @Inject
+    public GamesApi gamesApi;
+    @Inject
     public Subscriber subscriber;
 
     @Inject
@@ -87,7 +90,8 @@ public class GameListComponent extends StackPane {
     public void init() {
 
         // get all games from server
-        pioneersApiService.getAllGames(token.getAccessToken()).subscribe(response -> {
+        String accessToken = token.getAccessToken();
+        gamesApi.getAllGames(accessToken).subscribe(response -> {
             if (response.isSuccessful()) {
                 this.games.setAll(response.body());
 
