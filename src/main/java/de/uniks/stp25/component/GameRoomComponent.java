@@ -56,6 +56,13 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
     public PioneersApiService pioneersApiService;
     @Inject
     public TokenStorage tokenStorage;
+
+    //_________________________________ ownUserContainer____________________________________
+    @SubComponent
+    @Inject
+    OwnUserComponent ownUserCom;
+    //_________________________________ ownUserContainer____________________________________
+
     @Inject
     App app;
 
@@ -83,6 +90,10 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
     @OnRender
     public Parent render() {
         Parent parent = this;
+
+        //_________________________________ ownUserContainer____________________________________
+        this.lobbyBox.getChildren().add(ownUserCom);
+        //_________________________________ ownUserContainer____________________________________
 
         gamersList.setItems(members);
         gamersList.setCellFactory(list -> new ComponentListCell<>(app, () -> {
@@ -182,6 +193,17 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
             //    String message = error.get("message").getAsString();
             //}
         }, Throwable::printStackTrace);
+
+        //_________________________________ ownUserContainer____________________________________
+        pioneersApiService.getMember(gameDto._id(), tokenStorage.getUserId()).subscribe(result -> {
+            if (result.isSuccessful()) {
+                Platform.runLater(() -> {
+                    ownUserCom.setItem(result.body());
+
+                });
+            }
+        });
+        //_________________________________ ownUserContainer____________________________________
     }
 
     @OnDestroy

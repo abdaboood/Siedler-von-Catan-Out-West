@@ -6,7 +6,7 @@
 
 <fx:root fx:id="rootPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="500.0" prefWidth="500.0" style="-fx-border-color: #aba9a2;" type="StackPane" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.GameRoomComponent">
    <children>
-      <VBox fx:id="lobbyBox" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="503.0" prefWidth="502.0" style="-fx-border-color: #aba9a2; -fx-background-color: WHITE;">
+      <VBox fx:id="lobbyBox" alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" style="-fx-border-color: #aba9a2; -fx-background-color: WHITE;">
          <children>
             <AnchorPane prefHeight="507.0" prefWidth="500.0">
                <children>
