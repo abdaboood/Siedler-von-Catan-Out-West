@@ -21,12 +21,14 @@ import org.fulib.fx.annotation.event.OnRender;
 import org.fulib.fx.controller.Subscriber;
 
 import javax.inject.Inject;
+import java.util.Comparator;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 @Component(view = "OnlineUsers.fxml")
 public class OnlineUserComponent extends StackPane {
+    public final ObservableList<User> users = FXCollections.observableArrayList();
     @Inject
     public PioneersApiService pioneersApiService;
     @Inject
@@ -35,18 +37,19 @@ public class OnlineUserComponent extends StackPane {
     public Subscriber subscriber;
     @Inject
     public EventListener eventListener;
-    @Inject
-    App app;
-
     @FXML
     public ListView<User> onlineUsersList;
+    @Inject
+    App app;
     private Consumer<User> onUserDoubleClicked;
 
-    public final ObservableList<User> users = FXCollections.observableArrayList();
+    @Inject
+    public OnlineUserComponent() {
+    }
 
     @FXML
     private void onMouseClicked(MouseEvent event) {
-        if (event.getClickCount() == 2) {
+        if (event.getClickCount() == 1) {
             User selected = onlineUsersList.getSelectionModel().getSelectedItem();
             if (selected != null && onUserDoubleClicked != null) {
                 onUserDoubleClicked.accept(selected);
@@ -54,18 +57,15 @@ public class OnlineUserComponent extends StackPane {
         }
     }
 
-
-    @Inject
-    public OnlineUserComponent() {
-    }
-
-
     @OnInit
     public void init() {
         // load user
         pioneersApiService.getUsers(tokenStorage.getAccessToken()).subscribe(response -> {
             if (response.isSuccessful()) {
-                List<User> userList = response.body().stream().filter(user -> "online".equalsIgnoreCase(user.status())).collect(Collectors.toList());
+                List<User> userList = response.body().stream()
+                        .filter(user -> "online".equalsIgnoreCase(user.status()))
+                        .sorted(Comparator.comparing(User::name, String.CASE_INSENSITIVE_ORDER))
+                        .collect(Collectors.toList());
                 Platform.runLater(() -> users.setAll(userList));
             } else {
                 System.out.println("Fehler beim Laden der User: " + response.code());
@@ -79,7 +79,6 @@ public class OnlineUserComponent extends StackPane {
 
                 switch (event.suffix()) {
                     case "created" -> users.add(event.data());
-
                     case "updated" -> {
                         if (users.stream().noneMatch(u -> u._id().equals(event.data()._id()))) {
                             users.add(event.data());
@@ -87,9 +86,9 @@ public class OnlineUserComponent extends StackPane {
                         users.replaceAll(u -> u._id().equals(event.data()._id()) ? event.data() : u);
                         users.removeIf(u -> u.status().equalsIgnoreCase("offline"));
                     }
-
                     case "deleted" -> users.removeIf(u -> u._id().equals(event.data()._id()));
                 }
+                FXCollections.sort(users, Comparator.comparing(User::name, String.CASE_INSENSITIVE_ORDER));
             });
         });
 
