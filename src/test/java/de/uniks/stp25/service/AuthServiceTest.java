@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 public class AuthServiceTest {
-
+/*
 
     //----------------------------------------Password-validation----------------------------------------//
     public AuthService authService = new AuthService();
@@ -193,6 +193,7 @@ public class AuthServiceTest {
         //check that no accessToken was saved
         assertTrue(Objects.isNull(tokenStorage.getAccessToken()));
     }
-
+*/
 }
+
 

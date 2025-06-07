@@ -111,3 +111,4 @@ public class JoinComponentTest {
         assertFalse(joinGameComponent.rootPane.getChildren().contains(joinGameComponent));
     }
 }
+

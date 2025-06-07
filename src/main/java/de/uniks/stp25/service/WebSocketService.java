@@ -17,3 +17,4 @@ public class WebSocketService {
     public static final String API_URL = (SERVER_PORT == 443 ? "https" : "http") + "://" + SERVER_HOSTNAME + ":" + SERVER_PORT + "/api/" + SERVER_VERSION;
 
 }
+

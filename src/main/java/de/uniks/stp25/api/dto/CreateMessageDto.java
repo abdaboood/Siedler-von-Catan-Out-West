@@ -4,3 +4,4 @@ public record CreateMessageDto(
         String body
 ) {
 }
+

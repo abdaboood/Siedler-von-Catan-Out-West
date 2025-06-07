@@ -137,3 +137,4 @@ public class LoginComponent extends StackPane {
         rememberMeButton.setSelected(false);
     }
 }
+

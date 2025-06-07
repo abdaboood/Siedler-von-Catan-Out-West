@@ -1,17 +1,21 @@
 package de.uniks.stp25.component;
 
 import de.uniks.stp25.App;
+import de.uniks.stp25.api.GameMembersApi;
+import de.uniks.stp25.api.GamesApi;
 import de.uniks.stp25.api.PioneersApiService;
+import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.Member;
 import de.uniks.stp25.api.dto.User;
 import de.uniks.stp25.service.TokenStorage;
 import io.reactivex.rxjava3.core.Observable;
 import javafx.application.Platform;
-import javafx.embed.swing.JFXPanel;
+//import javafx.embed.swing.JFXPanel;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.layout.VBox;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -22,6 +26,7 @@ import org.mockito.quality.Strictness;
 import retrofit2.Response;
 
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
 
 import static org.mockito.Mockito.*;
 
@@ -32,23 +37,35 @@ public class LeaveLobbyPopupTest {
     @Mock
     LeaveLobbyPopupComponent component;
     @Mock
-    PioneersApiService apiService;
+    GamesApi gamesApi;
+    @Mock
+    GameMembersApi gameMembersApi;
+    @Mock
+    UsersApi usersApi;
     @Mock
     TokenStorage tokenStorage;
     @Mock
     App app;
 
+    @BeforeAll
+    static void initToolkit() throws InterruptedException {
+        CountDownLatch latch = new CountDownLatch(1);
+        Platform.startup(latch::countDown);
+        latch.await();
+    }
     @BeforeEach
     public void setup() {
-        new JFXPanel();
-
-        apiService = mock(PioneersApiService.class);
+        gamesApi = mock(GamesApi.class);
+        gameMembersApi = mock(GameMembersApi.class);
+        usersApi = mock(UsersApi.class);
         tokenStorage = mock(TokenStorage.class);
         app = mock(App.class);
 
         component = new LeaveLobbyPopupComponent();
         component.app = app;
-        component.apiService = apiService;
+        component.apiService = gamesApi;
+        component.gameMembersApi = gameMembersApi;
+        component.usersApi = usersApi;
         component.tokenStorage = tokenStorage;
 
         component.memberComboBox = new ComboBox<>();
@@ -64,15 +81,19 @@ public class LeaveLobbyPopupTest {
         GameDto game = new GameDto("created", "updated", "gameId123","Test Game", "host123",   1);
         Member otherMember = new Member("created", "updated", "gameId123", "user456", false);
 
-        when(apiService.getGame("gameId123"))
+        when(gamesApi.getGame("gameId123"))
                 .thenReturn(Observable.just(Response.success(game)));
-        when(apiService.getMembers("gameId123"))
+
+        when(gameMembersApi.getMembers("gameId123"))
                 .thenReturn(Observable.just(Response.success(List.of(otherMember))));
-        when(apiService.getUsers(any()))
+
+        when(usersApi.getUsers(any()))
                 .thenReturn(Observable.just(Response.success(List.of(new User("c", "u", "user456", "TestUser", "", "")))));
-        when(apiService.patchGame(eq("gameId123"), eq("user456"), any(), any()))
+
+        when(gamesApi.patchGame(eq("gameId123"), eq("user456"), any(), any()))
                 .thenReturn(Observable.just(Response.success(game)));
-        when(apiService.deleteMember("gameId123", "host123"))
+
+        when(gameMembersApi.deleteMember("gameId123", "host123"))
                 .thenReturn(Observable.just(Response.success(null)));
 
         Platform.runLater(() -> {
@@ -82,8 +103,8 @@ public class LeaveLobbyPopupTest {
             component.onLeaveAsHostClicked();
         });
 
-        verify(apiService, timeout(1000)).patchGame(eq("gameId123"), eq("user456"), any(), any());
-        verify(apiService, timeout(1000)).deleteMember("gameId123", "host123");
+        verify(gamesApi, timeout(1000)).patchGame(eq("gameId123"), eq("user456"), any(), any());
+        verify(gameMembersApi, timeout(1000)).deleteMember("gameId123", "host123");
     }
 
     @Test
@@ -91,13 +112,13 @@ public class LeaveLobbyPopupTest {
         when(tokenStorage.getUserId()).thenReturn("host123");
         GameDto game = new GameDto("created", "updated", "gameId123","Test Game", "host123",   1);
 
-        when(apiService.deleteGame("gameId123"))
+        when(gamesApi.deleteGame("gameId123"))
                 .thenReturn(Observable.just(Response.success(game)));
 
         component.currentGameId = "gameId123";
         Platform.runLater(component::onDeleteGameClicked);
 
-        verify(apiService, timeout(1000)).deleteGame("gameId123");
+        verify(gamesApi, timeout(1000)).deleteGame("gameId123");
     }
 
     @Test
@@ -105,7 +126,7 @@ public class LeaveLobbyPopupTest {
         when(tokenStorage.getUserId()).thenReturn("user456");
         GameDto game = new GameDto("created", "updated", "gameId123","Test Game", "host123",   1);
 
-        when(apiService.deleteMember("gameId123", "user456"))
+        when(gameMembersApi.deleteMember("gameId123", "user456"))
                 .thenReturn(Observable.just(Response.success(null)));
 
         component.currentGameId = "gameId123";
@@ -114,7 +135,7 @@ public class LeaveLobbyPopupTest {
 
         Platform.runLater(component::onLeaveAsMemberClicked);
 
-        verify(apiService, timeout(1000)).deleteMember("gameId123", "user456");
+        verify(gameMembersApi, timeout(1000)).deleteMember("gameId123", "user456");
     }
 }
 

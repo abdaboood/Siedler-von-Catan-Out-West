@@ -37,3 +37,4 @@ public class ResourceService {
         return new Image(QUESTION_PATH, true);
     }
 }
+

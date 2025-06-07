@@ -107,3 +107,4 @@ public class MessageComponent extends VBox implements ReusableItemComponent<Mess
     }
 
 }
+

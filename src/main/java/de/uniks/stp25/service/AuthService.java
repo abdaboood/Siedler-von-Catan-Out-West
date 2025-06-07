@@ -10,6 +10,8 @@ import javax.inject.Inject;
 
 import io.reactivex.rxjava3.functions.Consumer;
 
+import java.util.Objects;
+
 import static de.uniks.stp25.util.Constants.LOGIN_SUCCESSFUL;
 
 public class AuthService {
@@ -23,18 +25,18 @@ public class AuthService {
     private final PublishSubject<String> passwordErrorObserver = PublishSubject.create();
     private final PublishSubject<String> repeatPasswordErrorObserver = PublishSubject.create();
     private final PublishSubject<String> usernameObserver = PublishSubject.create();
-
+    @Inject
     public AuthService(PioneersApiService pioneersApiService, TokenStorage tokenStorage) {
         this.pioneersApiService = pioneersApiService;
         this.tokenStorage = tokenStorage;
     }
 
-    @Inject
-    public AuthService() {
-        tokenStorage = new TokenStorage();
-        pioneersApiService = new PioneersApiService(tokenStorage);
-
-    }
+//    @Inject
+//    public AuthService() {
+//        tokenStorage = new TokenStorage();
+//        pioneersApiService = new PioneersApiService(tokenStorage);
+//
+//    }
 
     //----------------------------------------isValid----------------------------------------//
     public boolean isValid(String user1, String password1, String password2) {
@@ -107,6 +109,9 @@ public class AuthService {
         if (isValid(username, password1, password2)) {
             pioneersApiService.signUp(username, avatar, password1).subscribe(response -> {
                 if (response.isSuccessful()) {
+                    //fixing potential conflict between new user and former "remember-me" feature
+                    if(Objects.nonNull(tokenStorage.loadRefreshToken()))tokenStorage.removeRefreshToken();
+
                     //login with the new username and password
                     login(username, password1, false, avatar);
 
@@ -223,3 +228,4 @@ public class AuthService {
 
 
 }
+

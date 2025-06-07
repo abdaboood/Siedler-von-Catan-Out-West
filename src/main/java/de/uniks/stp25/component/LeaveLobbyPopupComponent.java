@@ -1,7 +1,10 @@
 package de.uniks.stp25.component;
 
 import de.uniks.stp25.App;
+import de.uniks.stp25.api.GameMembersApi;
+import de.uniks.stp25.api.GamesApi;
 import de.uniks.stp25.api.PioneersApiService;
+import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.Member;
 import de.uniks.stp25.api.dto.User;
@@ -43,7 +46,11 @@ public class LeaveLobbyPopupComponent extends StackPane {
     @Inject
     App app;
     @Inject
-    PioneersApiService apiService;
+    GamesApi apiService;
+    @Inject
+    GameMembersApi gameMembersApi;
+    @Inject
+    UsersApi usersApi;
     @Inject
     public TokenStorage tokenStorage;
 
@@ -103,8 +110,8 @@ public class LeaveLobbyPopupComponent extends StackPane {
     }
 
     private void loadMembers() {
-        Observable<Response<List<Member>>> membersObs = apiService.getMembers(currentGameId);
-        Observable<Response<List<User>>> usersObs = apiService.getUsers(tokenStorage.getAccessToken());
+        Observable<Response<List<Member>>> membersObs = gameMembersApi.getMembers(currentGameId);
+        Observable<Response<List<User>>> usersObs = usersApi.getUsers(tokenStorage.getAccessToken());
 
         Observable.zip(membersObs, usersObs, (membersRes, usersRes) -> {
             if (!membersRes.isSuccessful() || !usersRes.isSuccessful()) {
@@ -166,7 +173,7 @@ public class LeaveLobbyPopupComponent extends StackPane {
                 .flatMap(response -> {
                     if (response.isSuccessful()) {
                         System.out.println("Host erfolgreich übertragen.");
-                        return apiService.deleteMember(currentGameId, currentUserId);
+                        return gameMembersApi.deleteMember(currentGameId, currentUserId);
                     } else {
                         System.out.println("Fehler beim Host-Transfer: " + response.code());
                         return Observable.error(new RuntimeException("Host-Transfer fehlgeschlagen"));
@@ -207,7 +214,7 @@ public class LeaveLobbyPopupComponent extends StackPane {
             return;
         }
 
-        apiService.deleteMember(currentGameId, currentUserId)
+        gameMembersApi.deleteMember(currentGameId, currentUserId)
                 .subscribe(response -> {
                     if (response.isSuccessful()) {
                         System.out.println("Spiel erfolgreich verlassen.");

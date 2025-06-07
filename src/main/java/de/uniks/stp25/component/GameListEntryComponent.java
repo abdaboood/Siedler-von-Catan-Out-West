@@ -82,3 +82,4 @@ public class GameListEntryComponent extends HBox implements ReusableItemComponen
     }
 }
 
+
