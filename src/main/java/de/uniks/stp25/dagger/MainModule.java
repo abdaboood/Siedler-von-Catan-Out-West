@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import dagger.Module;
 import dagger.Provides;
 import de.uniks.stp25.App;
+import de.uniks.stp25.api.AuthenticationApi;
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.component.MusicSettingComponent;
 import de.uniks.stp25.service.AuthService;
@@ -64,8 +65,8 @@ public class MainModule {
 
     @Provides
     @Singleton
-    public AuthService authService(PioneersApiService apiService, TokenStorage tokenStorage, GameService gameService) {
-        return new AuthService(apiService, tokenStorage);
+    public AuthService authService(PioneersApiService apiService, TokenStorage tokenStorage, AuthenticationApi authenticationApi) {
+        return new AuthService(apiService, tokenStorage, authenticationApi);
     }
 
     @Provides

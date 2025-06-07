@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import dagger.Module;
 import dagger.Provides;
 import de.uniks.stp25.App;
+import de.uniks.stp25.api.AuthenticationApi;
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.component.MusicSettingComponent;
 import de.uniks.stp25.service.AuthService;
@@ -13,11 +14,7 @@ import de.uniks.stp25.service.GameService;
 import de.uniks.stp25.service.MusicService;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.util.Constants;
-import de.uniks.stp25.util.DefaultMediaProvider;
 import de.uniks.stp25.util.MediaProvider;
-import javafx.beans.property.SimpleObjectProperty;
-import javafx.scene.media.Media;
-import javafx.scene.media.MediaPlayer;
 import okhttp3.OkHttpClient;
 
 import org.fulib.fx.FulibFxApp;
@@ -26,9 +23,6 @@ import retrofit2.adapter.rxjava3.RxJava3CallAdapterFactory;
 import retrofit2.converter.gson.GsonConverterFactory;
 
 import javax.inject.Singleton;
-
-import java.io.File;
-import java.net.URL;
 
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.mock;
@@ -76,8 +70,8 @@ public class TestMainModule {
 
     @Provides
     @Singleton
-    public AuthService authService(PioneersApiService apiService, TokenStorage tokenStorage, GameService gameService) {
-        return new AuthService(apiService, tokenStorage);
+    public AuthService authService(PioneersApiService apiService, TokenStorage tokenStorage, AuthenticationApi authenticationApi) {
+        return new AuthService(apiService, tokenStorage, authenticationApi);
     }
 
 

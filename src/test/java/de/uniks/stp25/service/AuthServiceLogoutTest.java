@@ -3,10 +3,10 @@ package de.uniks.stp25.service;
 import static org.mockito.Mockito.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+import de.uniks.stp25.api.AuthenticationApi;
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.LoginResultDto;
 import io.reactivex.rxjava3.core.Observable;
-import okhttp3.ResponseBody;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -16,12 +16,13 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import retrofit2.Response;
 
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.function.Consumer;
 
 @ExtendWith(MockitoExtension.class)
 public class AuthServiceLogoutTest {
     @Mock
     PioneersApiService apiService;
+    @Mock
+    AuthenticationApi authenticationApi;
     @Mock
     TokenStorage tokenStorage;
     AuthService authService;
@@ -29,7 +30,7 @@ public class AuthServiceLogoutTest {
     @BeforeEach
     void setup() {
         MockitoAnnotations.openMocks(this);
-        authService = new AuthService(apiService, tokenStorage);
+        authService = new AuthService(apiService, tokenStorage, authenticationApi);
     }
 
     @Test

@@ -2,6 +2,7 @@ package de.uniks.stp25.service;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import de.uniks.stp25.api.AuthenticationApi;
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.util.Constants;
 import io.reactivex.rxjava3.subjects.PublishSubject;
@@ -18,6 +19,7 @@ public class AuthService {
     private static final int minSizePassword = 8;
     private final PioneersApiService pioneersApiService;
     private final TokenStorage tokenStorage;
+    private final AuthenticationApi authenticationApi;
 
 
     //Broadcast the response code or error message for the controller for example#
@@ -26,9 +28,10 @@ public class AuthService {
     private final PublishSubject<String> repeatPasswordErrorObserver = PublishSubject.create();
     private final PublishSubject<String> usernameObserver = PublishSubject.create();
     @Inject
-    public AuthService(PioneersApiService pioneersApiService, TokenStorage tokenStorage) {
+    public AuthService(PioneersApiService pioneersApiService, TokenStorage tokenStorage, AuthenticationApi authenticationApi) {
         this.pioneersApiService = pioneersApiService;
         this.tokenStorage = tokenStorage;
+        this.authenticationApi = authenticationApi;
     }
 
 //    @Inject
@@ -107,7 +110,7 @@ public class AuthService {
     //----------------------------------------Sign-Up----------------------------------------//
     public void signUp(String username, String password1, String password2, String avatar) {
         if (isValid(username, password1, password2)) {
-            pioneersApiService.signUp(username, avatar, password1).subscribe(response -> {
+            authenticationApi.signUp(username, avatar, password1).subscribe(response -> {
                 if (response.isSuccessful()) {
                     //fixing potential conflict between new user and former "remember-me" feature
                     if(Objects.nonNull(tokenStorage.loadRefreshToken()))tokenStorage.removeRefreshToken();
@@ -138,7 +141,7 @@ public class AuthService {
         boolean token = tokenStorage.loadRefreshToken() != null;
 
         if (isEmpty || token) {
-            pioneersApiService.login(username, avatar, password).subscribe(response -> {
+            authenticationApi.login(username, avatar, password).subscribe(response -> {
                 if (response.isSuccessful()) {
                     //save accessToken
                     assert response.body() != null;
