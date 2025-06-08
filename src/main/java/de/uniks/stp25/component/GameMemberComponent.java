@@ -2,6 +2,7 @@ package de.uniks.stp25.component;
 
 
 import de.uniks.stp25.App;
+import de.uniks.stp25.api.GameMembersApi;
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.api.dto.Member;
@@ -48,6 +49,8 @@ public class GameMemberComponent extends HBox implements ReusableItemComponent<M
     @Inject
     public PioneersApiService pioneersApiService;
     @Inject
+    public GameMembersApi gameMembersApi;
+    @Inject
     public TokenStorage tokenStorage;
     @Inject
     public UsersApi usersApi;
@@ -60,7 +63,7 @@ public class GameMemberComponent extends HBox implements ReusableItemComponent<M
 
     public void kickMember() {
         if (userId != null) {
-            pioneersApiService.deleteMember(gameId, userId).subscribe(
+            gameMembersApi.deleteMember(gameId, userId).subscribe(
                     response -> {
                         //if the error-message is needed
                         //if (!response.isSuccessful()) {

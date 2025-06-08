@@ -7,11 +7,9 @@ import retrofit2.Response;
 import retrofit2.Retrofit;
 
 import javax.inject.Inject;
-import java.util.List;
 
 public class PioneersApiService {
     private final TokenStorage tokenStorage;
-//    private final ApiServices apiServices;
 
     // TODO (in progress) Refactoring with STRANGLER PATTERN
     private final AuthenticationApi authenticationApi;
@@ -35,7 +33,6 @@ public class PioneersApiService {
                               MessagesApi messagesApi,
                               PioneersApi pioneersApi,
                               UsersApi usersApi) {
-//        this.apiServices = retrofit.create(ApiServices.class);
         this.tokenStorage = tokenStorage;
         // TODO will be deleted when done refactoring
         this.authenticationApi = authenticationApi;
@@ -46,27 +43,5 @@ public class PioneersApiService {
         this.messagesApi = messagesApi;
         this.pioneersApi = pioneersApi;
         this.usersApi = usersApi;
-    }
-
-
-    /// //////////////////// MEMBER ///////////////////////
-    public Observable<Response<Member>> joinGame(String gameId, String password) {
-        return gameMembersApi.joinGame(gameId, password);
-    }
-
-    public Observable<Response<List<Member>>> getMembers(String gameId) {
-        return gameMembersApi.getMembers(gameId);
-    }
-
-    public Observable<Response<Member>> patchMember(String gameId, String userId, boolean readyStatus) {
-        return gameMembersApi.patchMember(gameId, userId, readyStatus);
-    }
-
-    public Observable<Response<Member>> deleteMember(String gameId, String userId) {
-        return gameMembersApi.deleteMember(gameId, userId);
-    }
-
-    public Observable<Response<Member>> getMember(String gameId, String userId) {
-        return gameMembersApi.getMember(gameId, userId);
     }
 }

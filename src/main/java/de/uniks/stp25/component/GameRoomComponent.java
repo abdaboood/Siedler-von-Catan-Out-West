@@ -1,6 +1,7 @@
 package de.uniks.stp25.component;
 
 import de.uniks.stp25.App;
+import de.uniks.stp25.api.GameMembersApi;
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.Member;
@@ -51,7 +52,7 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
     public StackPane container;
     public GameDto gameDto;
     @Inject
-    public PioneersApiService pioneersApiService;
+    public GameMembersApi gameMembersApi;
     @Inject
     public TokenStorage tokenStorage;
     @SubComponent
@@ -116,7 +117,7 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
     }
 
     public void ReadyButton() {
-        pioneersApiService.getMember(gameDto._id(), tokenStorage.getUserId()).subscribe(result -> {
+        gameMembersApi.getMember(gameDto._id(), tokenStorage.getUserId()).subscribe(result -> {
             if (result.isSuccessful()) {
                 Platform.runLater(() -> {
                     assert result.body() != null;
@@ -129,14 +130,7 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
                     }
 
                     //change ready status
-                    pioneersApiService.patchMember(tokenStorage.getUserId(), gameDto._id(), !result.body().ready()).subscribe(response -> {
-                        //if the error-message is needed
-                        //if (!response.isSuccessful()) {
-                        //    assert response.errorBody() != null;
-                        //    String errorMessage = response.errorBody().string();
-                        //    JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
-                        //    String message = error.get("message").getAsString();
-                        //}
+                    gameMembersApi.patchMember(tokenStorage.getUserId(), gameDto._id(), !result.body().ready()).subscribe(response -> {
                     }, Throwable::printStackTrace);
                 });
 
@@ -166,17 +160,10 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
         }));
 
         //get Members of the lobby
-        pioneersApiService.getMembers(gameDto._id()).subscribe(response -> {
+        gameMembersApi.getMembers(gameDto._id()).subscribe(response -> {
             if (response.isSuccessful()) {
                 Platform.runLater(() -> members.setAll(response.body()));
             }
-            //if the error-message is needed
-            //else {
-            //    assert response.errorBody() != null;
-            //    String errorMessage = response.errorBody().string();
-            //    JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
-            //    String message = error.get("message").getAsString();
-            //}
         }, Throwable::printStackTrace);
     }
 

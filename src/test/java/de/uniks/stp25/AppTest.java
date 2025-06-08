@@ -249,46 +249,35 @@ public class AppTest extends ApplicationTest {
         mainScreenController.usersApi = mock(UsersApi.class);
         mainScreenController.messagesApi = mock(MessagesApi.class);
         mainScreenController.groupsApi = mock(GroupsApi.class);
+        mainScreenController.gameMembersApi = mock(GameMembersApi.class);
 
 
         Response<LoginResultDto> patchUserSuccessResponse = Response.success(200, null);
-        String id = anyString();
-        String name1 = any();
-        String status = anyString();
-        String avatar = any();
-        String password1 = any();
-        when(mainScreenController.usersApi.patchUser(id, name1, status, avatar, password1)).thenReturn(Observable.just(patchUserSuccessResponse));
+        when(mainScreenController.usersApi.patchUser(anyString(), any(), anyString(), any(), anyString())).thenReturn(Observable.just(patchUserSuccessResponse));
 
         Response<List<User>> getUsersSuccessResponse = Response.success(200, java.util.List.of());
-        String accessToken1 = anyString();
-        when(mainScreenController.usersApi.getUsers(accessToken1)).thenReturn(Observable.just(getUsersSuccessResponse));
+        when(mainScreenController.usersApi.getUsers(anyString())).thenReturn(Observable.just(getUsersSuccessResponse));
 
         Response<List<GameDto>> getAllGamesSuccessResponse = Response.success(200, java.util.List.of());
-        String accessToken = anyString();
-        when(mainScreenController.gamesApi.getAllGames(accessToken)).thenReturn(Observable.just(getAllGamesSuccessResponse));
+        when(mainScreenController.gamesApi.getAllGames(anyString())).thenReturn(Observable.just(getAllGamesSuccessResponse));
 
         Response<GameDto> createGameSuccessResponse = Response.success(201, new GameDto(null, null, "dummyGameId", "dummyGameName", "dummyOwnerId", 0));
-        String name = anyString();
-        String password = anyString();
-        when(mainScreenController.gamesApi.createGame(name, password)).thenReturn(Observable.just(createGameSuccessResponse));
+        when(mainScreenController.gamesApi.createGame(anyString(), anyString())).thenReturn(Observable.just(createGameSuccessResponse));
 
         Response<Member> joinGameSuccessResponse = Response.success(200, new Member(null, null, "dummyGameId", "dummyUserId", true));
-        when(mainScreenController.pioneersApiService.joinGame(anyString(), anyString())).thenReturn(Observable.just(joinGameSuccessResponse));
+        when(mainScreenController.gameMembersApi.joinGame(anyString(), anyString())).thenReturn(Observable.just(joinGameSuccessResponse));
 
         Response<Member> deleteMemberSuccessResponse = Response.success(200, null);
-        when(mainScreenController.pioneersApiService.deleteMember(anyString(), anyString())).thenReturn(Observable.just(deleteMemberSuccessResponse));
+        when(mainScreenController.gameMembersApi.deleteMember(anyString(), anyString())).thenReturn(Observable.just(deleteMemberSuccessResponse));
 
         Response<Member> getMemberSuccessResponse = Response.success(200, new Member(null, null, "dummyGameId", "dummyUserId", true));
-        when(mainScreenController.pioneersApiService.getMember(anyString(), anyString())).thenReturn(Observable.just(getMemberSuccessResponse));
+        when(mainScreenController.gameMembersApi.getMember(anyString(), anyString())).thenReturn(Observable.just(getMemberSuccessResponse));
 
-        String groupId = anyString();
-        String text = anyString();
-        when(mainScreenController.messagesApi.createMessage(groupId, text)).thenReturn(Observable.just(new Message(null, null, "dummyMsgId", "dummySenderId", "Hello")));
+        when(mainScreenController.messagesApi.createMessage(anyString(), anyString())).thenReturn(Observable.just(new Message(null, null, "dummyMsgId", "dummySenderId", "Hello")));
 
         when(mainScreenController.groupsApi.getGroupsWithMember(anyString())).thenReturn(Observable.just(java.util.List.of()));
 
-        String groupId1 = anyString();
-        when(mainScreenController.messagesApi.getChatMessages(groupId1)).thenReturn(Observable.just(java.util.List.of()));
+        when(mainScreenController.messagesApi.getChatMessages(anyString())).thenReturn(Observable.just(java.util.List.of()));
 
 
         // Mock SubComponents

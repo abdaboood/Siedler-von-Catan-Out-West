@@ -1,5 +1,6 @@
 package de.uniks.stp25;
 
+import de.uniks.stp25.api.GameMembersApi;
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.Member;
@@ -42,7 +43,7 @@ import static org.mockito.Mockito.*;
 public class GameRoomComponentTest {
     final Subject<Event<Member>> memberSubject = BehaviorSubject.create();
     @Mock
-    PioneersApiService pioneersApiService;
+    GameMembersApi gameMembersApi;
     @Mock
     TokenStorage tokenStorage;
     @Mock
@@ -77,13 +78,13 @@ public class GameRoomComponentTest {
     void setup() {
         lenient().when(tokenStorage.getAccessToken()).thenReturn("token");
         lenient().when(tokenStorage.getUserId()).thenReturn("user1");
-        lenient().when(pioneersApiService.getMembers(gameDto._id())).thenReturn(Observable.just(mockResponse));
+        lenient().when(gameMembersApi.getMembers(gameDto._id())).thenReturn(Observable.just(mockResponse));
         lenient().doReturn(memberSubject).when(eventListener).listen("games." + gameDto._id() + ".members.*.*", Member.class);
-        lenient().when(pioneersApiService.getMember(anyString(), anyString())).thenReturn(Observable.just(mockResponse2));
-        lenient().when(pioneersApiService.patchMember(anyString(), anyString(), anyBoolean())).thenReturn(Observable.just(mockResponse3));
+        lenient().when(gameMembersApi.getMember(anyString(), anyString())).thenReturn(Observable.just(mockResponse2));
+        lenient().when(gameMembersApi.patchMember(anyString(), anyString(), anyBoolean())).thenReturn(Observable.just(mockResponse3));
 
         //insert mocks
-        gameRoomComponent.pioneersApiService = this.pioneersApiService;
+        gameRoomComponent.gameMembersApi = this.gameMembersApi;
         gameRoomComponent.tokenStorage = this.tokenStorage;
         gameRoomComponent.eventListener = this.eventListener;
         gameRoomComponent.subscriber = this.subscriber;
@@ -297,8 +298,8 @@ public class GameRoomComponentTest {
         gameRoomComponent.setItem(gameDto);
         gameRoomComponent.ReadyButton();
 
-        verify(pioneersApiService, times(1)).getMember(gameDto._id(), tokenStorage.getUserId());
-        verify(pioneersApiService, times(1)).patchMember(tokenStorage.getUserId(), gameDto._id(), false);
+        verify(gameMembersApi, times(1)).getMember(gameDto._id(), tokenStorage.getUserId());
+        verify(gameMembersApi, times(1)).patchMember(tokenStorage.getUserId(), gameDto._id(), false);
     }
 
 }

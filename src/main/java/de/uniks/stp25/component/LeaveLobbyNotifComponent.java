@@ -1,5 +1,6 @@
 package de.uniks.stp25.component;
 
+import de.uniks.stp25.api.GameMembersApi;
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.service.TokenStorage;
@@ -15,7 +16,8 @@ public class LeaveLobbyNotifComponent extends StackPane {
     public StackPane rootPane;
     public VBox lobbyBox;
     public StackPane container;
-
+    @Inject
+    public GameMembersApi gameMembersApi;
     @Inject
     public PioneersApiService pioneersApiService;
     @Inject
@@ -36,7 +38,8 @@ public class LeaveLobbyNotifComponent extends StackPane {
 
     public void leaveLobby() {
         //delete Member from lobby
-        pioneersApiService.deleteMember(gameDto._id(), tokenStorage.getUserId()).subscribe(response -> {
+        String userId = tokenStorage.getUserId();
+        gameMembersApi.deleteMember(gameDto._id(), userId).subscribe(response -> {
             //if the error-message is needed
             //if (!response.isSuccessful()) {
             //    assert response.errorBody() != null;

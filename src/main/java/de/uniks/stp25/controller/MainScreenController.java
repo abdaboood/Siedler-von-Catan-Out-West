@@ -68,6 +68,8 @@ public class MainScreenController {
     @Inject
     public GamesApi gamesApi;
     @Inject
+    public GameMembersApi gameMembersApi;
+    @Inject
     public PioneersApiService pioneersApiService;
     @Inject
     public Subscriber subscriber;

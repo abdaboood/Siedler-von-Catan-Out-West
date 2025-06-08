@@ -1,5 +1,6 @@
 package de.uniks.stp25;
 
+import de.uniks.stp25.api.GameMembersApi;
 import de.uniks.stp25.api.GamesApi;
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.GameDto;
@@ -24,13 +25,15 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import retrofit2.Response;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
 
 @ExtendWith(MockitoExtension.class)
 public class GameListCreateGameComponentTest {
-
+    @Mock
+    GameMembersApi gameMembersApi;
     @Mock
     GameService gameService;
     @Mock
@@ -63,9 +66,10 @@ public class GameListCreateGameComponentTest {
         String name = anyString();
         String password = anyString();
         lenient().when(gamesApi.createGame(name, password)).thenReturn(Observable.just(response));
-        lenient().when(pioneersApiService.patchMember(anyString(), anyString(), anyBoolean())).thenReturn(Observable.just(response2));
+        lenient().when(gameMembersApi.patchMember(anyString(), anyString(), anyBoolean())).thenReturn(Observable.just(response2));
         //insert mocks
         gameListCreateGameComponent.pioneersApiService = this.pioneersApiService;
+        gameListCreateGameComponent.gameMembersApi = this.gameMembersApi;
         gameListCreateGameComponent.gameService = this.gameService;
         gameListCreateGameComponent.gameRoomCom = this.gameRoomComponent;
         gameListCreateGameComponent.gamesApi = this.gamesApi;

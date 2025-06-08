@@ -3,6 +3,7 @@ package de.uniks.stp25.component;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import de.uniks.stp25.App;
+import de.uniks.stp25.api.GameMembersApi;
 import de.uniks.stp25.api.GamesApi;
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.service.GameService;
@@ -43,6 +44,8 @@ public class GameListCreateGameComponent extends StackPane {
     public GameService gameService;
     @Inject
     public PioneersApiService pioneersApiService;
+    @Inject
+    public GameMembersApi gameMembersApi;
     @Inject
     @SubComponent
     public GameRoomComponent gameRoomCom;
@@ -101,7 +104,7 @@ public class GameListCreateGameComponent extends StackPane {
                     Platform.runLater(() -> {
                         //set ready-status of host on true
                         assert response.body() != null;
-                        pioneersApiService.patchMember(response.body().owner(), response.body()._id(), true).subscribe(pathResponse -> {
+                        gameMembersApi.patchMember(response.body().owner(), response.body()._id(), true).subscribe(pathResponse -> {
                             //if the error-message is needed
                             //if (!pathResponse.isSuccessful()) {
                             //    assert response.errorBody() != null;
