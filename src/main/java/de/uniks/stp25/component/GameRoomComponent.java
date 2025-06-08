@@ -273,6 +273,7 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
         }
 
         rootPane.getChildren().add(groupChatComponent);
+
         groupChatComponent.setItem(this.gameDto);
     }
 }

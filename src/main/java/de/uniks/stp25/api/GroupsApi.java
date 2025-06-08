@@ -2,7 +2,6 @@ package de.uniks.stp25.api;
 
 import de.uniks.stp25.api.dto.CreateGroupDto;
 import de.uniks.stp25.api.dto.Group;
-import de.uniks.stp25.api.dto.Member;
 import de.uniks.stp25.api.dto.UpdateGroupDto;
 import de.uniks.stp25.service.TokenStorage;
 import io.reactivex.rxjava3.core.Observable;
@@ -33,7 +32,7 @@ public class GroupsApi {
 
     public Observable<List<Group>> getGroupsWithMember(List<String> members) {
         String token = "Bearer " + tokenStorage.getAccessToken();
-        String queryParam = String.join("," , members);
+        String queryParam = String.join(",", members);
         return groupsRetrofitService.getAllGroups(token, queryParam);
     }
 
@@ -50,8 +49,9 @@ public class GroupsApi {
         return groupsRetrofitService.patchGroup(token, group._id(), updateGroup);
     }
 
-    public Observable<Group> deleteGroupMember(Group group, String memberId){
-        return groupsRetrofitService.deleteGroupMember(tokenStorage.getAccessToken(),group._id(),memberId);
+    public Observable<Group> deleteGroupMember(Group group, String memberId) {
+        String token = "Bearer " + tokenStorage.getAccessToken();
+        return groupsRetrofitService.deleteGroupMember(token, group._id(), memberId);
     }
 
     interface GroupsRetrofitService {
@@ -61,10 +61,10 @@ public class GroupsApi {
         @GET(GROUPS_URL)
         Observable<List<Group>> getAllGroups(@Header("Authorization") String accessToken, @Query("members") String members);
 
-        @PATCH(GROUPS_URL+"/{id}")
+        @PATCH(GROUPS_URL + "/{id}")
         Observable<Group> patchGroup(@Header("Authorization") String accessToken, @Path("id") String id, @Body UpdateGroupDto group);
 
         @DELETE(DELETE_GROUP_MEMBER)
-        Observable<Group>deleteGroupMember(@Header("Authorization") String accessToken, @Path("id") String id, @Path("memberId") String membersId);
+        Observable<Group> deleteGroupMember(@Header("Authorization") String accessToken, @Path("id") String id, @Path("memberId") String membersId);
     }
 }
