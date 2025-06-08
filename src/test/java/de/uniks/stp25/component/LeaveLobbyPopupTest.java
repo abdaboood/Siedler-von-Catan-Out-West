@@ -54,9 +54,11 @@ public class LeaveLobbyPopupTest {
 
     @BeforeAll
     static void initToolkit() throws InterruptedException {
-        CountDownLatch latch = new CountDownLatch(1);
-        Platform.startup(latch::countDown);
-        latch.await();
+        if (!Platform.isFxApplicationThread() && !Platform.isImplicitExit()) {
+            CountDownLatch latch = new CountDownLatch(1);
+            Platform.startup(latch::countDown);
+            latch.await();
+        }
     }
     @BeforeEach
     public void setup() {
