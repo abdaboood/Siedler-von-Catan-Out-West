@@ -189,7 +189,6 @@ public class AppTest extends ApplicationTest {
 
         musicPlayerTest();
         testAuthScreen();
-        //testMainScreen();
     }
 
     @BeforeEach
