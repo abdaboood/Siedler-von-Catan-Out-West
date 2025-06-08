@@ -1,6 +1,5 @@
 package de.uniks.stp25.controller;
 
-import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.component.*;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.EventListener;
@@ -27,8 +26,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @ExtendWith(MockitoExtension.class)
 public class MainScreenControllerTest {
     @Mock
-    PioneersApiService pioneersApiService;
-    @Mock
     TokenStorage tokenStorage;
     @Mock
     EventListener eventListener;
@@ -54,7 +51,6 @@ public class MainScreenControllerTest {
 
     @BeforeEach
     void setup() {
-        mainScreenController.pioneersApiService = this.pioneersApiService;
         mainScreenController.tokenStorage = this.tokenStorage;
         mainScreenController.eventListener = this.eventListener;
         mainScreenController.subscriber = this.subscriber;

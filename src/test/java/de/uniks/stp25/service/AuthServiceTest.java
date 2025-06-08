@@ -1,7 +1,6 @@
 package de.uniks.stp25.service;
 
 import de.uniks.stp25.api.AuthenticationApi;
-import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.api.dto.LoginResultDto;
 import io.reactivex.rxjava3.core.Observable;
@@ -30,8 +29,6 @@ public class AuthServiceTest {
     @Mock
     UsersApi usersApi;
     @Mock
-    PioneersApiService apiService;
-    @Mock
     AuthenticationApi authenticationApi;
 
     TokenStorage tokenStorage;
@@ -40,7 +37,7 @@ public class AuthServiceTest {
     public void setup() {
         MockitoAnnotations.openMocks(this);
         tokenStorage = new TokenStorage();
-        authService = new AuthService(apiService, tokenStorage, authenticationApi, usersApi);
+        authService = new AuthService(tokenStorage, authenticationApi, usersApi);
     }
 
     //----------------------------------------Password-validation----------------------------------------//

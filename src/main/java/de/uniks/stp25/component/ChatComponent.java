@@ -3,7 +3,6 @@ package de.uniks.stp25.component;
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.GroupsApi;
 import de.uniks.stp25.api.MessagesApi;
-import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.Group;
 import de.uniks.stp25.api.dto.Message;
 import de.uniks.stp25.api.dto.User;
@@ -52,8 +51,6 @@ public class ChatComponent extends StackPane {
     /// / Injections
     @Inject
     public MessagesApi messagesApi;
-    @Inject
-    public PioneersApiService pioneersApiService;
     @Inject
     public TokenStorage tokenStorage;
     @Inject

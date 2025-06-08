@@ -1,7 +1,6 @@
 package de.uniks.stp25.service;
 
 import de.uniks.stp25.api.AuthenticationApi;
-import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.api.dto.LoginResultDto;
 import io.reactivex.rxjava3.core.Observable;
@@ -21,8 +20,6 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 public class AuthServiceLogoutTest {
     @Mock
-    PioneersApiService apiService;
-    @Mock
     UsersApi usersApi;
     @Mock
     AuthenticationApi authenticationApi;
@@ -33,7 +30,7 @@ public class AuthServiceLogoutTest {
     @BeforeEach
     void setup() {
         MockitoAnnotations.openMocks(this);
-        authService = new AuthService(apiService, tokenStorage, authenticationApi, usersApi);
+        authService = new AuthService(tokenStorage, authenticationApi, usersApi);
     }
 
     @Test

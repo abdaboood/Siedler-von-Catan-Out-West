@@ -2,7 +2,6 @@ package de.uniks.stp25;
 
 import de.uniks.stp25.api.GameMembersApi;
 import de.uniks.stp25.api.GamesApi;
-import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.Member;
 import de.uniks.stp25.component.GameListCreateGameComponent;
@@ -37,8 +36,6 @@ public class GameListCreateGameComponentTest {
     @Mock
     GameService gameService;
     @Mock
-    PioneersApiService pioneersApiService;
-    @Mock
     GamesApi gamesApi;
 
     GameListCreateGameComponent gameListCreateGameComponent = new GameListCreateGameComponent();
@@ -68,7 +65,6 @@ public class GameListCreateGameComponentTest {
         lenient().when(gamesApi.createGame(name, password)).thenReturn(Observable.just(response));
         lenient().when(gameMembersApi.patchMember(anyString(), anyString(), anyBoolean())).thenReturn(Observable.just(response2));
         //insert mocks
-        gameListCreateGameComponent.pioneersApiService = this.pioneersApiService;
         gameListCreateGameComponent.gameMembersApi = this.gameMembersApi;
         gameListCreateGameComponent.gameService = this.gameService;
         gameListCreateGameComponent.gameRoomCom = this.gameRoomComponent;

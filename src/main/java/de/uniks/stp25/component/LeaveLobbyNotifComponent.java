@@ -1,7 +1,6 @@
 package de.uniks.stp25.component;
 
 import de.uniks.stp25.api.GameMembersApi;
-import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.service.TokenStorage;
 import javafx.scene.layout.StackPane;
@@ -18,8 +17,6 @@ public class LeaveLobbyNotifComponent extends StackPane {
     public StackPane container;
     @Inject
     public GameMembersApi gameMembersApi;
-    @Inject
-    public PioneersApiService pioneersApiService;
     @Inject
     public TokenStorage tokenStorage;
     public GameDto gameDto;

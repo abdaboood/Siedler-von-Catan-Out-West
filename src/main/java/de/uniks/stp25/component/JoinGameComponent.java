@@ -4,7 +4,6 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.GameMembersApi;
-import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.GameDto;
 import io.reactivex.rxjava3.disposables.Disposable;
 import jakarta.websocket.OnClose;
@@ -34,8 +33,6 @@ public class JoinGameComponent extends StackPane {
     @SubComponent
     @Inject
     public GameRoomComponent gameRoomCom;
-    @Inject
-    public PioneersApiService pioneersApiService;
     public Disposable joinGameSubscription;
     @Inject
     public GameMembersApi gameMembersApi;

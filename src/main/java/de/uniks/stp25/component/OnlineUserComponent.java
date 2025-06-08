@@ -1,7 +1,6 @@
 package de.uniks.stp25.component;
 
 import de.uniks.stp25.App;
-import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.api.dto.User;
 import de.uniks.stp25.service.TokenStorage;
@@ -30,8 +29,6 @@ import java.util.stream.Collectors;
 @Component(view = "OnlineUsers.fxml")
 public class OnlineUserComponent extends StackPane {
     public final ObservableList<User> users = FXCollections.observableArrayList();
-    @Inject
-    public PioneersApiService pioneersApiService;
     @Inject
     public UsersApi usersApi;
     @Inject

@@ -1,7 +1,6 @@
 package de.uniks.stp25;
 
 import de.uniks.stp25.api.GamesApi;
-import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.component.GameListComponent;
 import de.uniks.stp25.service.TokenStorage;
@@ -36,8 +35,6 @@ public class GameListTest {
     final Subject<Event<GameDto>> subject = BehaviorSubject.create();
     @FXML
     public ProgressIndicator loadingIndicator = new ProgressIndicator();
-    @Mock
-    PioneersApiService pioneersApiService;
     @Mock
     GamesApi gamesApi;
     @Mock
@@ -81,7 +78,6 @@ public class GameListTest {
     void initShouldLoadAllGames() {
         GameListComponent c = new GameListComponent();
         c.token = tokenStorage;
-        c.pioneersApiService = pioneersApiService;
         c.eventListener = eventListener;
         c.subscriber = subscriber;
         c.gameList = gameList;
@@ -104,7 +100,6 @@ public class GameListTest {
     void websocketShouldAddNewGameOnCreatedEvent() {
         GameListComponent c = new GameListComponent();
         c.token = tokenStorage;
-        c.pioneersApiService = pioneersApiService;
         c.eventListener = eventListener;
         c.subscriber = subscriber;
         c.gameList = gameList;
@@ -133,7 +128,6 @@ public class GameListTest {
     void websocketShouldUpdateGameOnUpdatedEvent() {
         GameListComponent c = new GameListComponent();
         c.token = tokenStorage;
-        c.pioneersApiService = pioneersApiService;
         c.eventListener = eventListener;
         c.subscriber = subscriber;
         c.gameList = gameList;
@@ -167,7 +161,6 @@ public class GameListTest {
         // Setup
         GameListComponent c = new GameListComponent();
         c.token = tokenStorage;
-        c.pioneersApiService = pioneersApiService;
         c.eventListener = eventListener;
         c.subscriber = subscriber;
         c.gameList = gameList;

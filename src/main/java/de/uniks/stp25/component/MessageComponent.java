@@ -1,7 +1,6 @@
 package de.uniks.stp25.component;
 
 import de.uniks.stp25.api.MessagesApi;
-import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.Group;
 import de.uniks.stp25.api.dto.Message;
 import de.uniks.stp25.service.TokenStorage;
@@ -30,8 +29,6 @@ import java.util.Objects;
 public class MessageComponent extends VBox implements ReusableItemComponent<Message> {
     @Inject
     public TokenStorage tokenStorage;
-    @Inject
-    public PioneersApiService pioneersApiService;
     @Inject
     public MessagesApi messagesApi;
     @Inject

@@ -70,8 +70,6 @@ public class MainScreenController {
     @Inject
     public GameMembersApi gameMembersApi;
     @Inject
-    public PioneersApiService pioneersApiService;
-    @Inject
     public Subscriber subscriber;
     /// / SubComponents
     @SubComponent

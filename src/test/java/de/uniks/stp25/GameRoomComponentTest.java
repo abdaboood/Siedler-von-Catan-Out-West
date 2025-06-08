@@ -1,7 +1,6 @@
 package de.uniks.stp25;
 
 import de.uniks.stp25.api.GameMembersApi;
-import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.Member;
 import de.uniks.stp25.component.GameRoomComponent;

@@ -3,7 +3,6 @@ package de.uniks.stp25.component;
 
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.GameMembersApi;
-import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.api.dto.Member;
 import de.uniks.stp25.service.TokenStorage;
@@ -46,8 +45,6 @@ public class GameMemberComponent extends HBox implements ReusableItemComponent<M
     public Button kickButton;
     @Inject
     public EventListener eventListener;
-    @Inject
-    public PioneersApiService pioneersApiService;
     @Inject
     public GameMembersApi gameMembersApi;
     @Inject

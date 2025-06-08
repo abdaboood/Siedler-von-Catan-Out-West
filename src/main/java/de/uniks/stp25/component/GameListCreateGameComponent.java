@@ -5,7 +5,6 @@ import com.google.gson.JsonParser;
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.GameMembersApi;
 import de.uniks.stp25.api.GamesApi;
-import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.service.GameService;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import io.reactivex.rxjava3.disposables.Disposable;
@@ -42,8 +41,6 @@ public class GameListCreateGameComponent extends StackPane {
     public StackPane container;
     @Inject
     public GameService gameService;
-    @Inject
-    public PioneersApiService pioneersApiService;
     @Inject
     public GameMembersApi gameMembersApi;
     @Inject

@@ -1,6 +1,5 @@
 package de.uniks.stp25.controller;
 
-import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.api.dto.User;
 import de.uniks.stp25.component.OnlineUserComponent;
@@ -34,8 +33,6 @@ class OnlineUserListTest {
     final Subject<Event<User>> subject = BehaviorSubject.create();
     @Mock
     UsersApi usersApi;
-    @Mock
-    PioneersApiService pioneersApiService;
     @Mock
     TokenStorage tokenStorage;
     @Mock
@@ -74,7 +71,6 @@ class OnlineUserListTest {
     void renderShouldLoadOnlyOnlineUsers() {
         OnlineUserComponent c = new OnlineUserComponent();
         c.tokenStorage = tokenStorage;
-        c.pioneersApiService = pioneersApiService;
         c.eventListener = eventListener;
         c.subscriber = subscriber;
         c.onlineUsersList = onlineUsersList;
@@ -98,7 +94,6 @@ class OnlineUserListTest {
     void websocketShouldAddUserOnCreatedEvent() {
         OnlineUserComponent c = new OnlineUserComponent();
         c.tokenStorage = tokenStorage;
-        c.pioneersApiService = pioneersApiService;
         c.eventListener = eventListener;
         c.subscriber = subscriber;
         c.onlineUsersList = onlineUsersList;
@@ -127,7 +122,6 @@ class OnlineUserListTest {
     void websocketShouldUpdateUserAndFilterOffline() {
         OnlineUserComponent c = new OnlineUserComponent();
         c.tokenStorage = tokenStorage;
-        c.pioneersApiService = pioneersApiService;
         c.eventListener = eventListener;
         c.subscriber = subscriber;
         c.onlineUsersList = onlineUsersList;
@@ -154,7 +148,6 @@ class OnlineUserListTest {
     void websocketShouldUpdateUserAndKeepOnline() {
         OnlineUserComponent c = new OnlineUserComponent();
         c.tokenStorage = tokenStorage;
-        c.pioneersApiService = pioneersApiService;
         c.eventListener = eventListener;
         c.subscriber = subscriber;
         c.onlineUsersList = onlineUsersList;
@@ -179,7 +172,6 @@ class OnlineUserListTest {
     void websocketShouldRemoveUserOnDeletedEvent() {
         OnlineUserComponent c = new OnlineUserComponent();
         c.tokenStorage = tokenStorage;
-        c.pioneersApiService = pioneersApiService;
         c.eventListener = eventListener;
         c.subscriber = subscriber;
         c.onlineUsersList = onlineUsersList;

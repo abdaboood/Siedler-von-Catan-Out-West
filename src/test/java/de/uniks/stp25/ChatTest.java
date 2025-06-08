@@ -2,7 +2,6 @@ package de.uniks.stp25;
 
 import de.uniks.stp25.api.GroupsApi;
 import de.uniks.stp25.api.MessagesApi;
-import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.Group;
 import de.uniks.stp25.api.dto.Message;
 import de.uniks.stp25.api.dto.User;
@@ -49,8 +48,6 @@ public class ChatTest {
     @Mock
     MessagesApi messagesApi;
     @Mock
-    PioneersApiService pioneersApiService;
-    @Mock
     TokenStorage tokenStorage;
     @Mock
     EventListener eventListener;
@@ -77,7 +74,6 @@ public class ChatTest {
     private ChatComponent createComponent() {
         ChatComponent c = new ChatComponent();
         c.tokenStorage = tokenStorage;
-        c.pioneersApiService = pioneersApiService;
         c.messagesApi = messagesApi;
         c.eventListener = eventListener;
         c.subscriber = subscriber;

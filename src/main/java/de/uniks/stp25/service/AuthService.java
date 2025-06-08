@@ -3,7 +3,6 @@ package de.uniks.stp25.service;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import de.uniks.stp25.api.AuthenticationApi;
-import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.util.Constants;
 import io.reactivex.rxjava3.functions.Consumer;
@@ -16,7 +15,6 @@ import static de.uniks.stp25.util.Constants.LOGIN_SUCCESSFUL;
 
 public class AuthService {
     private static final int minSizePassword = 8;
-    private final PioneersApiService pioneersApiService;
     private final UsersApi usersApi;
     private final TokenStorage tokenStorage;
     private final AuthenticationApi authenticationApi;
@@ -29,8 +27,7 @@ public class AuthService {
     private final PublishSubject<String> usernameObserver = PublishSubject.create();
 
     @Inject
-    public AuthService(PioneersApiService pioneersApiService, TokenStorage tokenStorage, AuthenticationApi authenticationApi, UsersApi usersApi) {
-        this.pioneersApiService = pioneersApiService;
+    public AuthService(TokenStorage tokenStorage, AuthenticationApi authenticationApi, UsersApi usersApi) {
         this.tokenStorage = tokenStorage;
         this.authenticationApi = authenticationApi;
         this.usersApi = usersApi;

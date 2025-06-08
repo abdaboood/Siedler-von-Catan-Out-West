@@ -1,7 +1,6 @@
 package de.uniks.stp25;
 
 import de.uniks.stp25.api.GameMembersApi;
-import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.Member;
 import de.uniks.stp25.component.GameRoomComponent;
@@ -26,8 +25,6 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 public class LeaveLobbyNotifiComponentTest {
-    @Mock
-    PioneersApiService pioneersApiService;
     @Mock
     GameMembersApi gameMembersApi;
     @Mock
@@ -57,7 +54,6 @@ public class LeaveLobbyNotifiComponentTest {
         lenient().when(gameMembersApi.deleteMember(anyString(), anyString())).thenReturn(Observable.just(mockResponse));
 
         //insert mocks
-        leaveLobbyNotifCom.pioneersApiService = this.pioneersApiService;
         leaveLobbyNotifCom.tokenStorage = this.tokenStorage;
         leaveLobbyNotifCom.gameDto = this.gameDto;
         leaveLobbyNotifCom.gameMembersApi = this.gameMembersApi;

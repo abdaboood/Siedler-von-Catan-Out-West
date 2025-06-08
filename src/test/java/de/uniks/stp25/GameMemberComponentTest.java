@@ -1,7 +1,6 @@
 package de.uniks.stp25;
 
 
-import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.api.dto.Member;
 import de.uniks.stp25.api.dto.UserDto;
@@ -34,8 +33,6 @@ import static org.mockito.Mockito.lenient;
 @ExtendWith(MockitoExtension.class)
 public class GameMemberComponentTest {
     @Mock
-    PioneersApiService pioneersApiService;
-    @Mock
     UsersApi usersApi;
     @Mock
     TokenStorage tokenStorage;
@@ -67,7 +64,6 @@ public class GameMemberComponentTest {
         lenient().when(usersApi.getUser(accessToken, userId)).thenReturn(Observable.just(mockResponse));
 
         //insert mocks
-        gameMemberComponent.pioneersApiService = this.pioneersApiService;
         gameMemberComponent.eventListener = this.eventListener;
         gameMemberComponent.tokenStorage = this.tokenStorage;
         gameMemberComponent.owner = false;

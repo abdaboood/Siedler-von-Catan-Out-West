@@ -4,7 +4,6 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.GamesApi;
-import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.EventListener;
@@ -47,8 +46,6 @@ public class GameListComponent extends StackPane {
     public StackPane container;
     @Inject
     public EventListener eventListener;
-    @Inject
-    public PioneersApiService pioneersApiService;
     @Inject
     public GamesApi gamesApi;
     @Inject

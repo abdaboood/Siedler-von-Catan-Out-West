@@ -10,35 +10,6 @@ import javax.inject.Singleton;
 
 @Module
 public class HttpModule {
-    //TODO (in progress) Refactor STRANGLER Pattern
-    @Provides
-    @Singleton
-    public PioneersApiService apiService(
-            Retrofit retrofit,
-            TokenStorage tokenStorage,
-            AuthenticationApi authenticationApi,
-            FriendsApi friendsApi,
-            GameMembersApi gameMembersApi,
-            GamesApi gamesApi,
-            GroupsApi groupsApi,
-            MessagesApi messagesApi,
-            PioneersApi pioneersApi,
-            UsersApi usersApi
-    ) {
-        return new PioneersApiService(
-                retrofit,
-                tokenStorage,
-                authenticationApi, // <-- NEU: authenticationApi übergeben
-                friendsApi,
-                gameMembersApi,
-                gamesApi,
-                groupsApi,
-                messagesApi,
-                pioneersApi,
-                usersApi
-        );
-    }
-
     @Provides
     @Singleton
     public TokenStorage tokenStorage() {

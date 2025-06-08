@@ -232,7 +232,6 @@ public class AppTest extends ApplicationTest {
     private void messageSetup() {
         messageComponent = new MessageComponent();
         messageComponent.tokenStorage = mock(TokenStorage.class);
-        messageComponent.pioneersApiService = mock(PioneersApiService.class);
         messageComponent.subscriber = subscriberMock = mock(Subscriber.class);
     }
 
@@ -244,7 +243,6 @@ public class AppTest extends ApplicationTest {
         mainScreenController.tokenStorage = mock(TokenStorage.class);
         mainScreenController.eventListener = mock(EventListener.class);
         mainScreenController.subscriber = mock(Subscriber.class);
-        mainScreenController.pioneersApiService = mock(PioneersApiService.class); // todo strangler delete
         mainScreenController.gamesApi = mock(GamesApi.class);
         mainScreenController.usersApi = mock(UsersApi.class);
         mainScreenController.messagesApi = mock(MessagesApi.class);
@@ -698,7 +696,7 @@ public class AppTest extends ApplicationTest {
         Assertions.assertTrue(rememberMe.isSelected(), "RememberMe Checkbox has to be activated");
 
         clickOn(login);
-//        clickOn(login); //TODO das hier hat Karim eingeklammert, da der zweite Click das PopOver wieder verschwinden laesst
+//        clickOn(login); //TODO karim: da der zweite Click das PopOver wieder verschwinden laesst
         try {
             WaitForAsyncUtils.waitFor(5, TimeUnit.SECONDS, () -> {
                 // Prüfe hier nicht nur .isPresent(), sondern auch ob es sichtbar ist, falls .isVisible() relevant ist

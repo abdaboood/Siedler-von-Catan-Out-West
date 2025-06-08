@@ -1,7 +1,6 @@
 package de.uniks.stp25.service;
 
 import de.uniks.stp25.api.GamesApi;
-import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.GameDto;
 import io.reactivex.rxjava3.core.Observable;
 import io.reactivex.rxjava3.observers.TestObserver;
@@ -21,10 +20,8 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 public class GameServiceTest {
     @Mock
-    PioneersApiService apiService;
-    @Mock
     GamesApi gamesApi;
-    GameService gameService = new GameService(apiService);
+    GameService gameService = new GameService(gamesApi);
 
     //-----------------------------isValid-----------------------------//
     @Test

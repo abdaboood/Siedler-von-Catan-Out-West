@@ -1,6 +1,5 @@
 package de.uniks.stp25.component;
 
-import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.service.TokenStorage;
@@ -29,8 +28,6 @@ public class GameListEntryComponent extends HBox implements ReusableItemComponen
     public StackPane rootPane;
     public VBox gameBox;
     public StackPane container;
-    @Inject
-    public PioneersApiService pioneersApiService;
     @Inject
     public UsersApi usersApi;
     @Inject
