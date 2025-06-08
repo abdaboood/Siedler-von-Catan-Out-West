@@ -42,6 +42,16 @@
     -fx-background-color: rgba(226, 197, 107, 0.7);
 }
 
+.groupChat-list{
+    -fx-background-color: transparent;
+}
+
+.groupChat-list .scroll-bar{
+    -fx-opacity: 0;
+    -fx-pref-width: 0;
+    -fx-background-color: transparent;
+}
+
 .game-list {
     -fx-background-color: rgba(254, 230, 154, 0.7);
 }

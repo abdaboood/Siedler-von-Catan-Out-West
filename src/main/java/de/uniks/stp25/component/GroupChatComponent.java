@@ -3,6 +3,7 @@ package de.uniks.stp25.component;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import de.uniks.stp25.App;
+import de.uniks.stp25.Main;
 import de.uniks.stp25.api.GameMembersApi;
 import de.uniks.stp25.api.GroupsApi;
 import de.uniks.stp25.api.MessagesApi;
@@ -47,6 +48,8 @@ public class GroupChatComponent extends StackPane implements ReusableItemCompone
     public ListView chatList;
     @FXML
     public ProgressIndicator loadingIndicator;
+    @FXML
+    public ImageView background;
 
     @Inject
     public MessagesApi messagesApi;
@@ -84,7 +87,8 @@ public class GroupChatComponent extends StackPane implements ReusableItemCompone
 
     @OnRender
     public void render() {
-        shootImageView.setImage(new Image("de/uniks/stp25/icons/weapon.png"));
+        shootImageView.setImage(new Image(Main.class.getResource("icons/weapon.png").toExternalForm()));
+        background.setImage(new Image(Main.class.getResource("icons/chat.png").toExternalForm()));
 
         chatList.setItems(messages);
         chatList.setCellFactory(list -> new ComponentListCell<>(app, () -> {
@@ -114,6 +118,7 @@ public class GroupChatComponent extends StackPane implements ReusableItemCompone
 
                 }
             }
+            updateGroupChat();
         }));
 
         gameMembersApi.getMembers(gameDto._id()).subscribe(listResponse -> {
@@ -131,6 +136,15 @@ public class GroupChatComponent extends StackPane implements ReusableItemCompone
                 System.out.println("GroupChatComponent/render: " + message);
             }
         });
+    }
+
+    public void updateGroupChat() {
+        subscriber.subscribe(groupsApi.updateGroup(group, members),
+                newGroup -> {
+                    this.group = newGroup;
+                }, throwable -> {
+                    System.out.println("GroupChatComponent/updateGroupChat: " + throwable.getMessage());
+                });
     }
 
     public void handleGroupChat() {

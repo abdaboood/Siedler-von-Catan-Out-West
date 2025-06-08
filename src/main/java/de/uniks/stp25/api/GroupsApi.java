@@ -2,6 +2,7 @@ package de.uniks.stp25.api;
 
 import de.uniks.stp25.api.dto.CreateGroupDto;
 import de.uniks.stp25.api.dto.Group;
+import de.uniks.stp25.api.dto.UpdateGroupDto;
 import de.uniks.stp25.service.TokenStorage;
 import io.reactivex.rxjava3.core.Observable;
 import retrofit2.Retrofit;
@@ -40,6 +41,12 @@ public class GroupsApi {
         return groupsRetrofitService.createGroup(token, newGroup);
     }
 
+    public Observable<Group> updateGroup(Group group, List<String> members) {
+        UpdateGroupDto updateGroup = new UpdateGroupDto(group.name(), members);
+        String token = "Bearer " + tokenStorage.getAccessToken();
+        return groupsRetrofitService.patchGroup(tokenStorage.getAccessToken(), group._id(), updateGroup);
+    }
+
     interface GroupsRetrofitService {
         @POST(GROUPS_URL)
         Observable<Group> createGroup(@Header("Authorization") String accessToken, @Body CreateGroupDto group);
@@ -47,5 +54,7 @@ public class GroupsApi {
         @GET(GROUPS_URL)
         Observable<List<Group>> getAllGroups(@Header("Authorization") String accessToken, @Query("members") String members);
 
+        @PATCH(GROUPS_URL+"/{id}")
+        Observable<Group> patchGroup(@Header("Authorization") String accessToken, @Path("id") String id, @Body UpdateGroupDto group);
     }
 }
