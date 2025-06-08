@@ -54,9 +54,13 @@ public class LeaveLobbyPopupTest {
 
     @BeforeAll
     static void initToolkit() throws InterruptedException {
-        if (!Platform.isFxApplicationThread() && !Platform.isImplicitExit()) {
+        // Check if the thread is already a JavaFX application thread
+        if (!Platform.isFxApplicationThread()) {
             CountDownLatch latch = new CountDownLatch(1);
-            Platform.startup(latch::countDown);
+            Platform.startup(() -> {
+                latch.countDown();
+            });
+            // Wait until Platform.startup() completes
             latch.await();
         }
     }
