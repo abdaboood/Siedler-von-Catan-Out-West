@@ -1,10 +1,12 @@
 package de.uniks.stp25;
 
+import de.uniks.stp25.api.AuthenticationApi;
 import de.uniks.stp25.dagger.DaggerMainComponent;
 import de.uniks.stp25.dagger.MainComponent;
 import de.uniks.stp25.service.AuthService;
 import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.ws.ClientEndpoint;
+import javafx.application.Platform;
 import javafx.scene.input.KeyCode;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
@@ -20,11 +22,12 @@ import java.util.Objects;
 import static javafx.scene.input.KeyEvent.KEY_PRESSED;
 
 public class App extends FulibFxApp {
+    @Inject
+    AuthService authService;
+    @Inject
+    AuthenticationApi authenticationApi;
     private MainComponent mainComp;
     private ClientEndpoint endpoint;
-
-    //TODO Alle Dependencies muessen entsprechend gekennzeichnet werden
-    // eventuell mit Dagger und Co optimieren -- alles eine Frage der Zeit
 
     @Inject
     public App() {
@@ -86,6 +89,27 @@ public class App extends FulibFxApp {
 
     @Override
     public void stop() {
+        System.out.println("App is stopping. Attempting to log out...");
+
+        AuthService authService = mainComp.authService();
+
+        if (authService != null) {
+            authService.logout(
+                    false, // 'forgetMe' auf false setzen
+                    () -> System.out.println("Logged out successfully during shutdown."),
+                    throwable -> System.err.println("Error during logout on shutdown: " + throwable.getMessage())
+            );
+
+            try {
+                Thread.sleep(1000); // 1000 Millisekunden = 1 Sekunde
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                System.err.println("Shutdown interrupted while waiting for logout.");
+            }
+        } else {
+            System.err.println("AuthService was null during shutdown. Cannot perform logout.");
+        }
+
         Unirest.shutDown();
         super.stop();
     }
