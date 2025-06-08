@@ -12,11 +12,9 @@ import java.util.List;
 @jakarta.websocket.ClientEndpoint
 public class ClientEndpoint {
     private final URI endpointURI;
-    private String endpintURI;
-
     private final List<Consumer<String>> messageHandlers = Collections.synchronizedList(new ArrayList<>());
-
     Session userSession;
+    private String endpointUri;
 
     public ClientEndpoint(URI endpointURI) {
         this.endpointURI = endpointURI;
@@ -99,7 +97,7 @@ public class ClientEndpoint {
 
         try {
             WebSocketContainer container = ContainerProvider.getWebSocketContainer();
-            userSession = container.connectToServer(this, new URI(endpintURI));
+            userSession = container.connectToServer(this, new URI(endpointUri));
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
