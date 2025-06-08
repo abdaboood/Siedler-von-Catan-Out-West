@@ -63,27 +63,18 @@ public class LeaveLobbyPopupComponent extends StackPane {
 
     @FXML
     private void initialize() {
-        //Platform.runLater(this::initIfPossible);
     }
 
-    private void initIfPossible() {
-        if (gameDto == null || tokenStorage.getUserId() == null) {
-            System.out.println("Fehler: gameDto oder User nicht gesetzt.");
-            return;
-        }
-
-        String userId = tokenStorage.getUserId();
-        String gameId = gameDto._id();
-
-        apiService.getGame(gameId)
+    private void checkGameStatus() {
+        apiService.getGame(currentGameId)
                 .subscribe(response -> {
                     if (!response.isSuccessful()) {
                         System.out.println("Fehler beim Abrufen des Spiels: " + response.code());
                         return;
                     }
-                    String hostId = response.body().owner();
-                    boolean isHost = hostId.equals(userId);
-                    Platform.runLater(() -> setupUI(gameId, userId, isHost));
+
+                    boolean isHost = response.body().owner().equals(currentUserId);
+                    Platform.runLater(() -> setupUI(currentGameId, currentUserId, isHost));
                 }, error -> {
                     System.out.println("Fehler bei getGame: " + error.getMessage());
                 });
@@ -165,23 +156,17 @@ public class LeaveLobbyPopupComponent extends StackPane {
             System.out.println("Kein Member ausgewählt!");
             return;
         }
-
-        System.out.println("Starte Host-Transfer an: " + selected.userId());
-        System.out.println("Aktueller Host (UserID): " + currentUserId);
-
+        //change host to selected member
         apiService.patchGame(currentGameId, selected.userId(), gameDto.name(), null)
                 .flatMap(response -> {
                     if (response.isSuccessful()) {
-                        System.out.println("Host erfolgreich übertragen.");
                         return gameMembersApi.deleteMember(currentGameId, currentUserId);
                     } else {
-                        System.out.println("Fehler beim Host-Transfer: " + response.code());
                         return Observable.error(new RuntimeException("Host-Transfer fehlgeschlagen"));
                     }
                 })
                 .subscribe(deleteResponse -> {
                     if (deleteResponse.isSuccessful()) {
-                        System.out.println("Host hat das Spiel verlassen.");
                         Platform.runLater(this::goToMainScreen);
                     } else {
                         System.out.println("Fehler beim Verlassen der Lobby nach Hostwechsel: " + deleteResponse.code());
@@ -193,11 +178,10 @@ public class LeaveLobbyPopupComponent extends StackPane {
 
     @FXML
     public void onDeleteGameClicked() {
-        System.out.println("Versuche, das Spiel zu löschen...");
+        //delete game
         apiService.deleteGame(currentGameId)
                 .subscribe(response -> {
                     if (response.isSuccessful()) {
-                        System.out.println("Spiel wurde erfolgreich gelöscht.");
                         Platform.runLater(this::goToMainScreen);
                     } else {
                         System.out.println("Fehler beim Löschen des Spiels: " + response.code());
@@ -217,7 +201,6 @@ public class LeaveLobbyPopupComponent extends StackPane {
         gameMembersApi.deleteMember(currentGameId, currentUserId)
                 .subscribe(response -> {
                     if (response.isSuccessful()) {
-                        System.out.println("Spiel erfolgreich verlassen.");
                         Platform.runLater(this::goToMainScreen);
                     } else {
                         System.out.println("Fehler beim Verlassen: " + response.code());
@@ -243,31 +226,15 @@ public class LeaveLobbyPopupComponent extends StackPane {
     }
     public void setGameDto(GameDto gameDto) {
         this.gameDto = gameDto;
+        this.currentUserId = tokenStorage.getUserId();
+        this.currentGameId = gameDto != null ? gameDto._id() : null;
 
-        if (tokenStorage.getUserId() == null || gameDto == null) {
+        if (gameDto == null || currentUserId == null) {
             System.out.println("Fehler: gameDto oder User nicht gesetzt.");
             return;
         }
 
-        String userId = tokenStorage.getUserId();
-        String gameId = gameDto._id();
-
-        this.currentUserId = userId;
-        this.currentGameId = gameId;
-
-        apiService.getGame(gameId)
-                .subscribe(response -> {
-                    if (!response.isSuccessful()) {
-                        System.out.println("Fehler beim Abrufen des Spiels: " + response.code());
-                        return;
-                    }
-
-                    String hostId = response.body().owner();
-                    boolean isHost = hostId.equals(userId);
-                    Platform.runLater(() -> setupUI(gameId, userId, isHost));
-                }, error -> {
-                    System.out.println("Fehler bei getGame: " + error.getMessage());
-                });
+        checkGameStatus();
     }
 }
 

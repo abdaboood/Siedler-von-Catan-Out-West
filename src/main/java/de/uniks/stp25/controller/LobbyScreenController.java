@@ -1,9 +1,18 @@
 package de.uniks.stp25.controller;
 
 import de.uniks.stp25.App;
+import de.uniks.stp25.api.dto.GameDto;
+import de.uniks.stp25.api.dto.Member;
+import de.uniks.stp25.component.LeaveLobbyPopupComponent;
+import de.uniks.stp25.service.GameService;
+import de.uniks.stp25.service.TokenStorage;
+import de.uniks.stp25.ws.EventListener;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.effect.GaussianBlur;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
@@ -11,14 +20,23 @@ import javafx.scene.layout.VBox;
 import javafx.scene.media.MediaView;
 import javafx.scene.text.Text;
 import org.fulib.fx.annotation.controller.Controller;
+import org.fulib.fx.annotation.controller.SubComponent;
 import org.fulib.fx.annotation.controller.Title;
+import org.fulib.fx.annotation.event.OnDestroy;
 import org.fulib.fx.annotation.event.OnRender;
+import org.fulib.fx.controller.Subscriber;
+import org.jetbrains.annotations.NotNull;
 
 import javax.inject.Inject;
 
 @Controller(view = "LobbyScreen.fxml")
 @Title("Out West - LobbyScreen")
 public class LobbyScreenController {
+
+    @FXML
+    private StackPane root;
+    @FXML
+    private VBox mainContent;
     @FXML
     public ImageView background;
     @FXML
@@ -46,13 +64,41 @@ public class LobbyScreenController {
 
     @Inject
     App app;
+    @Inject
+    public Subscriber subscriber;
+
+    @Inject
+    public EventListener eventListener;
+
+    @Inject
+    public TokenStorage tokenStorage;
+    @SubComponent
+    @Inject
+    LeaveLobbyPopupComponent leaveLobbyPopup;
+    @Inject
+    GameService gameService;
+
+    public GameDto gameDto;
+
 
     @Inject
     public LobbyScreenController() {}
 
     @OnRender
     public void setupRender() {
-        // TODO Implement basic functions for this controller
+        this.gameDto = gameService.getActiveGame();
+
+        if (gameDto != null) {
+            subscriber.subscribe(
+                    eventListener.listen("games." + gameDto._id() + ".members.*.*", Member.class),
+                    event -> Platform.runLater(() -> {
+                        if ("deleted".equals(event.suffix())
+                                && tokenStorage.getUserId().equals(event.data().userId())) {
+                            app.show("/mainScreen");
+                        }
+                    })
+            );
+        }
     }
 
     @OnRender
@@ -68,6 +114,24 @@ public class LobbyScreenController {
     @OnRender
     public void addMusicComponent() {
         // TODO add the MusicSettingsComponent
+    }
+    @FXML
+    public void onLeaveClicked() {
+        mainContent.setDisable(true);
+        mainContent.setEffect(new GaussianBlur(15));
+
+        leaveLobbyPopup.setGameDto(gameDto);
+        leaveLobbyPopup.mainBox = mainContent;
+        if (!root.getChildren().contains(leaveLobbyPopup)) {
+            StackPane.setAlignment(leaveLobbyPopup, Pos.CENTER);
+            root.getChildren().add(leaveLobbyPopup);
+        }
+        leaveLobbyPopup.toFront();
+    }
+
+    @OnDestroy
+    public void cleanup() {
+        subscriber.dispose();
     }
 }
 

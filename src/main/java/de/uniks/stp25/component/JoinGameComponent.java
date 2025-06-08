@@ -3,8 +3,12 @@ package de.uniks.stp25.component;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import de.uniks.stp25.App;
+import de.uniks.stp25.api.GameMembersApi;
+import de.uniks.stp25.api.GamesApi;
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.GameDto;
+import de.uniks.stp25.controller.LobbyScreenController;
+import de.uniks.stp25.service.GameService;
 import io.reactivex.rxjava3.disposables.Disposable;
 import jakarta.websocket.OnClose;
 import javafx.application.Platform;
@@ -38,7 +42,9 @@ public class JoinGameComponent extends StackPane {
     @Inject
     App app;
     @Inject
-    public PioneersApiService pioneersApiService;
+    public GameMembersApi gameMembersApi;
+    @Inject
+    public GameService gameService;
 
     public Disposable joinGameSubscription;
 
@@ -57,18 +63,13 @@ public class JoinGameComponent extends StackPane {
     public void joinGame() {
         //TODO: implement join game button logic
 
-       joinGameSubscription = pioneersApiService.joinGame(gameDto._id(), lobbyPasswordField.getText()).subscribe(response -> {
+       joinGameSubscription = gameMembersApi.joinGame(gameDto._id(), lobbyPasswordField.getText()).subscribe(response -> {
             if (response.isSuccessful()) {
+                //switch to lobby
                 Platform.runLater(() -> {
-                    // disable gameBox and add blur effect
-                    gameBox.setDisable(false);
-                    gameBox.setEffect(null);
                     this.rootPane.getChildren().remove(this);
-                    // show game room
-                    gameRoomCom.setItem(gameDto);
-                    gameRoomCom.container = this.container;
-                    gameRoomCom.gameDto = gameDto;
-                    this.container.getChildren().add(gameRoomCom);
+                    gameService.setActiveGame(gameDto);
+                    Platform.runLater(() -> app.show("/lobbyScreen"));
                 });
             } else {
                 //in case of a failure broadcast the servers error message

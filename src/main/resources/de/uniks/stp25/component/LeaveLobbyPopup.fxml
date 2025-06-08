@@ -3,54 +3,46 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.image.*?>
 <?import javafx.scene.layout.*?>
-<?import javafx.geometry.*?>
 <?import javafx.scene.text.Font?>
 
-
 <fx:root type="StackPane"
+         alignment="CENTER"
          xmlns="http://javafx.com/javafx"
          xmlns:fx="http://javafx.com/fxml"
          fx:controller="de.uniks.stp25.component.LeaveLobbyPopupComponent">
 
-    <AnchorPane fx:id="popupBackground" prefWidth="512" prefHeight="472">
+    <!-- Hintergrundschild + Inhalt übereinander -->
+    <StackPane fx:id="popupBackground"
+               maxWidth="512"
+               maxHeight="472"
+               alignment="CENTER">
 
-        <ImageView fitWidth="512" fitHeight="472" layoutX="0" layoutY="0">
+        <!-- Holzschild -->
+        <ImageView fitWidth="512" fitHeight="472">
             <image>
-                <Image url="@/de/uniks/stp25/icons/leaveSignpost.png" preserveRatio="false"/>
+                <Image url="@/de/uniks/stp25/icons/leaveSignpost.png"/>
             </image>
         </ImageView>
 
-        <!-- X-Button -->
-        <Button text="X"
-                layoutX="430" layoutY="30"
-                onAction="#onCloseClicked"
-                styleClass="rembutton"
-                stylesheets="@../fonts/style.css">
-            <font>
-                <Font name="Ravie" size="18"/>
-            </font>
-        </Button>
-
-        <!-- MEMBER popup -->
+        <!-- Member-Bestätigungsdialog (nicht Host) -->
         <VBox fx:id="memberConfirmSection"
               alignment="CENTER"
               spacing="20"
+              visible="false"
+              managed="false"
               maxWidth="400"
-              layoutX="56" layoutY="130"
-              visible="false" managed="false">
+              translateY="-30">
 
             <Label text="Do you really want to leave the lobby?"
                    styleClass="wtwb"
                    stylesheets="@../fonts/style.css"
                    wrapText="true"
                    textAlignment="CENTER"
-                   alignment="CENTER">
+                   alignment="CENTER"
+                   translateY="-55">
                 <font>
                     <Font name="Ravie" size="22"/>
                 </font>
-                <VBox.margin>
-                    <Insets  top="-40.0" bottom="50.0"/>
-                </VBox.margin>
             </Label>
 
             <HBox spacing="40" alignment="CENTER">
@@ -63,7 +55,7 @@
                     </font>
                 </Button>
 
-                <Button text="no"
+                <Button text="NO"
                         onAction="#onCloseClicked"
                         styleClass="brown-button"
                         stylesheets="@../fonts/style.css">
@@ -74,68 +66,73 @@
             </HBox>
         </VBox>
 
-        <!-- HOST popup -->
+        <!-- Host-Optionen (wenn der Spieler Host ist) -->
         <VBox fx:id="memberSection"
-              alignment="TOP_CENTER"
+              alignment="CENTER"
               spacing="15"
-              layoutX="100" layoutY="80"
-              visible="false" managed="false"
-              maxWidth="400">
+              visible="false"
+              managed="false"
+              maxWidth="400"
+              translateY="-30">
 
-            <!-- Label -->
             <Label text="Transfer host status to:"
                    styleClass="subtitle-black"
                    stylesheets="@../fonts/style.css"
                    textAlignment="CENTER"
-                   alignment="CENTER">
+                   alignment="CENTER"
+                   translateY="-40">
                 <font>
                     <Font name="Ravie" size="20"/>
                 </font>
-                <VBox.margin>
-                    <Insets top="-20.0" bottom="5.0"/>
-                </VBox.margin>
             </Label>
 
-            <!-- Dropdown -->
             <ComboBox fx:id="memberComboBox"
                       promptText="Pick a member"
                       prefWidth="260"
                       styleClass="yellow-dropdown"
-                      stylesheets="@../fonts/style.css">
-            </ComboBox>
+                      stylesheets="@../fonts/style.css"
+                      translateY="-40"/>
 
-            <!-- Leave Button  -->
             <Button fx:id="leaveAsHostButton"
                     text="Leave"
                     disable="true"
                     onAction="#onLeaveAsHostClicked"
                     styleClass="gray-button"
-                    stylesheets="@../fonts/style.css">
+                    stylesheets="@../fonts/style.css"
+                    translateY="-40">
                 <font>
                     <Font name="Ravie" size="16"/>
                 </font>
-                <VBox.margin>
-                    <Insets top="-10.0" bottom="40.0"/>
-                </VBox.margin>
             </Button>
 
-            <!-- Delete Button -->
             <Button fx:id="deleteGameButton"
                     text="Delete"
                     onAction="#onDeleteGameClicked"
                     styleClass="red-button"
-                    stylesheets="@../fonts/style.css">
+                    stylesheets="@../fonts/style.css"
+                    translateY="-20">
                 <font>
                     <Font name="Ravie" size="16"/>
                 </font>
-                <VBox.margin>
-                    <Insets top="-10.0"/>
-                </VBox.margin>
             </Button>
         </VBox>
 
-    </AnchorPane>
+        <!-- Schließen-Button oben rechts -->
+        <Button text="X"
+                onAction="#onCloseClicked"
+                styleClass="rembutton"
+                stylesheets="@../fonts/style.css"
+                StackPane.alignment="TOP_RIGHT"
+                translateX="-20"
+                translateY="30">
+            <font>
+                <Font name="Ravie" size="18"/>
+            </font>
+        </Button>
+    </StackPane>
 </fx:root>
+
+
 
 
 

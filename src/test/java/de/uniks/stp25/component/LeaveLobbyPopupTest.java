@@ -14,6 +14,9 @@ import javafx.application.Platform;
 //import javafx.embed.swing.JFXPanel;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
+import javafx.scene.effect.BoxBlur;
+import javafx.scene.layout.Pane;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -28,6 +31,8 @@ import retrofit2.Response;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -131,11 +136,32 @@ public class LeaveLobbyPopupTest {
 
         component.currentGameId = "gameId123";
         component.currentUserId = "user456";
-        component.memberSection.setVisible(false); // simulate member, not host
+        component.memberSection.setVisible(false);
 
         Platform.runLater(component::onLeaveAsMemberClicked);
 
         verify(gameMembersApi, timeout(1000)).deleteMember("gameId123", "user456");
+    }
+
+    @Test
+    public void testOnCloseClicked() {
+        Pane parent = new StackPane();
+        parent.getChildren().add(component);
+
+        VBox dummyBox = new VBox();
+        dummyBox.setDisable(true);
+        dummyBox.setEffect(new BoxBlur());
+
+        component.mainBox = dummyBox;
+
+        Platform.runLater(() -> {
+            parent.getChildren().add(component);
+            component.onCloseClicked();
+
+            assertFalse(dummyBox.isDisable());
+            assertNull(dummyBox.getEffect());
+            assertFalse(parent.getChildren().contains(component));
+        });
     }
 }
 
