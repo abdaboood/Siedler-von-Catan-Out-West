@@ -58,6 +58,7 @@ public class LeaveLobbyPopupTest {
         if (!Platform.isFxApplicationThread()) {
             CountDownLatch latch = new CountDownLatch(1);
             Platform.startup(() -> {
+                Platform.setImplicitExit(false);
                 latch.countDown();
             });
             // Wait until Platform.startup() completes
