@@ -44,7 +44,7 @@ public class GroupsApi {
     public Observable<Group> updateGroup(Group group, List<String> members) {
         UpdateGroupDto updateGroup = new UpdateGroupDto(group.name(), members);
         String token = "Bearer " + tokenStorage.getAccessToken();
-        return groupsRetrofitService.patchGroup(tokenStorage.getAccessToken(), group._id(), updateGroup);
+        return groupsRetrofitService.patchGroup(token, group._id(), updateGroup);
     }
 
     interface GroupsRetrofitService {
