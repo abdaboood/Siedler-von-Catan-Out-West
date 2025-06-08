@@ -52,16 +52,17 @@ public class LeaveLobbyPopupTest {
     @Mock
     App app;
 
+    private static boolean fxStarted = false;
+
     @BeforeAll
     static void initToolkit() throws InterruptedException {
-        // Check if the thread is already a JavaFX application thread
-        if (!Platform.isFxApplicationThread() && !Platform.isImplicitExit()) {
+        if (!fxStarted) {
             CountDownLatch latch = new CountDownLatch(1);
             Platform.startup(() -> {
                 Platform.setImplicitExit(false);
+                fxStarted = true;
                 latch.countDown();
             });
-            // Wait until Platform.startup() completes
             latch.await();
         }
     }
