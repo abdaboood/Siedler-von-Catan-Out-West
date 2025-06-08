@@ -12,6 +12,7 @@ import de.uniks.stp25.service.TokenStorage;
 import io.reactivex.rxjava3.core.Observable;
 import javafx.application.Platform;
 //import javafx.embed.swing.JFXPanel;
+import javafx.embed.swing.JFXPanel;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.effect.BoxBlur;
@@ -55,15 +56,11 @@ public class LeaveLobbyPopupTest {
     private static boolean fxStarted = false;
 
     @BeforeAll
-    static void initToolkit() throws InterruptedException {
+    static void initToolkit() {
         if (!fxStarted) {
-            CountDownLatch latch = new CountDownLatch(1);
-            Platform.startup(() -> {
-                Platform.setImplicitExit(false);
-                fxStarted = true;
-                latch.countDown();
-            });
-            latch.await();
+            new JFXPanel(); // Initializes JavaFX
+            Platform.setImplicitExit(false);
+            fxStarted = true;
         }
     }
     @BeforeEach
