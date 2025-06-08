@@ -1,6 +1,7 @@
 package de.uniks.stp25;
 
 import de.uniks.stp25.api.PioneersApiService;
+import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.User;
 import de.uniks.stp25.api.dto.UserDto;
@@ -31,15 +32,15 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 public class GameListEntryComponentTest {
     @Mock
-    PioneersApiService pioneersApiService;
+    UsersApi usersApi;
     @Mock
     TokenStorage tokenStorage;
 
     GameListEntryComponent gameListEntryComponent = new GameListEntryComponent();
     JoinGameComponent joinGameComponent = new JoinGameComponent();
     GameDto gameDto = new GameDto(null, null, "gameId", "game", "user1", 2);
-    User user = new User(null, null,"user1","user1", "online", "password");
-    Response<User> response = Response.success(user);
+    UserDto user = new UserDto("user1","user1", "password");
+    Response<UserDto> response = Response.success(user);
 
     @BeforeAll
     public static void initJfxToolkit() {
@@ -55,10 +56,10 @@ public class GameListEntryComponentTest {
     void setup() {
         lenient().when(tokenStorage.getAccessToken()).thenReturn("token");
         lenient().when(tokenStorage.getUserId()).thenReturn("user1");
-        lenient().when(pioneersApiService.getUser(anyString(), anyString())).thenReturn(Observable.just(response));
+        lenient().when(usersApi.getUser(anyString(), anyString())).thenReturn(Observable.just(response));
 
         //insert mocks
-        gameListEntryComponent.pioneersApiService = this.pioneersApiService;
+        gameListEntryComponent.usersApi = this.usersApi;
         gameListEntryComponent.tokenStorage = this.tokenStorage;
 
         gameListEntryComponent.joinGameCom = this.joinGameComponent;
@@ -80,7 +81,7 @@ public class GameListEntryComponentTest {
 
         gameListEntryComponent.setItem(gameDto);
 
-        verify(pioneersApiService, times(1)).getUser(anyString(), anyString());
+        verify(usersApi, times(1)).getUser(anyString(), anyString());
 
         //check if the labels for host, lobbyname and members are initialised correctly
         Platform.runLater(() -> {

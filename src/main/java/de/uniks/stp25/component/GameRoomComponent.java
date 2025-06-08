@@ -36,6 +36,7 @@ import org.jetbrains.annotations.NotNull;
 
 import javax.inject.Inject;
 import javax.inject.Provider;
+import java.util.Objects;
 
 @Component(view = "GameRoom.fxml")
 public class GameRoomComponent extends StackPane implements ReusableItemComponent<GameDto> {
@@ -71,6 +72,9 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
     @Inject
     Provider<GameMemberComponent> gameMemberComponentProvider;
 
+    @SubComponent
+    @Inject
+    public GroupChatComponent groupChatComponent;
     @SubComponent
     @Inject
     public LobbySettingsComponent lobbySettingsCom;
@@ -259,8 +263,16 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
     }
 
     public void startGame() {
-        if (updateStartButton() && tokenStorage.getUserId().equals(gameDto.owner())) {
-            System.out.println("Only the Boss can start the game");
+       //if (updateStartButton() && tokenStorage.getUserId().equals(gameDto.owner())) {
+       //    System.out.println("Only the Boss can start the game");
+       //}
+        System.out.println("Start Game");
+
+        if(Objects.isNull(groupChatComponent)){
+            System.out.println("ist Null");
         }
+
+        rootPane.getChildren().add(groupChatComponent);
+        groupChatComponent.setItem(this.gameDto);
     }
 }

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.ProgressIndicator?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<fx:root fx:id="rootPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="450.0" prefWidth="383.0" style="-fx-border-color: #000000;" type="StackPane" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.GroupChatComponent">
+   <children>
+      <VBox prefHeight="200.0" prefWidth="383.0">
+         <children>
+            <StackPane prefHeight="383.0" prefWidth="383.0">
+               <children>
+                  <ListView fx:id="chatList" prefHeight="285.0" prefWidth="383.0" />
+                  <ProgressIndicator fx:id="loadingIndicator" progress="0.0" style="visibility: false;" />
+               </children>
+            </StackPane>
+            <HBox alignment="CENTER" prefHeight="67.0" prefWidth="383.0" spacing="20.0">
+               <children>
+                  <TextField fx:id="messageField" prefHeight="35.0" prefWidth="277.0" />
+                  <ImageView fx:id="shootImageView" fitHeight="53.0" fitWidth="65.0" onMousePressed="#sendMessage" pickOnBounds="true" preserveRatio="true" />
+               </children>
+            </HBox>
+         </children>
+      </VBox>
+   </children>
+</fx:root>

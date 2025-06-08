@@ -6,10 +6,7 @@ import de.uniks.stp25.service.TokenStorage;
 import io.reactivex.rxjava3.core.Observable;
 import retrofit2.Response;
 import retrofit2.Retrofit;
-import retrofit2.http.Body;
-import retrofit2.http.GET;
-import retrofit2.http.Header;
-import retrofit2.http.POST;
+import retrofit2.http.*;
 
 import javax.inject.Inject;
 import java.util.List;
@@ -37,6 +34,11 @@ public class GamesApi {
         return gamesRetrofitService.getAllGames(token);
     }
 
+    public Observable<Response<GameDto>> deleteGame(String gameId) {
+        String token = "Bearer " + tokenStorage.getAccessToken();
+        return gamesRetrofitService.deleteGame(token, gameId);
+    }
+
     interface GamesRetrofitService {
         @GET(GAMES_URL)
         Observable<Response<List<GameDto>>> getAllGames(@Header("Authorization") String accessToken);
@@ -44,5 +46,7 @@ public class GamesApi {
         @POST(GAMES_URL)
         Observable<Response<GameDto>> createGame(@Header("Authorization") String accessToken, @Body CreateGameDto game);
 
+        @DELETE(GAMES_URL + "/{id}")
+        Observable<Response<GameDto>> deleteGame(@Header("Authorization") String accessToken, @Path("id") String gameId);
     }
 }
