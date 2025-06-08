@@ -1,6 +1,5 @@
 package de.uniks.stp25.api;
 
-import de.uniks.stp25.api.dto.Group;
 import de.uniks.stp25.api.dto.Member;
 import de.uniks.stp25.service.TokenStorage;
 import io.reactivex.rxjava3.core.Observable;
@@ -49,17 +48,6 @@ public class PioneersApiService {
         this.usersApi = usersApi;
     }
 
-
-    // /////////////////////// MESSAGES ///////////////////////
-
-    /// //////////////////////// GROUPS ///////////////////////
-    public Observable<List<Group>> getGroupsWithMember(String userId) {
-        return groupsApi.getGroupsWithMember(userId);
-    }
-
-    public Observable<Group> createGroup(String name, List<String> members) {
-        return groupsApi.createGroup(name, members);
-    }
 
     /// //////////////////// MEMBER ///////////////////////
     public Observable<Response<Member>> joinGame(String gameId, String password) {

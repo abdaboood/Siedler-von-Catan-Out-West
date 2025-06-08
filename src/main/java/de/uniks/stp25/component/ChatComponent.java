@@ -1,6 +1,7 @@
 package de.uniks.stp25.component;
 
 import de.uniks.stp25.App;
+import de.uniks.stp25.api.GroupsApi;
 import de.uniks.stp25.api.MessagesApi;
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.Group;
@@ -60,6 +61,8 @@ public class ChatComponent extends StackPane {
     @Inject
     public EventListener eventListener;
     public Group currentChatGroup;
+    @Inject
+    GroupsApi groupsApi;
     @Inject
     Provider<MessageComponent> messageComponentProvider;
     @Inject
@@ -127,7 +130,7 @@ public class ChatComponent extends StackPane {
         String selectedUserId = selectedUser._id();
         this.selectedUserName = selectedUser.name();
         // Get the private chat that includes the selected user and the current user
-        subscriber.subscribe(pioneersApiService.getGroupsWithMember(selectedUserId), groups -> {
+        subscriber.subscribe(groupsApi.getGroupsWithMember(selectedUserId), groups -> {
             Group privateChat = groups.stream()
                     .filter(g -> g.members().size() == 2 && g.members().contains(currentUserId))
                     .findFirst()
@@ -145,7 +148,7 @@ public class ChatComponent extends StackPane {
         String currentUserId = tokenStorage.getUserId();
         List<String> members = List.of(currentUserId, selectedUserId);
         subscriber.subscribe(
-                pioneersApiService.createGroup(selectedUserName, members),
+                groupsApi.createGroup(selectedUserName, members),
                 group -> Platform.runLater(() -> loadChat(group)));
     }
 

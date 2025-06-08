@@ -1,10 +1,7 @@
 package de.uniks.stp25;
 
 
-import de.uniks.stp25.api.GamesApi;
-import de.uniks.stp25.api.MessagesApi;
-import de.uniks.stp25.api.PioneersApiService;
-import de.uniks.stp25.api.UsersApi;
+import de.uniks.stp25.api.*;
 import de.uniks.stp25.api.dto.*;
 import de.uniks.stp25.component.*;
 import de.uniks.stp25.controller.AuthScreenController;
@@ -251,6 +248,7 @@ public class AppTest extends ApplicationTest {
         mainScreenController.gamesApi = mock(GamesApi.class);
         mainScreenController.usersApi = mock(UsersApi.class);
         mainScreenController.messagesApi = mock(MessagesApi.class);
+        mainScreenController.groupsApi = mock(GroupsApi.class);
 
 
         Response<LoginResultDto> patchUserSuccessResponse = Response.success(200, null);
@@ -287,7 +285,7 @@ public class AppTest extends ApplicationTest {
         String text = anyString();
         when(mainScreenController.messagesApi.createMessage(groupId, text)).thenReturn(Observable.just(new Message(null, null, "dummyMsgId", "dummySenderId", "Hello")));
 
-        when(mainScreenController.pioneersApiService.getGroupsWithMember(anyString())).thenReturn(Observable.just(java.util.List.of()));
+        when(mainScreenController.groupsApi.getGroupsWithMember(anyString())).thenReturn(Observable.just(java.util.List.of()));
 
         String groupId1 = anyString();
         when(mainScreenController.messagesApi.getChatMessages(groupId1)).thenReturn(Observable.just(java.util.List.of()));

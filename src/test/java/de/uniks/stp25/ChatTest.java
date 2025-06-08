@@ -1,5 +1,6 @@
 package de.uniks.stp25;
 
+import de.uniks.stp25.api.GroupsApi;
 import de.uniks.stp25.api.MessagesApi;
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.Group;
@@ -43,6 +44,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class ChatTest {
     final Subject<Event<Group>> groupSubject = BehaviorSubject.create();
     final Subject<Event<Message>> messageSubject = BehaviorSubject.create();
+    @Mock
+    GroupsApi groupsApi;
     @Mock
     MessagesApi messagesApi;
     @Mock
@@ -93,7 +96,7 @@ public class ChatTest {
         Mockito.lenient().when(tokenStorage.getAccessToken()).thenReturn("token");
         Mockito.lenient().when(tokenStorage.getUserId()).thenReturn(currentUser._id());
 
-        Mockito.lenient().when(pioneersApiService.getGroupsWithMember(otherUser._id()))
+        Mockito.lenient().when(groupsApi.getGroupsWithMember(otherUser._id()))
                 .thenReturn(Observable.just(groups));
 
         Mockito.when(eventListener.listen(Mockito.startsWith("groups."), Mockito.eq(Group.class)))
