@@ -2,6 +2,7 @@ package de.uniks.stp25.component;
 
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.PioneersApiService;
+import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.api.dto.User;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.EventListener;
@@ -32,6 +33,8 @@ public class OnlineUserComponent extends StackPane {
     @Inject
     public PioneersApiService pioneersApiService;
     @Inject
+    public UsersApi usersApi;
+    @Inject
     public TokenStorage tokenStorage;
     @Inject
     public Subscriber subscriber;
@@ -61,7 +64,7 @@ public class OnlineUserComponent extends StackPane {
     public void init() {
         // load user
         String accessToken = tokenStorage.getAccessToken();
-        pioneersApiService.usersApi.getUsers(accessToken).subscribe(response -> {
+        usersApi.getUsers(accessToken).subscribe(response -> {
             if (response.isSuccessful()) {
                 List<User> userList = response.body().stream()
                         .filter(user -> "online".equalsIgnoreCase(user.status()))

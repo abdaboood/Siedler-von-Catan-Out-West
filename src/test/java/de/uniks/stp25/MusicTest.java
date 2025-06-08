@@ -24,7 +24,8 @@ public class MusicTest {
     @BeforeAll
     public static void initJfxToolkit() {
         try {
-            Platform.startup(() -> {});
+            Platform.startup(() -> {
+            });
         } catch (IllegalStateException ignored) {
         }
     }

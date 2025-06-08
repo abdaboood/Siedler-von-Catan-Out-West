@@ -1,5 +1,6 @@
 package de.uniks.stp25.component;
 
+import de.uniks.stp25.api.MessagesApi;
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.Group;
 import de.uniks.stp25.api.dto.Message;
@@ -27,6 +28,15 @@ import java.util.Objects;
 
 @Component(view = "Message.fxml")
 public class MessageComponent extends VBox implements ReusableItemComponent<Message> {
+    @Inject
+    public TokenStorage tokenStorage;
+    @Inject
+    public PioneersApiService pioneersApiService;
+    @Inject
+    public MessagesApi messagesApi;
+    @Inject
+    public Subscriber subscriber;
+    public String otherUserName;
     @FXML
     Button deleteMsgButton;
     @FXML
@@ -37,13 +47,6 @@ public class MessageComponent extends VBox implements ReusableItemComponent<Mess
     TextFlow textBody;
     @FXML
     Text timeLabel;
-    @Inject
-    public TokenStorage tokenStorage;
-    @Inject
-    public PioneersApiService pioneersApiService;
-    @Inject
-    public Subscriber subscriber;
-    public String otherUserName;
     Message item;
     Group group;
 
@@ -81,7 +84,7 @@ public class MessageComponent extends VBox implements ReusableItemComponent<Mess
     }
 
     public void deleteMessage() {
-        subscriber.subscribe(pioneersApiService.deleteMessage(group._id(), item._id()),
+        subscriber.subscribe(messagesApi.deleteMessage(group._id(), item._id()),
                 response -> {
                     if (!response.isSuccessful()) {
                         System.err.println("Failed to delete message: " + response.message());

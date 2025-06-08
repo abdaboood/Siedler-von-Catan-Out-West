@@ -2,6 +2,7 @@ package de.uniks.stp25;
 
 
 import de.uniks.stp25.api.GamesApi;
+import de.uniks.stp25.api.MessagesApi;
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.api.dto.*;
@@ -173,6 +174,27 @@ public class AppTest extends ApplicationTest {
         }
     }
 
+    @Test
+    public void testApp() throws InterruptedException {
+
+        welcomeDestroy();
+        authControllerDestroy();
+        loginDestroy();
+        signUpDestroy();
+        mainScreenDestroy();
+        chatDestroy();
+        gameListDestroy();
+        creatGameDestroy();
+        joinDestroy();
+        lobbyDestroy();
+        messageDestroy();
+
+
+        musicPlayerTest();
+        testAuthScreen();
+        //testMainScreen();
+    }
+
     @BeforeEach
     public void setUp() {
         mock = MockClient.register();
@@ -228,6 +250,7 @@ public class AppTest extends ApplicationTest {
         mainScreenController.pioneersApiService = mock(PioneersApiService.class); // todo strangler delete
         mainScreenController.gamesApi = mock(GamesApi.class);
         mainScreenController.usersApi = mock(UsersApi.class);
+        mainScreenController.messagesApi = mock(MessagesApi.class);
 
 
         Response<LoginResultDto> patchUserSuccessResponse = Response.success(200, null);
@@ -240,7 +263,7 @@ public class AppTest extends ApplicationTest {
 
         Response<List<User>> getUsersSuccessResponse = Response.success(200, java.util.List.of());
         String accessToken1 = anyString();
-        when(mainScreenController.pioneersApiService.usersApi.getUsers(accessToken1)).thenReturn(Observable.just(getUsersSuccessResponse));
+        when(mainScreenController.usersApi.getUsers(accessToken1)).thenReturn(Observable.just(getUsersSuccessResponse));
 
         Response<List<GameDto>> getAllGamesSuccessResponse = Response.success(200, java.util.List.of());
         String accessToken = anyString();
@@ -260,11 +283,14 @@ public class AppTest extends ApplicationTest {
         Response<Member> getMemberSuccessResponse = Response.success(200, new Member(null, null, "dummyGameId", "dummyUserId", true));
         when(mainScreenController.pioneersApiService.getMember(anyString(), anyString())).thenReturn(Observable.just(getMemberSuccessResponse));
 
-        when(mainScreenController.pioneersApiService.createMessage(anyString(), anyString())).thenReturn(Observable.just(new Message(null, null, "dummyMsgId", "dummySenderId", "Hello")));
+        String groupId = anyString();
+        String text = anyString();
+        when(mainScreenController.messagesApi.createMessage(groupId, text)).thenReturn(Observable.just(new Message(null, null, "dummyMsgId", "dummySenderId", "Hello")));
 
         when(mainScreenController.pioneersApiService.getGroupsWithMember(anyString())).thenReturn(Observable.just(java.util.List.of()));
 
-        when(mainScreenController.pioneersApiService.getChatMessages(anyString())).thenReturn(Observable.just(java.util.List.of()));
+        String groupId1 = anyString();
+        when(mainScreenController.messagesApi.getChatMessages(groupId1)).thenReturn(Observable.just(java.util.List.of()));
 
 
         // Mock SubComponents
@@ -441,26 +467,6 @@ public class AppTest extends ApplicationTest {
         authController.render();
     }
 
-    @Test
-    public void testApp() throws InterruptedException {
-
-        welcomeDestroy();
-        authControllerDestroy();
-        loginDestroy();
-        signUpDestroy();
-        mainScreenDestroy();
-        chatDestroy();
-        gameListDestroy();
-        creatGameDestroy();
-        joinDestroy();
-        lobbyDestroy();
-        messageDestroy();
-
-
-        musicPlayerTest();
-        testAuthScreen();
-        //testMainScreen();
-    }
 
     private void messageDestroy() {
         // WHEN

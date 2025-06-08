@@ -118,7 +118,7 @@ public class GameListCreateGameComponentTest {
     }
 
     @Test
-    void showPasswordTest(){
+    void showPasswordTest() {
         assertFalse(gameListCreateGameComponent.visiblePasswordField.isVisible());
         assertFalse(gameListCreateGameComponent.visiblePasswordField.isManaged());
         assertTrue(gameListCreateGameComponent.passwordField.isVisible());

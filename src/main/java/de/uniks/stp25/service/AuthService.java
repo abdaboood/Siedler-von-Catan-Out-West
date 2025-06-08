@@ -6,12 +6,10 @@ import de.uniks.stp25.api.AuthenticationApi;
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.util.Constants;
+import io.reactivex.rxjava3.functions.Consumer;
 import io.reactivex.rxjava3.subjects.PublishSubject;
 
 import javax.inject.Inject;
-
-import io.reactivex.rxjava3.functions.Consumer;
-
 import java.util.Objects;
 
 import static de.uniks.stp25.util.Constants.LOGIN_SUCCESSFUL;
@@ -29,6 +27,7 @@ public class AuthService {
     private final PublishSubject<String> passwordErrorObserver = PublishSubject.create();
     private final PublishSubject<String> repeatPasswordErrorObserver = PublishSubject.create();
     private final PublishSubject<String> usernameObserver = PublishSubject.create();
+
     @Inject
     public AuthService(PioneersApiService pioneersApiService, TokenStorage tokenStorage, AuthenticationApi authenticationApi, UsersApi usersApi) {
         this.pioneersApiService = pioneersApiService;
@@ -116,7 +115,7 @@ public class AuthService {
             authenticationApi.signUp(username, avatar, password1).subscribe(response -> {
                 if (response.isSuccessful()) {
                     //fixing potential conflict between new user and former "remember-me" feature
-                    if(Objects.nonNull(tokenStorage.loadRefreshToken()))tokenStorage.removeRefreshToken();
+                    if (Objects.nonNull(tokenStorage.loadRefreshToken())) tokenStorage.removeRefreshToken();
 
                     //login with the new username and password
                     login(username, password1, false, avatar);

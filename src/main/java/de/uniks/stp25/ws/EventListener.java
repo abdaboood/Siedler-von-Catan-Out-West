@@ -23,34 +23,9 @@ public class EventListener {
     private ClientEndpoint endpoint;
 
     @Inject
-    public EventListener(TokenStorage tokenStorage, ObjectMapper mapper){
-        this.tokenStorage=tokenStorage;
-        this.mapper=mapper;
-    }
-
-    private void ensureOpen(){
-        if(endpoint!=null && endpoint.isOpen()){
-            return;
-        }
-
-        final URI endpointURI;
-        try{
-            endpointURI= new URI(WebSocketService.WS_URL+"/events?authToken="+tokenStorage.getAccessToken());
-        }catch(URISyntaxException e){
-            throw new RuntimeException(e);
-        }
-        endpoint= new ClientEndpoint(endpointURI);
-        endpoint.open();
-    }
-
-    public <T> Observable<Event<T>> listen(String pattern, Class<T> type){
-        return Observable.create(emitter -> {
-            this.ensureOpen();
-            send(Map.of("event","subscribe","data", pattern));
-            final Consumer<String> handler= createPatternHandler(mapper,pattern,type,emitter);
-            endpoint.addMessageHandler(handler);
-            emitter.setCancellable(()-> removeEventHandler(pattern, handler));
-        });
+    public EventListener(TokenStorage tokenStorage, ObjectMapper mapper) {
+        this.tokenStorage = tokenStorage;
+        this.mapper = mapper;
     }
 
     public static <T> Consumer<String> createPatternHandler(
@@ -74,6 +49,31 @@ public class EventListener {
                 e.printStackTrace();
             }
         };
+    }
+
+    private void ensureOpen() {
+        if (endpoint != null && endpoint.isOpen()) {
+            return;
+        }
+
+        final URI endpointURI;
+        try {
+            endpointURI = new URI(WebSocketService.WS_URL + "/events?authToken=" + tokenStorage.getAccessToken());
+        } catch (URISyntaxException e) {
+            throw new RuntimeException(e);
+        }
+        endpoint = new ClientEndpoint(endpointURI);
+        endpoint.open();
+    }
+
+    public <T> Observable<Event<T>> listen(String pattern, Class<T> type) {
+        return Observable.create(emitter -> {
+            this.ensureOpen();
+            send(Map.of("event", "subscribe", "data", pattern));
+            final Consumer<String> handler = createPatternHandler(mapper, pattern, type, emitter);
+            endpoint.addMessageHandler(handler);
+            emitter.setCancellable(() -> removeEventHandler(pattern, handler));
+        });
     }
 
     private void removeEventHandler(String pattern, Consumer<String> handler) {

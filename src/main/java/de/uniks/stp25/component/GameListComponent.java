@@ -33,7 +33,9 @@ import javax.inject.Provider;
 
 @Component(view = "GameList.fxml")
 public class GameListComponent extends StackPane {
-    //// FXML fields
+    /// / Observable lists
+    public final ObservableList<GameDto> games = FXCollections.observableArrayList();
+    /// / FXML fields
     @FXML
     public VBox gameBox;
     @FXML
@@ -43,32 +45,25 @@ public class GameListComponent extends StackPane {
     @FXML
     public ProgressIndicator loadingIndicator;
     public StackPane container;
-
-
-    //// Injections
-    @Inject
-    App app;
     @Inject
     public EventListener eventListener;
-    @Inject
-    Provider<GameListEntryComponent> gameListEntryComponentProvider;
     @Inject
     public PioneersApiService pioneersApiService;
     @Inject
     public GamesApi gamesApi;
     @Inject
     public Subscriber subscriber;
-
     @Inject
     public TokenStorage token;
-
-    //// SubComponent
+    /// / SubComponent
     @SubComponent
     @Inject
     public GameListCreateGameComponent gameListCreateGameCom;
-
-    //// Observable lists
-    public final ObservableList<GameDto> games = FXCollections.observableArrayList();
+    /// / Injections
+    @Inject
+    App app;
+    @Inject
+    Provider<GameListEntryComponent> gameListEntryComponentProvider;
 
     @Inject
     public GameListComponent() {
@@ -135,7 +130,7 @@ public class GameListComponent extends StackPane {
         new Thread(() -> {
             while (loadingIndicator.getProgress() <= 1) {
                 Platform.runLater(() ->
-                    loadingIndicator.setProgress(loadingIndicator.getProgress() + 0.1));
+                        loadingIndicator.setProgress(loadingIndicator.getProgress() + 0.1));
 
                 try {
                     Thread.sleep(100);

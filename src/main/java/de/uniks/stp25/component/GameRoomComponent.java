@@ -33,6 +33,7 @@ import javax.inject.Provider;
 @Component(view = "GameRoom.fxml")
 public class GameRoomComponent extends StackPane implements ReusableItemComponent<GameDto> {
 
+    public final ObservableList<Member> members = FXCollections.observableArrayList();
     @FXML
     public ListView<Member> gamersList;
     @FXML
@@ -43,25 +44,16 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
     public VBox lobbyBox;
     @FXML
     public Button readyButton;
-
     @Inject
     public Subscriber subscriber;
     @Inject
     public EventListener eventListener;
-
     public StackPane container;
     public GameDto gameDto;
-    public final ObservableList<Member> members = FXCollections.observableArrayList();
     @Inject
     public PioneersApiService pioneersApiService;
     @Inject
     public TokenStorage tokenStorage;
-    @Inject
-    App app;
-
-    @Inject
-    Provider<GameMemberComponent> gameMemberComponentProvider;
-
     @SubComponent
     @Inject
     public LobbySettingsComponent lobbySettingsCom;
@@ -69,6 +61,10 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
     @Inject
     public LeaveLobbyNotifComponent
             leaveLobbyNotifCom;
+    @Inject
+    App app;
+    @Inject
+    Provider<GameMemberComponent> gameMemberComponentProvider;
 
 
     @Inject

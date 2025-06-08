@@ -2,6 +2,7 @@ package de.uniks.stp25.controller;
 
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.GamesApi;
+import de.uniks.stp25.api.MessagesApi;
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.component.*;
@@ -61,6 +62,8 @@ public class MainScreenController {
     public App app;
     @Inject
     public EventListener eventListener;
+    @Inject
+    public MessagesApi messagesApi;
     @Inject
     public UsersApi usersApi;
     @Inject

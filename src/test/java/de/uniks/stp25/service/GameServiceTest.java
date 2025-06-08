@@ -17,6 +17,7 @@ import retrofit2.Response;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
+
 @ExtendWith(MockitoExtension.class)
 public class GameServiceTest {
     @Mock

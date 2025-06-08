@@ -24,6 +24,7 @@
     -fx-background-radius: 25;
     -fx-border-radius: 25;
 }
+
 .rembutton {
     -fx-font-family: "Ravie";
     -fx-font-size: 18;
@@ -38,11 +39,13 @@
     -fx-font-size: 18;
     -fx-text-fill: #d4b979;
 }
+
 .label.doo {
     -fx-font-family: "Ravie";
     -fx-font-size: 18;
     -fx-text-fill: #543614;
 }
+
 .label.wtwb {
     -fx-font-family: "Ravie";
     -fx-font-size: 28;

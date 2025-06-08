@@ -51,7 +51,7 @@ public class HttpModule {
     public AuthenticationApi authenticationApi(Retrofit retrofit, TokenStorage tokenStorage) {
         return new AuthenticationApi(retrofit, tokenStorage);
     }
-    
+
     @Provides
     @Singleton
     public FriendsApi friendsApi(Retrofit retrofit, TokenStorage tokenStorage) {

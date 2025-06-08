@@ -1,6 +1,7 @@
 package de.uniks.stp25.api;
 
-import de.uniks.stp25.api.dto.*;
+import de.uniks.stp25.api.dto.Group;
+import de.uniks.stp25.api.dto.Member;
 import de.uniks.stp25.service.TokenStorage;
 import io.reactivex.rxjava3.core.Observable;
 import retrofit2.Response;
@@ -50,17 +51,6 @@ public class PioneersApiService {
 
 
     // /////////////////////// MESSAGES ///////////////////////
-    public Observable<Message> createMessage(String groupId, String text) {
-        return messagesApi.createMessage(groupId, text);
-    }
-
-    public Observable<List<Message>> getChatMessages(String groupId) {
-        return messagesApi.getChatMessages(groupId);
-    }
-
-    public Observable<Response<Void>> deleteMessage(String groupId, String messageId) {
-        return messagesApi.deleteMessage(groupId, messageId);
-    }
 
     /// //////////////////////// GROUPS ///////////////////////
     public Observable<List<Group>> getGroupsWithMember(String userId) {

@@ -101,7 +101,7 @@ public class GameMemberComponentTest {
                 assertFalse(gameMemberComponent.kickButton.isVisible());
             } catch (Throwable t) {
                 error.set(t);
-            }finally {
+            } finally {
                 latch.countDown();
             }
         });

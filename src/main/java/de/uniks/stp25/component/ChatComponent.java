@@ -1,6 +1,7 @@
 package de.uniks.stp25.component;
 
 import de.uniks.stp25.App;
+import de.uniks.stp25.api.MessagesApi;
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.Group;
 import de.uniks.stp25.api.dto.Message;
@@ -34,7 +35,10 @@ import java.util.List;
 
 @Component(view = "Chat.fxml")
 public class ChatComponent extends StackPane {
-    //// FXML fields
+    /// / Observable lists
+    public final ObservableList<Group> groups = FXCollections.observableArrayList();
+    public final ObservableList<Message> messages = FXCollections.observableArrayList();
+    /// / FXML fields
     @FXML
     public TextField messageField;
     @FXML
@@ -44,8 +48,9 @@ public class ChatComponent extends StackPane {
     public VBox chatBox;
     @FXML
     public ProgressIndicator loadingIndicator;
-
-    //// Injections
+    /// / Injections
+    @Inject
+    public MessagesApi messagesApi;
     @Inject
     public PioneersApiService pioneersApiService;
     @Inject
@@ -54,19 +59,13 @@ public class ChatComponent extends StackPane {
     public Subscriber subscriber;
     @Inject
     public EventListener eventListener;
-
+    public Group currentChatGroup;
     @Inject
     Provider<MessageComponent> messageComponentProvider;
     @Inject
     App app;
-
-    //// Observable lists
-    public final ObservableList<Group> groups = FXCollections.observableArrayList();
-    public final ObservableList<Message> messages = FXCollections.observableArrayList();
-
-    //// global fields
+    /// / global fields
     private String selectedUserName;
-    public Group currentChatGroup;
 
 
     @Inject
@@ -102,13 +101,13 @@ public class ChatComponent extends StackPane {
 
     public void sendMessage() {
         String messageBody = messageField.getText();
-        subscriber.subscribe(pioneersApiService.createMessage(currentChatGroup._id(), messageBody), message ->
+        subscriber.subscribe(messagesApi.createMessage(currentChatGroup._id(), messageBody), message ->
                 Platform.runLater(() -> chatList.scrollTo(messages.size() - 1)));
         messageField.clear();
     }
 
     public void handlePrivateChat(User selectedUser) {
-        if (subscriber!= null) {
+        if (subscriber != null) {
             subscriber.dispose();
         }
         // Disable the send button until a message is entered and a chat is selected
@@ -175,7 +174,7 @@ public class ChatComponent extends StackPane {
 
         // Load messages for the selected private chat
         subscriber.subscribe(
-                pioneersApiService.getChatMessages(privateChat._id()),
+                messagesApi.getChatMessages(privateChat._id()),
                 loadedMessages -> Platform.runLater(() -> {
                     this.messages.setAll(loadedMessages);
                     loadingIndicator.setProgress(1);

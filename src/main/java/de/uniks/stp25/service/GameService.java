@@ -9,16 +9,14 @@ import javax.inject.Inject;
 public class GameService {
 
     PioneersApiService pioneersApiService;
-
-    @Inject
-    public GameService(PioneersApiService pioneersApiService) {
-        this.pioneersApiService = pioneersApiService;
-    }
-
     //----------------------------------------createGame----------------------------------------//
     int maxLength = 32;
     private PublishSubject<String> createGamePasswordErrorObserver = PublishSubject.create();
     private PublishSubject<String> createGameUsernameErrorObserver = PublishSubject.create();
+    @Inject
+    public GameService(PioneersApiService pioneersApiService) {
+        this.pioneersApiService = pioneersApiService;
+    }
 
     public boolean isValid(String name, String password) {
         boolean max = name.length() <= maxLength;

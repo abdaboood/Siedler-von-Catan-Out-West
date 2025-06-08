@@ -1,8 +1,5 @@
 package de.uniks.stp25.service;
 
-import static org.mockito.Mockito.*;
-import static org.junit.jupiter.api.Assertions.*;
-
 import de.uniks.stp25.api.AuthenticationApi;
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.UsersApi;
@@ -17,6 +14,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import retrofit2.Response;
 
 import java.util.concurrent.atomic.AtomicBoolean;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 public class AuthServiceLogoutTest {
@@ -33,7 +33,7 @@ public class AuthServiceLogoutTest {
     @BeforeEach
     void setup() {
         MockitoAnnotations.openMocks(this);
-        authService = new AuthService(apiService, tokenStorage, authenticationApi,usersApi);
+        authService = new AuthService(apiService, tokenStorage, authenticationApi, usersApi);
     }
 
     @Test
@@ -53,7 +53,6 @@ public class AuthServiceLogoutTest {
         authService.logout(true,
                 () -> onSuccessCalled.set(true),
                 throwable -> fail("Logout sollte nicht fehlschlagen"));
-
 
 
         verify(tokenStorage).setAccessToken(null);

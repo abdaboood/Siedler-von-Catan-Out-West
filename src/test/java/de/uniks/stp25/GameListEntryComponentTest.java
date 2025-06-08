@@ -1,6 +1,5 @@
 package de.uniks.stp25;
 
-import de.uniks.stp25.api.GamesApi;
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.api.dto.GameDto;

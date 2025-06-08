@@ -15,17 +15,17 @@ import org.fulib.fx.annotation.controller.Component;
 
 import javax.inject.Inject;
 
-@Component(view="Logout.fxml")
+@Component(view = "Logout.fxml")
 public class LogoutComponent extends StackPane {
+    public StackPane parentPane;
+    public VBox contentBox;
+    public Region mainRoot;
     @FXML
     Button logoutButtonPopup;
-
     @FXML
     Button returnButton;
-
     @FXML
     CheckBox forgetMeCheckBox;
-
     @Inject
     TokenStorage tokenStorage;
     @Inject
@@ -35,13 +35,10 @@ public class LogoutComponent extends StackPane {
     @Inject
     AuthService authService;
 
-    public StackPane parentPane;
-    public VBox contentBox;
-    public Region mainRoot;
-
 
     @Inject
-    public LogoutComponent(){}
+    public LogoutComponent() {
+    }
 
     @FXML
     public void initialize() {

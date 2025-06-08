@@ -1,5 +1,6 @@
 package de.uniks.stp25;
 
+import de.uniks.stp25.api.MessagesApi;
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.Group;
 import de.uniks.stp25.api.dto.Message;
@@ -40,6 +41,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
 public class ChatTest {
+    final Subject<Event<Group>> groupSubject = BehaviorSubject.create();
+    final Subject<Event<Message>> messageSubject = BehaviorSubject.create();
+    @Mock
+    MessagesApi messagesApi;
     @Mock
     PioneersApiService pioneersApiService;
     @Mock
@@ -48,10 +53,6 @@ public class ChatTest {
     EventListener eventListener;
     @Spy
     Subscriber subscriber;
-
-    final Subject<Event<Group>> groupSubject = BehaviorSubject.create();
-    final Subject<Event<Message>> messageSubject = BehaviorSubject.create();
-
     @FXML
     ListView<Message> chatList = new ListView<>();
 
@@ -64,14 +65,17 @@ public class ChatTest {
     @BeforeAll
     public static void initJfxToolkit() {
         try {
-            Platform.startup(() -> {});
-        } catch (IllegalStateException ignored) {}
+            Platform.startup(() -> {
+            });
+        } catch (IllegalStateException ignored) {
+        }
     }
 
     private ChatComponent createComponent() {
         ChatComponent c = new ChatComponent();
         c.tokenStorage = tokenStorage;
         c.pioneersApiService = pioneersApiService;
+        c.messagesApi = messagesApi;
         c.eventListener = eventListener;
         c.subscriber = subscriber;
         c.chatList = chatList;
@@ -98,7 +102,7 @@ public class ChatTest {
         Mockito.when(eventListener.listen(Mockito.startsWith("groups.group1.messages"), Mockito.eq(Message.class)))
                 .thenReturn(messageSubject);
 
-        Mockito.lenient().when(pioneersApiService.getChatMessages(group._id()))
+        Mockito.lenient().when(messagesApi.getChatMessages(group._id()))
                 .thenReturn(Observable.just(new ArrayList<>(List.of(message1))));
     }
 

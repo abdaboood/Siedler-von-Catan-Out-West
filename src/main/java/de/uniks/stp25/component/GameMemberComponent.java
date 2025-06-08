@@ -50,9 +50,10 @@ public class GameMemberComponent extends HBox implements ReusableItemComponent<M
     @Inject
     public TokenStorage tokenStorage;
     @Inject
-    App app;
-    @Inject
     public UsersApi usersApi;
+    @Inject
+    App app;
+
     @Inject
     public GameMemberComponent() {
     }

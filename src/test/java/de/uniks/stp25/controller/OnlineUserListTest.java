@@ -1,6 +1,7 @@
 package de.uniks.stp25.controller;
 
 import de.uniks.stp25.api.PioneersApiService;
+import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.api.dto.User;
 import de.uniks.stp25.component.OnlineUserComponent;
 import de.uniks.stp25.service.TokenStorage;
@@ -30,6 +31,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @ExtendWith(MockitoExtension.class)
 class OnlineUserListTest {
+    final Subject<Event<User>> subject = BehaviorSubject.create();
+    @Mock
+    UsersApi usersApi;
     @Mock
     PioneersApiService pioneersApiService;
     @Mock
@@ -38,9 +42,6 @@ class OnlineUserListTest {
     EventListener eventListener;
     @Spy
     Subscriber subscriber;
-
-    final Subject<Event<User>> subject = BehaviorSubject.create();
-
     @FXML
     ListView<User> onlineUsersList = new ListView<>();
 
@@ -63,7 +64,7 @@ class OnlineUserListTest {
         Mockito.when(tokenStorage.getAccessToken()).thenReturn("token");
 
         Response<List<User>> response = Response.success(List.of(user1, user2, userOffline));
-        Mockito.when(pioneersApiService.usersApi.getUsers("token"))
+        Mockito.when(usersApi.getUsers("token"))
                 .thenReturn(Observable.just(response));
         Mockito.doReturn(subject).when(eventListener).listen("users.*.*", User.class);
     }
@@ -77,6 +78,8 @@ class OnlineUserListTest {
         c.eventListener = eventListener;
         c.subscriber = subscriber;
         c.onlineUsersList = onlineUsersList;
+        c.usersApi = usersApi;
+
 
         c.init();
         c.render();
@@ -99,6 +102,8 @@ class OnlineUserListTest {
         c.eventListener = eventListener;
         c.subscriber = subscriber;
         c.onlineUsersList = onlineUsersList;
+        c.usersApi = usersApi;
+
 
         c.init();
         c.render();
@@ -126,6 +131,8 @@ class OnlineUserListTest {
         c.eventListener = eventListener;
         c.subscriber = subscriber;
         c.onlineUsersList = onlineUsersList;
+        c.usersApi = usersApi;
+
         c.init();
         c.render();
 
@@ -151,6 +158,8 @@ class OnlineUserListTest {
         c.eventListener = eventListener;
         c.subscriber = subscriber;
         c.onlineUsersList = onlineUsersList;
+        c.usersApi = usersApi;
+
         c.init();
         c.render();
         // Bob changes his name and stays online
@@ -174,7 +183,7 @@ class OnlineUserListTest {
         c.eventListener = eventListener;
         c.subscriber = subscriber;
         c.onlineUsersList = onlineUsersList;
-
+        c.usersApi = usersApi;
         c.init();
         c.render();
         int oldSize = c.onlineUsersList.getItems().size();

@@ -40,6 +40,7 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 public class GameRoomComponentTest {
+    final Subject<Event<Member>> memberSubject = BehaviorSubject.create();
     @Mock
     PioneersApiService pioneersApiService;
     @Mock
@@ -48,9 +49,6 @@ public class GameRoomComponentTest {
     EventListener eventListener;
     @Spy
     Subscriber subscriber;
-
-    final Subject<Event<Member>> memberSubject = BehaviorSubject.create();
-
     GameRoomComponent gameRoomComponent = new GameRoomComponent();
     LeaveLobbyNotifComponent leaveLobbyNotifCom = new LeaveLobbyNotifComponent();
     LobbySettingsComponent lobbySettingsComponent = new LobbySettingsComponent();
@@ -156,9 +154,9 @@ public class GameRoomComponentTest {
         Event<Member> memberEvent = new Event<>("games.gameId.members.*.created", newMember);
         memberSubject.onNext(memberEvent);
 
-        try{
+        try {
             Thread.sleep(100);
-        }catch (InterruptedException e){
+        } catch (InterruptedException e) {
             e.printStackTrace();
         }
 
@@ -198,9 +196,9 @@ public class GameRoomComponentTest {
         Event<Member> memberEvent = new Event<>("games." + gameDto._id() + ".members.*.updated", thirdMember);
         memberSubject.onNext(memberEvent);
 
-        try{
+        try {
             Thread.sleep(100);
-        }catch (InterruptedException e){
+        } catch (InterruptedException e) {
             e.printStackTrace();
         }
 
@@ -241,9 +239,9 @@ public class GameRoomComponentTest {
         Event<Member> memberEvent = new Event<>("games." + gameDto._id() + ".members.*.deleted", secondMember);
         memberSubject.onNext(memberEvent);
 
-        try{
+        try {
             Thread.sleep(100);
-        }catch (InterruptedException e){
+        } catch (InterruptedException e) {
             e.printStackTrace();
         }
 

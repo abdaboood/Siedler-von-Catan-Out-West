@@ -84,10 +84,9 @@ public class JoinComponentTest {
                 assertFalse(joinGameComponent.rootPane.getChildren().contains(joinGameComponent));
                 //check if there is a scene change to GameRoomScreen
                 assertTrue(joinGameComponent.container.getChildren().contains(gameRoomComponent));
-            } catch (Throwable t){
+            } catch (Throwable t) {
                 error.set(t);
-            }
-            finally {
+            } finally {
                 latch.countDown();
             }
         });
@@ -104,7 +103,7 @@ public class JoinComponentTest {
     }
 
     @Test
-    void returnToGameListTest(){
+    void returnToGameListTest() {
         //check if the scene gets changed
         assertTrue(joinGameComponent.rootPane.getChildren().contains(joinGameComponent));
         joinGameComponent.returnToGameList();

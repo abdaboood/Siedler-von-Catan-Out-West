@@ -34,14 +34,11 @@ public class JoinGameComponent extends StackPane {
     @Inject
     public GameRoomComponent
             gameRoomCom;
-
-    @Inject
-    App app;
     @Inject
     public PioneersApiService pioneersApiService;
-
     public Disposable joinGameSubscription;
-
+    @Inject
+    App app;
 
 
     @Inject
@@ -57,7 +54,7 @@ public class JoinGameComponent extends StackPane {
     public void joinGame() {
         //TODO: implement join game button logic
 
-       joinGameSubscription = pioneersApiService.joinGame(gameDto._id(), lobbyPasswordField.getText()).subscribe(response -> {
+        joinGameSubscription = pioneersApiService.joinGame(gameDto._id(), lobbyPasswordField.getText()).subscribe(response -> {
             if (response.isSuccessful()) {
                 Platform.runLater(() -> {
                     // disable gameBox and add blur effect

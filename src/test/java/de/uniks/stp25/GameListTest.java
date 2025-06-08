@@ -33,6 +33,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @ExtendWith(MockitoExtension.class)
 public class GameListTest {
 
+    final Subject<Event<GameDto>> subject = BehaviorSubject.create();
+    @FXML
+    public ProgressIndicator loadingIndicator = new ProgressIndicator();
     @Mock
     PioneersApiService pioneersApiService;
     @Mock
@@ -43,10 +46,6 @@ public class GameListTest {
     EventListener eventListener;
     @Spy
     Subscriber subscriber;
-    final Subject<Event<GameDto>> subject = BehaviorSubject.create();
-
-    @FXML
-    public ProgressIndicator loadingIndicator = new ProgressIndicator();
     @FXML
     ListView gameList = new ListView();
 
@@ -58,7 +57,8 @@ public class GameListTest {
     @BeforeAll
     public static void initJfxToolkit() {
         try {
-            Platform.startup(() -> {});
+            Platform.startup(() -> {
+            });
         } catch (IllegalStateException ignored) {
         }
     }
@@ -148,7 +148,6 @@ public class GameListTest {
         GameDto updatedGame = new GameDto(game1.createdAt(), game1.updatedAt(), game1._id(), game1.name(), game1.owner(), 5);
 
         Event<GameDto> updatedEvent = new Event<>("games.3.updated", updatedGame);
-
 
 
         subject.onNext(updatedEvent);

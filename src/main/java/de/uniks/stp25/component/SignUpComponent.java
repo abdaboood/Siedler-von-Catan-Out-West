@@ -29,6 +29,7 @@ import static de.uniks.stp25.util.Constants.LOGIN_SUCCESSFUL;
 
 @Component(view = "SignUp.fxml")
 public class SignUpComponent extends StackPane {
+    public final CompositeDisposable subscriptions = new CompositeDisposable();
     @FXML
     public TextField usernameField;
     @FXML
@@ -47,15 +48,12 @@ public class SignUpComponent extends StackPane {
     public ImageView avatarImageView;
     @FXML
     public Label rightLabel;
-
     @Inject
     public AuthService authService;
     @Inject
     App app;
-
     private String avatar;
     private int count = 0;
-    public final CompositeDisposable subscriptions = new CompositeDisposable();
 
     @Inject
     public SignUpComponent() {
