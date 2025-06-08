@@ -2,6 +2,7 @@ package de.uniks.stp25.api;
 
 import de.uniks.stp25.api.dto.CreateGroupDto;
 import de.uniks.stp25.api.dto.Group;
+import de.uniks.stp25.api.dto.Member;
 import de.uniks.stp25.api.dto.UpdateGroupDto;
 import de.uniks.stp25.service.TokenStorage;
 import io.reactivex.rxjava3.core.Observable;
@@ -11,6 +12,7 @@ import retrofit2.http.*;
 import javax.inject.Inject;
 import java.util.List;
 
+import static de.uniks.stp25.util.Constants.DELETE_GROUP_MEMBER;
 import static de.uniks.stp25.util.Constants.GROUPS_URL;
 
 public class GroupsApi {
@@ -29,11 +31,12 @@ public class GroupsApi {
         return groupsRetrofitService.getAllGroups(token, queryParam);
     }
 
-    public Observable<List<Group>> getGroupsWithMember(List<String> members){
+    public Observable<List<Group>> getGroupsWithMember(List<String> members) {
         String token = "Bearer " + tokenStorage.getAccessToken();
-        String queryParam = String.join(",", members);
+        String queryParam = String.join("," , members);
         return groupsRetrofitService.getAllGroups(token, queryParam);
     }
+
 
     public Observable<Group> createGroup(String name, List<String> members) {
         CreateGroupDto newGroup = new CreateGroupDto(name, members);
@@ -47,6 +50,10 @@ public class GroupsApi {
         return groupsRetrofitService.patchGroup(token, group._id(), updateGroup);
     }
 
+    public Observable<Group> deleteGroupMember(Group group, String memberId){
+        return groupsRetrofitService.deleteGroupMember(tokenStorage.getAccessToken(),group._id(),memberId);
+    }
+
     interface GroupsRetrofitService {
         @POST(GROUPS_URL)
         Observable<Group> createGroup(@Header("Authorization") String accessToken, @Body CreateGroupDto group);
@@ -56,5 +63,8 @@ public class GroupsApi {
 
         @PATCH(GROUPS_URL+"/{id}")
         Observable<Group> patchGroup(@Header("Authorization") String accessToken, @Path("id") String id, @Body UpdateGroupDto group);
+
+        @DELETE(DELETE_GROUP_MEMBER)
+        Observable<Group>deleteGroupMember(@Header("Authorization") String accessToken, @Path("id") String id, @Path("memberId") String membersId);
     }
 }
