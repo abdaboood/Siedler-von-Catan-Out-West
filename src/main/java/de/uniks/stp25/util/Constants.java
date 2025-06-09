@@ -39,6 +39,7 @@ public class Constants {
     // Games
     public static final String GAMES_URL = "games";
     public static final String GAME_PATCH_DELETE_URL = "games/{gameId}";
+    public static final String GAME_URL = "games/{id}";
     // Friends
     public static final String USERS_FRIENDS_URL = "users/{from}/friends";
     public static final String USERS_FRIENDS_WITH_TO_URL = "users/{from}/friends/{to}";

@@ -10,6 +10,7 @@ import de.uniks.stp25.api.AuthenticationApi;
 import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.component.MusicSettingComponent;
 import de.uniks.stp25.service.AuthService;
+import de.uniks.stp25.service.GameService;
 import de.uniks.stp25.service.MusicService;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.util.Constants;
@@ -80,4 +81,9 @@ public class MainModule {
         return provider;
     }
 
+    @Provides
+    @Singleton
+    public GameService provideGameService() {
+        return new GameService();
+    }
 }

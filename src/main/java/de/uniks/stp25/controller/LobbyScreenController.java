@@ -6,6 +6,10 @@ import de.uniks.stp25.api.dto.Member;
 import de.uniks.stp25.component.LeaveLobbyPopupComponent;
 import de.uniks.stp25.service.GameService;
 import de.uniks.stp25.service.TokenStorage;
+import de.uniks.stp25.api.GameMembersApi;
+import de.uniks.stp25.api.GamesApi;
+import de.uniks.stp25.component.MusicSettingComponent;
+import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.ws.EventListener;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
@@ -17,6 +21,7 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.media.MediaPlayer;
 import javafx.scene.media.MediaView;
 import javafx.scene.text.Text;
 import org.fulib.fx.annotation.controller.Controller;
@@ -24,9 +29,11 @@ import org.fulib.fx.annotation.controller.SubComponent;
 import org.fulib.fx.annotation.controller.Title;
 import org.fulib.fx.annotation.event.OnDestroy;
 import org.fulib.fx.annotation.event.OnRender;
+import org.fulib.fx.annotation.param.Param;
 import org.fulib.fx.controller.Subscriber;
 
 import javax.inject.Inject;
+import java.util.Objects;
 
 @Controller(view = "LobbyScreen.fxml")
 @Title("Out West - LobbyScreen")
@@ -59,22 +66,28 @@ public class LobbyScreenController {
     public Button startButton;
     @FXML
     public ImageView groupLogo;
+    @FXML
+    public StackPane rootPane;
 
     @Inject
     App app;
+    GameService gameService;
     @Inject
-    public Subscriber subscriber;
-
+    TokenStorage tokenStorage;
+    @Inject
+    GamesApi gamesApi;
+    @Inject
+    Subscriber subscriber;
     @Inject
     public EventListener eventListener;
-
     @Inject
-    public TokenStorage tokenStorage;
+    GameMembersApi gameMembersApi;
+    @SubComponent
+    @Inject
+    public MusicSettingComponent musicSettingComponent;
     @SubComponent
     @Inject
     LeaveLobbyPopupComponent leaveLobbyPopup;
-    @Inject
-    GameService gameService;
 
     public GameDto gameDto;
 
@@ -82,8 +95,15 @@ public class LobbyScreenController {
     public LobbyScreenController() {
     }
 
+    @Param("currentGameId")
+    String currentGameId;
+
+    private int memberNumber;
+    private int readyMemberNumber;
+
     @OnRender
     public void setupRender() {
+
         this.gameDto = gameService.getActiveGame();
 
         if (gameDto != null) {
@@ -97,6 +117,88 @@ public class LobbyScreenController {
                     })
             );
         }
+
+        // TODO Implement basic functions for this controller
+
+        // add backgrund Video
+        MediaPlayer player = Constants.getBackgroundVideo();
+        if (player != null) {
+            vid.setMediaPlayer(player);
+            vid.fitWidthProperty().bind(rootPane.widthProperty());
+            vid.fitHeightProperty().bind(rootPane.heightProperty());
+            vid.setPreserveRatio(false);
+        }
+
+        // add music player
+        musicContainer.getChildren().add(musicSettingComponent);
+
+        // implement start button
+        startButton.setOnAction(event -> {
+            createPioneers();
+            startPioneers();
+        });
+
+        // update view to match server info
+        subscriber.subscribe(gamesApi.getGame(currentGameId), gameDtoResponse -> {
+            if (gameDtoResponse.isSuccessful()) {
+                Platform.runLater(() -> {
+                    // check if user is host and display features
+                    boolean isOwner = Objects.requireNonNull(gameDtoResponse.body()).owner().equals(tokenStorage.getUserId());
+                    startButton.setVisible(isOwner);
+                    settingsButton.setVisible(isOwner);
+
+                    // update gameName
+                    lobbynameLabel.setText(gameDtoResponse.body().name());
+
+                    // start game
+                    if (gameDtoResponse.body().started()) {
+                        startPioneers();
+                    }
+                });
+            }
+        });
+
+        subscriber.subscribe(gameMembersApi.getMembers(currentGameId), listResponse -> {
+            if (listResponse.isSuccessful()) {
+                Platform.runLater(() -> {
+                    // update member and readyMember number and text
+                    memberNumber = Objects.requireNonNull(listResponse.body()).size();
+                    readyMemberNumber = (int) listResponse.body().stream().filter(Member::ready).count();
+                    readyMemberText.setText(readyMemberNumber + "/" + memberNumber + "members are ready");
+                    if (readyMemberNumber != memberNumber) {
+                        startButton.disarm();
+                    } else {
+                        startButton.arm();
+                    }
+                });
+            }
+        });
+
+        /*
+        // update ready members
+        subscriber.subscribe(eventListener.listen("games." + currentGameId + ".members.*.*", Member.class), event -> {
+            switch (event.suffix()) {
+                case "created" -> {
+                    memberNumber++;
+                }
+                case "updated" -> {
+                    if (event.data().ready()) {
+                        readyMemberNumber++;
+                    } else {
+                        readyMemberNumber--;
+                    }
+                }
+                case "deleted" -> {
+                    if (event.data().ready()) {
+                        readyMemberNumber--;
+                    }
+                    memberNumber--;
+                }
+            };
+            readyMemberText.setText(readyMemberNumber + "/" + memberNumber + "players are ready");
+        });
+
+         */
     }
 
     @OnRender
@@ -110,9 +212,17 @@ public class LobbyScreenController {
         // TODO Implement and show the Component showing the own user and his options
     }
 
-    @OnRender
-    public void addMusicComponent() {
-        // TODO add the MusicSettingsComponent
+    private void createPioneers() {
+        // TODO create a new Game(Pioneers) to start in
+    }
+
+    private void startPioneers() {
+        // TODO change Scene
+    }
+
+    @OnDestroy
+    public void destroy() {
+        subscriber.dispose();
     }
     @FXML
     public void onLeaveClicked() {
