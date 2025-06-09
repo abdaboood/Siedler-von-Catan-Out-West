@@ -151,12 +151,14 @@ public class GroupChatComponent extends StackPane implements ReusableItemCompone
 
     private void deleteGroup() {
         Platform.runLater(() -> {
-            subscriber.subscribe(groupsApi.deleteGroup(this.group._id()), group1 -> {
-                this.group = group1;
-                System.out.println("Gruppe geloescht");
-            }, throwable -> {
-                System.out.println("GroupChatComponent/deleteGroupMember: " + throwable.getMessage());
-            });
+            if (this.group.members().size() <= 1) {
+                subscriber.subscribe(groupsApi.deleteGroup(this.group._id()), group1 -> {
+                    this.group = group1;
+                    System.out.println("Gruppe geloescht");
+                }, throwable -> {
+                    System.out.println("GroupChatComponent/deleteGroupMember: " + throwable.getMessage());
+                });
+            }
         });
     }
 
@@ -165,40 +167,34 @@ public class GroupChatComponent extends StackPane implements ReusableItemCompone
         HashSet<String> set = new HashSet<>(members);
         members.setAll(set);
 
-        subscriber.subscribe(groupsApi.updateGroup(this.group, members),
-                group -> {
-                    this.group = group;
-                    System.out.println("Updated: ");
-                }, throwable -> System.out.println("GroupChatComponent/updateGroup : " + throwable.getMessage()));
+        subscriber.subscribe(groupsApi.updateGroup(this.group, members), group -> {
+            this.group = group;
+            System.out.println("Updated: ");
+        }, throwable -> System.out.println("GroupChatComponent/updateGroup : " + throwable.getMessage()));
     }
 
     private void getGroup() {
-        Platform.runLater(() -> subscriber.subscribe(groupsApi.getGroupsWithMember(members),
-                groups -> {
-                    Group chat = groups.stream()
-                            .filter(g -> g.name().equals(this.gameDto._id()))
-                            .findFirst()
-                            .orElse(null);
+        Platform.runLater(() -> subscriber.subscribe(groupsApi.getGroupsWithMember(members), groups -> {
+            Group chat = groups.stream().filter(g -> g.name().equals(this.gameDto._id())).findFirst().orElse(null);
 
-                    if (chat != null) {
-                        this.group = chat;
-                        handleMessages();
-                        System.out.println("Gruppe gefunden " + group.name());
-                    } else {
-                        createGroup();
-                        System.out.println("Gruppe nicht gefunden");
-                    }
-                }, throwable -> System.out.println("GroupChatComponent/getGroup : " + throwable.getMessage())));
+            if (chat != null) {
+                this.group = chat;
+                handleMessages();
+                System.out.println("Gruppe gefunden " + group.name());
+            } else {
+                createGroup();
+                System.out.println("Gruppe nicht gefunden");
+            }
+        }, throwable -> System.out.println("GroupChatComponent/getGroup : " + throwable.getMessage())));
     }
 
     private void createGroup() {
-        subscriber.subscribe(groupsApi.createGroup(this.gameDto._id(), members),
-                group -> {
-                    this.group = group;
-                    System.out.println("Gruppe erstellt " + group.name());
-                    handleMessages();
+        subscriber.subscribe(groupsApi.createGroup(this.gameDto._id(), members), group -> {
+            this.group = group;
+            System.out.println("Gruppe erstellt " + group.name());
+            handleMessages();
 
-                }, throwable -> System.out.println("GroupChatComponent/createGroup : " + throwable.getMessage()));
+        }, throwable -> System.out.println("GroupChatComponent/createGroup : " + throwable.getMessage()));
     }
 
 
@@ -233,13 +229,13 @@ public class GroupChatComponent extends StackPane implements ReusableItemCompone
     }
 
     public void exit() {
-        deleteGroup();
         this.rootPane.setVisible(false);
         this.rootPane.setDisable(true);
     }
 
     @OnDestroy
     public void destroy() {
+        deleteGroup();
         subscriber.dispose();
     }
 
