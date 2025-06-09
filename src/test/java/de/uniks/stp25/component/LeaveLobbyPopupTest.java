@@ -84,7 +84,7 @@ public class LeaveLobbyPopupTest {
     public void testHostTransfersHostAndLeaves() {
         when(tokenStorage.getUserId()).thenReturn("host123");
         GameDto game = new GameDto("created", "updated", "gameId123","Test Game", "host123",   1);
-        Member otherMember = new Member("created", "updated", "gameId123", "user456", false);
+        Member otherMember = new Member("created", "updated", "gameId123", "user456", false, "e0e0e0");
 
         when(gamesApi.getGame("gameId123"))
                 .thenReturn(Observable.just(Response.success(game)));
