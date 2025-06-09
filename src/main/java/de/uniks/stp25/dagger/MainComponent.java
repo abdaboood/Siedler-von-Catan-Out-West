@@ -4,6 +4,8 @@ import dagger.BindsInstance;
 import dagger.Component;
 import de.uniks.stp25.App;
 import de.uniks.stp25.Routes;
+import de.uniks.stp25.service.AuthService;
+import de.uniks.stp25.ws.EventListener;
 
 import javax.inject.Singleton;
 
@@ -14,6 +16,10 @@ public interface MainComponent {
     Routes routes();
 
     void inject(App app);
+
+    AuthService authService();
+
+    EventListener eventListener();
 
     @Component.Builder
     interface Builder {

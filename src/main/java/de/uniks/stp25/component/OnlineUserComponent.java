@@ -64,6 +64,7 @@ public class OnlineUserComponent extends StackPane {
         usersApi.getUsers(accessToken).subscribe(response -> {
             if (response.isSuccessful()) {
                 List<User> userList = response.body().stream()
+                        .filter(user -> !user._id().equals(tokenStorage.getUserId())) // todo karim: man selbst wird nicht mehr angezeigt
                         .filter(user -> "online".equalsIgnoreCase(user.status()))
                         .sorted(Comparator.comparing(User::name, String.CASE_INSENSITIVE_ORDER))
                         .collect(Collectors.toList());

@@ -131,8 +131,8 @@ public class MainScreenController {
         // OnlineUsers
         onlineUsersList.getChildren().add(onlineUsersComponent);
 
-
         onlineUsersComponent.setOnUserDoubleClicked(user -> {
+            //todo karim: die if abfrage koennte entfernt werden - der user wird selsbt nicht mehr angezeigt, sicherheitshalber stehen gelassen
             if (Objects.equals(user._id(), tokenStorage.getUserId())) {
                 Notifications.create()
                         .title("Error")

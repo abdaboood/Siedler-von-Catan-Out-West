@@ -1,24 +1,38 @@
 package de.uniks.stp25;
 
+import de.uniks.stp25.api.AuthenticationApi;
 import de.uniks.stp25.dagger.DaggerMainComponent;
 import de.uniks.stp25.dagger.MainComponent;
 import de.uniks.stp25.util.Constants;
+import de.uniks.stp25.service.AuthService;
+import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.ClientEndpoint;
+import de.uniks.stp25.ws.EventListener;
 import javafx.scene.input.KeyCode;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
 import kong.unirest.core.Unirest;
+import okhttp3.OkHttpClient;
 import org.fulib.fx.FulibFxApp;
 
 import javax.inject.Inject;
-import java.net.URI;
-import java.net.URISyntaxException;
 import java.nio.file.Path;
-import java.util.Objects;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 import static javafx.scene.input.KeyEvent.KEY_PRESSED;
 
 public class App extends FulibFxApp {
+    @Inject
+    public EventListener eventListener;
+    @Inject
+    AuthService authService;
+    @Inject
+    AuthenticationApi authenticationApi;
+    @Inject
+    TokenStorage tokenStorage;
+    @Inject
+    OkHttpClient okHttpClient;
     private MainComponent mainComp;
     private ClientEndpoint endpoint;
 
@@ -26,32 +40,26 @@ public class App extends FulibFxApp {
     public App() {
         super();
         this.mainComp = DaggerMainComponent.builder().mainApp(this).build();
+        this.mainComp.inject(this);
+
     }
 
     // for testing
     void setComponent(MainComponent mainComponent) {
         this.mainComp = mainComponent;
+        this.mainComp.inject(this);
     }
 
     @Override
     public void start(Stage primaryStage) {
         Font.loadFont(getClass().getResourceAsStream("/icons/Ravie Regular.ttf"), 12);
-        if (Objects.isNull(endpoint)) {
-            try {
-                endpoint = new ClientEndpoint(new URI(Constants.WS_URL));
-            } catch (URISyntaxException e) {
-                throw new RuntimeException(e);
-            }
-        }
         try {
-
             // Starting the framework, initializes all the necessary components
             super.start(primaryStage);
 
             // Registering the routes of the application. See Routing.java for more information.
             registerRoutes(mainComp.routes());
 
-            // TODO WHAT IS THIS?
             stage().addEventHandler(KEY_PRESSED, event -> {
                 if (event.getCode() == KeyCode.F5) {
                     this.refresh();
@@ -82,8 +90,57 @@ public class App extends FulibFxApp {
 
     @Override
     public void stop() {
+        System.out.println("App is stopping. Performing graceful shutdown...");
+
+        if (authService != null && tokenStorage != null && tokenStorage.getUserId() != null) {
+            CountDownLatch logoutLatch = new CountDownLatch(1);
+            authService.logout(
+                    false, 
+                    () -> {
+                        System.out.println("Logged out successfully during shutdown (async).");
+                        logoutLatch.countDown();
+                    },
+                    throwable -> {
+                        System.err.println("Error during logout on shutdown (async): " + throwable.getMessage());
+                        logoutLatch.countDown();
+                    }
+            );
+            try {
+                logoutLatch.await(2, TimeUnit.SECONDS); 
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                System.err.println("Shutdown interrupted while waiting for logout completion.");
+            }
+        } else {
+            System.out.println("No active user session or AuthService/TokenStorage not available for logout.");
+        }
+        if (eventListener != null) {
+            eventListener.close();
+            System.out.println("WebSocket connection definitively closed.");
+        } else {
+            System.err.println("EventListener was null during shutdown. Cannot close WebSocket.");
+        }
+        if (okHttpClient != null) {
+            okHttpClient.dispatcher().cancelAll();
+            okHttpClient.dispatcher().executorService().shutdownNow();
+            okHttpClient.connectionPool().evictAll();
+            // okHttpClient.cache().close(); // TODO: vielleicht fuer zukunft
+            try {
+                if (!okHttpClient.dispatcher().executorService().awaitTermination(5, TimeUnit.SECONDS)) {
+                    System.err.println("OkHttp Dispatcher executor did not terminate in time.");
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            System.out.println("OkHttp Client resources explicitly shut down.");
+        } else {
+            System.err.println("OkHttpClient was null during shutdown. Cannot explicitly shut down its resources.");
+        }
+
         Unirest.shutDown();
+        System.out.println("Unirest HTTP client shut down.");
         super.stop();
+        System.out.println("App.stop() completed. JVM should now terminate.");
     }
 
     public void seedWebSockets(ClientEndpoint clientEndpoint) {

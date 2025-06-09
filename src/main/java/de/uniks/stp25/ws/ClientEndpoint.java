@@ -16,6 +16,7 @@ public class ClientEndpoint {
     Session userSession;
     private String endpintURI;
 
+
     public ClientEndpoint(URI endpointURI) {
         this.endpointURI = endpointURI;
     }
@@ -97,7 +98,7 @@ public class ClientEndpoint {
 
         try {
             WebSocketContainer container = ContainerProvider.getWebSocketContainer();
-            userSession = container.connectToServer(this, new URI(endpintURI));
+            userSession = container.connectToServer(this, new URI(endpointUri));
         } catch (Exception e) {
             throw new RuntimeException(e);
         }

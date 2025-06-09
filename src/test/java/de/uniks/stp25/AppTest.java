@@ -276,7 +276,6 @@ public class AppTest extends ApplicationTest {
 
         when(mainScreenController.messagesApi.getChatMessages(anyString())).thenReturn(Observable.just(java.util.List.of()));
 
-
         // Mock SubComponents
         mainScreenController.gameListComponent = new GameListComponent();
         mainScreenController.chatComponent = new ChatComponent();
@@ -658,7 +657,6 @@ public class AppTest extends ApplicationTest {
     public void testAuthScreen() {
         //**************** WelcomeScreen ***************************
         WaitForAsyncUtils.waitForFxEvents();
-
         assertEquals("Out West - WelcomeScreen", stage.getTitle());
         StackPane root = lookup("#root").query();
         clickOn(root);
@@ -696,6 +694,7 @@ public class AppTest extends ApplicationTest {
 
         clickOn(login);
 //        clickOn(login); //TODO karim: da der zweite Click das PopOver wieder verschwinden laesst
+
         try {
             WaitForAsyncUtils.waitFor(5, TimeUnit.SECONDS, () -> {
                 // Prüfe hier nicht nur .isPresent(), sondern auch ob es sichtbar ist, falls .isVisible() relevant ist
@@ -743,7 +742,6 @@ public class AppTest extends ApplicationTest {
         // PopOver testing - controlsfx PopOver has StyleClass "popover"
         boolean popOver = lookup(".popover").tryQuery().isPresent();
         WaitForAsyncUtils.waitForFxEvents();
-
 
         Assertions.assertTrue(popOver, "PopOver has to be visible");
 

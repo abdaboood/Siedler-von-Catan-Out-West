@@ -99,7 +99,7 @@ public class EventListener {
         }
     }
 
-    private void close() {
+    public void close() {
         if (endpoint != null) {
             endpoint.close();
             endpoint = null;
