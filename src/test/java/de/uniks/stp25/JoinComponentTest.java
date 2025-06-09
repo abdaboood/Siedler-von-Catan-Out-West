@@ -37,7 +37,7 @@ public class JoinComponentTest {
 
     JoinGameComponent joinGameComponent = new JoinGameComponent();
     GameDto game = new GameDto(null, null, "gameId", "Game", "User", 21);
-    Member newMember = new Member(null, null, "123", "User", false, "e0e0e0");
+    Member newMember = new Member(null, null, "123", "User", false, null);
     Response<Member> mockResponse = Response.success(newMember);
 
     @BeforeAll
@@ -54,7 +54,7 @@ public class JoinComponentTest {
     void setup() {
         lenient().when(tokenStorage.getAccessToken()).thenReturn("token");
 
-        lenient().when(gameMembersApi.joinGame(game._id(), "password", "e0e0e0")).thenReturn(Observable.just(mockResponse));
+        lenient().when(gameMembersApi.joinGame(game._id(), "password", "#e0e0e0")).thenReturn(Observable.just(mockResponse));
 
         //insert mocks
         joinGameComponent.gameMembersApi = this.gameMembersApi;
