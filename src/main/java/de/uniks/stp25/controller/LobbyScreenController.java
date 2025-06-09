@@ -66,11 +66,10 @@ public class LobbyScreenController {
     public Button startButton;
     @FXML
     public ImageView groupLogo;
-    @FXML
-    public StackPane rootPane;
 
     @Inject
     App app;
+    @Inject
     GameService gameService;
     @Inject
     TokenStorage tokenStorage;
@@ -124,8 +123,8 @@ public class LobbyScreenController {
         MediaPlayer player = Constants.getBackgroundVideo();
         if (player != null) {
             vid.setMediaPlayer(player);
-            vid.fitWidthProperty().bind(rootPane.widthProperty());
-            vid.fitHeightProperty().bind(rootPane.heightProperty());
+            vid.fitWidthProperty().bind(root.widthProperty());
+            vid.fitHeightProperty().bind(root.heightProperty());
             vid.setPreserveRatio(false);
         }
 
@@ -173,32 +172,6 @@ public class LobbyScreenController {
                 });
             }
         });
-
-        /*
-        // update ready members
-        subscriber.subscribe(eventListener.listen("games." + currentGameId + ".members.*.*", Member.class), event -> {
-            switch (event.suffix()) {
-                case "created" -> {
-                    memberNumber++;
-                }
-                case "updated" -> {
-                    if (event.data().ready()) {
-                        readyMemberNumber++;
-                    } else {
-                        readyMemberNumber--;
-                    }
-                }
-                case "deleted" -> {
-                    if (event.data().ready()) {
-                        readyMemberNumber--;
-                    }
-                    memberNumber--;
-                }
-            };
-            readyMemberText.setText(readyMemberNumber + "/" + memberNumber + "players are ready");
-        });
-
-         */
     }
 
     @OnRender

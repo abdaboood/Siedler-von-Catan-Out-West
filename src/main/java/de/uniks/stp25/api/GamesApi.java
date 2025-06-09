@@ -14,7 +14,6 @@ import java.util.List;
 
 import static de.uniks.stp25.util.Constants.GAMES_URL;
 import static de.uniks.stp25.util.Constants.GAME_PATCH_DELETE_URL;
-import static de.uniks.stp25.util.Constants.GAME_URL;
 
 public class GamesApi {
     private final TokenStorage tokenStorage;

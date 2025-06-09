@@ -1,6 +1,7 @@
 package de.uniks.stp25;
 
 import de.uniks.stp25.api.AuthenticationApi;
+import de.uniks.stp25.dagger.MainComponent;
 import de.uniks.stp25.dagger.DaggerMainComponent;
 import de.uniks.stp25.dagger.MainComponent;
 import de.uniks.stp25.util.Constants;

@@ -22,10 +22,6 @@ public class GameService {
     private PublishSubject<String> createGamePasswordErrorObserver = PublishSubject.create();
     private PublishSubject<String> createGameUsernameErrorObserver = PublishSubject.create();
 
-    @Inject
-    public GameService(GamesApi gamesApi) {
-        this.gamesApi = gamesApi;
-    }
     public void setActiveGame(GameDto gameDto) {
         this.activeGame = gameDto;
     }
