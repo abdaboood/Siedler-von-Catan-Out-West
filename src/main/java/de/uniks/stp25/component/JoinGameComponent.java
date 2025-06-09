@@ -5,6 +5,7 @@ import com.google.gson.JsonParser;
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.GameMembersApi;
 import de.uniks.stp25.api.dto.GameDto;
+import de.uniks.stp25.service.GameService;
 import io.reactivex.rxjava3.disposables.Disposable;
 import jakarta.websocket.OnClose;
 import javafx.application.Platform;
@@ -38,6 +39,8 @@ public class JoinGameComponent extends StackPane {
     public GameMembersApi gameMembersApi;
     @Inject
     App app;
+    @Inject
+    public GameService gameService;
 
 
     @Inject
@@ -56,16 +59,11 @@ public class JoinGameComponent extends StackPane {
         String password = lobbyPasswordField.getText();
         joinGameSubscription = gameMembersApi.joinGame(gameDto._id(), password).subscribe(response -> {
             if (response.isSuccessful()) {
+                //switch to lobby
                 Platform.runLater(() -> {
-                    // disable gameBox and add blur effect
-                    gameBox.setDisable(false);
-                    gameBox.setEffect(null);
                     this.rootPane.getChildren().remove(this);
-                    // show game room
-                    gameRoomCom.setItem(gameDto);
-                    gameRoomCom.container = this.container;
-                    gameRoomCom.gameDto = gameDto;
-                    this.container.getChildren().add(gameRoomCom);
+                    gameService.setActiveGame(gameDto);
+                    Platform.runLater(() -> app.show("/lobbyScreen"));
                 });
             } else {
                 //in case of a failure broadcast the servers error message
