@@ -8,7 +8,6 @@ import javax.inject.Singleton;
 
 @Singleton
 public class GameService {
-
     private GameDto activeGame;
 
     @Inject

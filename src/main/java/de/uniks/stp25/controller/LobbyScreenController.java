@@ -66,6 +66,8 @@ public class LobbyScreenController {
     public Button startButton;
     @FXML
     public ImageView groupLogo;
+    @FXML
+    public StackPane rootPane;
 
     @Inject
     App app;
@@ -172,11 +174,36 @@ public class LobbyScreenController {
                 });
             }
         });
+
+        /*
+        // update ready members
+        subscriber.subscribe(eventListener.listen("games." + currentGameId + ".members.*.*", Member.class), event -> {
+            switch (event.suffix()) {
+                case "created" -> {
+                    memberNumber++;
+                }
+                case "updated" -> {
+                    if (event.data().ready()) {
+                        readyMemberNumber++;
+                    } else {
+                        readyMemberNumber--;
+                    }
+                }
+                case "deleted" -> {
+                    if (event.data().ready()) {
+                        readyMemberNumber--;
+                    }
+                    memberNumber--;
+                }
+            };
+            readyMemberText.setText(readyMemberNumber + "/" + memberNumber + "players are ready");
+        });
+
+         */
     }
 
     @OnRender
     public void addGameMemberComponent() {
-        // TODO Implement and show the GroupMemberList in the userListContainer
         userListContainer.getChildren().add(tokenStorage.getGroupMemberList().render());
     }
 
@@ -193,10 +220,6 @@ public class LobbyScreenController {
         // TODO change Scene
     }
 
-    @OnDestroy
-    public void destroy() {
-        subscriber.dispose();
-    }
     @FXML
     public void onLeaveClicked() {
         mainContent.setDisable(true);

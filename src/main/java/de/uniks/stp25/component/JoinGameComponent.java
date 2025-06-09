@@ -68,6 +68,7 @@ public class JoinGameComponent extends StackPane {
                 //switch to lobby
                 Platform.runLater(() -> {
                     this.rootPane.getChildren().remove(this);
+
                     gameService.setActiveGame(gameDto);
 
                     groupMemberList.setItem(gameDto);

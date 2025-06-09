@@ -50,6 +50,7 @@ public class GameListCreateGameComponent extends StackPane {
     public GameMembersApi gameMembersApi;
     @Inject
     public GroupMemberList groupMemberList;
+    @Inject
     GamesApi gamesApi;
 
     @Inject
@@ -125,7 +126,6 @@ public class GameListCreateGameComponent extends StackPane {
 
                         // opens the LobbyScreen of the created game
                         app.show("/lobbyScreen", Map.of("currentGameId", Objects.requireNonNull(response.body())._id()));
-
                     });
                 } else {
                     assert response.errorBody() != null;
