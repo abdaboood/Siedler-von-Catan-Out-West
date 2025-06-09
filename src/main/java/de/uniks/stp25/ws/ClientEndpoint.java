@@ -89,16 +89,16 @@ public class ClientEndpoint {
         return !this.messageHandlers.isEmpty();
     }
 
-    public void connect() {
-        if (userSession != null && userSession.isOpen()) {
-            return;
-        }
-
-        try {
-            WebSocketContainer container = ContainerProvider.getWebSocketContainer();
-            userSession = container.connectToServer(this, new URI(endpointURI));
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
+   public void connect() {
+    if (userSession != null && userSession.isOpen()) {
+        return;
     }
+
+    try {
+        WebSocketContainer container = ContainerProvider.getWebSocketContainer();
+        userSession = container.connectToServer(this, endpointURI);
+    } catch (Exception e) {
+        throw new RuntimeException(e);
+    }
+}
 }
