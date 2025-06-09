@@ -238,7 +238,7 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
         subscriber.dispose();
     }
 
-    public boolean updateStartButton() {
+    public void updateStartButton() {
         boolean ready = true;
         int count = 0;
         for (Member member : members) {
@@ -255,10 +255,8 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
         //Start-Button
         if (!ready) {
             startButton.setStyle("-fx-background-color:  grey;");
-            return false;
         } else {
             startButton.setStyle("-fx-background-color:  #f7bf79;");
-            return true;
         }
     }
 

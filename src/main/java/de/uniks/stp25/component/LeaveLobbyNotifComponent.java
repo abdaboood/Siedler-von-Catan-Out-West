@@ -2,7 +2,6 @@ package de.uniks.stp25.component;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import de.uniks.stp25.api.GameMembersApi;
 import de.uniks.stp25.api.GamesApi;
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.GameDto;
@@ -47,7 +46,7 @@ public class LeaveLobbyNotifComponent extends StackPane {
         //if the host leaves the lobby, the lobby should be deleted
         if (tokenStorage.getUserId().equals(gameDto.owner())) {
             gamesApi.deleteGame(gameDto._id()).subscribe(this::responseHandler);
-        }else{
+        } else {
             //delete Member from lobby
             pioneersApiService.deleteMember(gameDto._id(), tokenStorage.getUserId()).subscribe(this::responseHandler);
         }

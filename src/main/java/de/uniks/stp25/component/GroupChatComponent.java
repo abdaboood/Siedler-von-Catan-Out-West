@@ -18,6 +18,7 @@ import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.scene.control.Button;
 import javafx.scene.control.ListView;
 import javafx.scene.control.ProgressIndicator;
 import javafx.scene.control.TextField;
@@ -34,6 +35,7 @@ import org.jetbrains.annotations.NotNull;
 
 import javax.inject.Inject;
 import javax.inject.Provider;
+import java.util.Objects;
 
 @Component(view = "GruopChat.fxml")
 public class GroupChatComponent extends StackPane implements ReusableItemComponent<GameDto> {
@@ -49,8 +51,7 @@ public class GroupChatComponent extends StackPane implements ReusableItemCompone
     @FXML
     public ProgressIndicator loadingIndicator;
     @FXML
-    public ImageView background;
-
+    public Button exitButton;
     @Inject
     public MessagesApi messagesApi;
     @Inject
@@ -67,7 +68,7 @@ public class GroupChatComponent extends StackPane implements ReusableItemCompone
     public EventListener eventListener;
 
     @Inject
-    Provider<MessageComponent> messageComponentProvider;
+    Provider<GroupChatMessageComponent> groupChatMessageComponentProvider;
     @Inject
     App app;
 
@@ -87,15 +88,13 @@ public class GroupChatComponent extends StackPane implements ReusableItemCompone
 
     @OnRender
     public void render() {
-        shootImageView.setImage(new Image(Main.class.getResource("icons/weapon.png").toExternalForm()));
-        background.setImage(new Image(Main.class.getResource("icons/chat.png").toExternalForm()));
+        shootImageView.setImage(new Image(Objects.requireNonNull(Main.class.getResource("icons/weapon.png")).toExternalForm()));
 
         chatList.setItems(messages);
         chatList.setCellFactory(list -> new ComponentListCell<>(app, () -> {
-            MessageComponent messageComponent = messageComponentProvider.get();
-            messageComponent.otherUserName = "otherUser";
-            messageComponent.group = this.group;
-            return messageComponent;
+            GroupChatMessageComponent groupChatMessageComponent = groupChatMessageComponentProvider.get();
+            groupChatMessageComponent.group = this.group;
+            return groupChatMessageComponent;
         }));
     }
 
@@ -141,7 +140,11 @@ public class GroupChatComponent extends StackPane implements ReusableItemCompone
                 }
                 case "deleted" -> {
                     members.removeIf(g -> g.equals(event.data().userId()));
-                    deleteGroupMember(event.data().userId());
+                    Platform.runLater(() -> {
+                        if(!this.group.members().contains(event.data())){
+                            System.out.println("element nicht vorhanden");
+                        }
+                    });
                 }
             }
         }));
@@ -150,11 +153,9 @@ public class GroupChatComponent extends StackPane implements ReusableItemCompone
     }
 
     private void deleteGroupMember(String member) {
-        subscriber.subscribe(groupsApi.deleteGroupMember(this.group, member), group1 -> {
-            this.group = group1;
-        }, throwable -> {
-            System.out.println("GroupChatComponent/deleteGroupMember : " + throwable.getMessage());
-        });
+        if (this.group.members().contains(member)) {
+            subscriber.subscribe(groupsApi.deleteGroupMember(this.group, member), group1 -> this.group = group1, throwable -> System.out.println("GroupChatComponent/deleteGroupMember : " + throwable.getMessage()));
+        }
     }
 
     private void updateGroup() {
@@ -162,31 +163,26 @@ public class GroupChatComponent extends StackPane implements ReusableItemCompone
                 group -> {
                     this.group = group;
                     System.out.println("Updated: ");
-                }, throwable -> {
-                    System.out.println("GroupChatComponent/updateGroup : " + throwable.getMessage());
-                });
+                }, throwable -> System.out.println("GroupChatComponent/updateGroup : " + throwable.getMessage()));
     }
 
     private void getGroup() {
-        Platform.runLater(() -> {
-            subscriber.subscribe(groupsApi.getGroupsWithMember(members),
-                    groups -> {
-                        Group chat = groups.stream()
-                                .filter(g -> g.name().equals(this.gameDto._id()))
-                                .findFirst()
-                                .orElse(null);
+        Platform.runLater(() -> subscriber.subscribe(groupsApi.getGroupsWithMember(members),
+                groups -> {
+                    Group chat = groups.stream()
+                            .filter(g -> g.name().equals(this.gameDto._id()))
+                            .findFirst()
+                            .orElse(null);
 
-                        if (chat != null) {
-                            this.group = chat;
-                            handleMessages();
-                            System.out.println("Gruppe gefunden " + group.name());
-                        } else {
-                            System.out.println("Gruppe nicht gefunden");
-                        }
-                    }, throwable -> {
-                        System.out.println("GroupChatComponent/getGroup : " + throwable.getMessage());
-                    });
-        });
+                    if (chat != null) {
+                        this.group = chat;
+                        handleMessages();
+                        System.out.println("Gruppe gefunden " + group.name());
+                    } else {
+                        createGroup();
+                        System.out.println("Gruppe nicht gefunden");
+                    }
+                }, throwable -> System.out.println("GroupChatComponent/getGroup : " + throwable.getMessage())));
     }
 
     private void createGroup() {
@@ -202,9 +198,7 @@ public class GroupChatComponent extends StackPane implements ReusableItemCompone
                         }
                     });
 
-                }, throwable -> {
-                    System.out.println("GroupChatComponent/createGroup : " + throwable.getMessage());
-                });
+                }, throwable -> System.out.println("GroupChatComponent/createGroup : " + throwable.getMessage()));
     }
 
 
@@ -229,19 +223,18 @@ public class GroupChatComponent extends StackPane implements ReusableItemCompone
         subscriber.subscribe(messagesApi.getChatMessages(this.group._id()), messages -> Platform.runLater(() -> {
             this.messages.setAll(messages);
             chatList.scrollTo(messages.size() - 1);
-        }), throwable -> {
-            System.out.println("GroupChatComponent/getChatMessages: " + throwable.getMessage());
-        });
+        }), throwable -> System.out.println("GroupChatComponent/getChatMessages: " + throwable.getMessage()));
     }
 
 
     public void sendMessage() {
-        subscriber.subscribe(messagesApi.createMessage(this.group._id(), messageField.getText()), message -> {
-            Platform.runLater(() -> chatList.scrollTo(messages.size() - 1));
-        }, throwable -> {
-            System.out.println("GroupChatComponent/createMessage: " + throwable.getMessage());
-        });
+        subscriber.subscribe(messagesApi.createMessage(this.group._id(), messageField.getText()), message -> Platform.runLater(() -> chatList.scrollTo(messages.size() - 1)), throwable -> System.out.println("GroupChatComponent/createMessage: " + throwable.getMessage()));
         messageField.clear();
+    }
+
+    public void exit() {
+        this.rootPane.setVisible(false);
+        this.rootPane.setDisable(true);
     }
 
 }
