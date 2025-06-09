@@ -67,10 +67,12 @@ public class MessageComponent extends VBox implements ReusableItemComponent<Mess
             timeLabel.setText(time);
             messageBubble.setStyle("-fx-background-color: #a95011; -fx-background-radius: 10;");
             deleteMsgButton.setVisible(true);
+            deleteMsgButton.setDisable(false);
         } else {
             usernameLabel.setText(otherUserName + ": ");
             messageBubble.setStyle("-fx-background-color: #d38d27; -fx-background-radius: 10;");
             deleteMsgButton.setVisible(false);
+            deleteMsgButton.setDisable(true);
         }
         timeLabel.setText(time);
     }

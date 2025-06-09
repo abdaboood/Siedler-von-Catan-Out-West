@@ -42,11 +42,16 @@
     -fx-background-color: rgba(226, 197, 107, 0.7);
 }
 
-.groupChat-list{
-    -fx-background-color: transparent;
+.groupChat-list {
+    -fx-background-color: rgba(255, 255, 255, 0.8);
 }
 
-.groupChat-list .scroll-bar{
+.vBox-Chat {
+    -fx-border-color: transparent transparent black transparent;
+    -fx-border-width: 0 0 2 0;
+}
+
+.groupChat-list .scroll-bar {
     -fx-opacity: 0;
     -fx-pref-width: 0;
     -fx-background-color: transparent;

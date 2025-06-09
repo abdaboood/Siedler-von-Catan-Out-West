@@ -16,6 +16,20 @@
     -fx-text-fill: #543614;
 }
 
+.groupChat-Titel{
+    -fx-font-family: "Ravie";
+    -fx-font-size: 35;
+}
+.groupChat-Label{
+    -fx-font-family: "Ravie";
+    -fx-font-size: 18;
+}
+.groupChat-Text{
+    -fx-font-family: "Ravie";
+    -fx-font-size: 14;
+}
+
+
 .button {
     -fx-font-family: "Ravie";
     -fx-font-size: 24;
@@ -97,4 +111,5 @@
 .notification-label {
     -fx-text-fill: white; /* Textfarbe */
 }
+
 
