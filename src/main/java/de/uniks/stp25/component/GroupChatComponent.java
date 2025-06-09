@@ -14,6 +14,7 @@ import de.uniks.stp25.api.dto.Member;
 import de.uniks.stp25.api.dto.Message;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.EventListener;
+import jakarta.websocket.OnClose;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -151,13 +152,11 @@ public class GroupChatComponent extends StackPane implements ReusableItemCompone
 
     private void deleteGroup() {
         Platform.runLater(() -> {
-            if (this.group.members().size() <= 1) {
+            if (this.gameDto != null && this.group != null && this.gameDto.owner().equals(tokenStorage.getUserId())) {
                 subscriber.subscribe(groupsApi.deleteGroup(this.group._id()), group1 -> {
                     this.group = group1;
                     System.out.println("Gruppe geloescht");
-                }, throwable -> {
-                    System.out.println("GroupChatComponent/deleteGroupMember: " + throwable.getMessage());
-                });
+                }, throwable -> System.out.println("GroupChatComponent/deleteGroupMember: " + throwable.getMessage()));
             }
         });
     }
@@ -228,6 +227,7 @@ public class GroupChatComponent extends StackPane implements ReusableItemCompone
         messageField.clear();
     }
 
+    @OnClose
     public void exit() {
         this.rootPane.setVisible(false);
         this.rootPane.setDisable(true);
@@ -235,7 +235,6 @@ public class GroupChatComponent extends StackPane implements ReusableItemCompone
 
     @OnDestroy
     public void destroy() {
-        deleteGroup();
         subscriber.dispose();
     }
 
