@@ -5,7 +5,9 @@ import javafx.scene.media.MediaPlayer;
 
 public interface MediaProvider {
     Media provide(String source);
+
     MediaPlayer getWelcomeMediaPlayer();
+
     MediaPlayer getMediaPlayer(String source);
 
     default Media safeProvide(String source) {

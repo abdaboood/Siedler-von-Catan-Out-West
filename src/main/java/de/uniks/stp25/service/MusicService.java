@@ -14,8 +14,8 @@ public class MusicService {
     private static final Logger LOGGER = Logger.getLogger(MusicService.class.getName());
 
     private final MediaProvider mediaProvider;
-    private MediaPlayer mediaPlayer;
     private final List<String> trackFiles;
+    private MediaPlayer mediaPlayer;
     private int currentIndex = 1;
     private double currentVolume = 0.2;
 
@@ -110,7 +110,7 @@ public class MusicService {
         return mediaPlayer.isMute();
     }
 
-    public boolean isPaused(){
+    public boolean isPaused() {
         return mediaPlayer.getStatus() == MediaPlayer.Status.PAUSED;
     }
 }

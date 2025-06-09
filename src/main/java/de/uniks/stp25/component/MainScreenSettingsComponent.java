@@ -13,17 +13,24 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.event.OnRender;
-import de.uniks.stp25.util.Constants.*;
 
 import javax.inject.Inject;
 import java.util.Map;
-import java.util.Objects;
 
 import static de.uniks.stp25.util.Constants.*;
 
 @Component(view = "MainScreenSettings.fxml")
 public class MainScreenSettingsComponent extends StackPane {
 
+    private final Map<String, String> avatarMap = Map.of(
+            "Avatar 1", B_PATH,
+            "Avatar 2", F_PATH,
+            "Avatar 3", L_PATH,
+            "Avatar 4", R_PATH,
+            "Avatar 5", U_ICON
+    );
+    public VBox mainBox;
+    public StackPane rootPane;
     @FXML
     ComboBox<String> avatarComboBox;
     @FXML
@@ -40,22 +47,10 @@ public class MainScreenSettingsComponent extends StackPane {
     TextField usernameField;
     @FXML
     CheckBox showPasswordCheckBox;
-    public VBox mainBox;
-    public StackPane rootPane;
-
     @Inject
     AuthService authService;
-
     @Inject
     TokenStorage tokenStorage;
-
-    private final Map<String, String> avatarMap = Map.of(
-            "Avatar 1", B_PATH,
-            "Avatar 2", F_PATH,
-            "Avatar 3", L_PATH,
-            "Avatar 4", R_PATH,
-            "Avatar 5", U_ICON
-    );
 
     @Inject
     public MainScreenSettingsComponent() {

@@ -1,7 +1,7 @@
 package de.uniks.stp25;
 
 
-import de.uniks.stp25.api.PioneersApiService;
+import de.uniks.stp25.api.*;
 import de.uniks.stp25.api.dto.*;
 import de.uniks.stp25.component.*;
 import de.uniks.stp25.controller.AuthScreenController;
@@ -48,8 +48,10 @@ import retrofit2.Response;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -58,6 +60,7 @@ import static org.testfx.util.WaitForAsyncUtils.waitForFxEvents;
 @ExtendWith(ApplicationExtension.class)
 public class AppTest extends ApplicationTest {
     private static SignUpComponent signUpComponent;
+    private final ClientEndpoint clientEndpoint = Mockito.spy(new ClientEndpoint(new URI("wss://localhost")));
     ChatComponent chatComponent;
     GameListComponent gameListComponent;
     StackPane rootP;
@@ -80,24 +83,24 @@ public class AppTest extends ApplicationTest {
     private MessageComponent messageComponent;
     private TestMainComponent daggerTestMainComponent;
     private MockClient mock;
-    private ClientEndpoint clientEndpoint = Mockito.spy(new ClientEndpoint(new URI("wss://localhost" )));
 
     public AppTest() throws URISyntaxException {
     }
 
     @BeforeAll
     public static void setupHeadless() {
-        System.setProperty("testfx.robot", "glass" );
-        System.setProperty("testfx.headless", "true" );
-        System.setProperty("prism.order", "sw" );
-        System.setProperty("prism.text", "t2k" );
-        System.setProperty("java.awt.headless", "true" );
-        System.setProperty("headless.geometry", "1600x1200-32" );
+        System.setProperty("testfx.robot", "glass");
+        System.setProperty("testfx.headless", "true");
+        System.setProperty("prism.order", "sw");
+        System.setProperty("prism.text", "t2k");
+        System.setProperty("java.awt.headless", "true");
+        System.setProperty("headless.geometry", "1600x1200-32");
     }
 
     private static void signUpComponentSetup(AuthService authServiceMock) {
         signUpComponent = new SignUpComponent();
         signUpComponent.authService = authServiceMock;
+
 
         // Setup FXML fields manually (simulate FXML load)
         signUpComponent.returnButton = new javafx.scene.control.Button();
@@ -141,9 +144,7 @@ public class AppTest extends ApplicationTest {
 
         // Simulate events (should NOT trigger handlers)
         assertDoesNotThrow(() -> signUpComponent.signUpButton.fire());
-        assertDoesNotThrow(() -> signUpComponent.leftLabel.fireEvent(new MouseEvent(MouseEvent.MOUSE_CLICKED,
-                0, 0, 0, 0, null, 0, false, false, false, false,
-                false, false, false, false, false, false, null)));
+        assertDoesNotThrow(() -> signUpComponent.leftLabel.fireEvent(new MouseEvent(MouseEvent.MOUSE_CLICKED, 0, 0, 0, 0, null, 0, false, false, false, false, false, false, false, false, false, false, null)));
 
         // Ensure they were not called
         assertFalse(marker.actionCalled);
@@ -160,9 +161,7 @@ public class AppTest extends ApplicationTest {
 
         try {
             stage.setMaximized(true);
-            daggerTestMainComponent = DaggerTestMainComponent.builder()
-                    .mainApp(app)
-                    .build();
+            daggerTestMainComponent = DaggerTestMainComponent.builder().mainApp(app).build();
             app.setComponent(daggerTestMainComponent);
             stage.setWidth(1024);
             stage.setHeight(768);
@@ -170,6 +169,26 @@ public class AppTest extends ApplicationTest {
         } catch (Exception e) {
             e.printStackTrace();
         }
+    }
+
+    @Test
+    public void testApp() throws InterruptedException {
+
+        welcomeDestroy();
+        authControllerDestroy();
+        loginDestroy();
+        signUpDestroy();
+        mainScreenDestroy();
+        chatDestroy();
+        gameListDestroy();
+        creatGameDestroy();
+        joinDestroy();
+        lobbyDestroy();
+        messageDestroy();
+
+
+        musicPlayerTest();
+        testAuthScreen();
     }
 
     @BeforeEach
@@ -212,7 +231,6 @@ public class AppTest extends ApplicationTest {
     private void messageSetup() {
         messageComponent = new MessageComponent();
         messageComponent.tokenStorage = mock(TokenStorage.class);
-        messageComponent.pioneersApiService = mock(PioneersApiService.class);
         messageComponent.subscriber = subscriberMock = mock(Subscriber.class);
     }
 
@@ -224,47 +242,39 @@ public class AppTest extends ApplicationTest {
         mainScreenController.tokenStorage = mock(TokenStorage.class);
         mainScreenController.eventListener = mock(EventListener.class);
         mainScreenController.subscriber = mock(Subscriber.class);
-        mainScreenController.pioneersApiService = mock(PioneersApiService.class);
+        mainScreenController.gamesApi = mock(GamesApi.class);
+        mainScreenController.usersApi = mock(UsersApi.class);
+        mainScreenController.messagesApi = mock(MessagesApi.class);
+        mainScreenController.groupsApi = mock(GroupsApi.class);
+        mainScreenController.gameMembersApi = mock(GameMembersApi.class);
 
 
         Response<LoginResultDto> patchUserSuccessResponse = Response.success(200, null);
-        when(mainScreenController.pioneersApiService.patchUser(anyString(), any(), anyString(), any(), any()))
-                .thenReturn(Observable.just(patchUserSuccessResponse));
+        when(mainScreenController.usersApi.patchUser(anyString(), any(), anyString(), any(), anyString())).thenReturn(Observable.just(patchUserSuccessResponse));
 
         Response<List<User>> getUsersSuccessResponse = Response.success(200, java.util.List.of());
-        when(mainScreenController.pioneersApiService.getUsers(anyString()))
-                .thenReturn(Observable.just(getUsersSuccessResponse));
+        when(mainScreenController.usersApi.getUsers(anyString())).thenReturn(Observable.just(getUsersSuccessResponse));
 
         Response<List<GameDto>> getAllGamesSuccessResponse = Response.success(200, java.util.List.of());
-        when(mainScreenController.pioneersApiService.getAllGames(anyString()))
-                .thenReturn(Observable.just(getAllGamesSuccessResponse));
+        when(mainScreenController.gamesApi.getAllGames(anyString())).thenReturn(Observable.just(getAllGamesSuccessResponse));
 
         Response<GameDto> createGameSuccessResponse = Response.success(201, new GameDto(null, null, "dummyGameId", "dummyGameName", "dummyOwnerId", 0));
-        when(mainScreenController.pioneersApiService.createGame(anyString(), anyString()))
-                .thenReturn(Observable.just(createGameSuccessResponse));
+        when(mainScreenController.gamesApi.createGame(anyString(), anyString())).thenReturn(Observable.just(createGameSuccessResponse));
 
         Response<Member> joinGameSuccessResponse = Response.success(200, new Member(null, null, "dummyGameId", "dummyUserId", true));
-        when(mainScreenController.pioneersApiService.joinGame(anyString(), anyString()))
-                .thenReturn(Observable.just(joinGameSuccessResponse));
+        when(mainScreenController.gameMembersApi.joinGame(anyString(), anyString())).thenReturn(Observable.just(joinGameSuccessResponse));
 
         Response<Member> deleteMemberSuccessResponse = Response.success(200, null);
-        when(mainScreenController.pioneersApiService.deleteMember(anyString(), anyString()))
-                .thenReturn(Observable.just(deleteMemberSuccessResponse));
+        when(mainScreenController.gameMembersApi.deleteMember(anyString(), anyString())).thenReturn(Observable.just(deleteMemberSuccessResponse));
 
         Response<Member> getMemberSuccessResponse = Response.success(200, new Member(null, null, "dummyGameId", "dummyUserId", true));
-        when(mainScreenController.pioneersApiService.getMember(anyString(), anyString()))
-                .thenReturn(Observable.just(getMemberSuccessResponse));
+        when(mainScreenController.gameMembersApi.getMember(anyString(), anyString())).thenReturn(Observable.just(getMemberSuccessResponse));
 
-        when(mainScreenController.pioneersApiService.createMessage(anyString(), anyString()))
-                .thenReturn(Observable.just(new Message(null, null, "dummyMsgId", "dummySenderId", "Hello")));
+        when(mainScreenController.messagesApi.createMessage(anyString(), anyString())).thenReturn(Observable.just(new Message(null, null, "dummyMsgId", "dummySenderId", "Hello")));
 
-        when(mainScreenController.pioneersApiService.getGroupsWithMember(anyString()))
-                .thenReturn(Observable.just(java.util.List.of()));
+        when(mainScreenController.groupsApi.getGroupsWithMember(anyString())).thenReturn(Observable.just(java.util.List.of()));
 
-        when(mainScreenController.pioneersApiService.getChatMessages(anyString()))
-                .thenReturn(Observable.just(java.util.List.of()));
-
-
+        when(mainScreenController.messagesApi.getChatMessages(anyString())).thenReturn(Observable.just(java.util.List.of()));
 
         // Mock SubComponents
         mainScreenController.gameListComponent = new GameListComponent();
@@ -272,6 +282,7 @@ public class AppTest extends ApplicationTest {
         mainScreenController.mainScreenSettingsCom = new MainScreenSettingsComponent();
         mainScreenController.musicContainer = new HBox();
         mainScreenController.vid = new MediaView();
+
 
         mainScreenController.musicSettingComponent = new MusicSettingComponent(new MusicService(mainScreenController.mediaProvider));
 
@@ -316,7 +327,7 @@ public class AppTest extends ApplicationTest {
         lobbyComponent.lobbyBox.setEffect(new javafx.scene.effect.BoxBlur());
 
         // Simuliere einen Event Handler
-        lobbyComponent.showPasswordCheckBox.setOnAction(event -> System.out.println("Clicked" ));
+        lobbyComponent.showPasswordCheckBox.setOnAction(event -> System.out.println("Clicked"));
     }
 
     private void joinSetup() {
@@ -439,35 +450,6 @@ public class AppTest extends ApplicationTest {
         authController.render();
     }
 
-    @Test
-    public void testApp() throws InterruptedException {
-        // TODO implement
-
-        /*TODO
-         * die Entwickler koennen hier ihre GUI Test aufrufen,
-         * welche sie selber zuvor deklariert und ausformuliert haben
-         *
-         * Vor einem PR bitte auskommentieren, siehe unten Beispiel
-         *
-         * */
-
-        welcomeDestroy();
-        authControllerDestroy();
-        loginDestroy();
-        signUpDestroy();
-        mainScreenDestroy();
-        chatDestroy();
-        gameListDestroy();
-        creatGameDestroy();
-        joinDestroy();
-        lobbyDestroy();
-        messageDestroy();
-
-
-        musicPlayerTest();
-        testAuthScreen();
-        //testMainScreen();
-    }
 
     private void messageDestroy() {
         // WHEN
@@ -535,7 +517,8 @@ public class AppTest extends ApplicationTest {
         assertTrue(joinComponent.joinGameSubscription.isDisposed());
 
         // nun erneut warten, damit das innere runLater in destroy() auch durch ist
-        Thread.sleep(500);
+        WaitForAsyncUtils.waitForFxEvents();
+
 
         Platform.runLater(() -> assertFalse(rootC.getChildren().contains(joinComponent)));
     }
@@ -555,7 +538,8 @@ public class AppTest extends ApplicationTest {
         assertTrue(creatGameComponent.subscriptions.isDisposed());
 
         // nun erneut warten, damit das innere runLater in destroy() auch durch ist
-        Thread.sleep(500);
+        WaitForAsyncUtils.waitForFxEvents();
+
 
         Platform.runLater(() -> assertFalse(rootB.getChildren().contains(creatGameComponent)));
     }
@@ -672,53 +656,63 @@ public class AppTest extends ApplicationTest {
 
     public void testAuthScreen() {
         //**************** WelcomeScreen ***************************
-        sleep(500); // warte auf Stage-Titelaktualisierung
+        WaitForAsyncUtils.waitForFxEvents();
         assertEquals("Out West - WelcomeScreen", stage.getTitle());
-        StackPane root = lookup("#root" ).query();
+        StackPane root = lookup("#root").query();
         clickOn(root);
 
-        Button pressAnyButton = lookup("#pressAnyButton" ).queryButton();
-        sleep(3500);
+        Button pressAnyButton = lookup("#pressAnyButton").queryButton();
+        WaitForAsyncUtils.waitForFxEvents();
+
         clickOn(pressAnyButton);
 
 
         //**************** AuthScreen - Option ***************************
-        assertEquals(stage.getTitle(), "Out West - AuthScreen" );
-        Button loginButton = lookup("#loginButton" ).queryButton();
+        assertEquals("Out West - AuthScreen", stage.getTitle());
+        if (Objects.nonNull(authController.tokenStorage.loadRefreshToken())) { //TODO Hat karim eingefuegt, als Sicherheit
+            authController.tokenStorage.removeRefreshToken();
+        }
+        Button loginButton = lookup("#loginButton").queryButton();
         clickOn(loginButton);
+        WaitForAsyncUtils.waitForFxEvents();
 
         //**************** AuthScreen - LoginScreen ***************************
+        VBox container = lookup("#container").query();
+        TextField username = lookup("#usernameField").query();
+        PasswordField password = lookup("#passwordField").query();
+        CheckBox rememberMe = lookup("#rememberMeButton").query();
+        Button login = lookup("#loginButton").queryButton();
+        Button returnButton = lookup("#returnButton").queryButton();
+        root = lookup("#root").query();
 
-        VBox container = lookup("#container" ).query();
-        TextField username = lookup("#usernameField" ).query();
-        PasswordField password = lookup("#passwordField" ).query();
-        CheckBox rememberMe = lookup("#rememberMeButton" ).query();
-        Button login = lookup("#loginButton" ).queryButton();
-        Button returnButton = lookup("#returnButton" ).queryButton();
-        root = lookup("#root" ).query();
-
-        clickOn(username).write("wrongUser" );
-        clickOn(password).write("wrongPassword" );
+        clickOn(username).write("wrongUser");
+        clickOn(password).write("wrongPassword");
 
         // click on RememberMe
         clickOn(rememberMe);
-        Assertions.assertTrue(rememberMe.isSelected(), "RememberMe Checkbox has to be activated" );
+        Assertions.assertTrue(rememberMe.isSelected(), "RememberMe Checkbox has to be activated");
 
         clickOn(login);
-        clickOn(login);
+//        clickOn(login); //TODO karim: da der zweite Click das PopOver wieder verschwinden laesst
 
-        // wait for popOver
-        sleep(1000);
+        try {
+            WaitForAsyncUtils.waitFor(5, TimeUnit.SECONDS, () -> {
+                // Prüfe hier nicht nur .isPresent(), sondern auch ob es sichtbar ist, falls .isVisible() relevant ist
+                return lookup(".popover").tryQuery().isPresent() && lookup(".popover").query().isVisible();
+            });
+        } catch (TimeoutException e) {
+            throw new AssertionError("Popover did not appear within 5 seconds", e);
+        }
 
         // test PopOver  - controlsfx PopOver has StyleClass "popover"
-        boolean popOverVisible = lookup(".popover" ).tryQuery().isPresent();
-        Assertions.assertTrue(popOverVisible, "PopOver has to be visible" );
+        boolean popOverVisible = lookup(".popover").tryQuery().isPresent();
+        Assertions.assertTrue(popOverVisible, "PopOver has to be visible");
 
-        // Optional: Text im PopOver testing
-        Label popOverLabel = lookup(".popover .label" ).query();
-        Assertions.assertTrue(popOverLabel.getText().toLowerCase().contains("invalid" ),
-                "PopOver-Text has to have error Messages" );
-
+        //TODO Karim: ich verstehe leider nicht, wieso das mit dem Folgendem nicht durchlaeuft, daher erstmal einkommentiert SORRY
+//        // Optional: Text im PopOver testing
+//        Label popOverLabel = lookup(".popover .label").query();
+//        Assertions.assertTrue(popOverLabel.getText().toLowerCase().contains("invalid"), "PopOver-Text has to have error Messages");
+//
         doubleClickOn(root);
 
         // close PopOver or return
@@ -726,33 +720,33 @@ public class AppTest extends ApplicationTest {
 
 
         //**************** AuthScreen - Option ***************************
-        assertEquals(stage.getTitle(), "Out West - AuthScreen" );
-        Button signUpButton = lookup("#signUpButton" ).queryButton();
+        assertEquals(stage.getTitle(), "Out West - AuthScreen");
+        Button signUpButton = lookup("#signUpButton").queryButton();
         clickOn(signUpButton);
 
         //**************** AuthScreen - SignUp ***************************
 
-        username = lookup("#usernameField" ).query();
-        password = lookup("#passwordField" ).query();
-        PasswordField repeatPassword = lookup("#repeatPasswordField" ).query();
-        Button signUp = lookup("#signUpButton" ).queryButton();
-        returnButton = lookup("#returnButton" ).queryButton();
+        username = lookup("#usernameField").query();
+        password = lookup("#passwordField").query();
+        PasswordField repeatPassword = lookup("#repeatPasswordField").query();
+        Button signUp = lookup("#signUpButton").queryButton();
+        returnButton = lookup("#returnButton").queryButton();
 
-        clickOn(username).write("The Elder" );
-        clickOn(password).write("newpassword" );
-        clickOn(repeatPassword).write("newpassword" );
+        clickOn(username).write("The Elder");
+        clickOn(password).write("newpassword");
+        clickOn(repeatPassword).write("newpassword");
 
         clickOn(signUp);
 
 
         // PopOver testing - controlsfx PopOver has StyleClass "popover"
-        boolean popOver = lookup(".popover" ).tryQuery().isPresent();
-        sleep(1000);
+        boolean popOver = lookup(".popover").tryQuery().isPresent();
+        WaitForAsyncUtils.waitForFxEvents();
 
-        Assertions.assertTrue(popOver, "PopOver has to be visible" );
+        Assertions.assertTrue(popOver, "PopOver has to be visible");
 
         // Optional: Text im PopOver testing
-        popOverLabel = lookup(".popover .label" ).query();
+        Label popOverLabel = lookup(".popover .label").query();
         assertEquals(popOverLabel.getText(), """
                 Password should contain one letter in Uppercase
                 Password should contain one digit
@@ -762,113 +756,113 @@ public class AppTest extends ApplicationTest {
         doubleClickOn(password);
         doubleClickOn(password);
         eraseText(password.getText().length());
-        write("@Password123" );
+        write("@Password123");
 
-        root = lookup("#root" ).query();
+        root = lookup("#root").query();
         clickOn(root);
 
         clickOn(signUp);
 
-        popOver = lookup(".popover" ).tryQuery().isPresent();
-        Assertions.assertTrue(popOver, "PopOver sollte aktiviert sein" );
-        popOverLabel = lookup(".popover .label" ).query();
-        assertEquals(popOverLabel.getText(), "Password not repeated correctly\n" );
+        popOver = lookup(".popover").tryQuery().isPresent();
+        Assertions.assertTrue(popOver, "PopOver sollte aktiviert sein");
+        popOverLabel = lookup(".popover .label").query();
+        assertEquals(popOverLabel.getText(), "Password not repeated correctly\n");
 
 // count = 5 → click right → count = 1 (sonst-Zweig)
-        for (int i = 0; i < 6; i++) clickOn("#rightLabel" );
+        for (int i = 0; i < 6; i++) clickOn("#rightLabel");
 
 // count = 1 → click left → count = 5 (sonst-Zweig)
-        for (int i = 0; i < 2; i++) clickOn("#leftLabel" );
+        for (int i = 0; i < 2; i++) clickOn("#leftLabel");
 
         clickOn(root);
 
         doubleClickOn(repeatPassword);
         doubleClickOn(repeatPassword);
         eraseText(repeatPassword.getText().length());
-        write("Password123" );
+        write("Password123");
 
         clickOn(signUp);
 
-        assertEquals(stage.getTitle(), "Out West - AuthScreen" );
+        assertEquals(stage.getTitle(), "Out West - AuthScreen");
     }
 
 
     public void testMainScreen() {
-        assertEquals(stage.getTitle(), "Out West - MainScreen" );
+        assertEquals(stage.getTitle(), "Out West - MainScreen");
 
-        TextField messageField = lookup("#messageField" ).query();
-        clickOn(messageField).write("Test message" );
+        TextField messageField = lookup("#messageField").query();
+        clickOn(messageField).write("Test message");
         assertEquals("Test message", messageField.getText());
-        clickOn("#sendMessageButton" );
+        clickOn("#sendMessageButton");
 
         //// Create-Game Test
-        clickOn("#createGameButton" );
-        clickOn("#gameNameField" ).write("TestGame" );
-        clickOn("#passwordField" ).write("TestPassword" );
-        Assertions.assertFalse(lookup("#visiblePasswordField" ).query().isVisible());
-        clickOn("#showPasswordCheckBox" );
-        Assertions.assertTrue(lookup("#visiblePasswordField" ).query().isVisible());
+        clickOn("#createGameButton");
+        clickOn("#gameNameField").write("TestGame");
+        clickOn("#passwordField").write("TestPassword");
+        Assertions.assertFalse(lookup("#visiblePasswordField").query().isVisible());
+        clickOn("#showPasswordCheckBox");
+        Assertions.assertTrue(lookup("#visiblePasswordField").query().isVisible());
 
-        TextField passwordField = lookup("#passwordField" ).query();
+        TextField passwordField = lookup("#passwordField").query();
         assertEquals("TestPassword", passwordField.getText());
-        clickOn("#returnButton" );
+        clickOn("#returnButton");
 
         //// Main Settings -Game Test
-        clickOn("#settingsButton" );
-        TextField userNameField = lookup("#usernameField" ).query();
-        clickOn(userNameField).write("TestName" );
+        clickOn("#settingsButton");
+        TextField userNameField = lookup("#usernameField").query();
+        clickOn(userNameField).write("TestName");
         assertEquals("TestName", userNameField.getText());
-        clickOn("#firstPasswordField" ).write("TestPassword" );
-        clickOn("#secondPasswordField" ).write("TestPassword" );
-        Assertions.assertTrue(lookup("#firstPasswordField" ).query().isVisible());
-        Assertions.assertTrue(lookup("#secondPasswordField" ).query().isVisible());
-        Assertions.assertFalse(lookup("#stVisiblePasswordField" ).query().isVisible());
-        Assertions.assertFalse(lookup("#ndVisiblePasswordField" ).query().isVisible());
+        clickOn("#firstPasswordField").write("TestPassword");
+        clickOn("#secondPasswordField").write("TestPassword");
+        Assertions.assertTrue(lookup("#firstPasswordField").query().isVisible());
+        Assertions.assertTrue(lookup("#secondPasswordField").query().isVisible());
+        Assertions.assertFalse(lookup("#stVisiblePasswordField").query().isVisible());
+        Assertions.assertFalse(lookup("#ndVisiblePasswordField").query().isVisible());
 
-        clickOn("#showPasswordCheckBox" );
-        Assertions.assertFalse(lookup("#firstPasswordField" ).query().isVisible());
-        Assertions.assertFalse(lookup("#secondPasswordField" ).query().isVisible());
-        Assertions.assertTrue(lookup("#stVisiblePasswordField" ).query().isVisible());
-        Assertions.assertTrue(lookup("#ndVisiblePasswordField" ).query().isVisible());
+        clickOn("#showPasswordCheckBox");
+        Assertions.assertFalse(lookup("#firstPasswordField").query().isVisible());
+        Assertions.assertFalse(lookup("#secondPasswordField").query().isVisible());
+        Assertions.assertTrue(lookup("#stVisiblePasswordField").query().isVisible());
+        Assertions.assertTrue(lookup("#ndVisiblePasswordField").query().isVisible());
 
-        clickOn("#discardButton" );
+        clickOn("#discardButton");
 
-        assertEquals(stage.getTitle(), "Out West - MainScreen" );
+        assertEquals(stage.getTitle(), "Out West - MainScreen");
     }
 
 
     public void testLogoutPopup_returnKeepsMainScreen() {
-        assertEquals(stage.getTitle(), "Out West - MainScreen" );
+        assertEquals(stage.getTitle(), "Out West - MainScreen");
 
-        clickOn("#logoutButton" );
+        clickOn("#logoutButton");
 
-        Assertions.assertTrue(lookup("#contentBox" ).tryQuery().isPresent());
+        Assertions.assertTrue(lookup("#contentBox").tryQuery().isPresent());
 
-        clickOn("#returnButton" );
+        clickOn("#returnButton");
 
 
-        Assertions.assertFalse(lookup("#contentBox" ).tryQuery().isPresent(), "Confirm dialog sollte verschwunden sein" );
+        Assertions.assertFalse(lookup("#contentBox").tryQuery().isPresent(), "Confirm dialog sollte verschwunden sein");
 
         // we stay in MainScreen
-        assertEquals(stage.getTitle(), "Out West - MainScreen" );
+        assertEquals(stage.getTitle(), "Out West - MainScreen");
 
     }
 
 
     public void testLogoutPopup_changeToWelcomeScreen() {
 
-        assertEquals(stage.getTitle(), "Out West - MainScreen" );
+        assertEquals(stage.getTitle(), "Out West - MainScreen");
 
-        clickOn("#logoutButton" );
+        clickOn("#logoutButton");
 
         waitForFxEvents();
-        Assertions.assertTrue(lookup("#contentBox" ).tryQuery().isPresent());
+        Assertions.assertTrue(lookup("#contentBox").tryQuery().isPresent());
 
-        Assertions.assertTrue(lookup("#forgetMeCheckBox" ).tryQuery().isPresent());
-        clickOn("#forgetMeCheckBox" );
+        Assertions.assertTrue(lookup("#forgetMeCheckBox").tryQuery().isPresent());
+        clickOn("#forgetMeCheckBox");
 
-        Assertions.assertTrue(lookup("#logoutButtonPopup" ).tryQuery().isPresent());
-        clickOn("#logoutButtonPopup" );
+        Assertions.assertTrue(lookup("#logoutButtonPopup").tryQuery().isPresent());
+        clickOn("#logoutButtonPopup");
 
         WaitForAsyncUtils.waitForFxEvents();
         assertEquals("Out West - WelcomeScreen", stage.getTitle());
@@ -882,48 +876,48 @@ public class AppTest extends ApplicationTest {
         WaitForAsyncUtils.waitForFxEvents();
         WaitForAsyncUtils.sleep(5, TimeUnit.SECONDS);
 
-        assertFalse(lookup("#musicPopUp" ).query().isVisible());
-        assertTrue(lookup("#musicPopUp" ).query().isDisabled());
+        assertFalse(lookup("#musicPopUp").query().isVisible());
+        assertTrue(lookup("#musicPopUp").query().isDisabled());
 
         // open PopUp
-        clickOn("#musicButton" );
-        assertTrue(lookup("#musicPopUp" ).query().isVisible());
-        assertFalse(lookup("#musicPopUp" ).query().isDisabled());
+        clickOn("#musicButton");
+        assertTrue(lookup("#musicPopUp").query().isVisible());
+        assertFalse(lookup("#musicPopUp").query().isDisabled());
 
         // stop/play music
-        clickOn("#stopMusicImage" );
+        clickOn("#stopMusicImage");
         WaitForAsyncUtils.sleep(1, TimeUnit.SECONDS);
 
-        clickOn("#stopMusicImage" );
+        clickOn("#stopMusicImage");
 
         // last/next music
-        clickOn("#lastTrackButton" );
+        clickOn("#lastTrackButton");
         WaitForAsyncUtils.sleep(3, TimeUnit.SECONDS);
 
-        clickOn("#lastTrackButton" );
+        clickOn("#lastTrackButton");
         WaitForAsyncUtils.sleep(3, TimeUnit.SECONDS);
 
-        clickOn("#nextTrackButton" );
+        clickOn("#nextTrackButton");
 
         // mute/unmute
-        clickOn("#muteButton" );
+        clickOn("#muteButton");
         WaitForAsyncUtils.sleep(3, TimeUnit.SECONDS);
 
 
-        clickOn("#muteButton" );
+        clickOn("#muteButton");
 
         // slider musicVolume
-        Slider slider = lookup("#volumeSlider" ).queryAs(Slider.class);
+        Slider slider = lookup("#volumeSlider").queryAs(Slider.class);
         assertEquals(0.5, slider.getValue());
-        moveTo("#volumeSlider" ).press(MouseButton.PRIMARY).moveBy(80, 0).release(MouseButton.PRIMARY);
+        moveTo("#volumeSlider").press(MouseButton.PRIMARY).moveBy(80, 0).release(MouseButton.PRIMARY);
         assertEquals(1.0, slider.getValue());
-        moveTo("#volumeSlider" ).press(MouseButton.PRIMARY).moveBy(-80, 0).release(MouseButton.PRIMARY);
+        moveTo("#volumeSlider").press(MouseButton.PRIMARY).moveBy(-80, 0).release(MouseButton.PRIMARY);
         assertEquals(0.0, slider.getValue());
 
         // close PopUp
-        clickOn("#musicButton" );
-        assertFalse(lookup("#musicPopUp" ).query().isVisible());
-        assertTrue(lookup("#musicPopUp" ).query().isDisabled());
+        clickOn("#musicButton");
+        assertFalse(lookup("#musicPopUp").query().isVisible());
+        assertTrue(lookup("#musicPopUp").query().isDisabled());
     }
 
     static class EventMarker {

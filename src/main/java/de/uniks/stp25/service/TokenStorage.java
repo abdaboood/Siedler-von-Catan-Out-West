@@ -8,10 +8,10 @@ import java.util.prefs.Preferences;
 
 @Singleton
 public class TokenStorage {
+    private final Preferences prefs = Preferences.userNodeForPackage(Main.class);
     private String accessToken;
     private String userId;
     private String avatar;
-    private final Preferences prefs = Preferences.userNodeForPackage(Main.class);
 
     @Inject
     public TokenStorage() {
@@ -39,9 +39,13 @@ public class TokenStorage {
         this.accessToken = accessToken;
     }
 
-    public String getAvatar(){return avatar; }
+    public String getAvatar() {
+        return avatar;
+    }
 
-    public void setAvatar(String avatar){this.avatar = avatar;}
+    public void setAvatar(String avatar) {
+        this.avatar = avatar;
+    }
 
     public String getUserId() {
         return userId;

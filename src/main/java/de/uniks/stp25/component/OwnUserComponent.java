@@ -1,6 +1,7 @@
 package de.uniks.stp25.component;
 
-import de.uniks.stp25.api.PioneersApiService;
+import de.uniks.stp25.api.GameMembersApi;
+import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.api.dto.Member;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.EventListener;
@@ -17,6 +18,7 @@ import javafx.scene.paint.Color;
 import org.controlsfx.control.ToggleSwitch;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.event.OnDestroy;
+import org.fulib.fx.annotation.event.OnRender;
 import org.fulib.fx.constructs.listview.ReusableItemComponent;
 import org.fulib.fx.controller.Subscriber;
 import org.jetbrains.annotations.NotNull;
@@ -39,36 +41,37 @@ public class OwnUserComponent extends VBox implements ReusableItemComponent<Memb
     Label userName;
     @FXML
     ToggleSwitch readyButton;
-    @FXML
-    Label colorPrompt;
 
     @Inject
     public EventListener eventListener;
     @Inject
-    public PioneersApiService pioneersApiService;
+    public GameMembersApi gameMembersApi;
     @Inject
     public TokenStorage tokenStorage;
     @Inject
     public Subscriber subscriber; // Real-time subscriber
+    @Inject
+    public UsersApi usersApi;
 
     // Default constructor for dependency injection
     @Inject
     public OwnUserComponent() {
     }
 
+    @OnRender
+    void render() {
+        // Set initial UI state
+        userName.setText("me");
+        userName.getStylesheets().add("de/uniks/stp25/fonts/style.css");
+        userName.getStyleClass().add("labels");
+        userName.setStyle("-fx-font-size: 15px");
+        readyButton.getStyleClass().removeAll("ready", "not-ready");
+    }
+
+
     @FXML
     public void initialize() {
-        colorPrompt.setVisible(true);
-        colorPicker.setOnAction(evt -> colorPrompt.setVisible(false));
-        colorPicker.valueProperty().addListener((obs, old, value) -> {
-            if (value != null) {
-                colorPrompt.setVisible(false);
-            }
-        });
-
-
         colorPicker.setOnAction(evt -> {
-            System.out.println("Color selected: " + colorPicker.getValue());
             Color selectedColor = colorPicker.getValue();
             if (selectedColor != null) {
                 applyPickedColor(selectedColor);
@@ -79,15 +82,18 @@ public class OwnUserComponent extends VBox implements ReusableItemComponent<Memb
         readyButton.getStyleClass().add("labels");
         readyButton.setStyle("-fx-font-size: 9px;");
         readyButton.setOnMouseClicked(this::handleReadyClick);
+
+
+        meAvatar.fitWidthProperty().bind(widthProperty().multiply(0.6));
+        meAvatar.fitHeightProperty().bind(heightProperty().multiply(0.3));
     }
 
     private void applyPickedColor(Color color) {
         String hex = color.toString().replace("0x", "#");
         System.out.println(hex);
 
-        disposables.add(pioneersApiService.patchMember(memberID, gameId, null, hex).subscribe(patchResponse -> {
+        disposables.add(gameMembersApi.patchMember(memberID, gameId, null, hex).subscribe(patchResponse -> {
             if (patchResponse.isSuccessful() && patchResponse.body() != null) {
-                System.out.println("Color updated: " + patchResponse.body());
                 Platform.runLater(() -> updateMember(patchResponse.body()));
             }
         }, Throwable::printStackTrace));
@@ -103,7 +109,7 @@ public class OwnUserComponent extends VBox implements ReusableItemComponent<Memb
             readyButton.getStyleClass().add("not-ready");
         }
 
-        disposables.add(pioneersApiService.patchMember(memberID, gameId, isReady, null).subscribe(patchResponse -> {
+        disposables.add(gameMembersApi.patchMember(memberID, gameId, isReady, null).subscribe(patchResponse -> {
             if (patchResponse.isSuccessful() && patchResponse.body() != null) {
                 Platform.runLater(() -> updateMember(patchResponse.body()));
             }
@@ -116,22 +122,16 @@ public class OwnUserComponent extends VBox implements ReusableItemComponent<Memb
         this.memberID = memberMe.userId();
         this.readyStatus = memberMe.ready();
 
-        // Set initial UI state
-        userName.setText("me");
-        userName.getStylesheets().add("de/uniks/stp25/fonts/style.css");
-        userName.getStyleClass().add("labels");
-        userName.setStyle("-fx-font-size: 15px");
-        readyButton.getStyleClass().removeAll("ready", "not-ready");
 
         // First REST load: member status
-        pioneersApiService.getMember(gameId, tokenStorage.getUserId()).subscribe(response -> {
+        gameMembersApi.getMember(gameId, tokenStorage.getUserId()).subscribe(response -> {
             if (response.isSuccessful() && response.body() != null) {
                 Platform.runLater(() -> updateMember(response.body()));
             }
         }, Throwable::printStackTrace);
 
         // REST load: avatar URL
-        pioneersApiService.getUser(tokenStorage.getAccessToken(), memberMe.userId()).subscribe(response -> {
+        usersApi.getUser(tokenStorage.getAccessToken(), memberMe.userId()).subscribe(response -> {
             if (response.isSuccessful() && response.body() != null) {
                 Platform.runLater(() -> meAvatar.setImage(new Image(response.body().avatar())));
             }
@@ -140,6 +140,7 @@ public class OwnUserComponent extends VBox implements ReusableItemComponent<Memb
         // WebSocket subscription for dynamic updates
         subscriber.subscribe(eventListener.listen("games." + gameId + ".members." + memberID + ".updated", Member.class), evt -> Platform.runLater(() -> updateMember(evt.data())));
     }
+
 
     // Updates only UI elements when member data changes
     private void updateMember(Member member) {

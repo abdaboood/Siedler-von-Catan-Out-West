@@ -24,6 +24,7 @@
     -fx-background-radius: 25;
     -fx-border-radius: 25;
 }
+
 .rembutton {
     -fx-font-family: "Ravie";
     -fx-font-size: 18;
@@ -38,11 +39,13 @@
     -fx-font-size: 18;
     -fx-text-fill: #d4b979;
 }
+
 .label.doo {
     -fx-font-family: "Ravie";
     -fx-font-size: 18;
     -fx-text-fill: #543614;
 }
+
 .label.wtwb {
     -fx-font-family: "Ravie";
     -fx-font-size: 28;
@@ -98,3 +101,40 @@
     -fx-text-fill: white; /* Textfarbe */
 }
 
+.yellow-dropdown {
+    -fx-background-color: #f1c40f;
+    -fx-text-fill: black;
+    -fx-border-color: #3e250f;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-font-weight: bold;
+}
+
+.gray-button {
+    -fx-background-color: #7f8c8d;
+    -fx-border-color: #2c3e50;
+    -fx-text-fill: white;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+}
+
+.red-button {
+    -fx-background-color: #e74c3c;
+    -fx-border-color: #2c3e50;
+    -fx-text-fill: yellow;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-font-weight: bold;
+}
+
+.label.subtitle-black {
+    -fx-font-family: "Ravie";
+    -fx-font-size: 18;
+    -fx-text-fill: black;
+}
+
+.combo-box .text-field {
+    -fx-font-family: "Ravie";
+    -fx-font-size: 16px;
+    -fx-text-fill: black;
+}

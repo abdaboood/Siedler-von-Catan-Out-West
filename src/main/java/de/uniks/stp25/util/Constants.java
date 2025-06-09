@@ -38,6 +38,7 @@ public class Constants {
     public static final String MEMBER_PATCH_DELETE_URL = "games/{gameId}/members/{userId}";
     // Games
     public static final String GAMES_URL = "games";
+    public static final String GAME_PATCH_DELETE_URL = "games/{gameId}";
     // Friends
     public static final String USERS_FRIENDS_URL = "users/{from}/friends";
     public static final String USERS_FRIENDS_WITH_TO_URL = "users/{from}/friends/{to}";
@@ -59,22 +60,22 @@ public class Constants {
     public static final String PATCH_URL = "users/{id}";
     /// MUSIC
     // TrackFiles
-    public static final String TRACK_1 = Objects.requireNonNull(Constants.class.getResource("/de/uniks/stp25/music/country-whistle-western-hopeful-loop-307236.mp3" )).toExternalForm();
-    public static final String TRACK_2 = Objects.requireNonNull(Constants.class.getResource("/de/uniks/stp25/music/epitaph-for-an-outlawsolo-guitar-314350.mp3" )).toExternalForm();
-    public static final String TRACK_3 = Objects.requireNonNull(Constants.class.getResource("/de/uniks/stp25/music/the-russian-gunfighter-western-movie-instrumental-286601.mp3" )).toExternalForm();
-    public static final String TRACK_4 = Objects.requireNonNull(Constants.class.getResource("/de/uniks/stp25/music/western-rock-252363.mp3" )).toExternalForm();
+    public static final String TRACK_1 = Objects.requireNonNull(Constants.class.getResource("/de/uniks/stp25/music/country-whistle-western-hopeful-loop-307236.mp3")).toExternalForm();
+    public static final String TRACK_2 = Objects.requireNonNull(Constants.class.getResource("/de/uniks/stp25/music/epitaph-for-an-outlawsolo-guitar-314350.mp3")).toExternalForm();
+    public static final String TRACK_3 = Objects.requireNonNull(Constants.class.getResource("/de/uniks/stp25/music/the-russian-gunfighter-western-movie-instrumental-286601.mp3")).toExternalForm();
+    public static final String TRACK_4 = Objects.requireNonNull(Constants.class.getResource("/de/uniks/stp25/music/western-rock-252363.mp3")).toExternalForm();
     // music icons
-    public static Image MUTE_ICON = new Image(Objects.requireNonNull(Constants.class.getResource("/de/uniks/stp25/icons/mute.png" )).toString());
-    public static Image UNMUTE_ICON = new Image(Objects.requireNonNull(Constants.class.getResource("/de/uniks/stp25/icons/unMute.png" )).toString());
-    public static Image PLAY_ICON = new Image(Objects.requireNonNull(Constants.class.getResource("/de/uniks/stp25/icons/playTrack.png" )).toString());
-    public static Image PAUSE_ICON = new Image(Objects.requireNonNull(Constants.class.getResource("/de/uniks/stp25/icons/stopTrack.png" )).toString());
+    public static Image MUTE_ICON = new Image(Objects.requireNonNull(Constants.class.getResource("/de/uniks/stp25/icons/mute.png")).toString());
+    public static Image UNMUTE_ICON = new Image(Objects.requireNonNull(Constants.class.getResource("/de/uniks/stp25/icons/unMute.png")).toString());
+    public static Image PLAY_ICON = new Image(Objects.requireNonNull(Constants.class.getResource("/de/uniks/stp25/icons/playTrack.png")).toString());
+    public static Image PAUSE_ICON = new Image(Objects.requireNonNull(Constants.class.getResource("/de/uniks/stp25/icons/stopTrack.png")).toString());
     private static Image backgroundImage;
     private static MediaPlayer backgroundVideo;
 
     public static Image getBackgroundImage() {
         if (backgroundImage == null && !isRunningInCI()) {
             try {
-                backgroundImage = new Image(new FileInputStream("src/main/resources/de/uniks/stp25/icons/background.jpg" ),
+                backgroundImage = new Image(new FileInputStream("src/main/resources/de/uniks/stp25/icons/background.jpg"),
                         1600, 800, false, true);
             } catch (FileNotFoundException e) {
                 // Fallback für Tests
@@ -86,7 +87,7 @@ public class Constants {
     public static MediaPlayer getBackgroundVideo() {
         if (backgroundVideo == null && !isRunningInCI()) {
             try {
-                String mediaUrl = String.valueOf(Constants.class.getResource("/de/uniks/stp25/icons/bb.mp4" ));
+                String mediaUrl = String.valueOf(Constants.class.getResource("/de/uniks/stp25/icons/bb.mp4"));
                 if (mediaUrl != null) {
                     backgroundVideo = new MediaPlayer(new Media(mediaUrl));
                     backgroundVideo.setCycleCount(MediaPlayer.INDEFINITE);
@@ -101,7 +102,7 @@ public class Constants {
     }
 
     public static boolean isRunningInCI() {
-        return "true".equals(System.getenv("CI" ));
+        return "true".equals(System.getenv("CI"));
     }
 
 

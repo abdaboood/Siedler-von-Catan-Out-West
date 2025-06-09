@@ -4,12 +4,12 @@ import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
 
 import javax.inject.Inject;
-import java.util.Objects;
 
 public class DefaultMediaProvider implements MediaProvider {
 
     @Inject
-    public DefaultMediaProvider() {}
+    public DefaultMediaProvider() {
+    }
 
     @Override
     public Media provide(String source) {

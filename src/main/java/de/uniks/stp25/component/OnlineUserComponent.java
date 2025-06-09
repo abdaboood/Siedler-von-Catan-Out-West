@@ -1,7 +1,7 @@
 package de.uniks.stp25.component;
 
 import de.uniks.stp25.App;
-import de.uniks.stp25.api.PioneersApiService;
+import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.api.dto.User;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.EventListener;
@@ -30,7 +30,7 @@ import java.util.stream.Collectors;
 public class OnlineUserComponent extends StackPane {
     public final ObservableList<User> users = FXCollections.observableArrayList();
     @Inject
-    public PioneersApiService pioneersApiService;
+    public UsersApi usersApi;
     @Inject
     public TokenStorage tokenStorage;
     @Inject
@@ -60,9 +60,11 @@ public class OnlineUserComponent extends StackPane {
     @OnInit
     public void init() {
         // load user
-        pioneersApiService.getUsers(tokenStorage.getAccessToken()).subscribe(response -> {
+        String accessToken = tokenStorage.getAccessToken();
+        usersApi.getUsers(accessToken).subscribe(response -> {
             if (response.isSuccessful()) {
                 List<User> userList = response.body().stream()
+                        .filter(user -> !user._id().equals(tokenStorage.getUserId())) // todo karim: man selbst wird nicht mehr angezeigt
                         .filter(user -> "online".equalsIgnoreCase(user.status()))
                         .sorted(Comparator.comparing(User::name, String.CASE_INSENSITIVE_ORDER))
                         .collect(Collectors.toList());

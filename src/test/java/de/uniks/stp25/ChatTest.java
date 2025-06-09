@@ -1,6 +1,7 @@
 package de.uniks.stp25;
 
-import de.uniks.stp25.api.PioneersApiService;
+import de.uniks.stp25.api.GroupsApi;
+import de.uniks.stp25.api.MessagesApi;
 import de.uniks.stp25.api.dto.Group;
 import de.uniks.stp25.api.dto.Message;
 import de.uniks.stp25.api.dto.User;
@@ -40,18 +41,18 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
 public class ChatTest {
+    final Subject<Event<Group>> groupSubject = BehaviorSubject.create();
+    final Subject<Event<Message>> messageSubject = BehaviorSubject.create();
     @Mock
-    PioneersApiService pioneersApiService;
+    GroupsApi groupsApi;
+    @Mock
+    MessagesApi messagesApi;
     @Mock
     TokenStorage tokenStorage;
     @Mock
     EventListener eventListener;
     @Spy
     Subscriber subscriber;
-
-    final Subject<Event<Group>> groupSubject = BehaviorSubject.create();
-    final Subject<Event<Message>> messageSubject = BehaviorSubject.create();
-
     @FXML
     ListView<Message> chatList = new ListView<>();
 
@@ -64,14 +65,16 @@ public class ChatTest {
     @BeforeAll
     public static void initJfxToolkit() {
         try {
-            Platform.startup(() -> {});
-        } catch (IllegalStateException ignored) {}
+            Platform.startup(() -> {
+            });
+        } catch (IllegalStateException ignored) {
+        }
     }
 
     private ChatComponent createComponent() {
         ChatComponent c = new ChatComponent();
         c.tokenStorage = tokenStorage;
-        c.pioneersApiService = pioneersApiService;
+        c.messagesApi = messagesApi;
         c.eventListener = eventListener;
         c.subscriber = subscriber;
         c.chatList = chatList;
@@ -89,7 +92,7 @@ public class ChatTest {
         Mockito.lenient().when(tokenStorage.getAccessToken()).thenReturn("token");
         Mockito.lenient().when(tokenStorage.getUserId()).thenReturn(currentUser._id());
 
-        Mockito.lenient().when(pioneersApiService.getGroupsWithMember(otherUser._id()))
+        Mockito.lenient().when(groupsApi.getGroupsWithMember(otherUser._id()))
                 .thenReturn(Observable.just(groups));
 
         Mockito.when(eventListener.listen(Mockito.startsWith("groups."), Mockito.eq(Group.class)))
@@ -98,7 +101,7 @@ public class ChatTest {
         Mockito.when(eventListener.listen(Mockito.startsWith("groups.group1.messages"), Mockito.eq(Message.class)))
                 .thenReturn(messageSubject);
 
-        Mockito.lenient().when(pioneersApiService.getChatMessages(group._id()))
+        Mockito.lenient().when(messagesApi.getChatMessages(group._id()))
                 .thenReturn(Observable.just(new ArrayList<>(List.of(message1))));
     }
 
