@@ -5,7 +5,10 @@ import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.api.dto.Group;
 import de.uniks.stp25.api.dto.Message;
 import de.uniks.stp25.service.TokenStorage;
+import io.reactivex.rxjava3.core.Observable;
+import io.reactivex.rxjava3.subjects.PublishSubject;
 import jakarta.websocket.OnClose;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -45,7 +48,7 @@ public class GroupChatMessageComponent extends HBox implements ReusableItemCompo
     public UsersApi usersApi;
 
     Message message;
-    String senderName;
+    PublishSubject<String> senderName = PublishSubject.create();
     Group group;
 
     @Inject
@@ -63,23 +66,29 @@ public class GroupChatMessageComponent extends HBox implements ReusableItemCompo
         text.wrappingWidthProperty().bind(messageTextFlow.widthProperty());
         messageTextFlow.getChildren().add(text);
 
-
         subscriber.subscribe(usersApi.getUser(tokenStorage.getAccessToken(), message.sender()), sender -> {
-            assert sender.body() != null;
-            this.senderName = sender.body().name();
+            Platform.runLater(() -> {
+                assert sender.body() != null;
+                senderName.onNext(sender.body().name());
+            });
         }, throwable -> System.out.println("GroupChatMessageComp/getUser : " + throwable.getMessage()));
 
-        if(message.sender().equals(tokenStorage.getUserId())){
+        if (message.sender().equals(tokenStorage.getUserId())) {
             senderLabel.setText("ME");
             deleteMsgButton.setVisible(true);
             messageContainer.setAlignment(Pos.CENTER_RIGHT);
             messageTextFlow.setTextAlignment(TextAlignment.RIGHT);
-        }else{
-            senderLabel.setText(senderName);
+        } else {
+            senderLabel.setText("");
             deleteMsgButton.setVisible(false);
             messageContainer.setAlignment(Pos.CENTER_LEFT);
             messageTextFlow.setTextAlignment(TextAlignment.LEFT);
+
+            senderName.subscribe(result -> {
+                senderLabel.setText(result);
+            });
         }
+
     }
 
     public void deleteMessage() {

@@ -54,6 +54,16 @@ public class GroupsApi {
         return groupsRetrofitService.deleteGroupMember(token, group._id(), memberId);
     }
 
+    public Observable<Group> getGroup(String groupId) {
+        String token = "Bearer " + tokenStorage.getAccessToken();
+        return groupsRetrofitService.getGroup(token, groupId);
+    }
+
+    public Observable<Group> deleteGroup(String groupId) {
+        String token = "Bearer " + tokenStorage.getAccessToken();
+        return groupsRetrofitService.deleteGroup(token, groupId);
+    }
+
     interface GroupsRetrofitService {
         @POST(GROUPS_URL)
         Observable<Group> createGroup(@Header("Authorization") String accessToken, @Body CreateGroupDto group);
@@ -63,6 +73,12 @@ public class GroupsApi {
 
         @PATCH(GROUPS_URL + "/{id}")
         Observable<Group> patchGroup(@Header("Authorization") String accessToken, @Path("id") String id, @Body UpdateGroupDto group);
+
+        @GET(GROUPS_URL + "/{id}")
+        Observable<Group> getGroup(@Header("Authorization") String accessToken, @Path("id") String id);
+
+        @DELETE(GROUPS_URL + "/{id}")
+        Observable<Group> deleteGroup (@Header("Authorization") String accessToken, @Path("id") String id);
 
         @DELETE(DELETE_GROUP_MEMBER)
         Observable<Group> deleteGroupMember(@Header("Authorization") String accessToken, @Path("id") String id, @Path("memberId") String membersId);

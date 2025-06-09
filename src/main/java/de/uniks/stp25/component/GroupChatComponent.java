@@ -26,6 +26,7 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
 import org.fulib.fx.annotation.controller.Component;
+import org.fulib.fx.annotation.event.OnDestroy;
 import org.fulib.fx.annotation.event.OnInit;
 import org.fulib.fx.annotation.event.OnRender;
 import org.fulib.fx.constructs.listview.ComponentListCell;
@@ -35,6 +36,7 @@ import org.jetbrains.annotations.NotNull;
 
 import javax.inject.Inject;
 import javax.inject.Provider;
+import java.util.HashSet;
 import java.util.Objects;
 
 @Component(view = "GruopChat.fxml")
@@ -131,20 +133,14 @@ public class GroupChatComponent extends StackPane implements ReusableItemCompone
         subscriber.subscribe(eventListener.listen("games." + gameDto._id() + ".members.*.*", Member.class), event -> Platform.runLater(() -> {
             switch (event.suffix()) {
                 case "created" -> {
-                    members.add(event.data().userId());
-                    updateGroup();
+                    if (!members.contains(event.data().userId())) {
+                        members.add(event.data().userId());
+                        updateGroup();
+                    }
                 }
                 case "updated" -> {
                     members.replaceAll(g -> g.equals(event.data().userId()) ? event.data().userId() : g);
                     updateGroup();
-                }
-                case "deleted" -> {
-                    members.removeIf(g -> g.equals(event.data().userId()));
-                    Platform.runLater(() -> {
-                        if(!this.group.members().contains(event.data())){
-                            System.out.println("element nicht vorhanden");
-                        }
-                    });
                 }
             }
         }));
@@ -152,13 +148,23 @@ public class GroupChatComponent extends StackPane implements ReusableItemCompone
 
     }
 
-    private void deleteGroupMember(String member) {
-        if (this.group.members().contains(member)) {
-            subscriber.subscribe(groupsApi.deleteGroupMember(this.group, member), group1 -> this.group = group1, throwable -> System.out.println("GroupChatComponent/deleteGroupMember : " + throwable.getMessage()));
-        }
+
+    private void deleteGroup() {
+        Platform.runLater(() -> {
+            subscriber.subscribe(groupsApi.deleteGroup(this.group._id()), group1 -> {
+                this.group = group1;
+                System.out.println("Gruppe geloescht");
+            }, throwable -> {
+                System.out.println("GroupChatComponent/deleteGroupMember: " + throwable.getMessage());
+            });
+        });
     }
 
     private void updateGroup() {
+
+        HashSet<String> set = new HashSet<>(members);
+        members.setAll(set);
+
         subscriber.subscribe(groupsApi.updateGroup(this.group, members),
                 group -> {
                     this.group = group;
@@ -191,12 +197,6 @@ public class GroupChatComponent extends StackPane implements ReusableItemCompone
                     this.group = group;
                     System.out.println("Gruppe erstellt " + group.name());
                     handleMessages();
-
-                    subscriber.subscribe(eventListener.listen("groups." + group._id() + ".*.*", Group.class), event -> {
-                        switch (event.suffix()) {
-                            case "created", "updated" -> this.group = event.data();
-                        }
-                    });
 
                 }, throwable -> System.out.println("GroupChatComponent/createGroup : " + throwable.getMessage()));
     }
@@ -233,9 +233,16 @@ public class GroupChatComponent extends StackPane implements ReusableItemCompone
     }
 
     public void exit() {
+        deleteGroup();
         this.rootPane.setVisible(false);
         this.rootPane.setDisable(true);
     }
+
+    @OnDestroy
+    public void destroy() {
+        subscriber.dispose();
+    }
+
 
 }
 
