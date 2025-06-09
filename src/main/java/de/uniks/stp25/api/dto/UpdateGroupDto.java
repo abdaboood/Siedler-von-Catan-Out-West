@@ -7,4 +7,3 @@ public record UpdateGroupDto(
         List<String> members
 ) {
 }
-

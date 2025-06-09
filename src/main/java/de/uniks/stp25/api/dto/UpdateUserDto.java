@@ -6,4 +6,3 @@ public record UpdateUserDto (
         String avatar,
         String password){
 }
-

@@ -1,6 +1,5 @@
 package de.uniks.stp25;
 
-import de.uniks.stp25.api.GameMembersApi;
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.Member;
@@ -30,7 +29,7 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 public class JoinComponentTest {
     @Mock
-    GameMembersApi gameMembersApi;
+    PioneersApiService pioneersApiService;
     @Mock
     TokenStorage tokenStorage;
     @Mock
@@ -55,12 +54,12 @@ public class JoinComponentTest {
     void setup() {
         lenient().when(tokenStorage.getAccessToken()).thenReturn("token");
 
-        lenient().when(gameMembersApi.joinGame(game._id(), "password")).thenReturn(Observable.just(mockResponse));
+        lenient().when(pioneersApiService.joinGame(game._id(), "password")).thenReturn(Observable.just(mockResponse));
 
         //insert mocks
-        joinGameComponent.gameMembersApi = this.gameMembersApi;
+        joinGameComponent.pioneersApiService = this.pioneersApiService;
         joinGameComponent.gameDto = this.game;
-        //joinGameComponent.gameRoomCom = this.gameRoomComponent;
+        joinGameComponent.gameRoomCom = this.gameRoomComponent;
         //initialise fxml components
         joinGameComponent.lobbyPasswordField = new PasswordField();
         joinGameComponent.lobbyPasswordField.setText("password");
@@ -78,13 +77,13 @@ public class JoinComponentTest {
         AtomicReference<Throwable> error = new AtomicReference<>();
 
         joinGameComponent.joinGame();
-        verify(gameMembersApi, times(1)).joinGame(game._id(), "password");
+        verify(pioneersApiService, times(1)).joinGame(game._id(), "password");
 
         Platform.runLater(() -> {
             try {
                 assertFalse(joinGameComponent.rootPane.getChildren().contains(joinGameComponent));
                 //check if there is a scene change to GameRoomScreen
-                //assertTrue(joinGameComponent.container.getChildren().contains(gameRoomComponent));
+                assertTrue(joinGameComponent.container.getChildren().contains(gameRoomComponent));
             } catch (Throwable t){
                 error.set(t);
             }
@@ -112,4 +111,3 @@ public class JoinComponentTest {
         assertFalse(joinGameComponent.rootPane.getChildren().contains(joinGameComponent));
     }
 }
-

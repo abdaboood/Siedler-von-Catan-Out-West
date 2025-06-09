@@ -110,4 +110,3 @@ public class AuthServiceLogoutTest {
         assertTrue(onSuccessCalled.get());
     }
 }
-

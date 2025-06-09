@@ -4,4 +4,3 @@ public record UpdateMessageDto(
         String body
 ) {
 }
-

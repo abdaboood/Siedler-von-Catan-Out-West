@@ -4,7 +4,6 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.PioneersApiService;
-import de.uniks.stp25.controller.LobbyScreenController;
 import de.uniks.stp25.service.GameService;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import io.reactivex.rxjava3.disposables.Disposable;
@@ -109,12 +108,16 @@ public class GameListCreateGameComponent extends StackPane {
                             //    String message = error.get("message").getAsString();
                             //}
                         });
-                        // switch to lobby
+                        // switch to game room
+                        // disable gameBox and add blur effect
                         gameBox.setDisable(false);
                         gameBox.setEffect(null);
                         this.rootPane.getChildren().remove(this);
-                        gameService.setActiveGame(response.body());
-                        Platform.runLater(() -> app.show("/lobbyScreen"));
+                        // show game room
+                        gameRoomCom.setItem(response.body());
+                        gameRoomCom.container = this.container;
+                        gameRoomCom.gameDto = response.body();
+                        this.container.getChildren().add(gameRoomCom);
                     });
                 } else {
                     assert response.errorBody() != null;

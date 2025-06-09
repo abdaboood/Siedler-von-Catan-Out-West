@@ -10,4 +10,3 @@ public record Group(
         List<String> members
         ) {
 }
-

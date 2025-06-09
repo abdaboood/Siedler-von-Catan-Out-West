@@ -186,4 +186,3 @@ public class AuthScreenController {
         tokenStorage = null;
     }
 }
-

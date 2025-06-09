@@ -9,4 +9,3 @@ public record GameDto(
         int members
 ) {
 }
-

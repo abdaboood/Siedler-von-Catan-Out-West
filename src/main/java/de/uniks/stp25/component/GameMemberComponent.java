@@ -117,4 +117,3 @@ public class GameMemberComponent extends HBox implements ReusableItemComponent<M
         });
     }
 }
-
