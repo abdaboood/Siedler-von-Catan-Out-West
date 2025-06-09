@@ -191,4 +191,3 @@ class OnlineUserListTest {
         assertFalse(c.onlineUsersList.getItems().contains(user1));
     }
 }
-

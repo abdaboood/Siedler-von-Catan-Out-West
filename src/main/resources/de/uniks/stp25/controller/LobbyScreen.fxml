@@ -13,16 +13,12 @@
 <?import javafx.scene.text.Text?>
 <?import javafx.scene.text.TextFlow?>
 
-<StackPane fx:id="root" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity"
-           prefHeight="800.0" prefWidth="1600.0"
-           xmlns="http://javafx.com/javafx/23.0.1"
-           xmlns:fx="http://javafx.com/fxml/1"
-           fx:controller="de.uniks.stp25.controller.LobbyScreenController">
 
+<StackPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="800.0" prefWidth="1600.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.controller.LobbyScreenController">
    <children>
-
-      <!-- Der gesamte Lobby-Inhalt kommt jetzt in die VBox mit fx:id="mainContent" -->
-      <VBox fx:id="mainContent" prefHeight="200.0" prefWidth="100.0">
+      <ImageView fx:id="background" fitHeight="1.0" fitWidth="1.0" pickOnBounds="true" preserveRatio="true" />
+      <MediaView fx:id="vid" fitHeight="200.0" fitWidth="200.0" />
+      <VBox prefHeight="200.0" prefWidth="100.0">
          <opaqueInsets>
             <Insets />
          </opaqueInsets>
@@ -50,7 +46,7 @@
                               <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
                            </HBox.margin>
                         </Button>
-                        <Button fx:id="leaveButton" onAction="#onLeaveClicked" mnemonicParsing="false" prefWidth="160.0" text="Leave">
+                        <Button fx:id="leaveButton" mnemonicParsing="false" prefWidth="160.0" text="Leave">
                            <HBox.margin>
                               <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
                            </HBox.margin>
@@ -62,8 +58,6 @@
                   </HBox>
                </children>
             </HBox>
-
-            <!-- Der restliche Inhalt bleibt unverändert -->
             <HBox alignment="TOP_CENTER" prefHeight="100.0" prefWidth="200.0" VBox.vgrow="ALWAYS">
                <children>
                   <VBox alignment="BOTTOM_LEFT" prefHeight="200.0" prefWidth="100.0" />
@@ -156,9 +150,5 @@
             <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
          </padding>
       </VBox>
-
-      <!-- Popup wird später dynamisch hinzugefügt -->
-
    </children>
 </StackPane>
-

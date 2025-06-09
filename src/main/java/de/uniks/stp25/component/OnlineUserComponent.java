@@ -118,4 +118,3 @@ public class OnlineUserComponent extends StackPane {
     }
 }
 
-

@@ -28,4 +28,3 @@ public interface TestMainComponent extends MainComponent {
         TestMainComponent build();
     }
 }
-

@@ -2,29 +2,17 @@ package de.uniks.stp25.service;
 
 
 import de.uniks.stp25.api.PioneersApiService;
-import de.uniks.stp25.api.dto.GameDto;
 import io.reactivex.rxjava3.subjects.PublishSubject;
 
 import javax.inject.Inject;
-import javax.inject.Singleton;
 
-@Singleton
 public class GameService {
 
     PioneersApiService pioneersApiService;
-    private GameDto activeGame;
 
     @Inject
     public GameService(PioneersApiService pioneersApiService) {
         this.pioneersApiService = pioneersApiService;
-    }
-
-    public void setActiveGame(GameDto gameDto) {
-        this.activeGame = gameDto;
-    }
-
-    public GameDto getActiveGame() {
-        return activeGame;
     }
 
     //----------------------------------------createGame----------------------------------------//
@@ -62,4 +50,3 @@ public class GameService {
 
 
 }
-

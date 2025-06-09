@@ -122,4 +122,3 @@ public class GameListCreateGameComponentTest {
         assertFalse(gameListCreateGameComponent.passwordField.isManaged());
     }
 }
-

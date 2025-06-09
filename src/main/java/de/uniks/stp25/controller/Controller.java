@@ -11,4 +11,3 @@ public interface Controller {
     void destroy();
     void setup();
 }
-

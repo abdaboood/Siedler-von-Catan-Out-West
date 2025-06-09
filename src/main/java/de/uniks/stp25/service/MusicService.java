@@ -114,4 +114,3 @@ public class MusicService {
         return mediaPlayer.getStatus() == MediaPlayer.Status.PAUSED;
     }
 }
-

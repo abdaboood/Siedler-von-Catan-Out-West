@@ -56,4 +56,3 @@ public class LeaveLobbyNotifComponent extends StackPane {
     }
 
 }
-

@@ -12,4 +12,3 @@ public record LoginResultDto(String createdAt,
                              String accessToken,
                              String refreshToken) {
 }
-
