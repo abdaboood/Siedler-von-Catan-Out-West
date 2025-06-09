@@ -189,8 +189,8 @@ public class PioneersApiService {
         return gameMembersApi.getMembers(gameId);
     }
 
-    public Observable<Response<Member>> patchMember(String gameId, String userId, boolean readyStatus) {
-        return gameMembersApi.patchMember(gameId, userId, readyStatus);
+    public Observable<Response<Member>> patchMember(String gameId, String userId, Boolean readyStatus, String color) {
+        return gameMembersApi.patchMember(gameId, userId, readyStatus, color);
     }
 
     public Observable<Response<Member>> deleteMember(String gameId, String userId) {

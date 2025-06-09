@@ -99,7 +99,7 @@ public class GameListCreateGameComponent extends StackPane {
                     Platform.runLater(() -> {
                         //set ready-status of host on true
                         assert response.body() != null;
-                        pioneersApiService.patchMember(response.body().owner(), response.body()._id(), true).subscribe(pathResponse -> {
+                        pioneersApiService.patchMember(response.body().owner(), response.body()._id(), true, null).subscribe(pathResponse -> {
                             //if the error-message is needed
                             //if (!pathResponse.isSuccessful()) {
                             //    assert response.errorBody() != null;

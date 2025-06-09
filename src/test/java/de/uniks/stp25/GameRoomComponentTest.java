@@ -82,7 +82,7 @@ public class GameRoomComponentTest {
         lenient().when(pioneersApiService.getMembers(gameDto._id())).thenReturn(Observable.just(mockResponse));
         lenient().doReturn(memberSubject).when(eventListener).listen("games." + gameDto._id() + ".members.*.*", Member.class);
         lenient().when(pioneersApiService.getMember(anyString(), anyString())).thenReturn(Observable.just(mockResponse2));
-        lenient().when(pioneersApiService.patchMember(anyString(), anyString(), anyBoolean())).thenReturn(Observable.just(mockResponse3));
+        lenient().when(pioneersApiService.patchMember(anyString(), anyString(), anyBoolean(), null)).thenReturn(Observable.just(mockResponse3));
 
         //insert mocks
         gameRoomComponent.pioneersApiService = this.pioneersApiService;
@@ -300,7 +300,7 @@ public class GameRoomComponentTest {
         gameRoomComponent.ReadyButton();
 
         verify(pioneersApiService, times(1)).getMember(gameDto._id(), tokenStorage.getUserId());
-        verify(pioneersApiService, times(1)).patchMember(tokenStorage.getUserId(), gameDto._id(), false);
+        verify(pioneersApiService, times(1)).patchMember(tokenStorage.getUserId(), gameDto._id(), false, null);
     }
 
 }

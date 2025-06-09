@@ -37,9 +37,9 @@ public class GameMembersApi {
         return gameMembersRetrofitService.getMembers(token, gameId);
     }
 
-    public Observable<Response<Member>> patchMember(String gameId, String userId, boolean readyStatus) {
+    public Observable<Response<Member>> patchMember(String gameId, String userId, Boolean readyStatus, String color) {
         String token = "Bearer " + tokenStorage.getAccessToken();
-        UpdateMemberDto updateMemberDto = new UpdateMemberDto(readyStatus);
+        UpdateMemberDto updateMemberDto = new UpdateMemberDto(readyStatus, color);
         return gameMembersRetrofitService.patchMember(token, userId, gameId, updateMemberDto);
     }
 

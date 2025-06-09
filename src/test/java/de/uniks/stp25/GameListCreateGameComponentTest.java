@@ -58,7 +58,7 @@ public class GameListCreateGameComponentTest {
     void setup() {
         lenient().when(gameService.isValid(anyString(), anyString())).thenReturn(true);
         lenient().when(pioneersApiService.createGame(anyString(), anyString())).thenReturn(Observable.just(response));
-        lenient().when(pioneersApiService.patchMember(anyString(), anyString(), anyBoolean())).thenReturn(Observable.just(response2));
+        lenient().when(pioneersApiService.patchMember(anyString(), anyString(), anyBoolean(), null)).thenReturn(Observable.just(response2));
         //insert mocks
         gameListCreateGameComponent.pioneersApiService = this.pioneersApiService;
         gameListCreateGameComponent.gameService = this.gameService;

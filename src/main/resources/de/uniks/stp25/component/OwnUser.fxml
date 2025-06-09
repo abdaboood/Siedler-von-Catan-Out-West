@@ -4,13 +4,52 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.image.*?>
 <?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+<?import org.controlsfx.control.*?>
 
-<fx:root alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" spacing="10.0" type="javafx.scene.layout.VBox" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.OwnUserComponent">
+<fx:root alignment="CENTER"
+         maxHeight="-Infinity"
+         maxWidth="-Infinity"
+         minHeight="-Infinity"
+         minWidth="-Infinity"
+         spacing="10.0"
+         type="javafx.scene.layout.VBox"
+         xmlns="http://javafx.com/javafx/17.0.12"
+         xmlns:fx="http://javafx.com/fxml/1"
+         fx:controller="de.uniks.stp25.component.OwnUserComponent">
+
     <ImageView fx:id="meAvatar" fitHeight="50" fitWidth="50" />
-    <Label fx:id="userName" style="-fx-font-size: 16px; -fx-text-fill: #543614;" text="me" />
-    <ToggleButton fx:id="readyButton" mnemonicParsing="false" prefHeight="26.0" prefWidth="88.0" text="ToggleButton" />
-    <ColorPicker fx:id="colorPicker" />
-   <padding>
-      <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
-   </padding>
+
+    <Label fx:id="userName"
+           style="-fx-font-size: 16px; -fx-text-fill: #543614;"
+           text="me">
+        <font>
+            <Font name="Ravie" size="15.0" />
+        </font>
+    </Label>
+
+    <ToggleSwitch fx:id="readyButton"
+                  graphicTextGap="6.0"
+                  mnemonicParsing="false"
+                  onMouseClicked="#handleReadyClick"
+                  prefHeight="26.0"
+                  prefWidth="88.0" />
+
+    <!-- StackPane wrapper for ColorPicker + placeholder label -->
+    <StackPane fx:id="colorStack">
+        <children>
+            <!-- Actual ColorPicker -->
+            <ColorPicker fx:id="colorPicker" />
+
+            <!-- Overlay placeholder; clicks pass through -->
+            <Label fx:id="colorPrompt"
+                   text="Pick a color"
+                   mouseTransparent="true"
+                   style="-fx-text-fill: derive(-fx-base, -40%); -fx-font-style: italic;" />
+        </children>
+    </StackPane>
+
+    <padding>
+        <Insets top="10.0" right="10.0" bottom="10.0" left="10.0" />
+    </padding>
 </fx:root>

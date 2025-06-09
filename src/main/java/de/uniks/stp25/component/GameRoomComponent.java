@@ -144,7 +144,7 @@ public class GameRoomComponent extends StackPane implements ReusableItemComponen
                     }
 
                     //change ready status
-                    pioneersApiService.patchMember(tokenStorage.getUserId(), gameDto._id(), !result.body().ready()).subscribe(response -> {
+                    pioneersApiService.patchMember(tokenStorage.getUserId(), gameDto._id(), !result.body().ready(), null).subscribe(response -> {
                         //if the error-message is needed
                         //if (!response.isSuccessful()) {
                         //    assert response.errorBody() != null;
