@@ -96,7 +96,7 @@ public class ClientEndpoint {
 
         try {
             WebSocketContainer container = ContainerProvider.getWebSocketContainer();
-            userSession = container.connectToServer(this, new URI(endpointUri));
+            userSession = container.connectToServer(this, new URI(endpointURI));
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
