@@ -156,3 +156,4 @@ public class MainScreenSettingsComponent extends StackPane {
     }
 
 }
+

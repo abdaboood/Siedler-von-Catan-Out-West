@@ -6,3 +6,4 @@ public record Member(String createdAt,
                      String userId,
                      Boolean ready) {
 }
+

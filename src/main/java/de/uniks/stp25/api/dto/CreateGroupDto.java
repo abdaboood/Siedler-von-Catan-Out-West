@@ -7,3 +7,4 @@ public record CreateGroupDto(
         List<String> members
 ) {
 }
+

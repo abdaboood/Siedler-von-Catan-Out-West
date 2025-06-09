@@ -86,3 +86,4 @@ public class LobbySettingsComponent extends StackPane {
         this.requestFocus();
     }
 }
+
