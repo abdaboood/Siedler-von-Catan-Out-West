@@ -2,13 +2,17 @@ package de.uniks.stp25.service;
 
 
 import de.uniks.stp25.api.GamesApi;
+import de.uniks.stp25.api.dto.GameDto;
 import io.reactivex.rxjava3.subjects.PublishSubject;
 
 import javax.inject.Inject;
+import javax.inject.Singleton;
 
+@Singleton
 public class GameService {
 
     GamesApi gamesApi;
+    private GameDto activeGame;
     //----------------------------------------createGame----------------------------------------//
     int maxLength = 32;
     private PublishSubject<String> createGamePasswordErrorObserver = PublishSubject.create();
@@ -17,6 +21,13 @@ public class GameService {
     @Inject
     public GameService(GamesApi gamesApi) {
         this.gamesApi = gamesApi;
+    }
+    public void setActiveGame(GameDto gameDto) {
+        this.activeGame = gameDto;
+    }
+
+    public GameDto getActiveGame() {
+        return activeGame;
     }
 
     public boolean isValid(String name, String password) {

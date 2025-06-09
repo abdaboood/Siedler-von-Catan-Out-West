@@ -110,16 +110,12 @@ public class GameListCreateGameComponent extends StackPane {
                             //    String message = error.get("message").getAsString();
                             //}
                         });
-                        // switch to game room
-                        // disable gameBox and add blur effect
+                        // switch to lobby
                         gameBox.setDisable(false);
                         gameBox.setEffect(null);
                         this.rootPane.getChildren().remove(this);
-                        // show game room
-                        gameRoomCom.setItem(response.body());
-                        gameRoomCom.container = this.container;
-                        gameRoomCom.gameDto = response.body();
-                        this.container.getChildren().add(gameRoomCom);
+                        gameService.setActiveGame(response.body());
+                        Platform.runLater(() -> app.show("/lobbyScreen"));
                     });
                 } else {
                     assert response.errorBody() != null;
