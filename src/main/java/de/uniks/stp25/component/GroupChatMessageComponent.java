@@ -1,11 +1,11 @@
 package de.uniks.stp25.component;
 
+import de.uniks.stp25.api.MessagesApi;
 import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.UsersApi;
-import de.uniks.stp25.api.dto.Group;
+import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.Message;
 import de.uniks.stp25.service.TokenStorage;
-import io.reactivex.rxjava3.core.Observable;
 import io.reactivex.rxjava3.subjects.PublishSubject;
 import jakarta.websocket.OnClose;
 import javafx.application.Platform;
@@ -46,10 +46,12 @@ public class GroupChatMessageComponent extends HBox implements ReusableItemCompo
     public Subscriber subscriber;
     @Inject
     public UsersApi usersApi;
+    @Inject
+    public MessagesApi messagesApi;
 
     Message message;
     PublishSubject<String> senderName = PublishSubject.create();
-    Group group;
+    GameDto gameDto;
 
     @Inject
     public GroupChatMessageComponent() {
@@ -66,15 +68,13 @@ public class GroupChatMessageComponent extends HBox implements ReusableItemCompo
         text.wrappingWidthProperty().bind(messageTextFlow.widthProperty());
         messageTextFlow.getChildren().add(text);
 
-        subscriber.subscribe(usersApi.getUser(tokenStorage.getAccessToken(), message.sender()), sender -> {
-            Platform.runLater(() -> {
-                assert sender.body() != null;
-                senderName.onNext(sender.body().name());
-            });
-        }, throwable -> System.out.println("GroupChatMessageComp/getUser : " + throwable.getMessage()));
+        subscriber.subscribe(usersApi.getUser(tokenStorage.getAccessToken(), message.sender()), sender -> Platform.runLater(() -> {
+            assert sender.body() != null;
+            senderName.onNext(sender.body().name());
+        }), throwable -> System.out.println("GroupChatMessageComp/getUser : " + throwable.getMessage()));
 
         if (message.sender().equals(tokenStorage.getUserId())) {
-            senderLabel.setText("ME");
+            senderLabel.setText("");
             deleteMsgButton.setVisible(true);
             messageContainer.setAlignment(Pos.CENTER_RIGHT);
             messageTextFlow.setTextAlignment(TextAlignment.RIGHT);
@@ -83,16 +83,14 @@ public class GroupChatMessageComponent extends HBox implements ReusableItemCompo
             deleteMsgButton.setVisible(false);
             messageContainer.setAlignment(Pos.CENTER_LEFT);
             messageTextFlow.setTextAlignment(TextAlignment.LEFT);
-
-            senderName.subscribe(result -> {
-                senderLabel.setText(result);
-            });
         }
+
+        senderName.subscribe(result -> senderLabel.setText(result));
 
     }
 
     public void deleteMessage() {
-        subscriber.subscribe(pioneersApiService.deleteMessage(group._id(), message._id()),
+        subscriber.subscribe(messagesApi.deleteMessageGames(gameDto._id(), message._id()),
                 response -> {
                     if (!response.isSuccessful()) {
                         System.err.println("Failed to delete message: " + response.message());
@@ -114,4 +112,5 @@ public class GroupChatMessageComponent extends HBox implements ReusableItemCompo
         deleteMsgButton.setVisible(false);
         deleteMsgButton.setDisable(true);
     }
+
 }

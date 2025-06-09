@@ -11,7 +11,6 @@ import retrofit2.http.*;
 import javax.inject.Inject;
 import java.util.List;
 
-import static de.uniks.stp25.util.Constants.DELETE_GROUP_MEMBER;
 import static de.uniks.stp25.util.Constants.GROUPS_URL;
 
 public class GroupsApi {
@@ -49,11 +48,6 @@ public class GroupsApi {
         return groupsRetrofitService.patchGroup(token, group._id(), updateGroup);
     }
 
-    public Observable<Group> deleteGroupMember(Group group, String memberId) {
-        String token = "Bearer " + tokenStorage.getAccessToken();
-        return groupsRetrofitService.deleteGroupMember(token, group._id(), memberId);
-    }
-
     public Observable<Group> getGroup(String groupId) {
         String token = "Bearer " + tokenStorage.getAccessToken();
         return groupsRetrofitService.getGroup(token, groupId);
@@ -78,9 +72,6 @@ public class GroupsApi {
         Observable<Group> getGroup(@Header("Authorization") String accessToken, @Path("id") String id);
 
         @DELETE(GROUPS_URL + "/{id}")
-        Observable<Group> deleteGroup (@Header("Authorization") String accessToken, @Path("id") String id);
-
-        @DELETE(DELETE_GROUP_MEMBER)
-        Observable<Group> deleteGroupMember(@Header("Authorization") String accessToken, @Path("id") String id, @Path("memberId") String membersId);
+        Observable<Group> deleteGroup(@Header("Authorization") String accessToken, @Path("id") String id);
     }
 }

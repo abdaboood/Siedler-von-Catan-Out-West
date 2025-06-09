@@ -1,7 +1,5 @@
 package de.uniks.stp25.component;
 
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import de.uniks.stp25.App;
 import de.uniks.stp25.Main;
 import de.uniks.stp25.api.GameMembersApi;
@@ -10,7 +8,6 @@ import de.uniks.stp25.api.MessagesApi;
 import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.Group;
-import de.uniks.stp25.api.dto.Member;
 import de.uniks.stp25.api.dto.Message;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.EventListener;
@@ -37,7 +34,6 @@ import org.jetbrains.annotations.NotNull;
 
 import javax.inject.Inject;
 import javax.inject.Provider;
-import java.util.HashSet;
 import java.util.Objects;
 
 @Component(view = "GruopChat.fxml")
@@ -79,7 +75,6 @@ public class GroupChatComponent extends StackPane implements ReusableItemCompone
     public final ObservableList<String> members = FXCollections.observableArrayList();
 
     public GameDto gameDto;
-    public Group group;
 
     @Inject
     public GroupChatComponent() {
@@ -96,7 +91,7 @@ public class GroupChatComponent extends StackPane implements ReusableItemCompone
         chatList.setItems(messages);
         chatList.setCellFactory(list -> new ComponentListCell<>(app, () -> {
             GroupChatMessageComponent groupChatMessageComponent = groupChatMessageComponentProvider.get();
-            groupChatMessageComponent.group = this.group;
+            groupChatMessageComponent.gameDto = this.gameDto;
             return groupChatMessageComponent;
         }));
     }
@@ -105,100 +100,11 @@ public class GroupChatComponent extends StackPane implements ReusableItemCompone
     @Override
     public void setItem(@NotNull GameDto gameDto) {
         this.gameDto = gameDto;
-
-        gameMembersApi.getMembers(gameDto._id()).subscribe(listResponse -> {
-            if (listResponse.isSuccessful()) {
-                Platform.runLater(() -> {
-                    assert listResponse.body() != null;
-                    for (Member member : listResponse.body()) {
-                        members.add(member.userId());
-                    }
-
-                    if (members.size() == 1) {
-                        createGroup();
-                    } else {
-                        getGroup();
-                    }
-                });
-
-            } else {
-                assert listResponse.errorBody() != null;
-                String errorMessage = listResponse.errorBody().string();
-                JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
-                String message = error.get("message").getAsString();
-                System.out.println("GroupChatComponent/render: " + message);
-
-            }
-        });
-
-        subscriber.subscribe(eventListener.listen("games." + gameDto._id() + ".members.*.*", Member.class), event -> Platform.runLater(() -> {
-            switch (event.suffix()) {
-                case "created" -> {
-                    if (!members.contains(event.data().userId())) {
-                        members.add(event.data().userId());
-                        updateGroup();
-                    }
-                }
-                case "updated" -> {
-                    members.replaceAll(g -> g.equals(event.data().userId()) ? event.data().userId() : g);
-                    updateGroup();
-                }
-            }
-        }));
-
-
+        handleMessages();
     }
-
-
-    private void deleteGroup() {
-        Platform.runLater(() -> {
-            if (this.gameDto != null && this.group != null && this.gameDto.owner().equals(tokenStorage.getUserId())) {
-                subscriber.subscribe(groupsApi.deleteGroup(this.group._id()), group1 -> {
-                    this.group = group1;
-                    System.out.println("Gruppe geloescht");
-                }, throwable -> System.out.println("GroupChatComponent/deleteGroupMember: " + throwable.getMessage()));
-            }
-        });
-    }
-
-    private void updateGroup() {
-
-        HashSet<String> set = new HashSet<>(members);
-        members.setAll(set);
-
-        subscriber.subscribe(groupsApi.updateGroup(this.group, members), group -> {
-            this.group = group;
-            System.out.println("Updated: ");
-        }, throwable -> System.out.println("GroupChatComponent/updateGroup : " + throwable.getMessage()));
-    }
-
-    private void getGroup() {
-        Platform.runLater(() -> subscriber.subscribe(groupsApi.getGroupsWithMember(members), groups -> {
-            Group chat = groups.stream().filter(g -> g.name().equals(this.gameDto._id())).findFirst().orElse(null);
-
-            if (chat != null) {
-                this.group = chat;
-                handleMessages();
-                System.out.println("Gruppe gefunden " + group.name());
-            } else {
-                createGroup();
-                System.out.println("Gruppe nicht gefunden");
-            }
-        }, throwable -> System.out.println("GroupChatComponent/getGroup : " + throwable.getMessage())));
-    }
-
-    private void createGroup() {
-        subscriber.subscribe(groupsApi.createGroup(this.gameDto._id(), members), group -> {
-            this.group = group;
-            System.out.println("Gruppe erstellt " + group.name());
-            handleMessages();
-
-        }, throwable -> System.out.println("GroupChatComponent/createGroup : " + throwable.getMessage()));
-    }
-
 
     private void handleMessages() {
-        subscriber.subscribe(eventListener.listen("groups." + group._id() + ".messages.*.*", Message.class), event -> {
+        subscriber.subscribe(eventListener.listen("games." + gameDto._id() + ".messages.*.*", Message.class), event -> {
             switch (event.suffix()) {
                 case "created" -> {
                     if (messages.stream().noneMatch(m -> m._id().equals(event.data()._id()))) {
@@ -215,7 +121,7 @@ public class GroupChatComponent extends StackPane implements ReusableItemCompone
     }
 
     public void refreshMessages() {
-        subscriber.subscribe(messagesApi.getChatMessages(this.group._id()), messages -> Platform.runLater(() -> {
+        subscriber.subscribe(messagesApi.getChatMessagesGames(this.gameDto._id()), messages -> Platform.runLater(() -> {
             this.messages.setAll(messages);
             chatList.scrollTo(messages.size() - 1);
         }), throwable -> System.out.println("GroupChatComponent/getChatMessages: " + throwable.getMessage()));
@@ -223,7 +129,7 @@ public class GroupChatComponent extends StackPane implements ReusableItemCompone
 
 
     public void sendMessage() {
-        subscriber.subscribe(messagesApi.createMessage(this.group._id(), messageField.getText()), message -> Platform.runLater(() -> chatList.scrollTo(messages.size() - 1)), throwable -> System.out.println("GroupChatComponent/createMessage: " + throwable.getMessage()));
+        subscriber.subscribe(messagesApi.createMessageGames(this.gameDto._id(), messageField.getText()), message -> Platform.runLater(() -> chatList.scrollTo(messages.size() - 1)), throwable -> System.out.println("GroupChatComponent/createMessage: " + throwable.getMessage()));
         messageField.clear();
     }
 
@@ -237,7 +143,6 @@ public class GroupChatComponent extends StackPane implements ReusableItemCompone
     public void destroy() {
         subscriber.dispose();
     }
-
 
 }
 
