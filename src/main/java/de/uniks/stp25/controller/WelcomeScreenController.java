@@ -11,11 +11,11 @@ import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.*;
-import javafx.scene.media.MediaPlayer;
-import javafx.scene.media.MediaView;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.media.MediaPlayer;
+import javafx.scene.media.MediaView;
 import javafx.util.Duration;
 import org.fulib.fx.annotation.controller.Controller;
 import org.fulib.fx.annotation.controller.SubComponent;
@@ -48,13 +48,12 @@ public class WelcomeScreenController {
     @SubComponent
     @Inject
     public MusicSettingComponent musicSettingComponent;
-
-    @Inject
-    public WelcomeScreenController() {}
-
     @Inject
     public MediaProvider mediaProvider;
 
+    @Inject
+    public WelcomeScreenController() {
+    }
 
     @OnInit
     public void getTitle() {
@@ -79,7 +78,6 @@ public class WelcomeScreenController {
             player.setCycleCount(MediaPlayer.INDEFINITE);
             player.play();
         }
-
 
 
         //add MusicSetting

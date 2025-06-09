@@ -1,6 +1,5 @@
 package de.uniks.stp25.component;
 
-import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.service.TokenStorage;
@@ -29,8 +28,6 @@ public class GameListEntryComponent extends HBox implements ReusableItemComponen
     public StackPane rootPane;
     public VBox gameBox;
     public StackPane container;
-    @Inject
-    public PioneersApiService pioneersApiService;
     @Inject
     public UsersApi usersApi;
     @Inject
@@ -61,7 +58,8 @@ public class GameListEntryComponent extends HBox implements ReusableItemComponen
     @Override
     public void setItem(@NotNull GameDto gameDto) {
         // get userName with ownerId
-        usersApi.getUser(tokenStorage.getAccessToken(), gameDto.owner()).subscribe(userResponse -> {
+        String accessToken = tokenStorage.getAccessToken();
+        usersApi.getUser(accessToken, gameDto.owner()).subscribe(userResponse -> {
             if (userResponse.isSuccessful()) {
                 Platform.runLater(() -> {
                     assert userResponse.body() != null;

@@ -1,24 +1,34 @@
 package de.uniks.stp25.service;
 
 
-import de.uniks.stp25.api.PioneersApiService;
+import de.uniks.stp25.api.GamesApi;
+import de.uniks.stp25.api.dto.GameDto;
 import io.reactivex.rxjava3.subjects.PublishSubject;
 
 import javax.inject.Inject;
+import javax.inject.Singleton;
 
+@Singleton
 public class GameService {
 
-    PioneersApiService pioneersApiService;
-
-    @Inject
-    public GameService(PioneersApiService pioneersApiService) {
-        this.pioneersApiService = pioneersApiService;
-    }
-
+    GamesApi gamesApi;
+    private GameDto activeGame;
     //----------------------------------------createGame----------------------------------------//
     int maxLength = 32;
     private final PublishSubject<String> createGamePasswordErrorObserver = PublishSubject.create();
     private final PublishSubject<String> createGameUsernameErrorObserver = PublishSubject.create();
+
+    @Inject
+    public GameService(GamesApi gamesApi) {
+        this.gamesApi = gamesApi;
+    }
+    public void setActiveGame(GameDto gameDto) {
+        this.activeGame = gameDto;
+    }
+
+    public GameDto getActiveGame() {
+        return activeGame;
+    }
 
     public boolean isValid(String name, String password) {
         boolean max = name.length() <= maxLength;

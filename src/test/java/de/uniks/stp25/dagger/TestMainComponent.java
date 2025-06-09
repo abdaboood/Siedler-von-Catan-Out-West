@@ -16,6 +16,7 @@ public interface TestMainComponent extends MainComponent {
 
     void inject(App app);
 
+
     AuthService authService();
 
     EventListener eventListener();

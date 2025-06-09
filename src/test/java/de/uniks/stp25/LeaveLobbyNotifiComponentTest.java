@@ -1,6 +1,6 @@
 package de.uniks.stp25;
 
-import de.uniks.stp25.api.PioneersApiService;
+import de.uniks.stp25.api.GameMembersApi;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.Member;
 import de.uniks.stp25.component.GameRoomComponent;
@@ -26,7 +26,7 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 public class LeaveLobbyNotifiComponentTest {
     @Mock
-    PioneersApiService pioneersApiService;
+    GameMembersApi gameMembersApi;
     @Mock
     TokenStorage tokenStorage;
 
@@ -51,12 +51,12 @@ public class LeaveLobbyNotifiComponentTest {
     void setUp() {
         lenient().when(tokenStorage.getAccessToken()).thenReturn("token");
         lenient().when(tokenStorage.getUserId()).thenReturn("user2");
-        lenient().when(pioneersApiService.deleteMember(anyString(), anyString())).thenReturn(Observable.just(mockResponse));
+        lenient().when(gameMembersApi.deleteMember(anyString(), anyString())).thenReturn(Observable.just(mockResponse));
 
         //insert mocks
-        leaveLobbyNotifCom.pioneersApiService = this.pioneersApiService;
         leaveLobbyNotifCom.tokenStorage = this.tokenStorage;
         leaveLobbyNotifCom.gameDto = this.gameDto;
+        leaveLobbyNotifCom.gameMembersApi = this.gameMembersApi;
 
         //initialise fxml components
         leaveLobbyNotifCom.rootPane = new StackPane();
@@ -90,7 +90,8 @@ public class LeaveLobbyNotifiComponentTest {
         //assertFalse(leaveLobbyNotifCom.container.getChildren().contains(gameRoomComponent));
 
         //check if the member is deleted from the lobby
-        verify(pioneersApiService, timeout(1)).deleteMember(anyString(), anyString());
+        verify(gameMembersApi, timeout(1)).deleteMember(anyString(), anyString());
+
 
     }
 }

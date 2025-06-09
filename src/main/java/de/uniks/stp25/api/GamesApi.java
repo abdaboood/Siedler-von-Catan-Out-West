@@ -2,6 +2,7 @@ package de.uniks.stp25.api;
 
 import de.uniks.stp25.api.dto.CreateGameDto;
 import de.uniks.stp25.api.dto.GameDto;
+import de.uniks.stp25.api.dto.UpdateGameDto;
 import de.uniks.stp25.service.TokenStorage;
 import io.reactivex.rxjava3.core.Observable;
 import retrofit2.Response;
@@ -12,6 +13,7 @@ import javax.inject.Inject;
 import java.util.List;
 
 import static de.uniks.stp25.util.Constants.GAMES_URL;
+import static de.uniks.stp25.util.Constants.GAME_PATCH_DELETE_URL;
 
 public class GamesApi {
     private final TokenStorage tokenStorage;
@@ -33,10 +35,20 @@ public class GamesApi {
         String token = "Bearer " + accessToken;
         return gamesRetrofitService.getAllGames(token);
     }
-
     public Observable<Response<GameDto>> deleteGame(String gameId) {
         String token = "Bearer " + tokenStorage.getAccessToken();
         return gamesRetrofitService.deleteGame(token, gameId);
+    }
+
+    public Observable<Response<GameDto>> patchGame(String gameId, String newOwnerUserId, String name, String password) {
+        UpdateGameDto dto = new UpdateGameDto(name, newOwnerUserId, password);
+        String token = "Bearer " + tokenStorage.getAccessToken();
+        return gamesRetrofitService.patchGame(token, gameId, dto);
+    }
+
+    public Observable<Response<GameDto>> getGame(String gameId) {
+        String token = "Bearer " + tokenStorage.getAccessToken();
+        return gamesRetrofitService.getGame(token, gameId);
     }
 
     interface GamesRetrofitService {
@@ -46,7 +58,13 @@ public class GamesApi {
         @POST(GAMES_URL)
         Observable<Response<GameDto>> createGame(@Header("Authorization") String accessToken, @Body CreateGameDto game);
 
-        @DELETE(GAMES_URL + "/{id}")
-        Observable<Response<GameDto>> deleteGame(@Header("Authorization") String accessToken, @Path("id") String gameId);
+        @GET(GAME_PATCH_DELETE_URL)
+        Observable<Response<GameDto>> getGame(@Header("Authorization") String accessToken, @Path("gameId") String gameId);
+
+        @DELETE(GAME_PATCH_DELETE_URL)
+        Observable<Response<GameDto>> deleteGame(@Header("Authorization") String accessToken, @Path("gameId") String gameId);
+
+        @PATCH(GAME_PATCH_DELETE_URL)
+        Observable<Response<GameDto>> patchGame(@Header("Authorization") String accessToken, @Path("gameId") String gameId, @Body UpdateGameDto dto);
     }
 }

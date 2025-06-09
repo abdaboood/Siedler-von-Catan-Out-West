@@ -1,7 +1,7 @@
 package de.uniks.stp25;
 
 
-import de.uniks.stp25.api.PioneersApiService;
+import de.uniks.stp25.api.*;
 import de.uniks.stp25.api.dto.*;
 import de.uniks.stp25.component.*;
 import de.uniks.stp25.controller.AuthScreenController;
@@ -60,6 +60,7 @@ import static org.testfx.util.WaitForAsyncUtils.waitForFxEvents;
 @ExtendWith(ApplicationExtension.class)
 public class AppTest extends ApplicationTest {
     private static SignUpComponent signUpComponent;
+    private final ClientEndpoint clientEndpoint = Mockito.spy(new ClientEndpoint(new URI("wss://localhost")));
     ChatComponent chatComponent;
     GameListComponent gameListComponent;
     StackPane rootP;
@@ -82,7 +83,6 @@ public class AppTest extends ApplicationTest {
     private MessageComponent messageComponent;
     private TestMainComponent daggerTestMainComponent;
     private MockClient mock;
-    private final ClientEndpoint clientEndpoint = Mockito.spy(new ClientEndpoint(new URI("wss://localhost")));
 
     public AppTest() throws URISyntaxException {
     }
@@ -100,6 +100,7 @@ public class AppTest extends ApplicationTest {
     private static void signUpComponentSetup(AuthService authServiceMock) {
         signUpComponent = new SignUpComponent();
         signUpComponent.authService = authServiceMock;
+
 
         // Setup FXML fields manually (simulate FXML load)
         signUpComponent.returnButton = new javafx.scene.control.Button();
@@ -143,9 +144,7 @@ public class AppTest extends ApplicationTest {
 
         // Simulate events (should NOT trigger handlers)
         assertDoesNotThrow(() -> signUpComponent.signUpButton.fire());
-        assertDoesNotThrow(() -> signUpComponent.leftLabel.fireEvent(new MouseEvent(MouseEvent.MOUSE_CLICKED,
-                0, 0, 0, 0, null, 0, false, false, false, false,
-                false, false, false, false, false, false, null)));
+        assertDoesNotThrow(() -> signUpComponent.leftLabel.fireEvent(new MouseEvent(MouseEvent.MOUSE_CLICKED, 0, 0, 0, 0, null, 0, false, false, false, false, false, false, false, false, false, false, null)));
 
         // Ensure they were not called
         assertFalse(marker.actionCalled);
@@ -162,9 +161,7 @@ public class AppTest extends ApplicationTest {
 
         try {
             stage.setMaximized(true);
-            daggerTestMainComponent = DaggerTestMainComponent.builder()
-                    .mainApp(app)
-                    .build();
+            daggerTestMainComponent = DaggerTestMainComponent.builder().mainApp(app).build();
             app.setComponent(daggerTestMainComponent);
             stage.setWidth(1024);
             stage.setHeight(768);
@@ -172,6 +169,26 @@ public class AppTest extends ApplicationTest {
         } catch (Exception e) {
             e.printStackTrace();
         }
+    }
+
+    @Test
+    public void testApp() throws InterruptedException {
+
+        welcomeDestroy();
+        authControllerDestroy();
+        loginDestroy();
+        signUpDestroy();
+        mainScreenDestroy();
+        chatDestroy();
+        gameListDestroy();
+        creatGameDestroy();
+        joinDestroy();
+        lobbyDestroy();
+        messageDestroy();
+
+
+        musicPlayerTest();
+        testAuthScreen();
     }
 
     @BeforeEach
@@ -214,7 +231,6 @@ public class AppTest extends ApplicationTest {
     private void messageSetup() {
         messageComponent = new MessageComponent();
         messageComponent.tokenStorage = mock(TokenStorage.class);
-        messageComponent.pioneersApiService = mock(PioneersApiService.class);
         messageComponent.subscriber = subscriberMock = mock(Subscriber.class);
     }
 
@@ -226,46 +242,39 @@ public class AppTest extends ApplicationTest {
         mainScreenController.tokenStorage = mock(TokenStorage.class);
         mainScreenController.eventListener = mock(EventListener.class);
         mainScreenController.subscriber = mock(Subscriber.class);
-        mainScreenController.pioneersApiService = mock(PioneersApiService.class);
+        mainScreenController.gamesApi = mock(GamesApi.class);
+        mainScreenController.usersApi = mock(UsersApi.class);
+        mainScreenController.messagesApi = mock(MessagesApi.class);
+        mainScreenController.groupsApi = mock(GroupsApi.class);
+        mainScreenController.gameMembersApi = mock(GameMembersApi.class);
 
 
         Response<LoginResultDto> patchUserSuccessResponse = Response.success(200, null);
-        when(mainScreenController.pioneersApiService.patchUser(anyString(), any(), anyString(), any(), any()))
-                .thenReturn(Observable.just(patchUserSuccessResponse));
+        when(mainScreenController.usersApi.patchUser(anyString(), any(), anyString(), any(), anyString())).thenReturn(Observable.just(patchUserSuccessResponse));
 
         Response<List<User>> getUsersSuccessResponse = Response.success(200, java.util.List.of());
-        when(mainScreenController.pioneersApiService.getUsers(anyString()))
-                .thenReturn(Observable.just(getUsersSuccessResponse));
+        when(mainScreenController.usersApi.getUsers(anyString())).thenReturn(Observable.just(getUsersSuccessResponse));
 
         Response<List<GameDto>> getAllGamesSuccessResponse = Response.success(200, java.util.List.of());
-        when(mainScreenController.pioneersApiService.getAllGames(anyString()))
-                .thenReturn(Observable.just(getAllGamesSuccessResponse));
+        when(mainScreenController.gamesApi.getAllGames(anyString())).thenReturn(Observable.just(getAllGamesSuccessResponse));
 
         Response<GameDto> createGameSuccessResponse = Response.success(201, new GameDto(null, null, "dummyGameId", "dummyGameName", "dummyOwnerId", 0));
-        when(mainScreenController.pioneersApiService.createGame(anyString(), anyString()))
-                .thenReturn(Observable.just(createGameSuccessResponse));
+        when(mainScreenController.gamesApi.createGame(anyString(), anyString())).thenReturn(Observable.just(createGameSuccessResponse));
 
         Response<Member> joinGameSuccessResponse = Response.success(200, new Member(null, null, "dummyGameId", "dummyUserId", true));
-        when(mainScreenController.pioneersApiService.joinGame(anyString(), anyString()))
-                .thenReturn(Observable.just(joinGameSuccessResponse));
+        when(mainScreenController.gameMembersApi.joinGame(anyString(), anyString())).thenReturn(Observable.just(joinGameSuccessResponse));
 
         Response<Member> deleteMemberSuccessResponse = Response.success(200, null);
-        when(mainScreenController.pioneersApiService.deleteMember(anyString(), anyString()))
-                .thenReturn(Observable.just(deleteMemberSuccessResponse));
+        when(mainScreenController.gameMembersApi.deleteMember(anyString(), anyString())).thenReturn(Observable.just(deleteMemberSuccessResponse));
 
         Response<Member> getMemberSuccessResponse = Response.success(200, new Member(null, null, "dummyGameId", "dummyUserId", true));
-        when(mainScreenController.pioneersApiService.getMember(anyString(), anyString()))
-                .thenReturn(Observable.just(getMemberSuccessResponse));
+        when(mainScreenController.gameMembersApi.getMember(anyString(), anyString())).thenReturn(Observable.just(getMemberSuccessResponse));
 
-        when(mainScreenController.pioneersApiService.createMessage(anyString(), anyString()))
-                .thenReturn(Observable.just(new Message(null, null, "dummyMsgId", "dummySenderId", "Hello")));
+        when(mainScreenController.messagesApi.createMessage(anyString(), anyString())).thenReturn(Observable.just(new Message(null, null, "dummyMsgId", "dummySenderId", "Hello")));
 
-        when(mainScreenController.pioneersApiService.getGroupsWithMember(anyString()))
-                .thenReturn(Observable.just(java.util.List.of()));
+        when(mainScreenController.groupsApi.getGroupsWithMember(anyString())).thenReturn(Observable.just(java.util.List.of()));
 
-        when(mainScreenController.pioneersApiService.getChatMessages(anyString()))
-                .thenReturn(Observable.just(java.util.List.of()));
-
+        when(mainScreenController.messagesApi.getChatMessages(anyString())).thenReturn(Observable.just(java.util.List.of()));
 
         // Mock SubComponents
         mainScreenController.gameListComponent = new GameListComponent();
@@ -273,6 +282,7 @@ public class AppTest extends ApplicationTest {
         mainScreenController.mainScreenSettingsCom = new MainScreenSettingsComponent();
         mainScreenController.musicContainer = new HBox();
         mainScreenController.vid = new MediaView();
+
 
         mainScreenController.musicSettingComponent = new MusicSettingComponent(new MusicService(mainScreenController.mediaProvider));
 
@@ -440,35 +450,6 @@ public class AppTest extends ApplicationTest {
         authController.render();
     }
 
-    @Test
-    public void testApp() throws InterruptedException {
-        // TODO implement
-
-        /*TODO
-         * die Entwickler koennen hier ihre GUI Test aufrufen,
-         * welche sie selber zuvor deklariert und ausformuliert haben
-         *
-         * Vor einem PR bitte auskommentieren, siehe unten Beispiel
-         *
-         * */
-
-        welcomeDestroy();
-        authControllerDestroy();
-        loginDestroy();
-        signUpDestroy();
-        mainScreenDestroy();
-        chatDestroy();
-        gameListDestroy();
-        creatGameDestroy();
-        joinDestroy();
-        lobbyDestroy();
-        messageDestroy();
-
-
-        musicPlayerTest();
-        testAuthScreen();
-        //testMainScreen();
-    }
 
     private void messageDestroy() {
         // WHEN
@@ -536,7 +517,8 @@ public class AppTest extends ApplicationTest {
         assertTrue(joinComponent.joinGameSubscription.isDisposed());
 
         // nun erneut warten, damit das innere runLater in destroy() auch durch ist
-        Thread.sleep(500);
+        WaitForAsyncUtils.waitForFxEvents();
+
 
         Platform.runLater(() -> assertFalse(rootC.getChildren().contains(joinComponent)));
     }
@@ -556,7 +538,8 @@ public class AppTest extends ApplicationTest {
         assertTrue(creatGameComponent.subscriptions.isDisposed());
 
         // nun erneut warten, damit das innere runLater in destroy() auch durch ist
-        Thread.sleep(500);
+        WaitForAsyncUtils.waitForFxEvents();
+
 
         Platform.runLater(() -> assertFalse(rootB.getChildren().contains(creatGameComponent)));
     }
@@ -673,7 +656,6 @@ public class AppTest extends ApplicationTest {
 
     public void testAuthScreen() {
         //**************** WelcomeScreen ***************************
-//        sleep(500); // warte auf Stage-Titelaktualisierung
         WaitForAsyncUtils.waitForFxEvents();
         assertEquals("Out West - WelcomeScreen", stage.getTitle());
         StackPane root = lookup("#root").query();
@@ -681,6 +663,7 @@ public class AppTest extends ApplicationTest {
 
         Button pressAnyButton = lookup("#pressAnyButton").queryButton();
         WaitForAsyncUtils.waitForFxEvents();
+
         clickOn(pressAnyButton);
 
 
@@ -710,7 +693,8 @@ public class AppTest extends ApplicationTest {
         Assertions.assertTrue(rememberMe.isSelected(), "RememberMe Checkbox has to be activated");
 
         clickOn(login);
-//        clickOn(login); //TODO das hier hat Karim eingeklammert, da der zweite Click das PopOver wieder verschwinden laesst
+//        clickOn(login); //TODO karim: da der zweite Click das PopOver wieder verschwinden laesst
+
         try {
             WaitForAsyncUtils.waitFor(5, TimeUnit.SECONDS, () -> {
                 // Prüfe hier nicht nur .isPresent(), sondern auch ob es sichtbar ist, falls .isVisible() relevant ist
@@ -757,7 +741,7 @@ public class AppTest extends ApplicationTest {
 
         // PopOver testing - controlsfx PopOver has StyleClass "popover"
         boolean popOver = lookup(".popover").tryQuery().isPresent();
-        sleep(1000);
+        WaitForAsyncUtils.waitForFxEvents();
 
         Assertions.assertTrue(popOver, "PopOver has to be visible");
 

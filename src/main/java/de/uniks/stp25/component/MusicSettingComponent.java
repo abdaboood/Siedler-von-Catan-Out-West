@@ -6,11 +6,10 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Slider;
 import javafx.scene.effect.BoxBlur;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.event.OnRender;
-import javafx.scene.image.ImageView;
-
 
 import javax.inject.Inject;
 
@@ -64,7 +63,7 @@ public class MusicSettingComponent extends HBox {
             musicService.setVolume(newVal.doubleValue());
             if (musicService.getVolume() == 0.0) {
                 muteImage.setImage(Constants.MUTE_ICON);
-            } else if (musicService.getVolume() != 0.0 && !musicService.isMuted()){
+            } else if (musicService.getVolume() != 0.0 && !musicService.isMuted()) {
                 muteImage.setImage(Constants.UNMUTE_ICON);
             }
         });

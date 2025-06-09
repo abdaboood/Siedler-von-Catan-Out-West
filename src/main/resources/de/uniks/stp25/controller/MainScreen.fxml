@@ -1,76 +1,99 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.Insets?>
+<?import javafx.geometry.*?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
-<?import javafx.scene.layout.AnchorPane?>
-<?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.StackPane?>
-<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.*?>
 <?import javafx.scene.media.MediaView?>
 <?import javafx.scene.text.Font?>
-
-<StackPane fx:id="rootPane" prefHeight="800.0" prefWidth="1300.0" style="-fx-background-image: url('/de/uniks/stp25/icons/background.jpg'); -fx-background-size: cover; -fx-background-position: center center; -fx-background-repeat: no-repeat;" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.controller.MainScreenController">
-   <ImageView fx:id="background" pickOnBounds="true" preserveRatio="true" />
-   <MediaView fx:id="vid" fitHeight="200.0" fitWidth="200.0" />
-   <AnchorPane>
-      <ImageView fitHeight="80.0" fitWidth="80.0" pickOnBounds="true" preserveRatio="true" AnchorPane.bottomAnchor="0.0" AnchorPane.rightAnchor="30.0">
-         <Image url="@../icons/BlackFoot.png" />
-      </ImageView>
-   </AnchorPane>
-   <Label alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="124.0" prefWidth="526.0" styleClass="labels" stylesheets="@../fonts/style.css" text="Out West" StackPane.alignment="TOP_CENTER">
-      <font>
-         <Font name="System Bold" size="100.0" />
-      </font>
-   </Label>
-   <HBox fx:id="musicContainer" maxHeight="-Infinity" minHeight="-Infinity" prefHeight="0.0" prefWidth="1326.0" StackPane.alignment="TOP_LEFT" />
-   <VBox alignment="TOP_RIGHT" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="90.0" prefWidth="142.0" StackPane.alignment="TOP_RIGHT">
-      <Button fx:id="logoutButton" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" onAction="#logout" prefHeight="44.0" prefWidth="138.0" style="-fx-background-radius: 10; -fx-border-radius: 10; -fx-border-color: #3e250f;" styleClass="brown-button" stylesheets="@../fonts/style.css" text="Logout" textFill="#d4b979">
-         <font>
-            <Font name="System Bold" size="17.0" />
-         </font>
-      </Button>
-      <Button fx:id="settingsButton" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" onAction="#headToSettings" prefHeight="40.0" prefWidth="138.0" style="-fx-background-radius: 10; -fx-border-radius: 10; -fx-border-color: #3e250f;" styleClass="brown-button" stylesheets="@../fonts/style.css" text="Settings" textFill="#d4b979">
-         <font>
-            <Font name="System Bold" size="17.0" />
-         </font>
-         <VBox.margin>
-            <Insets top="5.0" />
-         </VBox.margin>
-      </Button>
-      <StackPane.margin>
-         <Insets right="30.0" top="30.0" />
-      </StackPane.margin>
-   </VBox>
-   <VBox fx:id="mainBox" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="490.0" prefWidth="550.0" StackPane.alignment="CENTER_LEFT">
-      <children>
-         <StackPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity">
-            <children>
-               <StackPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" StackPane.alignment="BOTTOM_LEFT">
-                  <VBox fx:id="onlineUsersList" prefHeight="450.0" prefWidth="166.0" style="-fx-border-color: #543614; -fx-border-width: 3;" styleClass="users-list" stylesheets="@../styles/styles.css" />
-                  <StackPane.margin>
-                     <Insets top="35.0" />
-                  </StackPane.margin>
-               </StackPane>
-               <VBox fx:id="chatBox" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="449.0" prefWidth="386.0" StackPane.alignment="BOTTOM_RIGHT" />
-               <Label alignment="CENTER" contentDisplay="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="38.0" prefWidth="549.0" style="-fx-border-color: #543614; -fx-border-width: 3; -fx-background-color: #d3a15b;" styleClass="doo" stylesheets="@../fonts/style.css" text="DEAD OR ONLINE" textFill="#50330e" StackPane.alignment="TOP_CENTER">
-                  <font>
-                     <Font name="System Bold" size="22.0" />
-                  </font>
-               </Label>
-            </children>
-         </StackPane>
-      </children>
-      <StackPane.margin>
-         <Insets left="40.0" />
-      </StackPane.margin>
-   </VBox>
-   <VBox fx:id="lobby" alignment="TOP_RIGHT" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="490.0" prefWidth="514.0" StackPane.alignment="CENTER_RIGHT">
-      <StackPane fx:id="container" alignment="TOP_RIGHT" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" nodeOrientation="LEFT_TO_RIGHT" prefHeight="490.0" prefWidth="516.0" style="-fx-border-color: #aba9a2; -fx-background-color: WHITE;" />
-      <StackPane.margin>
-         <Insets right="40.0" />
-      </StackPane.margin>
-   </VBox>
+<StackPane xmlns:fx="http://javafx.com/fxml/1" fx:id="rootPane" prefHeight="800.0"
+           prefWidth="1300.0"
+           style="-fx-background-image: url('/de/uniks/stp25/icons/background.jpg'); -fx-background-size: cover; -fx-background-position: center center; -fx-background-repeat: no-repeat;"
+           xmlns="http://javafx.com/javafx/21"
+           fx:controller="de.uniks.stp25.controller.MainScreenController">
+    <ImageView fx:id="background" pickOnBounds="true" preserveRatio="true"/>
+    <MediaView fx:id="vid" fitHeight="200.0" fitWidth="200.0"/>
+    <AnchorPane>
+        <ImageView fitHeight="80.0" fitWidth="80.0" pickOnBounds="true" preserveRatio="true"
+                   AnchorPane.bottomAnchor="0.0" AnchorPane.rightAnchor="30.0">
+            <Image url="@../icons/BlackFoot.png"/>
+        </ImageView>
+    </AnchorPane>
+    <Label alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity"
+           prefHeight="124.0" prefWidth="526.0" styleClass="labels" stylesheets="@../fonts/style.css" text="Out West"
+           StackPane.alignment="TOP_CENTER">
+        <font>
+            <Font name="System Bold" size="100.0"/>
+        </font>
+    </Label>
+    <HBox fx:id="musicContainer" maxHeight="-Infinity" minHeight="-Infinity" prefHeight="0.0" prefWidth="1326.0"
+          StackPane.alignment="TOP_LEFT"/>
+    <VBox alignment="TOP_RIGHT" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity"
+          prefHeight="90.0" prefWidth="142.0" StackPane.alignment="TOP_RIGHT">
+        <Button fx:id="logoutButton" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity"
+                minWidth="-Infinity" mnemonicParsing="false" onAction="#logout" prefHeight="44.0" prefWidth="138.0"
+                style="-fx-background-radius: 10; -fx-border-radius: 10; -fx-border-color: #3e250f;"
+                styleClass="brown-button" stylesheets="@../fonts/style.css" text="Logout" textFill="#d4b979">
+            <font>
+                <Font name="System Bold" size="17.0"/>
+            </font>
+        </Button>
+        <Button fx:id="settingsButton" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity"
+                minWidth="-Infinity" mnemonicParsing="false" onAction="#headToSettings" prefHeight="40.0"
+                prefWidth="138.0" style="-fx-background-radius: 10; -fx-border-radius: 10; -fx-border-color: #3e250f;"
+                styleClass="brown-button" stylesheets="@../fonts/style.css" text="Settings" textFill="#d4b979">
+            <font>
+                <Font name="System Bold" size="17.0"/>
+            </font>
+            <VBox.margin>
+                <Insets top="5.0"/>
+            </VBox.margin>
+        </Button>
+        <StackPane.margin>
+            <Insets right="30.0" top="30.0"/>
+        </StackPane.margin>
+    </VBox>
+    <VBox fx:id="mainBox" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity"
+          prefHeight="490.0" prefWidth="550.0" StackPane.alignment="CENTER_LEFT">
+        <children>
+            <StackPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity">
+                <children>
+                    <StackPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity"
+                               StackPane.alignment="BOTTOM_LEFT">
+                        <VBox fx:id="onlineUsersList" prefHeight="450.0" prefWidth="166.0"
+                              style="-fx-border-color: #543614; -fx-border-width: 3;" styleClass="users-list"
+                              stylesheets="@../styles/styles.css"/>
+                        <StackPane.margin>
+                            <Insets top="35.0"/>
+                        </StackPane.margin>
+                    </StackPane>
+                    <VBox fx:id="chatBox" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity"
+                          minWidth="-Infinity" prefHeight="449.0" prefWidth="386.0" StackPane.alignment="BOTTOM_RIGHT"/>
+                    <Label alignment="CENTER" contentDisplay="CENTER" maxHeight="-Infinity" maxWidth="-Infinity"
+                           minHeight="-Infinity" minWidth="-Infinity" prefHeight="38.0" prefWidth="549.0"
+                           style="-fx-border-color: #543614; -fx-border-width: 3; -fx-background-color: #d3a15b;"
+                           styleClass="doo" stylesheets="@../fonts/style.css" text="DEAD OR ONLINE" textFill="#50330e"
+                           StackPane.alignment="TOP_CENTER">
+                        <font>
+                            <Font name="System Bold" size="22.0"/>
+                        </font>
+                    </Label>
+                </children>
+            </StackPane>
+        </children>
+        <StackPane.margin>
+            <Insets left="40.0"/>
+        </StackPane.margin>
+    </VBox>
+    <VBox fx:id="lobby" alignment="TOP_RIGHT" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity"
+          minWidth="-Infinity" prefHeight="490.0" prefWidth="514.0" StackPane.alignment="CENTER_RIGHT">
+        <StackPane fx:id="container" alignment="TOP_RIGHT" maxHeight="-Infinity" maxWidth="-Infinity"
+                   minHeight="-Infinity" minWidth="-Infinity" nodeOrientation="LEFT_TO_RIGHT" prefHeight="490.0"
+                   prefWidth="516.0" style="-fx-border-color: #aba9a2; -fx-background-color: WHITE;"/>
+        <StackPane.margin>
+            <Insets right="40.0"/>
+        </StackPane.margin>
+    </VBox>
 </StackPane>

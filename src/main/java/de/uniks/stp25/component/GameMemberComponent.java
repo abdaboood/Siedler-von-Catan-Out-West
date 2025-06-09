@@ -1,11 +1,9 @@
 package de.uniks.stp25.component;
 
 
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import de.uniks.stp25.App;
-import de.uniks.stp25.api.PioneersApiService;
-import de.uniks.stp25.api.dto.GameDto;
+import de.uniks.stp25.api.GameMembersApi;
+import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.api.dto.Member;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.EventListener;
@@ -30,17 +28,13 @@ import static de.uniks.stp25.util.Constants.QUESTION_PATH;
 @Component(view = "GameMember.fxml")
 public class GameMemberComponent extends HBox implements ReusableItemComponent<Member> {
 
-    @Inject
-    public GameMemberComponent() {
-    }
-
     public StackPane rootPane;
     public VBox lobbyBox;
     public StackPane container;
     public String userId;
     public String gameId;
-    public GameDto gameDto;
-
+    public String ownerId;
+    public Boolean owner;
     @FXML
     public Label memberNameLabel;
     @FXML
@@ -49,29 +43,32 @@ public class GameMemberComponent extends HBox implements ReusableItemComponent<M
     public ImageView avatarImageView;
     @FXML
     public Button kickButton;
-
+    @Inject
+    public EventListener eventListener;
+    @Inject
+    public GameMembersApi gameMembersApi;
+    @Inject
+    public TokenStorage tokenStorage;
+    @Inject
+    public UsersApi usersApi;
     @Inject
     App app;
 
     @Inject
-    public EventListener eventListener;
-    @Inject
-    public PioneersApiService pioneersApiService;
-    @Inject
-    public TokenStorage tokenStorage;
+    public GameMemberComponent() {
+    }
 
     public void kickMember() {
         if (userId != null) {
-            pioneersApiService.deleteMember(gameId, userId).subscribe(
+            gameMembersApi.deleteMember(gameId, userId).subscribe(
                     response -> {
                         //if the error-message is needed
-                        if (!response.isSuccessful()) {
-                            assert response.errorBody() != null;
-                            String errorMessage = response.errorBody().string();
-                            JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
-                            String message = error.get("message").getAsString();
-                            System.out.println("GameMemberComponent.kickMember: " + message);
-                        }
+                        //if (!response.isSuccessful()) {
+                        //    assert response.errorBody() != null;
+                        //    String errorMessage = response.errorBody().string();
+                        //    JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
+                        //    String message = error.get("message").getAsString();
+                        //}
                     }, Throwable::printStackTrace
             );
         }
@@ -84,20 +81,14 @@ public class GameMemberComponent extends HBox implements ReusableItemComponent<M
 
         //show Kick-Button if the current-user is the host
         //only members besides the host can be kicked out
-        kickButton.setVisible(!userId.equals(gameDto.owner()) && tokenStorage.getUserId().equals(gameDto.owner()));
+        kickButton.setVisible(!userId.equals(ownerId) & owner);
 
-        pioneersApiService.getUser(tokenStorage.getAccessToken(), member.userId()).subscribe(response -> {
+        String accessToken = tokenStorage.getAccessToken();
+        usersApi.getUser(accessToken, member.userId()).subscribe(response -> {
             if (response.isSuccessful()) {
                 Platform.runLater(() -> {
                     assert response.body() != null;
-
-                    //mark the game-host
-                    if(userId.equals(gameDto.owner())) {
-                        memberNameLabel.setText(response.body().name() + " (BOSS)");
-                    }else{
-                        memberNameLabel.setText(response.body().name());
-                    }
-
+                    memberNameLabel.setText(response.body().name());
                     memberNameLabel.getStylesheets().add("de/uniks/stp25/fonts/style.css");
                     memberNameLabel.getStyleClass().add("labels");
                     memberNameLabel.setStyle("-fx-font-size: 15px");
@@ -118,13 +109,12 @@ public class GameMemberComponent extends HBox implements ReusableItemComponent<M
                 });
             }
             //if the error-message is needed
-            else {
-                assert response.errorBody() != null;
-                String errorMessage = response.errorBody().string();
-                JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
-                String message = error.get("message").getAsString();
-                System.out.println("GameMemberComponent.setItem: " + message);
-            }
+            //else {
+            //    assert response.errorBody() != null;
+            //    String errorMessage = response.errorBody().string();
+            //    JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
+            //    String message = error.get("message").getAsString();
+            //}
         });
     }
 }

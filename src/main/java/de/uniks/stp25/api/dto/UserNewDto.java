@@ -8,6 +8,6 @@ public record UserNewDto(
         String status,
         String avatar
 
-){
+) {
 
 }

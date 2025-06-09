@@ -16,20 +16,20 @@ import javax.inject.Inject;
 public class LobbySettingsComponent extends StackPane {
 
     @FXML
+    public CheckBox showPasswordCheckBox;
+    public VBox lobbyBox;
+    public StackPane rootPane;
+    @FXML
     PasswordField passwordField;
     @FXML
     TextField visiblePasswordField;
     @FXML
     TextField gameNameField;
-    @FXML
-    public CheckBox showPasswordCheckBox;
-
-    public VBox lobbyBox;
-    public StackPane rootPane;
 
 
     @Inject
-    public LobbySettingsComponent() {}
+    public LobbySettingsComponent() {
+    }
 
     public void showPassword() {
         boolean show = showPasswordCheckBox.isSelected();

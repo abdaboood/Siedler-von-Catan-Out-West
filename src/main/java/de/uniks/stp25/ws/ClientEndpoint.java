@@ -14,7 +14,6 @@ public class ClientEndpoint {
     private final URI endpointURI;
     private final List<Consumer<String>> messageHandlers = Collections.synchronizedList(new ArrayList<>());
     Session userSession;
-    private String endpointUri;
 
     public ClientEndpoint(URI endpointURI) {
         this.endpointURI = endpointURI;
@@ -90,16 +89,16 @@ public class ClientEndpoint {
         return !this.messageHandlers.isEmpty();
     }
 
-    public void connect() {
-        if (userSession != null && userSession.isOpen()) {
-            return;
-        }
-
-        try {
-            WebSocketContainer container = ContainerProvider.getWebSocketContainer();
-            userSession = container.connectToServer(this, new URI(endpointUri));
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
+   public void connect() {
+    if (userSession != null && userSession.isOpen()) {
+        return;
     }
+
+    try {
+        WebSocketContainer container = ContainerProvider.getWebSocketContainer();
+        userSession = container.connectToServer(this, endpointURI);
+    } catch (Exception e) {
+        throw new RuntimeException(e);
+    }
+}
 }

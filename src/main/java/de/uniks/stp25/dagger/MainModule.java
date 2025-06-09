@@ -6,17 +6,16 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import dagger.Module;
 import dagger.Provides;
 import de.uniks.stp25.App;
-import de.uniks.stp25.api.PioneersApiService;
+import de.uniks.stp25.api.AuthenticationApi;
+import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.component.MusicSettingComponent;
 import de.uniks.stp25.service.AuthService;
-import de.uniks.stp25.service.GameService;
 import de.uniks.stp25.service.MusicService;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.util.DefaultMediaProvider;
 import de.uniks.stp25.util.MediaProvider;
 import okhttp3.OkHttpClient;
-
 import org.fulib.fx.FulibFxApp;
 import retrofit2.Retrofit;
 import retrofit2.adapter.rxjava3.RxJava3CallAdapterFactory;
@@ -26,12 +25,6 @@ import javax.inject.Singleton;
 
 @Module
 public class MainModule {
-
-    /*@Provides
-    @Singleton
-    public ObjectMapper provideObjectMapper() {
-        return new ObjectMapper();
-    }*/
     @Provides
     @Singleton
     ObjectMapper mapper() {
@@ -57,6 +50,7 @@ public class MainModule {
                 .addCallAdapterFactory(RxJava3CallAdapterFactory.create())
                 .build();
     }
+
     @Provides
     FulibFxApp fulibFxApp(App app) {
         return app;
@@ -64,8 +58,8 @@ public class MainModule {
 
     @Provides
     @Singleton
-    public AuthService authService(PioneersApiService apiService, TokenStorage tokenStorage, GameService gameService) {
-        return new AuthService(apiService, tokenStorage);
+    public AuthService authService(TokenStorage tokenStorage, AuthenticationApi authenticationApi, UsersApi usersApi) {
+        return new AuthService(tokenStorage, authenticationApi, usersApi);
     }
 
     @Provides
@@ -73,6 +67,7 @@ public class MainModule {
     MusicService musicService(MediaProvider mediaProvider) {
         return new MusicService(mediaProvider);
     }
+
     @Provides
     @Singleton
     MusicSettingComponent musicSettingComponent(MusicService musicService) {

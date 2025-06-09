@@ -1,7 +1,6 @@
 package de.uniks.stp25.component;
 
 import de.uniks.stp25.App;
-import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.service.AuthService;
 import de.uniks.stp25.service.TokenStorage;
 import javafx.application.Platform;
@@ -15,33 +14,28 @@ import org.fulib.fx.annotation.controller.Component;
 
 import javax.inject.Inject;
 
-@Component(view="Logout.fxml")
+@Component(view = "Logout.fxml")
 public class LogoutComponent extends StackPane {
+    public StackPane parentPane;
+    public VBox contentBox;
+    public Region mainRoot;
     @FXML
     Button logoutButtonPopup;
-
     @FXML
     Button returnButton;
-
     @FXML
     CheckBox forgetMeCheckBox;
-
     @Inject
     TokenStorage tokenStorage;
     @Inject
     App app;
     @Inject
-    PioneersApiService pioneersApiService;
-    @Inject
     AuthService authService;
 
-    public StackPane parentPane;
-    public VBox contentBox;
-    public Region mainRoot;
-
 
     @Inject
-    public LogoutComponent(){}
+    public LogoutComponent() {
+    }
 
     @FXML
     public void initialize() {
