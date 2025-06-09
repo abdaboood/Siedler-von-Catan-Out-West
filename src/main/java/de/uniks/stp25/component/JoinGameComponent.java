@@ -3,7 +3,7 @@ package de.uniks.stp25.component;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import de.uniks.stp25.App;
-import de.uniks.stp25.api.PioneersApiService;
+import de.uniks.stp25.api.GameMembersApi;
 import de.uniks.stp25.api.dto.GameDto;
 import io.reactivex.rxjava3.disposables.Disposable;
 import jakarta.websocket.OnClose;
@@ -32,16 +32,12 @@ public class JoinGameComponent extends StackPane {
 
     @SubComponent
     @Inject
-    public GameRoomComponent
-            gameRoomCom;
-
+    public GameRoomComponent gameRoomCom;
+    public Disposable joinGameSubscription;
+    @Inject
+    public GameMembersApi gameMembersApi;
     @Inject
     App app;
-    @Inject
-    public PioneersApiService pioneersApiService;
-
-    public Disposable joinGameSubscription;
-
 
 
     @Inject
@@ -57,7 +53,8 @@ public class JoinGameComponent extends StackPane {
     public void joinGame() {
         //TODO: implement join game button logic
 
-       joinGameSubscription = pioneersApiService.joinGame(gameDto._id(), lobbyPasswordField.getText()).subscribe(response -> {
+        String password = lobbyPasswordField.getText();
+        joinGameSubscription = gameMembersApi.joinGame(gameDto._id(), password).subscribe(response -> {
             if (response.isSuccessful()) {
                 Platform.runLater(() -> {
                     // disable gameBox and add blur effect

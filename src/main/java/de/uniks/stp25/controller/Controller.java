@@ -6,8 +6,12 @@ import java.io.IOException;
 
 public interface Controller {
     String getTitle();
+
     Parent render() throws IOException;
+
     void init();
+
     void destroy();
+
     void setup();
 }

@@ -11,7 +11,6 @@ import retrofit2.http.Body;
 import retrofit2.http.POST;
 
 import javax.inject.Inject;
-
 import java.util.Objects;
 
 import static de.uniks.stp25.util.Constants.*;
@@ -26,7 +25,6 @@ public class AuthenticationApi {
         this.tokenStorage = tokenStorage;
         this.authRetrofitService = retrofit.create(AuthRetrofitService.class);
     }
-
 
 
     public Observable<Response<LoginResultDto>> signUp(String username, String avatar, String password) {
@@ -45,11 +43,7 @@ public class AuthenticationApi {
     }
 
 
-
-
-
-
-    interface AuthRetrofitService{
+    interface AuthRetrofitService {
         @POST(USERS_URL)
         Observable<Response<LoginResultDto>> signUp(@Body UserDto user);
 

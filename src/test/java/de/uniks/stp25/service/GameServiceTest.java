@@ -1,6 +1,6 @@
 package de.uniks.stp25.service;
 
-import de.uniks.stp25.api.PioneersApiService;
+import de.uniks.stp25.api.GamesApi;
 import de.uniks.stp25.api.dto.GameDto;
 import io.reactivex.rxjava3.core.Observable;
 import io.reactivex.rxjava3.observers.TestObserver;
@@ -8,15 +8,20 @@ import okhttp3.MediaType;
 import okhttp3.ResponseBody;
 import okio.BufferedSource;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 import retrofit2.Response;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
+@ExtendWith(MockitoExtension.class)
 public class GameServiceTest {
-    PioneersApiService apiService = mock(PioneersApiService.class);
-    GameService gameService = new GameService(apiService);
+    @Mock
+    GamesApi gamesApi;
+    GameService gameService = new GameService(gamesApi);
 
     //-----------------------------isValid-----------------------------//
     @Test
@@ -93,9 +98,14 @@ public class GameServiceTest {
         Response<GameDto> mockResponse = Response.success(mockGameDto);
         Observable<Response<GameDto>> observable = Observable.just(mockResponse);
 
-        when((apiService).createGame(anyString(), anyString())).thenReturn(observable);
-        apiService.createGame("Test-Game", "Password1#");
-        verify(apiService, times(1)).createGame(anyString(), anyString());
+        String name1 = anyString();
+        String password1 = anyString();
+        when((gamesApi).createGame(name1, password1)).thenReturn(observable);
+        gamesApi.createGame("Test-Game", "Password1#");
+        verify(gamesApi, times(1));
+        String name = anyString();
+        String password = anyString();
+        gamesApi.createGame(name, password);
 
         //check if createGame was successful
         assertTrue(gameService.isValid("Test-Game", "Password1#"));
@@ -121,8 +131,10 @@ public class GameServiceTest {
         });
 
         Observable<Response<GameDto>> observable = Observable.just(mockResponse);
-        when((apiService).createGame(anyString(), anyString())).thenReturn(observable);
-        apiService.createGame("Test-Game", "Password1#");
+        String name = anyString();
+        String password = anyString();
+        when((gamesApi).createGame(name, password)).thenReturn(observable);
+        gamesApi.createGame("Test-Game", "Password1#");
 
         //check the error-Message
         //no game has been created

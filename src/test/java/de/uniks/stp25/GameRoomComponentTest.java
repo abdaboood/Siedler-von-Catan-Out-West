@@ -1,6 +1,6 @@
 package de.uniks.stp25;
 
-import de.uniks.stp25.api.PioneersApiService;
+import de.uniks.stp25.api.GameMembersApi;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.Member;
 import de.uniks.stp25.component.GameRoomComponent;
@@ -40,17 +40,15 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 public class GameRoomComponentTest {
+    final Subject<Event<Member>> memberSubject = BehaviorSubject.create();
     @Mock
-    PioneersApiService pioneersApiService;
+    GameMembersApi gameMembersApi;
     @Mock
     TokenStorage tokenStorage;
     @Mock
     EventListener eventListener;
     @Spy
     Subscriber subscriber;
-
-    final Subject<Event<Member>> memberSubject = BehaviorSubject.create();
-
     GameRoomComponent gameRoomComponent = new GameRoomComponent();
     LeaveLobbyNotifComponent leaveLobbyNotifCom = new LeaveLobbyNotifComponent();
     LobbySettingsComponent lobbySettingsComponent = new LobbySettingsComponent();
@@ -79,13 +77,13 @@ public class GameRoomComponentTest {
     void setup() {
         lenient().when(tokenStorage.getAccessToken()).thenReturn("token");
         lenient().when(tokenStorage.getUserId()).thenReturn("user1");
-        lenient().when(pioneersApiService.getMembers(gameDto._id())).thenReturn(Observable.just(mockResponse));
+        lenient().when(gameMembersApi.getMembers(gameDto._id())).thenReturn(Observable.just(mockResponse));
         lenient().doReturn(memberSubject).when(eventListener).listen("games." + gameDto._id() + ".members.*.*", Member.class);
-        lenient().when(pioneersApiService.getMember(anyString(), anyString())).thenReturn(Observable.just(mockResponse2));
-        lenient().when(pioneersApiService.patchMember(anyString(), anyString(), anyBoolean())).thenReturn(Observable.just(mockResponse3));
+        lenient().when(gameMembersApi.getMember(anyString(), anyString())).thenReturn(Observable.just(mockResponse2));
+        lenient().when(gameMembersApi.patchMember(anyString(), anyString(), anyBoolean())).thenReturn(Observable.just(mockResponse3));
 
         //insert mocks
-        gameRoomComponent.pioneersApiService = this.pioneersApiService;
+        gameRoomComponent.gameMembersApi = this.gameMembersApi;
         gameRoomComponent.tokenStorage = this.tokenStorage;
         gameRoomComponent.eventListener = this.eventListener;
         gameRoomComponent.subscriber = this.subscriber;
@@ -156,9 +154,9 @@ public class GameRoomComponentTest {
         Event<Member> memberEvent = new Event<>("games.gameId.members.*.created", newMember);
         memberSubject.onNext(memberEvent);
 
-        try{
+        try {
             Thread.sleep(100);
-        }catch (InterruptedException e){
+        } catch (InterruptedException e) {
             e.printStackTrace();
         }
 
@@ -198,9 +196,9 @@ public class GameRoomComponentTest {
         Event<Member> memberEvent = new Event<>("games." + gameDto._id() + ".members.*.updated", thirdMember);
         memberSubject.onNext(memberEvent);
 
-        try{
+        try {
             Thread.sleep(100);
-        }catch (InterruptedException e){
+        } catch (InterruptedException e) {
             e.printStackTrace();
         }
 
@@ -241,9 +239,9 @@ public class GameRoomComponentTest {
         Event<Member> memberEvent = new Event<>("games." + gameDto._id() + ".members.*.deleted", secondMember);
         memberSubject.onNext(memberEvent);
 
-        try{
+        try {
             Thread.sleep(100);
-        }catch (InterruptedException e){
+        } catch (InterruptedException e) {
             e.printStackTrace();
         }
 
@@ -299,8 +297,8 @@ public class GameRoomComponentTest {
         gameRoomComponent.setItem(gameDto);
         gameRoomComponent.ReadyButton();
 
-        verify(pioneersApiService, times(1)).getMember(gameDto._id(), tokenStorage.getUserId());
-        verify(pioneersApiService, times(1)).patchMember(tokenStorage.getUserId(), gameDto._id(), false);
+        verify(gameMembersApi, times(1)).getMember(gameDto._id(), tokenStorage.getUserId());
+        verify(gameMembersApi, times(1)).patchMember(tokenStorage.getUserId(), gameDto._id(), false);
     }
 
 }

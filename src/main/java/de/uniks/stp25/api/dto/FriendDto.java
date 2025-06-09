@@ -5,4 +5,5 @@ public record FriendDto(String createdAt,
                         String _id,
                         String from,
                         String to,
-                        String status) {}
+                        String status) {
+}

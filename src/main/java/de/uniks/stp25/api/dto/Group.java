@@ -8,5 +8,5 @@ public record Group(
         String _id,
         String name,
         List<String> members
-        ) {
+) {
 }

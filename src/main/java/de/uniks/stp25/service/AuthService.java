@@ -2,22 +2,22 @@ package de.uniks.stp25.service;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import de.uniks.stp25.api.PioneersApiService;
+import de.uniks.stp25.api.AuthenticationApi;
+import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.util.Constants;
+import io.reactivex.rxjava3.functions.Consumer;
 import io.reactivex.rxjava3.subjects.PublishSubject;
 
 import javax.inject.Inject;
-
-import io.reactivex.rxjava3.functions.Consumer;
-
 import java.util.Objects;
 
 import static de.uniks.stp25.util.Constants.LOGIN_SUCCESSFUL;
 
 public class AuthService {
     private static final int minSizePassword = 8;
-    private final PioneersApiService pioneersApiService;
+    private final UsersApi usersApi;
     private final TokenStorage tokenStorage;
+    private final AuthenticationApi authenticationApi;
 
 
     //Broadcast the response code or error message for the controller for example#
@@ -25,10 +25,12 @@ public class AuthService {
     private final PublishSubject<String> passwordErrorObserver = PublishSubject.create();
     private final PublishSubject<String> repeatPasswordErrorObserver = PublishSubject.create();
     private final PublishSubject<String> usernameObserver = PublishSubject.create();
+
     @Inject
-    public AuthService(PioneersApiService pioneersApiService, TokenStorage tokenStorage) {
-        this.pioneersApiService = pioneersApiService;
+    public AuthService(TokenStorage tokenStorage, AuthenticationApi authenticationApi, UsersApi usersApi) {
         this.tokenStorage = tokenStorage;
+        this.authenticationApi = authenticationApi;
+        this.usersApi = usersApi;
     }
 
 //    @Inject
@@ -107,10 +109,10 @@ public class AuthService {
     //----------------------------------------Sign-Up----------------------------------------//
     public void signUp(String username, String password1, String password2, String avatar) {
         if (isValid(username, password1, password2)) {
-            pioneersApiService.signUp(username, avatar, password1).subscribe(response -> {
+            authenticationApi.signUp(username, avatar, password1).subscribe(response -> {
                 if (response.isSuccessful()) {
                     //fixing potential conflict between new user and former "remember-me" feature
-                    if(Objects.nonNull(tokenStorage.loadRefreshToken()))tokenStorage.removeRefreshToken();
+                    if (Objects.nonNull(tokenStorage.loadRefreshToken())) tokenStorage.removeRefreshToken();
 
                     //login with the new username and password
                     login(username, password1, false, avatar);
@@ -138,7 +140,7 @@ public class AuthService {
         boolean token = tokenStorage.loadRefreshToken() != null;
 
         if (isEmpty || token) {
-            pioneersApiService.login(username, avatar, password).subscribe(response -> {
+            authenticationApi.login(username, avatar, password).subscribe(response -> {
                 if (response.isSuccessful()) {
                     //save accessToken
                     assert response.body() != null;
@@ -154,7 +156,7 @@ public class AuthService {
                     usernameObserver.onNext(LOGIN_SUCCESSFUL);
 
                     //set online status on "online"
-                    pioneersApiService.patchUser(response.body()._id(), null, "online", null, null).subscribe();
+                    usersApi.patchUser(response.body()._id(), null, "online", null, null).subscribe();
 
 
                     //save the refresh-token for rememberMe function
@@ -200,7 +202,7 @@ public class AuthService {
         String userId = tokenStorage.getUserId();
 
         if (userId != null) {
-            pioneersApiService.patchUser(userId, null, "offline", null, null)
+            usersApi.patchUser(userId, null, "offline", null, null)
                     .subscribe(response -> {
                         if (!response.isSuccessful()) {
                             onError.accept(new RuntimeException("Logout fehlgeschlagen mit Code: " + response.code()));

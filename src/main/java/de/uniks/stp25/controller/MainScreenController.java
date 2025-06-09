@@ -1,7 +1,7 @@
 package de.uniks.stp25.controller;
 
 import de.uniks.stp25.App;
-import de.uniks.stp25.api.PioneersApiService;
+import de.uniks.stp25.api.*;
 import de.uniks.stp25.component.*;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.util.Constants;
@@ -60,18 +60,24 @@ public class MainScreenController {
     @Inject
     public EventListener eventListener;
     @Inject
-    public Subscriber subscriber;
+    public GroupsApi groupsApi;
     @Inject
-    public PioneersApiService pioneersApiService;
+    public MessagesApi messagesApi;
+    @Inject
+    public UsersApi usersApi;
+    @Inject
+    public GamesApi gamesApi;
+    @Inject
+    public GameMembersApi gameMembersApi;
+    @Inject
+    public Subscriber subscriber;
     /// / SubComponents
     @SubComponent
     @Inject
-    public GameListComponent
-            gameListComponent;
+    public GameListComponent gameListComponent;
     @SubComponent
     @Inject
-    public MainScreenSettingsComponent
-            mainScreenSettingsCom;
+    public MainScreenSettingsComponent mainScreenSettingsCom;
     @SubComponent
     @Inject
     public LogoutComponent logoutComponent;
@@ -80,8 +86,7 @@ public class MainScreenController {
     public OnlineUserComponent onlineUsersComponent;
     @SubComponent
     @Inject
-    public ChatComponent
-            chatComponent;
+    public ChatComponent chatComponent;
     @SubComponent
     @Inject
     public MusicSettingComponent musicSettingComponent;

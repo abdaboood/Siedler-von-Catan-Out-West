@@ -1,6 +1,7 @@
 package de.uniks.stp25;
 
-import de.uniks.stp25.api.PioneersApiService;
+import de.uniks.stp25.api.GameMembersApi;
+import de.uniks.stp25.api.GamesApi;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.Member;
 import de.uniks.stp25.component.GameListCreateGameComponent;
@@ -23,17 +24,19 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import retrofit2.Response;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
 
 @ExtendWith(MockitoExtension.class)
 public class GameListCreateGameComponentTest {
-
+    @Mock
+    GameMembersApi gameMembersApi;
     @Mock
     GameService gameService;
     @Mock
-    PioneersApiService pioneersApiService;
+    GamesApi gamesApi;
 
     GameListCreateGameComponent gameListCreateGameComponent = new GameListCreateGameComponent();
     GameRoomComponent gameRoomComponent = new GameRoomComponent();
@@ -57,12 +60,16 @@ public class GameListCreateGameComponentTest {
     @BeforeEach
     void setup() {
         lenient().when(gameService.isValid(anyString(), anyString())).thenReturn(true);
-        lenient().when(pioneersApiService.createGame(anyString(), anyString())).thenReturn(Observable.just(response));
-        lenient().when(pioneersApiService.patchMember(anyString(), anyString(), anyBoolean())).thenReturn(Observable.just(response2));
+        String name = anyString();
+        String password = anyString();
+        lenient().when(gamesApi.createGame(name, password)).thenReturn(Observable.just(response));
+        lenient().when(gameMembersApi.patchMember(anyString(), anyString(), anyBoolean())).thenReturn(Observable.just(response2));
         //insert mocks
-        gameListCreateGameComponent.pioneersApiService = this.pioneersApiService;
+        gameListCreateGameComponent.gameMembersApi = this.gameMembersApi;
         gameListCreateGameComponent.gameService = this.gameService;
         gameListCreateGameComponent.gameRoomCom = this.gameRoomComponent;
+        gameListCreateGameComponent.gamesApi = this.gamesApi;
+
 
         //initialise fxml components
         gameListCreateGameComponent.showPasswordCheckBox = new CheckBox();
@@ -103,12 +110,15 @@ public class GameListCreateGameComponentTest {
         gameListCreateGameComponent.createGame();
 
         verify(gameService, times(1)).isValid(anyString(), anyString());
-        verify(pioneersApiService, times(1)).createGame(anyString(), anyString());
+        verify(gamesApi, times(1));
+        String name = anyString();
+        String password = anyString();
+        gamesApi.createGame(name, password);
 
     }
 
     @Test
-    void showPasswordTest(){
+    void showPasswordTest() {
         assertFalse(gameListCreateGameComponent.visiblePasswordField.isVisible());
         assertFalse(gameListCreateGameComponent.visiblePasswordField.isManaged());
         assertTrue(gameListCreateGameComponent.passwordField.isVisible());

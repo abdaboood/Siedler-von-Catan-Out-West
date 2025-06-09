@@ -15,7 +15,9 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.*;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.scene.media.MediaPlayer;
 import javafx.scene.media.MediaView;
 import javafx.util.Duration;
@@ -30,6 +32,7 @@ import javax.inject.Inject;
 
 @Controller
 public class AuthScreenController {
+    private final App app;
     @FXML
     public Button loginButton;
     @FXML
@@ -42,37 +45,29 @@ public class AuthScreenController {
     public StackPane root;
     @FXML
     public ImageView background;
-
     @SubComponent
     @Inject
     public LoginComponent loginComponent;
-
     @SubComponent
     @Inject
     public SignUpComponent signUpComponent;
     @FXML
     public HBox musicContainer;
-
     @SubComponent
     @Inject
     public MusicSettingComponent musicSettingComponent;
-
-    private final App app;
     @Inject
     public TokenStorage tokenStorage;
     @Inject
     public AuthService authService;
     @Inject
     public MediaProvider mediaProvider;
+    public Disposable usernameObserverSubscription;
 
     @Inject
     public AuthScreenController(App app) {
         this.app = app;
     }
-
-    public Disposable usernameObserverSubscription;
-
-
 
     @OnInit
     public void getTitle() {
@@ -131,9 +126,9 @@ public class AuthScreenController {
 
         loginButton.setOnAction(event -> {
             //check for refreshToken
-            if(tokenStorage.loadRefreshToken() != null) {
-                authService.login("","", false, "");
-            }else {
+            if (tokenStorage.loadRefreshToken() != null) {
+                authService.login("", "", false, "");
+            } else {
                 container.getChildren().clear();
                 loginComponent.container = this.container;
                 container.getChildren().add(loginComponent);

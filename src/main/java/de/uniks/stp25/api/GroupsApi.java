@@ -27,6 +27,7 @@ public class GroupsApi {
         String queryParam = String.join(",", tokenStorage.getUserId(), userId);
         return groupsRetrofitService.getAllGroups(token, queryParam);
     }
+
     public Observable<Group> createGroup(String name, List<String> members) {
         CreateGroupDto newGroup = new CreateGroupDto(name, members);
         String token = "Bearer " + tokenStorage.getAccessToken();

@@ -25,6 +25,7 @@ import static de.uniks.stp25.util.Constants.LOGIN_SUCCESSFUL;
 
 @Component(view = "Login.fxml")
 public class LoginComponent extends StackPane {
+    public final CompositeDisposable subscriptions = new CompositeDisposable();
     @FXML
     public TextField usernameField;
     @FXML
@@ -37,16 +38,12 @@ public class LoginComponent extends StackPane {
     public VBox container;
     @FXML
     public CheckBox rememberMeButton;
-
+    @Inject
+    public AuthService authService;
     @Inject
     TokenStorage tokenStorage;
     @Inject
-    public AuthService authService;
-
-    @Inject
     App app;
-
-    public final CompositeDisposable subscriptions = new CompositeDisposable();
 
     @Inject
     public LoginComponent() {

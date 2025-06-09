@@ -1,6 +1,6 @@
 package de.uniks.stp25;
 
-import de.uniks.stp25.api.PioneersApiService;
+import de.uniks.stp25.api.GamesApi;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.component.GameListComponent;
 import de.uniks.stp25.service.TokenStorage;
@@ -32,18 +32,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @ExtendWith(MockitoExtension.class)
 public class GameListTest {
 
+    final Subject<Event<GameDto>> subject = BehaviorSubject.create();
+    @FXML
+    public ProgressIndicator loadingIndicator = new ProgressIndicator();
     @Mock
-    PioneersApiService pioneersApiService;
+    GamesApi gamesApi;
     @Mock
     TokenStorage tokenStorage;
     @Mock
     EventListener eventListener;
     @Spy
     Subscriber subscriber;
-    final Subject<Event<GameDto>> subject = BehaviorSubject.create();
-
-    @FXML
-    public ProgressIndicator loadingIndicator = new ProgressIndicator();
     @FXML
     ListView gameList = new ListView();
 
@@ -55,7 +54,8 @@ public class GameListTest {
     @BeforeAll
     public static void initJfxToolkit() {
         try {
-            Platform.startup(() -> {});
+            Platform.startup(() -> {
+            });
         } catch (IllegalStateException ignored) {
         }
     }
@@ -65,7 +65,7 @@ public class GameListTest {
         Mockito.when(tokenStorage.getAccessToken()).thenReturn("token");
 
         Response<List<GameDto>> gamesResponse = Response.success(List.of(game1, game2));
-        Mockito.when(pioneersApiService.getAllGames("token"))
+        Mockito.when(gamesApi.getAllGames("token"))
                 .thenReturn(Observable.just(gamesResponse));
 
         Mockito.doReturn(subject).when(eventListener).listen("games.*.*", GameDto.class);
@@ -78,11 +78,12 @@ public class GameListTest {
     void initShouldLoadAllGames() {
         GameListComponent c = new GameListComponent();
         c.token = tokenStorage;
-        c.pioneersApiService = pioneersApiService;
         c.eventListener = eventListener;
         c.subscriber = subscriber;
         c.gameList = gameList;
         c.loadingIndicator = loadingIndicator;
+        c.gamesApi = gamesApi;
+
 
         c.init();
 
@@ -99,12 +100,11 @@ public class GameListTest {
     void websocketShouldAddNewGameOnCreatedEvent() {
         GameListComponent c = new GameListComponent();
         c.token = tokenStorage;
-        c.pioneersApiService = pioneersApiService;
         c.eventListener = eventListener;
         c.subscriber = subscriber;
         c.gameList = gameList;
         c.loadingIndicator = loadingIndicator;
-
+        c.gamesApi = gamesApi;
         c.init();
 
         int oldSize = c.games.size();
@@ -128,11 +128,12 @@ public class GameListTest {
     void websocketShouldUpdateGameOnUpdatedEvent() {
         GameListComponent c = new GameListComponent();
         c.token = tokenStorage;
-        c.pioneersApiService = pioneersApiService;
         c.eventListener = eventListener;
         c.subscriber = subscriber;
         c.gameList = gameList;
         c.loadingIndicator = loadingIndicator;
+        c.gamesApi = gamesApi;
+
 
         c.init();
 
@@ -141,7 +142,6 @@ public class GameListTest {
         GameDto updatedGame = new GameDto(game1.createdAt(), game1.updatedAt(), game1._id(), game1.name(), game1.owner(), 5);
 
         Event<GameDto> updatedEvent = new Event<>("games.3.updated", updatedGame);
-
 
 
         subject.onNext(updatedEvent);
@@ -161,11 +161,11 @@ public class GameListTest {
         // Setup
         GameListComponent c = new GameListComponent();
         c.token = tokenStorage;
-        c.pioneersApiService = pioneersApiService;
         c.eventListener = eventListener;
         c.subscriber = subscriber;
         c.gameList = gameList;
         c.loadingIndicator = loadingIndicator;
+        c.gamesApi = gamesApi;
 
         c.init();
 

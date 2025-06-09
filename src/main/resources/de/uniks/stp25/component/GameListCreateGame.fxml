@@ -3,55 +3,57 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.text.*?>
-
-<fx:root maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="235.0"
-         prefWidth="451.0" type="StackPane" xmlns="http://javafx.com/javafx/17.0.2-ea"
-         xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.GameListCreateGameComponent">
-   <VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="0.0"
-         prefWidth="49.0" style="-fx-background-color: transparent; -fx-background-radius: 20; -fx-border-radius: 20;"/>
-   <VBox maxHeight="-Infinity" maxWidth="-Infinity" prefHeight="204.0" prefWidth="307.0"
-         style="-fx-border-color: #bd94d1; -fx-border-radius: 20; -fx-border-width: 3; -fx-background-radius: 20; -fx-background-color: #ead5f5;">
-      <AnchorPane minHeight="-Infinity" minWidth="-Infinity" prefHeight="198.0" prefWidth="350.0"
-                  style="-fx-background-color: transparent; -fx-background-radius: 20; -fx-border-radius: 20;">
-         <VBox layoutX="4.0" layoutY="4.0" prefHeight="192.0" prefWidth="340.0"
-               style="-fx-background-radius: 20; -fx-border-width: 3; -fx-border-color: #bd94d1; -fx-border-radius: 20;">
-            <AnchorPane prefHeight="171.0" prefWidth="334.0">
-               <Text fill="#b98ccf" layoutX="52.0" layoutY="30.0" strokeType="OUTSIDE" strokeWidth="0.0"
-                     text="game settings" textAlignment="CENTER" wrappingWidth="228.53668594360352">
-                  <font>
-                     <Font name="System Bold" size="22.0"/>
-                  </font>
-               </Text>
-               <StackPane layoutX="92.0" layoutY="76.0" prefHeight="26.0" prefWidth="149.0">
-                  <PasswordField fx:id="passwordField" prefHeight="25.0" prefWidth="167.0"
-                                 promptText="enter a password"/>
-                  <TextField fx:id="visiblePasswordField" managed="false" visible="false"/>
-               </StackPane>
-               <TextField fx:id="gameNameField" layoutX="92.0" layoutY="45.0" promptText="enter game name"/>
-               <Button fx:id="createGameButton" layoutX="223.0" layoutY="143.0" mnemonicParsing="false"
-                       onAction="#createGame" prefHeight="34.0" prefWidth="86.0"
-                       style="-fx-background-color: #f7bf79; -fx-border-color: #aba9a2; -fx-background-radius: 5; -fx-border-radius: 5;"
-                       text="create" textFill="WHITE">
-                  <font>
-                     <Font name="System Bold" size="15.0"/>
-                  </font>
-               </Button>
-               <Button fx:id="returnButton" layoutX="34.0" layoutY="143.0" mnemonicParsing="false"
-                       onAction="#returnToGameList" prefHeight="26.0" prefWidth="86.0"
-                       style="-fx-background-color: #bfbfbf; -fx-background-radius: 10; -fx-border-radius: 5; -fx-border-color: #aba9a2;"
-                       text="return" textFill="WHITE">
-                  <font>
-                     <Font name="System Bold" size="15.0"/>
-                  </font>
-               </Button>
-               <CheckBox fx:id="showPasswordCheckBox" layoutX="94.0" layoutY="114.0" mnemonicParsing="false"
-                         onAction="#showPassword" text="show password" textFill="#615f5f">
-                  <font>
-                     <Font name="System Bold" size="14.0"/>
-                  </font>
-               </CheckBox>
-            </AnchorPane>
-         </VBox>
-      </AnchorPane>
-   </VBox>
+<fx:root xmlns:fx="http://javafx.com/fxml/1" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity"
+         minWidth="-Infinity"
+         prefHeight="235.0" prefWidth="451.0" type="StackPane"
+         xmlns="http://javafx.com/javafx/17.0.2-ea"
+         fx:controller="de.uniks.stp25.component.GameListCreateGameComponent">
+    <VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="0.0"
+          prefWidth="49.0"
+          style="-fx-background-color: transparent; -fx-background-radius: 20; -fx-border-radius: 20;"/>
+    <VBox maxHeight="-Infinity" maxWidth="-Infinity" prefHeight="204.0" prefWidth="307.0"
+          style="-fx-border-color: #bd94d1; -fx-border-radius: 20; -fx-border-width: 3; -fx-background-radius: 20; -fx-background-color: #ead5f5;">
+        <AnchorPane minHeight="-Infinity" minWidth="-Infinity" prefHeight="198.0" prefWidth="350.0"
+                    style="-fx-background-color: transparent; -fx-background-radius: 20; -fx-border-radius: 20;">
+            <VBox layoutX="4.0" layoutY="4.0" prefHeight="192.0" prefWidth="340.0"
+                  style="-fx-background-radius: 20; -fx-border-width: 3; -fx-border-color: #bd94d1; -fx-border-radius: 20;">
+                <AnchorPane prefHeight="171.0" prefWidth="334.0">
+                    <Text fill="#b98ccf" layoutX="52.0" layoutY="30.0" strokeType="OUTSIDE" strokeWidth="0.0"
+                          text="game settings" textAlignment="CENTER" wrappingWidth="228.53668594360352">
+                        <font>
+                            <Font name="System Bold" size="22.0"/>
+                        </font>
+                    </Text>
+                    <StackPane layoutX="92.0" layoutY="76.0" prefHeight="26.0" prefWidth="149.0">
+                        <PasswordField fx:id="passwordField" prefHeight="25.0" prefWidth="167.0"
+                                       promptText="enter a password"/>
+                        <TextField fx:id="visiblePasswordField" managed="false" visible="false"/>
+                    </StackPane>
+                    <TextField fx:id="gameNameField" layoutX="92.0" layoutY="45.0" promptText="enter game name"/>
+                    <Button fx:id="createGameButton" layoutX="223.0" layoutY="143.0" mnemonicParsing="false"
+                            onAction="#createGame" prefHeight="34.0" prefWidth="86.0"
+                            style="-fx-background-color: #f7bf79; -fx-border-color: #aba9a2; -fx-background-radius: 5; -fx-border-radius: 5;"
+                            text="create" textFill="WHITE">
+                        <font>
+                            <Font name="System Bold" size="15.0"/>
+                        </font>
+                    </Button>
+                    <Button fx:id="returnButton" layoutX="34.0" layoutY="143.0" mnemonicParsing="false"
+                            onAction="#returnToGameList" prefHeight="26.0" prefWidth="86.0"
+                            style="-fx-background-color: #bfbfbf; -fx-background-radius: 10; -fx-border-radius: 5; -fx-border-color: #aba9a2;"
+                            text="return" textFill="WHITE">
+                        <font>
+                            <Font name="System Bold" size="15.0"/>
+                        </font>
+                    </Button>
+                    <CheckBox fx:id="showPasswordCheckBox" layoutX="94.0" layoutY="114.0" mnemonicParsing="false"
+                              onAction="#showPassword" text="show password" textFill="#615f5f">
+                        <font>
+                            <Font name="System Bold" size="14.0"/>
+                        </font>
+                    </CheckBox>
+                </AnchorPane>
+            </VBox>
+        </AnchorPane>
+    </VBox>
 </fx:root>

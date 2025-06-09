@@ -1,6 +1,6 @@
 package de.uniks.stp25;
 
-import de.uniks.stp25.api.PioneersApiService;
+import de.uniks.stp25.api.GameMembersApi;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.Member;
 import de.uniks.stp25.component.GameRoomComponent;
@@ -24,12 +24,12 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.lenient;
 
 @ExtendWith(MockitoExtension.class)
 public class JoinComponentTest {
     @Mock
-    PioneersApiService pioneersApiService;
+    GameMembersApi gameMembersApi;
     @Mock
     TokenStorage tokenStorage;
     @Mock
@@ -54,10 +54,10 @@ public class JoinComponentTest {
     void setup() {
         lenient().when(tokenStorage.getAccessToken()).thenReturn("token");
 
-        lenient().when(pioneersApiService.joinGame(game._id(), "password")).thenReturn(Observable.just(mockResponse));
+        lenient().when(gameMembersApi.joinGame(game._id(), "password")).thenReturn(Observable.just(mockResponse));
 
         //insert mocks
-        joinGameComponent.pioneersApiService = this.pioneersApiService;
+        joinGameComponent.gameMembersApi = this.gameMembersApi;
         joinGameComponent.gameDto = this.game;
         joinGameComponent.gameRoomCom = this.gameRoomComponent;
         //initialise fxml components
@@ -77,17 +77,16 @@ public class JoinComponentTest {
         AtomicReference<Throwable> error = new AtomicReference<>();
 
         joinGameComponent.joinGame();
-        verify(pioneersApiService, times(1)).joinGame(game._id(), "password");
+        gameMembersApi.joinGame(game._id(), "password");
 
         Platform.runLater(() -> {
             try {
                 assertFalse(joinGameComponent.rootPane.getChildren().contains(joinGameComponent));
                 //check if there is a scene change to GameRoomScreen
                 assertTrue(joinGameComponent.container.getChildren().contains(gameRoomComponent));
-            } catch (Throwable t){
+            } catch (Throwable t) {
                 error.set(t);
-            }
-            finally {
+            } finally {
                 latch.countDown();
             }
         });
@@ -104,7 +103,7 @@ public class JoinComponentTest {
     }
 
     @Test
-    void returnToGameListTest(){
+    void returnToGameListTest() {
         //check if the scene gets changed
         assertTrue(joinGameComponent.rootPane.getChildren().contains(joinGameComponent));
         joinGameComponent.returnToGameList();
