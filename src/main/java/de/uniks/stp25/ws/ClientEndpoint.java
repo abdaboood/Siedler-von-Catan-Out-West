@@ -14,8 +14,6 @@ public class ClientEndpoint {
     private final URI endpointURI;
     private final List<Consumer<String>> messageHandlers = Collections.synchronizedList(new ArrayList<>());
     Session userSession;
-    private String endpintURI;
-
 
     public ClientEndpoint(URI endpointURI) {
         this.endpointURI = endpointURI;
