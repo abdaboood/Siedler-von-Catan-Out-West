@@ -10,7 +10,8 @@
 <?import javafx.scene.text.Font?>
 <StackPane xmlns:fx="http://javafx.com/fxml/1" fx:id="rootPane" prefHeight="800.0"
            prefWidth="1300.0"
-           style="-fx-background-image: url('/de/uniks/stp25/icons/background.jpg'); -fx-background-size: cover; -fx-background-position: center center; -fx-background-repeat: no-repeat;" xmlns="http://javafx.com/javafx/21"
+           style="-fx-background-image: url('/de/uniks/stp25/icons/background.jpg'); -fx-background-size: cover; -fx-background-position: center center; -fx-background-repeat: no-repeat;"
+           xmlns="http://javafx.com/javafx/21"
            fx:controller="de.uniks.stp25.controller.MainScreenController">
     <ImageView fx:id="background" pickOnBounds="true" preserveRatio="true"/>
     <MediaView fx:id="vid" fitHeight="200.0" fitWidth="200.0"/>

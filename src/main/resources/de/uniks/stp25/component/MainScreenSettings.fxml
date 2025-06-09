@@ -4,9 +4,11 @@
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.text.*?>
-<fx:root xmlns:fx="http://javafx.com/fxml/1" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity"
+<fx:root xmlns:fx="http://javafx.com/fxml/1" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity"
+         minWidth="-Infinity"
          prefHeight="235.0" prefWidth="451.0" type="StackPane"
-         xmlns="http://javafx.com/javafx/17.0.2-ea" fx:controller="de.uniks.stp25.component.MainScreenSettingsComponent">
+         xmlns="http://javafx.com/javafx/17.0.2-ea"
+         fx:controller="de.uniks.stp25.component.MainScreenSettingsComponent">
     <VBox maxHeight="-Infinity" maxWidth="-Infinity" prefHeight="250.0" prefWidth="307.0"
           style="-fx-border-color: #bd94d1; -fx-border-radius: 20; -fx-border-width: 3; -fx-background-radius: 20; -fx-background-color: #ead5f5;">
         <AnchorPane minHeight="-Infinity" minWidth="-Infinity" prefHeight="198.0" prefWidth="350.0"

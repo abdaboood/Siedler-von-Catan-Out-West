@@ -3,7 +3,8 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.text.*?>
-<fx:root xmlns:fx="http://javafx.com/fxml/1" fx:id="rootPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity"
+<fx:root xmlns:fx="http://javafx.com/fxml/1" fx:id="rootPane" maxHeight="-Infinity" maxWidth="-Infinity"
+         minHeight="-Infinity"
          minWidth="-Infinity" prefHeight="500.0" prefWidth="500.0" style="-fx-border-color: #aba9a2;"
          type="StackPane" xmlns="http://javafx.com/javafx/17.0.12"
          fx:controller="de.uniks.stp25.component.GameRoomComponent">

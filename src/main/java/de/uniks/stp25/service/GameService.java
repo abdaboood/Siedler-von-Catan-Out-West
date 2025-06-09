@@ -13,6 +13,7 @@ public class GameService {
     int maxLength = 32;
     private PublishSubject<String> createGamePasswordErrorObserver = PublishSubject.create();
     private PublishSubject<String> createGameUsernameErrorObserver = PublishSubject.create();
+
     @Inject
     public GameService(GamesApi gamesApi) {
         this.gamesApi = gamesApi;
