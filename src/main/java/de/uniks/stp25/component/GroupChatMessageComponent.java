@@ -47,7 +47,7 @@ public class GroupChatMessageComponent extends HBox implements ReusableItemCompo
     public MessagesApi messagesApi;
 
     Message message;
-    PublishSubject<String> senderName = PublishSubject.create();
+    public PublishSubject<String> senderName = PublishSubject.create();
     GameDto gameDto;
 
     @Inject
