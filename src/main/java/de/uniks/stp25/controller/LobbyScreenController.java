@@ -4,9 +4,17 @@ import de.uniks.stp25.App;
 import de.uniks.stp25.api.GameMembersApi;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.Member;
-import de.uniks.stp25.component.*;
+import de.uniks.stp25.component.GroupChatComponent;
+import de.uniks.stp25.component.GroupMemberList;
+import de.uniks.stp25.component.LeaveLobbyPopupComponent;
+import de.uniks.stp25.component.LobbySettingsComponent;
+import de.uniks.stp25.component.LobbySettingsPopupComponent;
 import de.uniks.stp25.service.GameService;
 import de.uniks.stp25.service.TokenStorage;
+import de.uniks.stp25.api.GameMembersApi;
+import de.uniks.stp25.api.GamesApi;
+import de.uniks.stp25.component.MusicSettingComponent;
+import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.ws.EventListener;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import javafx.application.Platform;
@@ -20,6 +28,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.media.MediaPlayer;
 import javafx.scene.media.MediaView;
 import javafx.scene.text.Text;
 import org.fulib.fx.annotation.controller.Controller;
@@ -27,9 +36,11 @@ import org.fulib.fx.annotation.controller.SubComponent;
 import org.fulib.fx.annotation.controller.Title;
 import org.fulib.fx.annotation.event.OnDestroy;
 import org.fulib.fx.annotation.event.OnRender;
+import org.fulib.fx.annotation.param.Param;
 import org.fulib.fx.controller.Subscriber;
 
 import javax.inject.Inject;
+import java.util.Objects;
 
 @Controller(view = "LobbyScreen.fxml")
 @Title("Out West - LobbyScreen")
@@ -64,17 +75,26 @@ public class LobbyScreenController {
     public Button startButton;
     @FXML
     public ImageView groupLogo;
+    @FXML
+    public StackPane rootPane;
 
     @Inject
     App app;
     @Inject
-    public Subscriber subscriber;
-
+    GameService gameService;
+    @Inject
+    TokenStorage tokenStorage;
+    @Inject
+    GamesApi gamesApi;
+    @Inject
+    Subscriber subscriber;
     @Inject
     public EventListener eventListener;
-
     @Inject
-    public TokenStorage tokenStorage;
+    GameMembersApi gameMembersApi;
+    @SubComponent
+    @Inject
+    public MusicSettingComponent musicSettingComponent;
     @SubComponent
     @Inject
     LeaveLobbyPopupComponent leaveLobbyPopup;
@@ -83,15 +103,14 @@ public class LobbyScreenController {
     LobbySettingsPopupComponent lobbySettings;
     @SubComponent
     @Inject
-    GroupChatComponent groupChatComponent;
-    @Inject
-    GameService gameService;
+    LobbySettingsComponent lobbySettingsComponent;
 
     public GameDto gameDto;
 
     //_________________________________ ownUserContainer____________________________________
     @SubComponent
     @Inject
+    GroupChatComponent groupChatComponent;
     OwnUserComponent ownUserCom;
     @Inject
     GameMembersApi gameMembersApi;
@@ -103,6 +122,14 @@ public class LobbyScreenController {
     @Inject
     public LobbyScreenController() {
     }
+
+    @Param("activeGame")
+    public GameDto gameDto;
+
+    private String currentGameId;
+
+    private int memberNumber;
+    private int readyMemberNumber;
 
     @OnRender
     public void render() {
@@ -120,13 +147,9 @@ public class LobbyScreenController {
 
     @OnRender
     public void setupRender() {
-        this.gameDto = gameService.getActiveGame();
-        // visible setting only for host
-        if (gameDto != null && gameDto.owner().equals(tokenStorage.getUserId())) {
-            settingsButton.setVisible(true);
-        } else {
-            settingsButton.setVisible(false);
-        }
+
+
+        currentGameId = gameDto._id();
 
         if (gameDto != null) {
             subscriber.subscribe(eventListener.listen("games." + gameDto._id() + ".members.*.*", Member.class), event -> Platform.runLater(() -> {
@@ -135,19 +158,93 @@ public class LobbyScreenController {
                 }
             }));
         }
-        subscriber.subscribe(eventListener.listen("games." + gameDto._id() + ".updated", GameDto.class), event -> Platform.runLater(() -> {
-            GameDto updatedGame = event.data();
-            gameDto = updatedGame;
+
+        // add backgrund Video
+        MediaPlayer player = Constants.getBackgroundVideo();
+        if (player != null) {
+            vid.setMediaPlayer(player);
+            vid.fitWidthProperty().bind(root.widthProperty());
+            vid.fitHeightProperty().bind(root.heightProperty());
+            vid.setPreserveRatio(false);
+        }
+
+        // add music player
+        musicContainer.getChildren().add(musicSettingComponent);
+
+        // add group logo
+        groupLogo.setImage(Constants.LOGO_ICON);
+
+        // implement start button
+        startButton.setOnAction(event -> {
+            createPioneers();
+            startPioneers();
+        });
+
+        // initialize view
+        updateGameView(gameDto);
+        updateMemberView();
+
+        // update view to match server info
+        subscriber.subscribe(eventListener.listen("games." + currentGameId + ".members.*.*", Member.class), event -> {
+            updateMemberView();
+        });
+
+        subscriber.subscribe(eventListener.listen("games." + currentGameId + ".updated", GameDto.class), event -> {
+            if (event.suffix().equals("updated")) {
+                updateGameView(event.data());
+            }
+        });
+
+        subscriber.subscribe(
+                eventListener.listen("games." + gameDto._id() + ".updated", GameDto.class),
+                event -> Platform.runLater(() -> {
+                    GameDto updatedGame = event.data();
+                    gameDto = updatedGame;
 
             // show setting button for new host
             boolean isNowHost = gameDto.owner().equals(tokenStorage.getUserId());
             settingsButton.setVisible(isNowHost);
 
-            GroupMemberList memberList = tokenStorage.getGroupMemberList();
-            memberList.setItem(gameDto);
-            memberList.refresh();
-        }));
+                    GroupMemberList memberList = tokenStorage.getGroupMemberList();
+                    memberList.setItem(gameDto);
+                    memberList.refresh();
+                })
+        );
+    }
 
+    private void updateMemberView() {
+        gameMembersApi.getMembers(currentGameId).subscribe(listResponse -> {
+            if (listResponse.isSuccessful()) {
+                Platform.runLater(() -> {
+                    // update member and readyMember number and text
+                    memberNumber = Objects.requireNonNull(listResponse.body()).size();
+                    readyMemberNumber = (int) listResponse.body().stream().filter(Member::ready).count();
+                    readyMemberText.setText(readyMemberNumber + "/" + memberNumber + "members are ready");
+                    if (readyMemberNumber != memberNumber) {
+                        startButton.disarm();
+                    } else {
+                        startButton.arm();
+                    }
+                });
+            }
+        });
+    }
+
+    private void updateGameView(GameDto game) {
+        Platform.runLater(() -> {
+            // check if user is host and display features
+            boolean isOwner = game.owner().equals(tokenStorage.getUserId());
+            startButton.setVisible(isOwner);
+            settingsButton.setVisible(isOwner);
+
+            // update gameName
+            lobbynameLabel.setText(game.name());
+
+            // start game
+            if (game.started()) {
+                startPioneers();
+            }
+        });
     }
 
     @OnRender
@@ -161,11 +258,11 @@ public class LobbyScreenController {
 
     @OnRender
     public void addGameMemberComponent() {
-        // TODO Implement and show the GroupMemberList in the userListContainer
         userListContainer.getChildren().clear();
         GroupMemberList memberlist = tokenStorage.getGroupMemberList();
         memberlist.setItem(gameDto);
         userListContainer.getChildren().add(memberlist.render());
+
     }
 
     @OnRender
@@ -181,9 +278,12 @@ public class LobbyScreenController {
         }));
     }
 
-    @OnRender
-    public void addMusicComponent() {
-        // TODO add the MusicSettingsComponent
+    private void createPioneers() {
+        // TODO create a new Game(Pioneers) to start in
+    }
+
+    private void startPioneers() {
+        // TODO change Scene
     }
 
     @FXML

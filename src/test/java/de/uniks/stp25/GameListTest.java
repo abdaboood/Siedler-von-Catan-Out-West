@@ -46,10 +46,10 @@ public class GameListTest {
     @FXML
     ListView gameList = new ListView();
 
-    GameDto game1 = new GameDto("2025-04-20T10:00:00Z", "2025-05-20T10:05:00Z", "game1", "First Game", "user1", 4);
-    GameDto game2 = new GameDto("2025-02-20T10:00:00Z", "2025-03-20T10:05:00Z", "game2", "Second Game", "user2", 2);
+    GameDto game1 = new GameDto("2025-04-20T10:00:00Z", "2025-05-20T10:05:00Z", "game1", "First Game", "user1", 4, false);
+    GameDto game2 = new GameDto("2025-02-20T10:00:00Z", "2025-03-20T10:05:00Z", "game2", "Second Game", "user2", 2, false);
 
-    List<GameDto> games = List.of(new GameDto("2025-04-20T10:00:00Z", "2025-05-20T10:05:00Z", "game1", "First Game", "user1", 4), new GameDto("2025-02-20T10:00:00Z", "2025-03-20T10:05:00Z", "game2", "Second Game", "user2", 2));
+    List<GameDto> games = List.of(new GameDto("2025-04-20T10:00:00Z", "2025-05-20T10:05:00Z", "game1", "First Game", "user1", 4, false), new GameDto("2025-02-20T10:00:00Z", "2025-03-20T10:05:00Z", "game2", "Second Game", "user2", 2, false));
 
     @BeforeAll
     public static void initJfxToolkit() {
@@ -109,7 +109,7 @@ public class GameListTest {
 
         int oldSize = c.games.size();
 
-        GameDto newGame = new GameDto(null, null, "game3", "Third Game", "user3", 3);
+        GameDto newGame = new GameDto(null, null, "game3", "Third Game", "user3", 3, false);
         Event<GameDto> createdEvent = new Event<>("games.3.created", newGame);
 
         subject.onNext(createdEvent);
@@ -139,7 +139,7 @@ public class GameListTest {
 
         assertTrue(c.games.stream().anyMatch(g -> g._id().equals(game1._id()) && g.members() == 4));
 
-        GameDto updatedGame = new GameDto(game1.createdAt(), game1.updatedAt(), game1._id(), game1.name(), game1.owner(), 5);
+        GameDto updatedGame = new GameDto(game1.createdAt(), game1.updatedAt(), game1._id(), game1.name(), game1.owner(), 5, false);
 
         Event<GameDto> updatedEvent = new Event<>("games.3.updated", updatedGame);
 

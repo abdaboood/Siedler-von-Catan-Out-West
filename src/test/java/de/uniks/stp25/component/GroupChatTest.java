@@ -51,7 +51,7 @@ public class GroupChatTest {
     Subscriber subscriber;
 
     GroupChatComponent groupChatComponent = new GroupChatComponent();
-    GameDto gameDto = new GameDto(null, null, "gameId", "game", "user1", 2);
+    GameDto gameDto = new GameDto(null, null, "gameId", "game", "user1", 2, false);
     Message message1 = new Message(null, null, "1", "user1", "Hallo");
     Message message2 = new Message(null, null, "2", "user2", "wie geht es dir");
     Message message2Updated = new Message(null, null, "2", "user2", "was geht");

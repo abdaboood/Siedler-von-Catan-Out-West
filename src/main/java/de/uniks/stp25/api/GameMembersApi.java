@@ -28,7 +28,7 @@ public class GameMembersApi {
 
     public Observable<Response<Member>> joinGame(String gameId, String password, String color) {
         String token = "Bearer " + tokenStorage.getAccessToken();
-        CreateMemberDto createMemberDto = new CreateMemberDto(true, color, password);
+        CreateMemberDto createMemberDto = new CreateMemberDto(false, color, password);
         return gameMembersRetrofitService.joinGame(token, gameId, createMemberDto);
     }
 

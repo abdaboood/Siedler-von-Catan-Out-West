@@ -83,7 +83,7 @@ public class LeaveLobbyPopupTest {
     @Test
     public void testHostTransfersHostAndLeaves() {
         when(tokenStorage.getUserId()).thenReturn("host123");
-        GameDto game = new GameDto("created", "updated", "gameId123","Test Game", "host123",   1);
+        GameDto game = new GameDto("created", "updated", "gameId123","Test Game", "host123",   1, false);
         Member otherMember = new Member("created", "updated", "gameId123", "user456", false, "e0e0e0");
 
         when(gamesApi.getGame("gameId123"))
@@ -115,7 +115,7 @@ public class LeaveLobbyPopupTest {
     @Test
     public void testHostDeletesGame() {
         when(tokenStorage.getUserId()).thenReturn("host123");
-        GameDto game = new GameDto("created", "updated", "gameId123","Test Game", "host123",   1);
+        GameDto game = new GameDto("created", "updated", "gameId123","Test Game", "host123",   1, false);
 
         when(gamesApi.deleteGame("gameId123"))
                 .thenReturn(Observable.just(Response.success(game)));
@@ -129,7 +129,7 @@ public class LeaveLobbyPopupTest {
     @Test
     public void testMemberLeavesGame() {
         when(tokenStorage.getUserId()).thenReturn("user456");
-        GameDto game = new GameDto("created", "updated", "gameId123","Test Game", "host123",   1);
+        GameDto game = new GameDto("created", "updated", "gameId123","Test Game", "host123",   1, false);
 
         when(gameMembersApi.deleteMember("gameId123", "user456"))
                 .thenReturn(Observable.just(Response.success(null)));

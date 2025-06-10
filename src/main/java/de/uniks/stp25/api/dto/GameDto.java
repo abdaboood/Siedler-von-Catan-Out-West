@@ -6,6 +6,7 @@ public record GameDto(
         String _id,
         String name,
         String owner,
-        int members
+        int members,
+        boolean started
 ) {
 }

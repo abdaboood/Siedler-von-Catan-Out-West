@@ -54,7 +54,7 @@ public class LobbySettingsTest {
 
     @Test
     public void testOnApply_doesNotUpdate_ifFieldsAreEmpty() throws InterruptedException{
-        component.setGameDto(new GameDto( null, null,"id", "owner", "oldName", 1));
+        component.setGameDto(new GameDto( null, null,"id", "owner", "oldName", 1, false));
 
         component.nameField.setText("");
         component.passwordField.setText("");
@@ -72,13 +72,13 @@ public class LobbySettingsTest {
 
     @Test
     public void testPatchGameCalledCorrectly() throws InterruptedException {
-        GameDto originalGame = new GameDto("c", "u", "game-id", "Old Name", "owner-id", 3);
+        GameDto originalGame = new GameDto("c", "u", "game-id", "Old Name", "owner-id", 3, false);
         component.setGameDto(originalGame);
 
         component.nameField.setText("Neuer Name");
         component.passwordField.setText("1234");
 
-        GameDto updatedGame = new GameDto("c", "u", "game-id", "Neuer Name", "owner-id", 3);
+        GameDto updatedGame = new GameDto("c", "u", "game-id", "Neuer Name", "owner-id", 3, false);
         when(gamesApi.patchGame("game-id", "owner-id", "Neuer Name", "1234"))
                 .thenReturn(Observable.just(Response.success(updatedGame)));
 
@@ -95,7 +95,7 @@ public class LobbySettingsTest {
 
     @Test
     void testGameNameIsChanged_onlyNamePassed() {
-        GameDto game = new GameDto("created", "updated", "game-id", "OldName", "owner-id", 4);
+        GameDto game = new GameDto("created", "updated", "game-id", "OldName", "owner-id", 4, false);
         component.setGameDto(game);
 
         component.nameField.setText("NewGameName");
@@ -111,7 +111,7 @@ public class LobbySettingsTest {
 
     @Test
     void testGamePasswordIsChanged_onlyPasswordPassed() {
-        GameDto game = new GameDto("created", "updated", "game-id", "GameName", "owner-id", 4);
+        GameDto game = new GameDto("created", "updated", "game-id", "GameName", "owner-id", 4, false);
         component.setGameDto(game);
 
         component.nameField.setText("");
