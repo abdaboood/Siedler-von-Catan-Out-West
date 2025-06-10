@@ -3,8 +3,10 @@ package de.uniks.stp25.controller;
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.Member;
+import de.uniks.stp25.component.GroupMemberList;
 import de.uniks.stp25.component.LeaveLobbyPopupComponent;
 import de.uniks.stp25.component.LobbySettingsComponent;
+import de.uniks.stp25.component.LobbySettingsPopupComponent;
 import de.uniks.stp25.service.GameService;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.api.GameMembersApi;
@@ -92,6 +94,8 @@ public class LobbyScreenController {
     LeaveLobbyPopupComponent leaveLobbyPopup;
     @SubComponent
     @Inject
+    LobbySettingsPopupComponent lobbySettings;
+    @Inject
     LobbySettingsComponent lobbySettingsComponent;
 
     @Param("activeGame")
@@ -108,6 +112,7 @@ public class LobbyScreenController {
 
     @OnRender
     public void setupRender() {
+
 
         currentGameId = gameDto._id();
 
@@ -153,11 +158,27 @@ public class LobbyScreenController {
             updateMemberView();
         });
 
-        subscriber.subscribe(eventListener.listen("games." + currentGameId, GameDto.class), event -> {
+        subscriber.subscribe(eventListener.listen("games." + currentGameId + ".updated", GameDto.class), event -> {
             if (event.suffix().equals("updated")) {
                 updateGameView(event.data());
             }
         });
+
+        subscriber.subscribe(
+                eventListener.listen("games." + gameDto._id() + ".updated", GameDto.class),
+                event -> Platform.runLater(() -> {
+                    GameDto updatedGame = event.data();
+                    gameDto = updatedGame;
+
+                    // show setting button for new host
+                    boolean isNowHost = gameDto.owner().equals(tokenStorage.getUserId());
+                    settingsButton.setVisible(isNowHost);
+
+                    GroupMemberList memberList = tokenStorage.getGroupMemberList();
+                    memberList.setItem(gameDto);
+                    memberList.refresh();
+                })
+        );
     }
 
     private void updateMemberView() {
@@ -197,7 +218,11 @@ public class LobbyScreenController {
 
     @OnRender
     public void addGameMemberComponent() {
-        userListContainer.getChildren().add(tokenStorage.getGroupMemberList().render());
+        userListContainer.getChildren().clear();
+        GroupMemberList memberlist=tokenStorage.getGroupMemberList();
+        memberlist.setItem(gameDto);
+        userListContainer.getChildren().add(memberlist.render());
+
     }
 
     @OnRender
@@ -225,6 +250,21 @@ public class LobbyScreenController {
             root.getChildren().add(leaveLobbyPopup);
         }
         leaveLobbyPopup.toFront();
+    }
+
+    @FXML
+    public void onSettingsClicked() {
+        mainContent.setDisable(true);
+        mainContent.setEffect(new GaussianBlur(15));
+
+        lobbySettings.setGameDto(gameDto);
+        lobbySettings.mainBox = mainContent;
+
+        if (!root.getChildren().contains(lobbySettings)) {
+            StackPane.setAlignment(lobbySettings, Pos.CENTER);
+            root.getChildren().add(lobbySettings);
+        }
+        lobbySettings.toFront();
     }
 
     @OnDestroy

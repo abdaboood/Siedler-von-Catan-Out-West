@@ -7,6 +7,7 @@ import de.uniks.stp25.api.dto.Member;
 import de.uniks.stp25.api.dto.UserDto;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.EventListener;
+import io.reactivex.rxjava3.disposables.Disposable;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -44,6 +45,7 @@ public class GroupMemberList extends ListView<Member> implements ReusableItemCom
     public GameMembersApi gameMembersApi;
     @Inject
     App app;
+    private Disposable memberSub;
 
     @Inject
     Provider<GroupMemberComponent> gameMemberComponentProvider;
@@ -55,6 +57,7 @@ public class GroupMemberList extends ListView<Member> implements ReusableItemCom
     @Inject
     public LeaveLobbyNotifComponent
             leaveLobbyNotifCom;
+
 
 
     @Inject
@@ -75,7 +78,7 @@ public class GroupMemberList extends ListView<Member> implements ReusableItemCom
             component.container = this.container;
             component.ownerId = this.gameDto.owner();
             //show KickButton if the current-user is the host
-            component.owner = tokenStorage.getUserId().equals(gameDto.owner());
+            component.owner = tokenStorage.getUserId().equals(this.gameDto.owner());
             component.meUser = tokenStorage.getUserId();
             return component;
         }));
@@ -85,19 +88,34 @@ public class GroupMemberList extends ListView<Member> implements ReusableItemCom
 
     @Override
     public void setItem(@NotNull GameDto gameDto) {
-        //connect websocket
-        subscriber.subscribe(eventListener.listen("games." + gameDto._id() + ".members.*.*", Member.class), event -> Platform.runLater(() -> {
-            switch (event.suffix()) {
-                case "created" -> members.add(event.data());
-                case "updated" -> members.replaceAll(g -> g.userId().equals(event.data().userId()) ? event.data() : g);
-                case "deleted" -> {
-                    members.removeIf(g -> g.userId().equals(event.data().userId()));
-                    if (event.data().userId().equals(tokenStorage.getUserId())) {
-                        app.show("/mainScreen");
+        this.gameDto = gameDto;
+        // Cancel previous subscriptions
+        if (memberSub != null && !memberSub.isDisposed()) {
+            memberSub.dispose();
+        }
+
+        // Clear the list to avoid duplicates
+        members.clear();
+
+        memberSub = eventListener.listen("games." + gameDto._id() + ".members.*.*", Member.class)
+                .subscribe(event -> Platform.runLater(() -> {
+                    switch (event.suffix()) {
+                        case "created" -> {
+                            boolean alreadyPresent = members.stream()
+                                    .anyMatch(m -> m.userId().equals(event.data().userId()));
+                            if (!alreadyPresent) {
+                                members.add(event.data());
+                            }
+                        }
+                        case "updated" -> members.replaceAll(g -> g.userId().equals(event.data().userId()) ? event.data() : g);
+                        case "deleted" -> {
+                            members.removeIf(g -> g.userId().equals(event.data().userId()));
+                            if (event.data().userId().equals(tokenStorage.getUserId())) {
+                                app.show("/mainScreen");
+                            }
+                        }
                     }
-                }
-            }
-        }));
+                }));
 
         //get Members of the lobby
         gameMembersApi.getMembers(gameDto._id()).subscribe(response -> {
@@ -105,11 +123,15 @@ public class GroupMemberList extends ListView<Member> implements ReusableItemCom
                 Platform.runLater(() -> members.setAll(response.body()));
             }
         }, Throwable::printStackTrace);
+        Platform.runLater(this::refresh);
     }
 
     @OnDestroy
     public void destroy() {
         this.getItems().clear();
+        if (memberSub != null && !memberSub.isDisposed()) {
+            memberSub.dispose();
+        }
         subscriber.dispose();
     }
 }
