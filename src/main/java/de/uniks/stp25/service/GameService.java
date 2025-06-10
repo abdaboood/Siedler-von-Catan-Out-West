@@ -16,8 +16,8 @@ public class GameService {
 
     //----------------------------------------createGame----------------------------------------//
     int maxLength = 32;
-    private PublishSubject<String> createGamePasswordErrorObserver = PublishSubject.create();
-    private PublishSubject<String> createGameUsernameErrorObserver = PublishSubject.create();
+    private final PublishSubject<String> createGamePasswordErrorObserver = PublishSubject.create();
+    private final PublishSubject<String> createGameUsernameErrorObserver = PublishSubject.create();
 
     public boolean isValid(String name, String password) {
         boolean max = name.length() <= maxLength;

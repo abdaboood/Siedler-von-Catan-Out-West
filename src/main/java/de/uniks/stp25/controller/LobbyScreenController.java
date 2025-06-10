@@ -3,6 +3,7 @@ package de.uniks.stp25.controller;
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.Member;
+import de.uniks.stp25.component.GroupChatComponent;
 import de.uniks.stp25.component.GroupMemberList;
 import de.uniks.stp25.component.LeaveLobbyPopupComponent;
 import de.uniks.stp25.component.LobbySettingsComponent;
@@ -43,6 +44,8 @@ import java.util.Objects;
 public class LobbyScreenController {
     @FXML
     private StackPane root;
+    @FXML
+    private StackPane rootPaneChat;
     @FXML
     private VBox mainContent;
     @FXML
@@ -98,12 +101,15 @@ public class LobbyScreenController {
     @Inject
     LobbySettingsComponent lobbySettingsComponent;
 
-    @Param("activeGame")
-    public GameDto gameDto;
-
+    @SubComponent
+    @Inject
+    GroupChatComponent groupChatComponent;
     @Inject
     public LobbyScreenController() {
     }
+
+    @Param("activeGame")
+    public GameDto gameDto;
 
     private String currentGameId;
 
@@ -217,9 +223,18 @@ public class LobbyScreenController {
     }
 
     @OnRender
+    public void addGroupChatComponent() {
+        rootPaneChat.getChildren().add(groupChatComponent);
+        groupChatComponent.setItem(gameDto);
+        groupChatComponent.chatButton = this.chatButton;
+        groupChatComponent.rootPane.setVisible(false);
+        groupChatComponent.rootPane.setDisable(true);
+    }
+
+    @OnRender
     public void addGameMemberComponent() {
         userListContainer.getChildren().clear();
-        GroupMemberList memberlist=tokenStorage.getGroupMemberList();
+        GroupMemberList memberlist = tokenStorage.getGroupMemberList();
         memberlist.setItem(gameDto);
         userListContainer.getChildren().add(memberlist.render());
 
@@ -252,6 +267,15 @@ public class LobbyScreenController {
         leaveLobbyPopup.toFront();
     }
 
+
+    public void onChatButtonClicked() {
+        groupChatComponent.rootPane.setVisible(true);
+        groupChatComponent.rootPane.setDisable(false);
+
+        chatButton.setDisable(true);
+        chatButton.setVisible(false);
+    }
+
     @FXML
     public void onSettingsClicked() {
         mainContent.setDisable(true);
@@ -265,6 +289,7 @@ public class LobbyScreenController {
             root.getChildren().add(lobbySettings);
         }
         lobbySettings.toFront();
+
     }
 
     @OnDestroy

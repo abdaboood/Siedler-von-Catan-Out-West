@@ -44,6 +44,7 @@ public class Constants {
     public static final String USERS_FRIENDS_WITH_TO_URL = "users/{from}/friends/{to}";
     // Groups
     public static final String GROUPS_URL = "groups";
+    public static final String DELETE_GROUP_MEMBER = GROUPS_URL+"/{id}/members/{memberId}";
     // Messages
     public static final String MESSAGES_URL = "{namespace}/{parent}/messages";
     public static final String MESSAGES_DELETE_URL = "{namespace}/{parent}/messages/{id}";
