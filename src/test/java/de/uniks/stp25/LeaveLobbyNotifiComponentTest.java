@@ -3,7 +3,7 @@ package de.uniks.stp25;
 import de.uniks.stp25.api.GameMembersApi;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.Member;
-import de.uniks.stp25.component.GameRoomComponent;
+import de.uniks.stp25.component.GroupMemberList;
 import de.uniks.stp25.component.LeaveLobbyNotifComponent;
 import de.uniks.stp25.service.TokenStorage;
 import io.reactivex.rxjava3.core.Observable;
@@ -30,11 +30,11 @@ public class LeaveLobbyNotifiComponentTest {
     @Mock
     TokenStorage tokenStorage;
 
-    GameRoomComponent gameRoomComponent = new GameRoomComponent();
-    GameRoomComponent gameRoomComponent2 = new GameRoomComponent();
+    GroupMemberList groupMemberList = new GroupMemberList();
+    GroupMemberList groupMemberList2 = new GroupMemberList();
     GameDto gameDto = new GameDto(null, null, "gameId", "game", "user1", 2);
     LeaveLobbyNotifComponent leaveLobbyNotifCom = new LeaveLobbyNotifComponent();
-    Member firstMember = new Member(null, null, "gamId", "user2", true);
+    Member firstMember = new Member(null, null, "gamId", "user2", true, "e0e0e0");
     Response<Member> mockResponse = Response.success(firstMember);
 
     @BeforeAll
@@ -64,8 +64,8 @@ public class LeaveLobbyNotifiComponentTest {
         leaveLobbyNotifCom.lobbyBox = new VBox();
 
         leaveLobbyNotifCom.container.getChildren().add(leaveLobbyNotifCom);
-        leaveLobbyNotifCom.container.getChildren().add(gameRoomComponent2);
-        leaveLobbyNotifCom.container.getChildren().add(gameRoomComponent);
+        leaveLobbyNotifCom.container.getChildren().add(groupMemberList2);
+        leaveLobbyNotifCom.container.getChildren().add(groupMemberList);
         leaveLobbyNotifCom.rootPane.getChildren().add(leaveLobbyNotifCom);
     }
 
@@ -82,12 +82,14 @@ public class LeaveLobbyNotifiComponentTest {
     void leaveLobbyTest() {
         //check if the scene gets changed
         assertTrue(leaveLobbyNotifCom.rootPane.getChildren().contains(leaveLobbyNotifCom));
-        assertTrue(leaveLobbyNotifCom.container.getChildren().contains(gameRoomComponent));
+        assertTrue(leaveLobbyNotifCom.container.getChildren().contains(groupMemberList));
 
         leaveLobbyNotifCom.leaveLobby();
 
-        //assertFalse(leaveLobbyNotifCom.rootPane.getChildren().contains(leaveLobbyNotifCom));
-        //assertFalse(leaveLobbyNotifCom.container.getChildren().contains(gameRoomComponent));
+
+        assertFalse(leaveLobbyNotifCom.rootPane.getChildren().contains(leaveLobbyNotifCom));
+        assertFalse(leaveLobbyNotifCom.container.getChildren().contains(groupMemberList));
+
 
         //check if the member is deleted from the lobby
         verify(gameMembersApi, timeout(1)).deleteMember(anyString(), anyString());

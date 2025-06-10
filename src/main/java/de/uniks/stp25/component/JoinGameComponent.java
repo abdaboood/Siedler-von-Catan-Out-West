@@ -5,7 +5,9 @@ import com.google.gson.JsonParser;
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.GameMembersApi;
 import de.uniks.stp25.api.dto.GameDto;
+import de.uniks.stp25.api.dto.UserDto;
 import de.uniks.stp25.service.GameService;
+import de.uniks.stp25.service.TokenStorage;
 import io.reactivex.rxjava3.disposables.Disposable;
 import jakarta.websocket.OnClose;
 import javafx.application.Platform;
@@ -16,7 +18,6 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import org.controlsfx.control.PopOver;
 import org.fulib.fx.annotation.controller.Component;
-import org.fulib.fx.annotation.controller.SubComponent;
 import org.fulib.fx.annotation.event.OnDestroy;
 
 import javax.inject.Inject;
@@ -29,11 +30,14 @@ public class JoinGameComponent extends StackPane {
     public StackPane container;
     public VBox gameBox;
 
+    public UserDto userDto;
     public GameDto gameDto;
 
-    @SubComponent
     @Inject
-    public GameRoomComponent gameRoomCom;
+    TokenStorage tokenStorage;
+
+    @Inject
+    public GroupMemberList groupMemberList;
     public Disposable joinGameSubscription;
     @Inject
     public GameMembersApi gameMembersApi;
@@ -57,12 +61,17 @@ public class JoinGameComponent extends StackPane {
         //TODO: implement join game button logic
 
         String password = lobbyPasswordField.getText();
-        joinGameSubscription = gameMembersApi.joinGame(gameDto._id(), password).subscribe(response -> {
+        joinGameSubscription = gameMembersApi.joinGame(gameDto._id(), password, "#e0e0e0").subscribe(response -> {
             if (response.isSuccessful()) {
                 //switch to lobby
                 Platform.runLater(() -> {
                     this.rootPane.getChildren().remove(this);
                     gameService.setActiveGame(gameDto);
+                    groupMemberList.setItem(gameDto);
+                    groupMemberList.container = this.container;
+                    groupMemberList.gameDto = gameDto;
+                    groupMemberList.userDto = userDto;
+                    tokenStorage.setGroupMemberList(groupMemberList);
                     Platform.runLater(() -> app.show("/lobbyScreen"));
                 });
             } else {

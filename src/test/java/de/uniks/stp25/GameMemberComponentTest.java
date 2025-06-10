@@ -40,7 +40,7 @@ public class GameMemberComponentTest {
     EventListener eventListener;
 
     GameMemberComponent gameMemberComponent = new GameMemberComponent();
-    Member member = new Member(null, null, "gameId", "user", true);
+    Member member = new Member(null, null, "gameId", "user", true, "e0e0e0");
     UserDto user = new UserDto("user", null, "password");
 
     Response<UserDto> mockResponse = Response.success(user);

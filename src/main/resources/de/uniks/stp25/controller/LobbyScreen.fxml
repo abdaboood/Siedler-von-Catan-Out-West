@@ -33,7 +33,7 @@
                         </Label>
                         <HBox alignment="TOP_RIGHT" prefHeight="100.0" prefWidth="200.0" HBox.hgrow="ALWAYS">
                             <children>
-                                <Button fx:id="settingsButton" mnemonicParsing="false" prefWidth="160.0" text="Settings" visible="false">
+                                <Button fx:id="settingsButton" onAction="#onSettingsClicked" mnemonicParsing="false" prefWidth="160.0" text="Settings" visible="false">
                                     <font>
                                         <Font name="System Bold" size="30.0" />
                                     </font>

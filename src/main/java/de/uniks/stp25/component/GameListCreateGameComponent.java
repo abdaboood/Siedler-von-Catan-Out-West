@@ -6,6 +6,7 @@ import de.uniks.stp25.App;
 import de.uniks.stp25.api.GameMembersApi;
 import de.uniks.stp25.api.GamesApi;
 import de.uniks.stp25.service.GameService;
+import de.uniks.stp25.service.TokenStorage;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import io.reactivex.rxjava3.disposables.Disposable;
 import jakarta.websocket.OnClose;
@@ -19,7 +20,6 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import org.controlsfx.control.PopOver;
 import org.fulib.fx.annotation.controller.Component;
-import org.fulib.fx.annotation.controller.SubComponent;
 import org.fulib.fx.annotation.event.OnDestroy;
 import org.fulib.fx.annotation.event.OnRender;
 
@@ -39,13 +39,15 @@ public class GameListCreateGameComponent extends StackPane {
     public VBox gameBox;
     public StackPane rootPane;
     public StackPane container;
+
+    @Inject
+    TokenStorage tokenStorage;
     @Inject
     public GameService gameService;
     @Inject
     public GameMembersApi gameMembersApi;
     @Inject
-    @SubComponent
-    public GameRoomComponent gameRoomCom;
+    public GroupMemberList groupMemberList;
     @Inject
     public GamesApi gamesApi;
     @Inject
@@ -101,7 +103,7 @@ public class GameListCreateGameComponent extends StackPane {
                     Platform.runLater(() -> {
                         //set ready-status of host on true
                         assert response.body() != null;
-                        gameMembersApi.patchMember(response.body().owner(), response.body()._id(), true).subscribe(pathResponse -> {
+                        gameMembersApi.patchMember(response.body().owner(), response.body()._id(), true, "#e0e0e0").subscribe(pathResponse -> {
                             //if the error-message is needed
                             //if (!pathResponse.isSuccessful()) {
                             //    assert response.errorBody() != null;
@@ -115,6 +117,10 @@ public class GameListCreateGameComponent extends StackPane {
                         gameBox.setEffect(null);
                         this.rootPane.getChildren().remove(this);
                         gameService.setActiveGame(response.body());
+                        groupMemberList.setItem(response.body());
+                        groupMemberList.container = this.container;
+                        groupMemberList.gameDto = response.body();
+                        tokenStorage.setGroupMemberList(groupMemberList);
                         Platform.runLater(() -> app.show("/lobbyScreen"));
                     });
                 } else {
