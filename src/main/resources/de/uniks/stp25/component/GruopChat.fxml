@@ -12,7 +12,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<fx:root fx:id="rootPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="486.0" prefWidth="438.0" styleClass="groupChat-list" stylesheets="@../styles/styles.css" type="StackPane" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.GroupChatComponent">
+<fx:root fx:id="rootPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="486.0" prefWidth="438.0" styleClass="groupChat-list" stylesheets="@../styles/styles.css" type="StackPane" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.GroupChatComponent">
    <children>
       <VBox prefHeight="369.0" prefWidth="383.0">
          <children>
@@ -55,7 +55,7 @@
             </StackPane>
             <HBox alignment="CENTER" prefHeight="77.0" prefWidth="383.0" spacing="20.0">
                <children>
-                  <TextField fx:id="messageField" prefHeight="35.0" prefWidth="314.0" promptText="shoot a message" styleClass="groupChat-Text" stylesheets="@../fonts/style.css" />
+                  <TextField fx:id="messageField" prefHeight="35.0" prefWidth="314.0" promptText="shoot a message" style="-fx-border-color: #000000; -fx-border-width: 2;" styleClass="groupChat-Text" stylesheets="@../fonts/style.css" />
                   <Button fx:id="sendButton" defaultButton="true" mnemonicParsing="false" onAction="#sendMessage" prefHeight="61.0" prefWidth="67.0" style="-fx-background-color: transparent;">
                      <graphic>
                         <ImageView fx:id="shootImageView" disable="true" fitHeight="51.0" fitWidth="60.0" pickOnBounds="true" preserveRatio="true" />

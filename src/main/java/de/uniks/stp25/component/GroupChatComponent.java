@@ -2,12 +2,8 @@ package de.uniks.stp25.component;
 
 import de.uniks.stp25.App;
 import de.uniks.stp25.Main;
-import de.uniks.stp25.api.GameMembersApi;
-import de.uniks.stp25.api.GroupsApi;
 import de.uniks.stp25.api.MessagesApi;
-import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.api.dto.GameDto;
-import de.uniks.stp25.api.dto.Group;
 import de.uniks.stp25.api.dto.Message;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.EventListener;
@@ -18,7 +14,6 @@ import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.ListView;
-import javafx.scene.control.ProgressIndicator;
 import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -48,17 +43,9 @@ public class GroupChatComponent extends StackPane implements ReusableItemCompone
     @FXML
     public ListView chatList;
     @FXML
-    public ProgressIndicator loadingIndicator;
-    @FXML
     public Button exitButton;
     @Inject
     public MessagesApi messagesApi;
-    @Inject
-    public UsersApi usersApi;
-    @Inject
-    public GroupsApi groupsApi;
-    @Inject
-    public GameMembersApi gameMembersApi;
     @Inject
     public TokenStorage tokenStorage;
     @Inject
@@ -66,8 +53,10 @@ public class GroupChatComponent extends StackPane implements ReusableItemCompone
     @Inject
     public EventListener eventListener;
 
+    public Button chatButton;
+
     @Inject
-    Provider<GroupChatMessageComponent> groupChatMessageComponentProvider;
+    public Provider<GroupChatMessageComponent> groupChatMessageComponentProvider;
     @Inject
     App app;
 
@@ -103,7 +92,7 @@ public class GroupChatComponent extends StackPane implements ReusableItemCompone
         handleMessages();
     }
 
-    private void handleMessages() {
+    public void handleMessages() {
         subscriber.subscribe(eventListener.listen("games." + gameDto._id() + ".messages.*.*", Message.class), event -> {
             switch (event.suffix()) {
                 case "created" -> {
@@ -137,6 +126,11 @@ public class GroupChatComponent extends StackPane implements ReusableItemCompone
     public void exit() {
         this.rootPane.setVisible(false);
         this.rootPane.setDisable(true);
+
+        if (Objects.nonNull(chatButton)) {
+            chatButton.setDisable(false);
+            chatButton.setVisible(true);
+        }
     }
 
     @OnDestroy

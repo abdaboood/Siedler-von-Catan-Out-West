@@ -3,6 +3,7 @@ package de.uniks.stp25.controller;
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.Member;
+import de.uniks.stp25.component.GroupChatComponent;
 import de.uniks.stp25.component.LeaveLobbyPopupComponent;
 import de.uniks.stp25.service.GameService;
 import de.uniks.stp25.service.TokenStorage;
@@ -33,6 +34,8 @@ import javax.inject.Inject;
 public class LobbyScreenController {
     @FXML
     private StackPane root;
+    @FXML
+    private StackPane rootPaneChat;
     @FXML
     private VBox mainContent;
     @FXML
@@ -76,6 +79,10 @@ public class LobbyScreenController {
     @Inject
     GameService gameService;
 
+    @SubComponent
+    @Inject
+    GroupChatComponent groupChatComponent;
+
     public GameDto gameDto;
 
     @Inject
@@ -100,6 +107,15 @@ public class LobbyScreenController {
     }
 
     @OnRender
+    public void addGroupChatComponent() {
+        rootPaneChat.getChildren().add(groupChatComponent);
+        groupChatComponent.setItem(gameDto);
+        groupChatComponent.chatButton = this.chatButton;
+        groupChatComponent.rootPane.setVisible(false);
+        groupChatComponent.rootPane.setDisable(true);
+    }
+
+    @OnRender
     public void addGameMemberComponent() {
         // TODO Implement and show the GroupMemberList in the userListContainer
     }
@@ -113,6 +129,7 @@ public class LobbyScreenController {
     public void addMusicComponent() {
         // TODO add the MusicSettingsComponent
     }
+
     @FXML
     public void onLeaveClicked() {
         mainContent.setDisable(true);
@@ -125,6 +142,14 @@ public class LobbyScreenController {
             root.getChildren().add(leaveLobbyPopup);
         }
         leaveLobbyPopup.toFront();
+    }
+
+    public void onChatButtonClicked() {
+        groupChatComponent.rootPane.setVisible(true);
+        groupChatComponent.rootPane.setDisable(false);
+
+        chatButton.setDisable(true);
+        chatButton.setVisible(false);
     }
 
     @OnDestroy

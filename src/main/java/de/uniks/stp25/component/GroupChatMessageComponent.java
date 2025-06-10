@@ -1,7 +1,6 @@
 package de.uniks.stp25.component;
 
 import de.uniks.stp25.api.MessagesApi;
-import de.uniks.stp25.api.PioneersApiService;
 import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.Message;
@@ -31,17 +30,15 @@ import javax.inject.Inject;
 public class GroupChatMessageComponent extends HBox implements ReusableItemComponent<Message> {
 
     @FXML
-    Button deleteMsgButton;
+    public Button deleteMsgButton;
     @FXML
-    Label senderLabel;
+    public Label senderLabel;
     @FXML
-    TextFlow messageTextFlow;
+    public TextFlow messageTextFlow;
     @FXML
-    VBox messageContainer;
+    public VBox messageContainer;
     @Inject
     public TokenStorage tokenStorage;
-    @Inject
-    public PioneersApiService pioneersApiService;
     @Inject
     public Subscriber subscriber;
     @Inject
@@ -64,7 +61,7 @@ public class GroupChatMessageComponent extends HBox implements ReusableItemCompo
         messageTextFlow.getChildren().clear();
 
         Text text = new Text(message.body());
-        text.setFill(Color.DARKGRAY);
+//        text.setFill(Color.DARKGRAY);
         text.wrappingWidthProperty().bind(messageTextFlow.widthProperty());
         messageTextFlow.getChildren().add(text);
 
@@ -73,6 +70,7 @@ public class GroupChatMessageComponent extends HBox implements ReusableItemCompo
             senderName.onNext(sender.body().name());
         }), throwable -> System.out.println("GroupChatMessageComp/getUser : " + throwable.getMessage()));
 
+        senderLabel.setTextFill(Color.DARKGOLDENROD);
         if (message.sender().equals(tokenStorage.getUserId())) {
             senderLabel.setText("");
             deleteMsgButton.setVisible(true);
@@ -85,7 +83,7 @@ public class GroupChatMessageComponent extends HBox implements ReusableItemCompo
             messageTextFlow.setTextAlignment(TextAlignment.LEFT);
         }
 
-        senderName.subscribe(result -> senderLabel.setText(result));
+        senderName.subscribe(result -> senderLabel.setText(result), throwable -> System.out.println("GroupChatMessageComp/getUser : " + throwable.getMessage()));
 
     }
 
