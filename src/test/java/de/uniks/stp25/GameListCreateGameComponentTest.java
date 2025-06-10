@@ -131,4 +131,10 @@ public class GameListCreateGameComponentTest {
         assertFalse(gameListCreateGameComponent.passwordField.isVisible());
         assertFalse(gameListCreateGameComponent.passwordField.isManaged());
     }
+
+    @Test
+    void onClose(){
+        gameListCreateGameComponent.onClose();
+        assertFalse(gameListCreateGameComponent.showPasswordCheckBox.isSelected());
+    }
 }

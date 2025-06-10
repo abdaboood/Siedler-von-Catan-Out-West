@@ -40,6 +40,22 @@ public class MessagesApi {
         return messagesRetrofitService.deleteMessage(token, "groups", groupId, messageId);
     }
 
+    public Observable<Message> createMessageGames(String gamesId, String text) {
+        CreateMessageDto messageDto = new CreateMessageDto(text);
+        String token = "Bearer " + tokenStorage.getAccessToken();
+        return messagesRetrofitService.createMessage(token, "games", gamesId, messageDto);
+    }
+
+    public Observable<List<Message>> getChatMessagesGames(String gamesId) {
+        String token = "Bearer " + tokenStorage.getAccessToken();
+        return messagesRetrofitService.getMessages(token, "games", gamesId);
+    }
+
+    public Observable<Response<Void>> deleteMessageGames(String gamesId, String messageId) {
+        String token = "Bearer " + tokenStorage.getAccessToken();
+        return messagesRetrofitService.deleteMessage(token, "games", gamesId, messageId);
+    }
+
     interface MessagesRetrofitService {
         @GET(MESSAGES_URL)
         Observable<List<Message>> getMessages(@Header("Authorization") String accessToken, @Path("namespace") String namespace, @Path("parent") String parent);

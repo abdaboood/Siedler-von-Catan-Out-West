@@ -15,8 +15,8 @@ public class GameService {
     private GameDto activeGame;
     //----------------------------------------createGame----------------------------------------//
     int maxLength = 32;
-    private PublishSubject<String> createGamePasswordErrorObserver = PublishSubject.create();
-    private PublishSubject<String> createGameUsernameErrorObserver = PublishSubject.create();
+    private final PublishSubject<String> createGamePasswordErrorObserver = PublishSubject.create();
+    private final PublishSubject<String> createGameUsernameErrorObserver = PublishSubject.create();
 
     @Inject
     public GameService(GamesApi gamesApi) {

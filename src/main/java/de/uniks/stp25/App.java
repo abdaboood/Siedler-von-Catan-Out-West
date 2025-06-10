@@ -3,7 +3,6 @@ package de.uniks.stp25;
 import de.uniks.stp25.api.AuthenticationApi;
 import de.uniks.stp25.dagger.DaggerMainComponent;
 import de.uniks.stp25.dagger.MainComponent;
-import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.service.AuthService;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.ClientEndpoint;
@@ -45,7 +44,7 @@ public class App extends FulibFxApp {
     }
 
     // for testing
-    void setComponent(MainComponent mainComponent) {
+    public void setComponent(MainComponent mainComponent) {
         this.mainComp = mainComponent;
         this.mainComp.inject(this);
     }
@@ -95,7 +94,7 @@ public class App extends FulibFxApp {
         if (authService != null && tokenStorage != null && tokenStorage.getUserId() != null) {
             CountDownLatch logoutLatch = new CountDownLatch(1);
             authService.logout(
-                    false, 
+                    false,
                     () -> {
                         System.out.println("Logged out successfully during shutdown (async).");
                         logoutLatch.countDown();
@@ -106,7 +105,7 @@ public class App extends FulibFxApp {
                     }
             );
             try {
-                logoutLatch.await(2, TimeUnit.SECONDS); 
+                logoutLatch.await(2, TimeUnit.SECONDS);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 System.err.println("Shutdown interrupted while waiting for logout completion.");
