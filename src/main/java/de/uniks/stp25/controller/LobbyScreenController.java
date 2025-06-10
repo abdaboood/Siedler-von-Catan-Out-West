@@ -146,7 +146,7 @@ public class LobbyScreenController {
     public void addGameMemberComponent() {
         // TODO Implement and show the GroupMemberList in the userListContainer
         userListContainer.getChildren().clear();
-        GroupMemberList memberlist=tokenStorage.getGroupMemberList();
+        GroupMemberList memberlist = tokenStorage.getGroupMemberList();
         memberlist.setItem(gameDto);
         userListContainer.getChildren().add(memberlist.render());
     }
@@ -182,6 +182,7 @@ public class LobbyScreenController {
 
         chatButton.setDisable(true);
         chatButton.setVisible(false);
+    }
 
     @FXML
     public void onSettingsClicked() {
