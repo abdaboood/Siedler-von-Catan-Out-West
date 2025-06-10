@@ -45,7 +45,7 @@ public class GroupChatMessageComponentTest {
     Subscriber subscriber;
 
     GroupChatMessageComponent component = new GroupChatMessageComponent();
-    GameDto gameDto = new GameDto(null, null, "gameId", "game", "user", 2);
+    GameDto gameDto = new GameDto(null, null, "gameId", "game", "user", 2, false);
     Message message = new Message(null, null, "1", "user", "Hallo");
     UserDto user = new UserDto("user", null, "password");
     Response<UserDto> getUserResponse = Response.success(user);

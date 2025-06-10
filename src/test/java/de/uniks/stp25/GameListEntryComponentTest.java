@@ -36,7 +36,7 @@ public class GameListEntryComponentTest {
 
     GameListEntryComponent gameListEntryComponent = new GameListEntryComponent();
     JoinGameComponent joinGameComponent = new JoinGameComponent();
-    GameDto gameDto = new GameDto(null, null, "gameId", "game", "user1", 2);
+    GameDto gameDto = new GameDto(null, null, "gameId", "game", "user1", 2, false);
     UserDto userDto = new UserDto("user1", null, "password");
     Response<UserDto> response = Response.success(userDto);
 

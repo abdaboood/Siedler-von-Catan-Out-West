@@ -24,6 +24,8 @@ import org.fulib.fx.annotation.event.OnDestroy;
 import org.fulib.fx.annotation.event.OnRender;
 
 import javax.inject.Inject;
+import java.util.Map;
+import java.util.Objects;
 
 @Component(view = "GameListCreateGame.fxml")
 public class GameListCreateGameComponent extends StackPane {
@@ -50,6 +52,7 @@ public class GameListCreateGameComponent extends StackPane {
     public GroupMemberList groupMemberList;
     @Inject
     public GamesApi gamesApi;
+
     @Inject
     App app;
 
@@ -91,37 +94,23 @@ public class GameListCreateGameComponent extends StackPane {
 
 
     public void createGame() {
-        // comment in to show new lobbyScreen, temporary, as this controller will need to be reworked
-        // app.show("/lobbyScreen");
-
         //TODO: implement create game logic
         if (gameService.isValid(gameNameField.getText(), passwordField.getText())) {
-            String name = gameNameField.getText();
-            String password = passwordField.getText();
-            gamesApi.createGame(name, password).subscribe(response -> {
+            gamesApi.createGame(gameNameField.getText(), passwordField.getText()).subscribe(response -> {
                 if (response.isSuccessful()) {
                     Platform.runLater(() -> {
-                        //set ready-status of host on true
-                        assert response.body() != null;
-                        gameMembersApi.patchMember(response.body().owner(), response.body()._id(), true, "#e0e0e0").subscribe(pathResponse -> {
-                            //if the error-message is needed
-                            //if (!pathResponse.isSuccessful()) {
-                            //    assert response.errorBody() != null;
-                            //    String errorMessage = response.errorBody().string();
-                            //    JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
-                            //    String message = error.get("message").getAsString();
-                            //}
-                        });
-                        // switch to lobby
+                        // disable gameBox and add blur effect
                         gameBox.setDisable(false);
                         gameBox.setEffect(null);
                         this.rootPane.getChildren().remove(this);
-                        gameService.setActiveGame(response.body());
+
                         groupMemberList.setItem(response.body());
                         groupMemberList.container = this.container;
                         groupMemberList.gameDto = response.body();
                         tokenStorage.setGroupMemberList(groupMemberList);
-                        Platform.runLater(() -> app.show("/lobbyScreen"));
+
+                        // opens the LobbyScreen of the created game
+                        app.show("/lobbyScreen", Map.of("activeGame", Objects.requireNonNull(response.body())));
                     });
                 } else {
                     assert response.errorBody() != null;
@@ -132,6 +121,8 @@ public class GameListCreateGameComponent extends StackPane {
                 }
             });
         }
+
+
     }
 
     public void showPassword() {

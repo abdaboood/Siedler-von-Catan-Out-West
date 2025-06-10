@@ -21,7 +21,7 @@ import static org.mockito.Mockito.*;
 public class GameServiceTest {
     @Mock
     GamesApi gamesApi;
-    GameService gameService = new GameService(gamesApi);
+    GameService gameService = new GameService();
 
     //-----------------------------isValid-----------------------------//
     @Test
@@ -94,7 +94,7 @@ public class GameServiceTest {
     //-----------------------------createGame-----------------------------//
     @Test
     public void createGameTest() {
-        GameDto mockGameDto = new GameDto("10:00", "11:00", "123", "Test-Game", "User1", 1);
+        GameDto mockGameDto = new GameDto("10:00", "11:00", "123", "Test-Game", "User1", 1, false);
         Response<GameDto> mockResponse = Response.success(mockGameDto);
         Observable<Response<GameDto>> observable = Observable.just(mockResponse);
 

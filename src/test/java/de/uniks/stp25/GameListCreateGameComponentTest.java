@@ -40,7 +40,7 @@ public class GameListCreateGameComponentTest {
 
     GameListCreateGameComponent gameListCreateGameComponent = new GameListCreateGameComponent();
     GroupMemberList groupMemberList = new GroupMemberList();
-    GameDto gameDto = new GameDto(null, null, "gameId", "game", "user1", 2);
+    GameDto gameDto = new GameDto(null, null, "gameId", "game", "user1", 2, false);
     Member firstMember = new Member(null, null, "gamId", "user1", true, "e0e0e0");
 
 
