@@ -4,16 +4,11 @@ import de.uniks.stp25.App;
 import de.uniks.stp25.api.GameMembersApi;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.Member;
-import de.uniks.stp25.component.GroupChatComponent;
-import de.uniks.stp25.component.GroupMemberList;
-import de.uniks.stp25.component.LeaveLobbyPopupComponent;
-import de.uniks.stp25.component.LobbySettingsComponent;
-import de.uniks.stp25.component.LobbySettingsPopupComponent;
+import de.uniks.stp25.component.*;
 import de.uniks.stp25.service.GameService;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.api.GameMembersApi;
 import de.uniks.stp25.api.GamesApi;
-import de.uniks.stp25.component.MusicSettingComponent;
 import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.ws.EventListener;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
@@ -105,15 +100,15 @@ public class LobbyScreenController {
     @Inject
     LobbySettingsComponent lobbySettingsComponent;
 
-    public GameDto gameDto;
+    @SubComponent
+    @Inject
+    GroupChatComponent groupChatComponent;
+
 
     //_________________________________ ownUserContainer____________________________________
     @SubComponent
     @Inject
-    GroupChatComponent groupChatComponent;
     OwnUserComponent ownUserCom;
-    @Inject
-    GameMembersApi gameMembersApi;
 
     private final CompositeDisposable disposables = new CompositeDisposable();
 
