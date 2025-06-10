@@ -4,6 +4,7 @@ import de.uniks.stp25.App;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.Member;
 import de.uniks.stp25.component.LeaveLobbyPopupComponent;
+import de.uniks.stp25.component.LobbySettingsPopupComponent;
 import de.uniks.stp25.service.GameService;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.EventListener;
@@ -73,6 +74,9 @@ public class LobbyScreenController {
     @SubComponent
     @Inject
     LeaveLobbyPopupComponent leaveLobbyPopup;
+    @SubComponent
+    @Inject
+    LobbySettingsPopupComponent lobbySettings;
     @Inject
     GameService gameService;
 
@@ -85,6 +89,12 @@ public class LobbyScreenController {
     @OnRender
     public void setupRender() {
         this.gameDto = gameService.getActiveGame();
+        // visible setting only for host
+        if (gameDto != null && gameDto.owner().equals(tokenStorage.getUserId())) {
+            settingsButton.setVisible(true);
+        } else {
+            settingsButton.setVisible(false);
+        }
 
         if (gameDto != null) {
             subscriber.subscribe(
@@ -97,6 +107,17 @@ public class LobbyScreenController {
                     })
             );
         }
+        subscriber.subscribe(
+                eventListener.listen("games." + gameDto._id() + ".updated", GameDto.class),
+                event -> Platform.runLater(() -> {
+                    GameDto updatedGame = event.data();
+                    gameDto = updatedGame;
+
+                    // show setting button for new host
+                    boolean isNowHost = gameDto.owner().equals(tokenStorage.getUserId());
+                    settingsButton.setVisible(isNowHost);
+                })
+        );
     }
 
     @OnRender
@@ -126,6 +147,21 @@ public class LobbyScreenController {
             root.getChildren().add(leaveLobbyPopup);
         }
         leaveLobbyPopup.toFront();
+    }
+
+    @FXML
+    public void onSettingsClicked() {
+        mainContent.setDisable(true);
+        mainContent.setEffect(new GaussianBlur(15));
+
+        lobbySettings.setGameDto(gameDto);
+        lobbySettings.mainBox = mainContent;
+
+        if (!root.getChildren().contains(lobbySettings)) {
+            StackPane.setAlignment(lobbySettings, Pos.CENTER);
+            root.getChildren().add(lobbySettings);
+        }
+        lobbySettings.toFront();
     }
 
     @OnDestroy
