@@ -3,6 +3,7 @@ package de.uniks.stp25.controller;
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.Member;
+import de.uniks.stp25.component.GroupMemberList;
 import de.uniks.stp25.component.LeaveLobbyPopupComponent;
 import de.uniks.stp25.component.LobbySettingsPopupComponent;
 import de.uniks.stp25.service.GameService;
@@ -116,14 +117,22 @@ public class LobbyScreenController {
                     // show setting button for new host
                     boolean isNowHost = gameDto.owner().equals(tokenStorage.getUserId());
                     settingsButton.setVisible(isNowHost);
+
+                    GroupMemberList memberList = tokenStorage.getGroupMemberList();
+                    memberList.setItem(gameDto);
+                    memberList.refresh();
                 })
         );
+
     }
 
     @OnRender
     public void addGameMemberComponent() {
         // TODO Implement and show the GroupMemberList in the userListContainer
-        userListContainer.getChildren().add(tokenStorage.getGroupMemberList().render());
+        userListContainer.getChildren().clear();
+        GroupMemberList memberlist=tokenStorage.getGroupMemberList();
+        memberlist.setItem(gameDto);
+        userListContainer.getChildren().add(memberlist.render());
     }
 
     @OnRender
