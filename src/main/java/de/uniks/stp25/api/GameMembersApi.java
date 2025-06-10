@@ -26,9 +26,9 @@ public class GameMembersApi {
         this.gameMembersRetrofitService = retrofit.create(GameMembersRetrofitService.class);
     }
 
-    public Observable<Response<Member>> joinGame(String gameId, String password) {
+    public Observable<Response<Member>> joinGame(String gameId, String password, String color) {
         String token = "Bearer " + tokenStorage.getAccessToken();
-        CreateMemberDto createMemberDto = new CreateMemberDto(true, password);
+        CreateMemberDto createMemberDto = new CreateMemberDto(true, color, password);
         return gameMembersRetrofitService.joinGame(token, gameId, createMemberDto);
     }
 
@@ -48,14 +48,14 @@ public class GameMembersApi {
         return gameMembersRetrofitService.deleteMember(token, gameId, userId);
     }
 
-    public Observable<Response<Member>> getMember(String gameId, String userId) {
+    public Observable<Response<Member>> getMember(String gameId, String userId, String color) {
         String token = "Bearer " + tokenStorage.getAccessToken();
-        return gameMembersRetrofitService.getMember(token, gameId, userId);
+        return gameMembersRetrofitService.getMember(token, gameId, userId, color);
     }
 
     interface GameMembersRetrofitService {
         @GET(MEMBER_PATCH_DELETE_URL)
-        Observable<Response<Member>> getMember(@Header("Authorization") String accessToken, @Path("gameId") String gameId, @Path("userId") String userId);
+        Observable<Response<Member>> getMember(@Header("Authorization") String accessToken, @Path("gameId") String gameId, @Path("userId") String userId, @Query("color") String color);
 
         @GET(MEMBERS_URL)
         Observable<Response<List<Member>>> getMembers(@Header("Authorization") String accessToken, @Path("gameId") String gameId);

@@ -5,7 +5,7 @@ import de.uniks.stp25.api.GamesApi;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.Member;
 import de.uniks.stp25.component.GameListCreateGameComponent;
-import de.uniks.stp25.component.GameRoomComponent;
+import de.uniks.stp25.component.GroupMemberList;
 import de.uniks.stp25.service.GameService;
 import io.reactivex.rxjava3.core.Observable;
 import javafx.application.Platform;
@@ -39,9 +39,9 @@ public class GameListCreateGameComponentTest {
     GamesApi gamesApi;
 
     GameListCreateGameComponent gameListCreateGameComponent = new GameListCreateGameComponent();
-    GameRoomComponent gameRoomComponent = new GameRoomComponent();
+    GroupMemberList groupMemberList = new GroupMemberList();
     GameDto gameDto = new GameDto(null, null, "gameId", "game", "user1", 2);
-    Member firstMember = new Member(null, null, "gamId", "user1", true);
+    Member firstMember = new Member(null, null, "gamId", "user1", true, "e0e0e0");
 
 
     Response<GameDto> response = Response.success(gameDto);
@@ -63,11 +63,11 @@ public class GameListCreateGameComponentTest {
         String name = anyString();
         String password = anyString();
         lenient().when(gamesApi.createGame(name, password)).thenReturn(Observable.just(response));
-        lenient().when(gameMembersApi.patchMember(anyString(), anyString(), anyBoolean())).thenReturn(Observable.just(response2));
+        lenient().when(gameMembersApi.patchMember(anyString(), anyString(), anyBoolean(),anyString())).thenReturn(Observable.just(response2));
         //insert mocks
         gameListCreateGameComponent.gameMembersApi = this.gameMembersApi;
         gameListCreateGameComponent.gameService = this.gameService;
-        gameListCreateGameComponent.gameRoomCom = this.gameRoomComponent;
+        gameListCreateGameComponent.groupMemberList = this.groupMemberList;
         gameListCreateGameComponent.gamesApi = this.gamesApi;
 
 
@@ -130,5 +130,11 @@ public class GameListCreateGameComponentTest {
         assertTrue(gameListCreateGameComponent.visiblePasswordField.isManaged());
         assertFalse(gameListCreateGameComponent.passwordField.isVisible());
         assertFalse(gameListCreateGameComponent.passwordField.isManaged());
+    }
+
+    @Test
+    void onClose(){
+        gameListCreateGameComponent.onClose();
+        assertFalse(gameListCreateGameComponent.showPasswordCheckBox.isSelected());
     }
 }

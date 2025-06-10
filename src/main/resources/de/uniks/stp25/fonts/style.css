@@ -16,6 +16,20 @@
     -fx-text-fill: #543614;
 }
 
+.groupChat-Titel{
+    -fx-font-family: "Ravie";
+    -fx-font-size: 35;
+}
+.groupChat-Label{
+    -fx-font-family: "Ravie";
+    -fx-font-size: 18;
+}
+.groupChat-Text{
+    -fx-font-family: "Ravie";
+    -fx-font-size: 14;
+}
+
+
 .button {
     -fx-font-family: "Ravie";
     -fx-font-size: 24;
@@ -137,4 +151,46 @@
     -fx-font-family: "Ravie";
     -fx-font-size: 16px;
     -fx-text-fill: black;
+}
+
+.label.ready {
+    -fx-font-family: "Ravie";
+    -fx-font-size: 20;
+    -fx-text-fill: #09d933;
+}
+
+.label.notReady {
+    -fx-font-family: "Ravie";
+    -fx-font-size: 20;
+    -fx-text-fill: #ff0000;
+}
+
+.label.memberNameLabel {
+    -fx-font-family: "Ravie";
+    -fx-font-size: 20;
+    -fx-text-fill: black;
+}
+
+.rounded-textField {
+    -fx-font-family: "Ravie";
+    -fx-font-size: 14px;
+    -fx-background-radius: 200;
+    -fx-border-radius: 200;
+    -fx-border-color: #000000;
+    -fx-text-fill: #d4b979;
+    -fx-prompt-text-fill: #d4b979;
+    -fx-background-color: #875b36;
+    -fx-padding: 4 8 4 8;
+}
+.whiteTextField {
+    -fx-font-family: "Ravie";
+    -fx-font-size: 14px;
+    -fx-background-color: white;
+    -fx-background-radius: 20;
+    -fx-border-radius: 20;
+    -fx-border-color: #3e250f;
+    -fx-border-width: 2px;
+    -fx-text-fill: #3e250f;           /* Eingabetext */
+    -fx-prompt-text-fill: #999999;    /* Prompt-Text */
+    -fx-padding: 6 12 6 12;
 }

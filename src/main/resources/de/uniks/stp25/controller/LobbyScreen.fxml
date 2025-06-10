@@ -33,7 +33,7 @@
                         </Label>
                         <HBox alignment="TOP_RIGHT" prefHeight="100.0" prefWidth="200.0" HBox.hgrow="ALWAYS">
                             <children>
-                                <Button fx:id="settingsButton" mnemonicParsing="false" prefWidth="160.0" text="Settings" visible="false">
+                                <Button fx:id="settingsButton" onAction="#onSettingsClicked" mnemonicParsing="false" prefWidth="160.0" text="Settings" visible="false">
                                     <font>
                                         <Font name="System Bold" size="30.0" />
                                     </font>
@@ -84,54 +84,58 @@
                                         <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
                                     </HBox.margin>
                                 </VBox>
-                                <VBox alignment="BOTTOM_CENTER" prefHeight="200.0" prefWidth="100.0" HBox.hgrow="ALWAYS">
-                                    <HBox.margin>
-                                        <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
-                                    </HBox.margin>
-                                    <children>
-                                        <HBox alignment="TOP_RIGHT" prefHeight="48.0" prefWidth="420.0">
-                                            <children>
-                                                <Button fx:id="chatButton" mnemonicParsing="false" text="Chat">
-                                                    <font>
-                                                        <Font name="System Bold" size="20.0" />
-                                                    </font>
-                                                </Button>
-                                            </children>
-                                            <opaqueInsets>
-                                                <Insets />
-                                            </opaqueInsets>
-                                            <padding>
-                                                <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
-                                            </padding>
-                                        </HBox>
-                                        <Pane prefHeight="200.0" prefWidth="200.0" VBox.vgrow="ALWAYS" />
-                                        <HBox alignment="CENTER_RIGHT" prefHeight="100.0" prefWidth="200.0">
-                                            <children>
-                                                <Pane prefHeight="89.0" prefWidth="100.0" HBox.hgrow="ALWAYS" />
-                                                <TextFlow prefHeight="90.0" prefWidth="200.0" textAlignment="CENTER" HBox.hgrow="ALWAYS">
-                                                    <children>
-                                                        <Text fx:id="readyMemberText" strokeType="OUTSIDE" strokeWidth="0.0" text="x/y members are ready">
-                                                            <font>
-                                                                <Font name="System Bold" size="30.0" />
-                                                            </font>
-                                                        </Text>
-                                                    </children>
-                                                    <padding>
-                                                        <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
-                                                    </padding>
-                                                </TextFlow>
-                                                <Pane prefHeight="89.0" prefWidth="100.0" HBox.hgrow="ALWAYS" />
-                                            </children>
-                                        </HBox>
-                                        <Pane maxHeight="70.0" prefHeight="200.0" prefWidth="200.0" VBox.vgrow="ALWAYS" />
-                                        <Button fx:id="startButton" mnemonicParsing="false" prefHeight="90.0" prefWidth="200.0" text="Start" visible="false">
-                                            <font>
-                                                <Font name="System Bold" size="40.0" />
-                                            </font>
-                                        </Button>
-                                        <Pane maxHeight="100.0" prefHeight="100.0" prefWidth="200.0" VBox.vgrow="ALWAYS" />
-                                    </children>
-                                </VBox>
+                        <StackPane fx:id="rootPaneChat" HBox.hgrow="ALWAYS">
+                           <HBox.margin>
+                              <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+                           </HBox.margin>
+                           <children>
+                                      <VBox alignment="BOTTOM_CENTER" prefHeight="200.0" prefWidth="100.0">
+                                          <children>
+                                              <HBox alignment="TOP_RIGHT" prefHeight="48.0" prefWidth="420.0">
+                                                  <children>
+                                                      <Button fx:id="chatButton" mnemonicParsing="false" onAction="#onChatButtonClicked" text="Chat">
+                                                          <font>
+                                                              <Font name="System Bold" size="20.0" />
+                                                          </font>
+                                                      </Button>
+                                                  </children>
+                                                  <opaqueInsets>
+                                                      <Insets />
+                                                  </opaqueInsets>
+                                                  <padding>
+                                                      <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+                                                  </padding>
+                                              </HBox>
+                                              <Pane prefHeight="200.0" prefWidth="420.0" VBox.vgrow="ALWAYS" />
+                                              <HBox alignment="CENTER_RIGHT" prefHeight="100.0" prefWidth="200.0">
+                                                  <children>
+                                                      <Pane prefHeight="89.0" prefWidth="100.0" HBox.hgrow="ALWAYS" />
+                                                      <TextFlow prefHeight="90.0" prefWidth="200.0" textAlignment="CENTER" HBox.hgrow="ALWAYS">
+                                                          <children>
+                                                              <Text fx:id="readyMemberText" strokeType="OUTSIDE" strokeWidth="0.0" text="x/y members are ready">
+                                                                  <font>
+                                                                      <Font name="System Bold" size="30.0" />
+                                                                  </font>
+                                                              </Text>
+                                                          </children>
+                                                          <padding>
+                                                              <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+                                                          </padding>
+                                                      </TextFlow>
+                                                      <Pane prefHeight="89.0" prefWidth="100.0" HBox.hgrow="ALWAYS" />
+                                                  </children>
+                                              </HBox>
+                                              <Pane maxHeight="70.0" prefHeight="200.0" prefWidth="200.0" VBox.vgrow="ALWAYS" />
+                                              <Button fx:id="startButton" mnemonicParsing="false" prefHeight="90.0" prefWidth="200.0" text="Start" visible="false">
+                                                  <font>
+                                                      <Font name="System Bold" size="40.0" />
+                                                  </font>
+                                              </Button>
+                                              <Pane maxHeight="100.0" prefHeight="100.0" prefWidth="200.0" VBox.vgrow="ALWAYS" />
+                                          </children>
+                                      </VBox>
+                           </children>
+                        </StackPane>
                             </children>
                         </HBox>
                         <VBox alignment="BOTTOM_RIGHT" prefHeight="200.0" prefWidth="100.0">

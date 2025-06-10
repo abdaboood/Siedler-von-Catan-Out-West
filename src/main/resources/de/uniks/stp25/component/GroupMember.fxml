@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+
+<fx:root alignment="CENTER_LEFT" prefHeight="114.0" prefWidth="380.0" spacing="90.0" type="HBox"
+         xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1"
+         fx:controller="de.uniks.stp25.component.GroupMemberComponent">
+    <AnchorPane prefHeight="114.0" prefWidth="399.0" style="-fx-border-radius: 10;" HBox.hgrow="ALWAYS">
+        <ImageView fx:id="avatarImageView" fitHeight="102.0" fitWidth="125.0" layoutX="6.0" layoutY="10.0"
+                   pickOnBounds="true" preserveRatio="true"/>
+        <Label fx:id="memberReadyLabel" layoutX="133.0" layoutY="67.0" lineSpacing="9.0" prefHeight="46.0"
+               prefWidth="164.0" text="Label">
+            <font>
+                <Font size="30.0"/>
+            </font>
+        </Label>
+        <Label fx:id="memberNameLabel" layoutX="131.0" layoutY="5.0" prefHeight="54.0" prefWidth="208.0" text="Label">
+            <font>
+                <Font size="36.0"/>
+            </font>
+        </Label>
+        <ImageView fx:id="kickBoot" fitHeight="90.0" fitWidth="104.0" layoutX="325.0" layoutY="22.0"
+                   onMouseClicked="#kickMember">
+            <Image url="@../icons/cowboy.png"/>
+        </ImageView>
+    </AnchorPane>
+</fx:root>

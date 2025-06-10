@@ -6,6 +6,7 @@ import de.uniks.stp25.api.dto.*;
 import de.uniks.stp25.component.*;
 import de.uniks.stp25.controller.AuthScreenController;
 import de.uniks.stp25.controller.MainScreenController;
+import de.uniks.stp25.controller.MainScreenControllerTest;
 import de.uniks.stp25.controller.WelcomeScreenController;
 import de.uniks.stp25.dagger.DaggerTestMainComponent;
 import de.uniks.stp25.dagger.TestMainComponent;
@@ -82,7 +83,6 @@ public class AppTest extends ApplicationTest {
     private StackPane rootPane;
     private MessageComponent messageComponent;
     private TestMainComponent daggerTestMainComponent;
-    private MockClient mock;
 
     public AppTest() throws URISyntaxException {
     }
@@ -193,7 +193,7 @@ public class AppTest extends ApplicationTest {
 
     @BeforeEach
     public void setUp() {
-        mock = MockClient.register();
+        MockClient mock = MockClient.register();
         Mockito.doNothing().when(clientEndpoint).connect();
         RxJavaPlugins.setIoSchedulerHandler(scheduler -> Schedulers.trampoline());
         RxJavaPlugins.setComputationSchedulerHandler(scheduler -> Schedulers.trampoline());
@@ -261,14 +261,14 @@ public class AppTest extends ApplicationTest {
         Response<GameDto> createGameSuccessResponse = Response.success(201, new GameDto(null, null, "dummyGameId", "dummyGameName", "dummyOwnerId", 0));
         when(mainScreenController.gamesApi.createGame(anyString(), anyString())).thenReturn(Observable.just(createGameSuccessResponse));
 
-        Response<Member> joinGameSuccessResponse = Response.success(200, new Member(null, null, "dummyGameId", "dummyUserId", true));
-        when(mainScreenController.gameMembersApi.joinGame(anyString(), anyString())).thenReturn(Observable.just(joinGameSuccessResponse));
+        Response<Member> joinGameSuccessResponse = Response.success(200, new Member(null, null, "dummyGameId", "dummyUserId", true, "#ff0000"));
+        when(mainScreenController.gameMembersApi.joinGame(anyString(), anyString(), anyString())).thenReturn(Observable.just(joinGameSuccessResponse));
 
         Response<Member> deleteMemberSuccessResponse = Response.success(200, null);
         when(mainScreenController.gameMembersApi.deleteMember(anyString(), anyString())).thenReturn(Observable.just(deleteMemberSuccessResponse));
 
-        Response<Member> getMemberSuccessResponse = Response.success(200, new Member(null, null, "dummyGameId", "dummyUserId", true));
-        when(mainScreenController.gameMembersApi.getMember(anyString(), anyString())).thenReturn(Observable.just(getMemberSuccessResponse));
+        Response<Member> getMemberSuccessResponse = Response.success(200, new Member(null, null, "dummyGameId", "dummyUserId", true, "#ff0000"));
+        when(mainScreenController.gameMembersApi.getMember(anyString(), anyString(), anyString())).thenReturn(Observable.just(getMemberSuccessResponse));
 
         when(mainScreenController.messagesApi.createMessage(anyString(), anyString())).thenReturn(Observable.just(new Message(null, null, "dummyMsgId", "dummySenderId", "Hello")));
 
@@ -386,7 +386,7 @@ public class AppTest extends ApplicationTest {
         gameListComponent.gameListCreateGameCom = new GameListCreateGameComponent();
         rootP.getChildren().add(gameListComponent.gameListCreateGameCom);
 
-        // Dummy SubComponent
+        // Fake SubComponent
         gameListComponent.subscriber = new MockSubscriber();
     }
 
@@ -720,7 +720,7 @@ public class AppTest extends ApplicationTest {
 
 
         //**************** AuthScreen - Option ***************************
-        assertEquals(stage.getTitle(), "Out West - AuthScreen");
+        assertEquals("Out West - AuthScreen", stage.getTitle());
         Button signUpButton = lookup("#signUpButton").queryButton();
         clickOn(signUpButton);
 
@@ -730,7 +730,7 @@ public class AppTest extends ApplicationTest {
         password = lookup("#passwordField").query();
         PasswordField repeatPassword = lookup("#repeatPasswordField").query();
         Button signUp = lookup("#signUpButton").queryButton();
-        returnButton = lookup("#returnButton").queryButton();
+        lookup("#returnButton").queryButton();
 
         clickOn(username).write("The Elder");
         clickOn(password).write("newpassword");
@@ -747,11 +747,11 @@ public class AppTest extends ApplicationTest {
 
         // Optional: Text im PopOver testing
         Label popOverLabel = lookup(".popover .label").query();
-        assertEquals(popOverLabel.getText(), """
+        assertEquals("""
                 Password should contain one letter in Uppercase
                 Password should contain one digit
                 Password should contain one special character
-                """);
+                """, popOverLabel.getText());
 
         doubleClickOn(password);
         doubleClickOn(password);
@@ -766,7 +766,7 @@ public class AppTest extends ApplicationTest {
         popOver = lookup(".popover").tryQuery().isPresent();
         Assertions.assertTrue(popOver, "PopOver sollte aktiviert sein");
         popOverLabel = lookup(".popover .label").query();
-        assertEquals(popOverLabel.getText(), "Password not repeated correctly\n");
+        assertEquals("Password not repeated correctly\n", popOverLabel.getText());
 
 // count = 5 → click right → count = 1 (sonst-Zweig)
         for (int i = 0; i < 6; i++) clickOn("#rightLabel");
@@ -783,12 +783,12 @@ public class AppTest extends ApplicationTest {
 
         clickOn(signUp);
 
-        assertEquals(stage.getTitle(), "Out West - AuthScreen");
+        assertEquals("Out West - AuthScreen", stage.getTitle());
     }
 
 
     public void testMainScreen() {
-        assertEquals(stage.getTitle(), "Out West - MainScreen");
+        assertEquals("Out West - MainScreen", stage.getTitle());
 
         TextField messageField = lookup("#messageField").query();
         clickOn(messageField).write("Test message");
@@ -827,12 +827,12 @@ public class AppTest extends ApplicationTest {
 
         clickOn("#discardButton");
 
-        assertEquals(stage.getTitle(), "Out West - MainScreen");
+        assertEquals("Out West - MainScreen", stage.getTitle());
     }
 
 
     public void testLogoutPopup_returnKeepsMainScreen() {
-        assertEquals(stage.getTitle(), "Out West - MainScreen");
+        assertEquals("Out West - MainScreen", stage.getTitle());
 
         clickOn("#logoutButton");
 
@@ -844,14 +844,14 @@ public class AppTest extends ApplicationTest {
         Assertions.assertFalse(lookup("#contentBox").tryQuery().isPresent(), "Confirm dialog sollte verschwunden sein");
 
         // we stay in MainScreen
-        assertEquals(stage.getTitle(), "Out West - MainScreen");
+        assertEquals("Out West - MainScreen", stage.getTitle());
 
     }
 
 
     public void testLogoutPopup_changeToWelcomeScreen() {
 
-        assertEquals(stage.getTitle(), "Out West - MainScreen");
+        assertEquals("Out West - MainScreen", stage.getTitle());
 
         clickOn("#logoutButton");
 

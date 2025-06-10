@@ -1,6 +1,7 @@
 package de.uniks.stp25.service;
 
 import de.uniks.stp25.Main;
+import de.uniks.stp25.component.GroupMemberList;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -12,6 +13,8 @@ public class TokenStorage {
     private String accessToken;
     private String userId;
     private String avatar;
+    private String color;
+    private GroupMemberList groupMemberList;
 
     @Inject
     public TokenStorage() {
@@ -53,6 +56,22 @@ public class TokenStorage {
 
     public void setUserId(String userId) {
         this.userId = userId;
+    }
+
+    public GroupMemberList getGroupMemberList() {
+        return groupMemberList;
+    }
+
+    public void setGroupMemberList(GroupMemberList groupMemberList) {
+        this.groupMemberList = groupMemberList;
+    }
+
+    public String getColor() {
+        return color;
+    }
+
+    public void setColor(String color) {
+        this.color = color;
     }
 
 }

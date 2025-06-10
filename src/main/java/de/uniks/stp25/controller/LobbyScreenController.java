@@ -4,8 +4,11 @@ import de.uniks.stp25.App;
 import de.uniks.stp25.api.GameMembersApi;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.Member;
+import de.uniks.stp25.component.GroupChatComponent;
+import de.uniks.stp25.component.GroupMemberList;
 import de.uniks.stp25.component.LeaveLobbyPopupComponent;
 import de.uniks.stp25.component.OwnUserComponent;
+import de.uniks.stp25.component.LobbySettingsPopupComponent;
 import de.uniks.stp25.service.GameService;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.EventListener;
@@ -36,6 +39,8 @@ import javax.inject.Inject;
 public class LobbyScreenController {
     @FXML
     private StackPane root;
+    @FXML
+    private StackPane rootPaneChat;
     @FXML
     private VBox mainContent;
     @FXML
@@ -76,11 +81,12 @@ public class LobbyScreenController {
     @SubComponent
     @Inject
     LeaveLobbyPopupComponent leaveLobbyPopup;
+    @SubComponent
+    @Inject
+    LobbySettingsPopupComponent lobbySettings;
     @Inject
     GameService gameService;
 
-    @Inject
-    public GameMembersApi gameMembersApi;
     public GameDto gameDto;
 
     //_________________________________ ownUserContainer____________________________________
@@ -110,6 +116,12 @@ public class LobbyScreenController {
     @OnRender
     public void setupRender() {
         this.gameDto = gameService.getActiveGame();
+        // visible setting only for host
+        if (gameDto != null && gameDto.owner().equals(tokenStorage.getUserId())) {
+            settingsButton.setVisible(true);
+        } else {
+            settingsButton.setVisible(false);
+        }
 
         if (gameDto != null) {
             subscriber.subscribe(eventListener.listen("games." + gameDto._id() + ".members.*.*", Member.class), event -> Platform.runLater(() -> {
@@ -118,11 +130,40 @@ public class LobbyScreenController {
                 }
             }));
         }
+        subscriber.subscribe(
+                eventListener.listen("games." + gameDto._id() + ".updated", GameDto.class),
+                event -> Platform.runLater(() -> {
+                    GameDto updatedGame = event.data();
+                    gameDto = updatedGame;
+
+                    // show setting button for new host
+                    boolean isNowHost = gameDto.owner().equals(tokenStorage.getUserId());
+                    settingsButton.setVisible(isNowHost);
+
+                    GroupMemberList memberList = tokenStorage.getGroupMemberList();
+                    memberList.setItem(gameDto);
+                    memberList.refresh();
+                })
+        );
+
+    }
+
+    @OnRender
+    public void addGroupChatComponent() {
+        rootPaneChat.getChildren().add(groupChatComponent);
+        groupChatComponent.setItem(gameDto);
+        groupChatComponent.chatButton = this.chatButton;
+        groupChatComponent.rootPane.setVisible(false);
+        groupChatComponent.rootPane.setDisable(true);
     }
 
     @OnRender
     public void addGameMemberComponent() {
         // TODO Implement and show the GroupMemberList in the userListContainer
+        userListContainer.getChildren().clear();
+        GroupMemberList memberlist = tokenStorage.getGroupMemberList();
+        memberlist.setItem(gameDto);
+        userListContainer.getChildren().add(memberlist.render());
     }
 
     @OnRender
@@ -158,6 +199,31 @@ public class LobbyScreenController {
             root.getChildren().add(leaveLobbyPopup);
         }
         leaveLobbyPopup.toFront();
+    }
+
+
+    public void onChatButtonClicked() {
+        groupChatComponent.rootPane.setVisible(true);
+        groupChatComponent.rootPane.setDisable(false);
+
+        chatButton.setDisable(true);
+        chatButton.setVisible(false);
+    }
+
+    @FXML
+    public void onSettingsClicked() {
+        mainContent.setDisable(true);
+        mainContent.setEffect(new GaussianBlur(15));
+
+        lobbySettings.setGameDto(gameDto);
+        lobbySettings.mainBox = mainContent;
+
+        if (!root.getChildren().contains(lobbySettings)) {
+            StackPane.setAlignment(lobbySettings, Pos.CENTER);
+            root.getChildren().add(lobbySettings);
+        }
+        lobbySettings.toFront();
+
     }
 
     @OnDestroy
