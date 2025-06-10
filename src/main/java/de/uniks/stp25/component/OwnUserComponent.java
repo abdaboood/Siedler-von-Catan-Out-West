@@ -124,7 +124,7 @@ public class OwnUserComponent extends VBox implements ReusableItemComponent<Memb
 
 
         // First REST load: member status
-        gameMembersApi.getMember(gameId, tokenStorage.getUserId()).subscribe(response -> {
+        gameMembersApi.getMember(gameId, tokenStorage.getUserId(), null).subscribe(response -> {
             if (response.isSuccessful() && response.body() != null) {
                 Platform.runLater(() -> updateMember(response.body()));
             }
