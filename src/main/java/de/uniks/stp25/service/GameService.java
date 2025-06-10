@@ -8,8 +8,6 @@ import javax.inject.Singleton;
 
 @Singleton
 public class GameService {
-    private GameDto activeGame;
-
     @Inject
     GamesApi gamesApi;
 
@@ -20,14 +18,6 @@ public class GameService {
     int maxLength = 32;
     private PublishSubject<String> createGamePasswordErrorObserver = PublishSubject.create();
     private PublishSubject<String> createGameUsernameErrorObserver = PublishSubject.create();
-
-    public void setActiveGame(GameDto gameDto) {
-        this.activeGame = gameDto;
-    }
-
-    public GameDto getActiveGame() {
-        return activeGame;
-    }
 
     public boolean isValid(String name, String password) {
         boolean max = name.length() <= maxLength;

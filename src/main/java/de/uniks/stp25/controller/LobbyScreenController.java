@@ -4,6 +4,7 @@ import de.uniks.stp25.App;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.Member;
 import de.uniks.stp25.component.LeaveLobbyPopupComponent;
+import de.uniks.stp25.component.LobbySettingsComponent;
 import de.uniks.stp25.service.GameService;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.api.GameMembersApi;
@@ -89,15 +90,18 @@ public class LobbyScreenController {
     @SubComponent
     @Inject
     LeaveLobbyPopupComponent leaveLobbyPopup;
+    @SubComponent
+    @Inject
+    LobbySettingsComponent lobbySettingsComponent;
 
+    @Param("activeGame")
     public GameDto gameDto;
 
     @Inject
     public LobbyScreenController() {
     }
 
-    @Param("currentGameId")
-    String currentGameId;
+    private String currentGameId;
 
     private int memberNumber;
     private int readyMemberNumber;
@@ -105,7 +109,7 @@ public class LobbyScreenController {
     @OnRender
     public void setupRender() {
 
-        this.gameDto = gameService.getActiveGame();
+        currentGameId = gameDto._id();
 
         if (gameDto != null) {
             subscriber.subscribe(
@@ -118,8 +122,6 @@ public class LobbyScreenController {
                     })
             );
         }
-
-        // TODO Implement basic functions for this controller
 
         // add backgrund Video
         MediaPlayer player = Constants.getBackgroundVideo();
@@ -139,27 +141,24 @@ public class LobbyScreenController {
             startPioneers();
         });
 
+        // initialize view
+        updateGameView(gameDto);
+        updateMemberView();
+
         // update view to match server info
-        subscriber.subscribe(gamesApi.getGame(currentGameId), gameDtoResponse -> {
-            if (gameDtoResponse.isSuccessful()) {
-                Platform.runLater(() -> {
-                    // check if user is host and display features
-                    boolean isOwner = Objects.requireNonNull(gameDtoResponse.body()).owner().equals(tokenStorage.getUserId());
-                    startButton.setVisible(isOwner);
-                    settingsButton.setVisible(isOwner);
-
-                    // update gameName
-                    lobbynameLabel.setText(gameDtoResponse.body().name());
-
-                    // start game
-                    if (gameDtoResponse.body().started()) {
-                        startPioneers();
-                    }
-                });
-            }
+        subscriber.subscribe(eventListener.listen("games." + currentGameId + ".members.*.*", Member.class), event -> {
+            updateMemberView();
         });
 
-        subscriber.subscribe(gameMembersApi.getMembers(currentGameId), listResponse -> {
+        subscriber.subscribe(eventListener.listen("games." + currentGameId, GameDto.class), event -> {
+            if (event.suffix().equals("updated")) {
+                updateGameView(event.data());
+            }
+        });
+    }
+
+    private void updateMemberView() {
+        gameMembersApi.getMembers(currentGameId).subscribe(listResponse -> {
             if (listResponse.isSuccessful()) {
                 Platform.runLater(() -> {
                     // update member and readyMember number and text
@@ -174,32 +173,23 @@ public class LobbyScreenController {
                 });
             }
         });
+    }
 
-        /*
-        // update ready members
-        subscriber.subscribe(eventListener.listen("games." + currentGameId + ".members.*.*", Member.class), event -> {
-            switch (event.suffix()) {
-                case "created" -> {
-                    memberNumber++;
-                }
-                case "updated" -> {
-                    if (event.data().ready()) {
-                        readyMemberNumber++;
-                    } else {
-                        readyMemberNumber--;
-                    }
-                }
-                case "deleted" -> {
-                    if (event.data().ready()) {
-                        readyMemberNumber--;
-                    }
-                    memberNumber--;
-                }
-            };
-            readyMemberText.setText(readyMemberNumber + "/" + memberNumber + "players are ready");
+    private void updateGameView(GameDto game) {
+        Platform.runLater(() -> {
+            // check if user is host and display features
+            boolean isOwner = game.owner().equals(tokenStorage.getUserId());
+            startButton.setVisible(isOwner);
+            settingsButton.setVisible(isOwner);
+
+            // update gameName
+            lobbynameLabel.setText(game.name());
+
+            // start game
+            if (game.started()) {
+                startPioneers();
+            }
         });
-
-         */
     }
 
     @OnRender

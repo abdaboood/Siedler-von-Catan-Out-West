@@ -104,15 +104,13 @@ public class GameListCreateGameComponent extends StackPane {
                         gameBox.setEffect(null);
                         this.rootPane.getChildren().remove(this);
 
-                        gameService.setActiveGame(response.body());
-
                         groupMemberList.setItem(response.body());
                         groupMemberList.container = this.container;
                         groupMemberList.gameDto = response.body();
                         tokenStorage.setGroupMemberList(groupMemberList);
 
                         // opens the LobbyScreen of the created game
-                        app.show("/lobbyScreen", Map.of("currentGameId", Objects.requireNonNull(response.body())._id()));
+                        app.show("/lobbyScreen", Map.of("activeGame", Objects.requireNonNull(response.body())));
                     });
                 } else {
                     assert response.errorBody() != null;
