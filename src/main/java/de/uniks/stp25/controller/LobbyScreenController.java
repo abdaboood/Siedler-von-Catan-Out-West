@@ -135,6 +135,9 @@ public class LobbyScreenController {
         // add music player
         musicContainer.getChildren().add(musicSettingComponent);
 
+        // add group logo
+        groupLogo.setImage(Constants.LOGO_ICON);
+
         // implement start button
         startButton.setOnAction(event -> {
             createPioneers();

@@ -46,7 +46,7 @@ public class App extends FulibFxApp {
     }
 
     // for testing
-    void setComponent(MainComponent mainComponent) {
+    public void setComponent(MainComponent mainComponent) {
         this.mainComp = mainComponent;
         this.mainComp.inject(this);
     }

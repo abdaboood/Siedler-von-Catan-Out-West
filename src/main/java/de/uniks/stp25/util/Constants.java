@@ -69,6 +69,9 @@ public class Constants {
     public static Image UNMUTE_ICON = new Image(Objects.requireNonNull(Constants.class.getResource("/de/uniks/stp25/icons/unMute.png")).toString());
     public static Image PLAY_ICON = new Image(Objects.requireNonNull(Constants.class.getResource("/de/uniks/stp25/icons/playTrack.png")).toString());
     public static Image PAUSE_ICON = new Image(Objects.requireNonNull(Constants.class.getResource("/de/uniks/stp25/icons/stopTrack.png")).toString());
+    // icons
+    public static Image LOGO_ICON = new Image(Objects.requireNonNull(Constants.class.getResource("/de/uniks/stp25/icons/BlackFoot.png")).toString());
+    // background
     private static Image backgroundImage;
     private static MediaPlayer backgroundVideo;
 
