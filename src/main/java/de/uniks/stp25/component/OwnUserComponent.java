@@ -49,7 +49,7 @@ public class OwnUserComponent extends VBox implements ReusableItemComponent<Memb
     @Inject
     public TokenStorage tokenStorage;
     @Inject
-    public Subscriber subscriber; // Real-time subscriber
+    public Subscriber subscriber;
     @Inject
     public UsersApi usersApi;
 
@@ -82,7 +82,6 @@ public class OwnUserComponent extends VBox implements ReusableItemComponent<Memb
         readyButton.getStyleClass().add("labels");
         readyButton.setStyle("-fx-font-size: 9px;");
         readyButton.setOnMouseClicked(this::handleReadyClick);
-
 
         meAvatar.fitWidthProperty().bind(widthProperty().multiply(0.6));
         meAvatar.fitHeightProperty().bind(heightProperty().multiply(0.3));

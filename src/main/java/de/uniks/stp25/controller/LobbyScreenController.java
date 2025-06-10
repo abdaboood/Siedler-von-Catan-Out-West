@@ -4,14 +4,11 @@ import de.uniks.stp25.App;
 import de.uniks.stp25.api.GameMembersApi;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.Member;
-import de.uniks.stp25.component.GroupChatComponent;
-import de.uniks.stp25.component.GroupMemberList;
-import de.uniks.stp25.component.LeaveLobbyPopupComponent;
-import de.uniks.stp25.component.OwnUserComponent;
-import de.uniks.stp25.component.LobbySettingsPopupComponent;
+import de.uniks.stp25.component.*;
 import de.uniks.stp25.service.GameService;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.EventListener;
+import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
@@ -84,6 +81,9 @@ public class LobbyScreenController {
     @SubComponent
     @Inject
     LobbySettingsPopupComponent lobbySettings;
+    @SubComponent
+    @Inject
+    GroupChatComponent groupChatComponent;
     @Inject
     GameService gameService;
 
@@ -93,6 +93,11 @@ public class LobbyScreenController {
     @SubComponent
     @Inject
     OwnUserComponent ownUserCom;
+    @Inject
+    GameMembersApi gameMembersApi;
+
+    private final CompositeDisposable disposables = new CompositeDisposable();
+
     //_________________________________ ownUserContainer____________________________________
 
     @Inject
@@ -130,21 +135,18 @@ public class LobbyScreenController {
                 }
             }));
         }
-        subscriber.subscribe(
-                eventListener.listen("games." + gameDto._id() + ".updated", GameDto.class),
-                event -> Platform.runLater(() -> {
-                    GameDto updatedGame = event.data();
-                    gameDto = updatedGame;
+        subscriber.subscribe(eventListener.listen("games." + gameDto._id() + ".updated", GameDto.class), event -> Platform.runLater(() -> {
+            GameDto updatedGame = event.data();
+            gameDto = updatedGame;
 
-                    // show setting button for new host
-                    boolean isNowHost = gameDto.owner().equals(tokenStorage.getUserId());
-                    settingsButton.setVisible(isNowHost);
+            // show setting button for new host
+            boolean isNowHost = gameDto.owner().equals(tokenStorage.getUserId());
+            settingsButton.setVisible(isNowHost);
 
-                    GroupMemberList memberList = tokenStorage.getGroupMemberList();
-                    memberList.setItem(gameDto);
-                    memberList.refresh();
-                })
-        );
+            GroupMemberList memberList = tokenStorage.getGroupMemberList();
+            memberList.setItem(gameDto);
+            memberList.refresh();
+        }));
 
     }
 
@@ -168,18 +170,15 @@ public class LobbyScreenController {
 
     @OnRender
     public void addUserComponent() {
-        // TODO Implement and show the Component showing the own user and his options
 
-        //_________________________________ ownUserContainer____________________________________
-        gameMembersApi.getMember(gameDto._id(), tokenStorage.getUserId()).subscribe(result -> {
+        disposables.add(gameMembersApi.getMember(gameDto._id(), tokenStorage.getUserId(), null).subscribe(result -> {
             if (result.isSuccessful()) {
                 Platform.runLater(() -> {
-
+                    assert result.body() != null;
                     ownUserCom.setItem(result.body());
                 });
             }
-        });
-        //_________________________________ ownUserContainer____________________________________
+        }));
     }
 
     @OnRender
@@ -228,6 +227,7 @@ public class LobbyScreenController {
 
     @OnDestroy
     public void cleanup() {
+        disposables.dispose();
         subscriber.dispose();
     }
 }
