@@ -57,6 +57,7 @@ public class GroupChatComponent extends StackPane implements ReusableItemCompone
 
     @Inject
     public Provider<GroupChatMessageComponent> groupChatMessageComponentProvider;
+    public ImageView exitImageView;
     @Inject
     App app;
 
