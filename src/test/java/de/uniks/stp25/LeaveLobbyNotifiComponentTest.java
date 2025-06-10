@@ -32,7 +32,7 @@ public class LeaveLobbyNotifiComponentTest {
 
     GroupMemberList groupMemberList = new GroupMemberList();
     GroupMemberList groupMemberList2 = new GroupMemberList();
-    GameDto gameDto = new GameDto(null, null, "gameId", "game", "user1", 2);
+    GameDto gameDto = new GameDto(null, null, "gameId", "game", "user1", 2, false);
     LeaveLobbyNotifComponent leaveLobbyNotifCom = new LeaveLobbyNotifComponent();
     Member firstMember = new Member(null, null, "gamId", "user2", true, "e0e0e0");
     Response<Member> mockResponse = Response.success(firstMember);

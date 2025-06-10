@@ -51,7 +51,7 @@ public class GameListCreateGameComponent extends StackPane {
     @Inject
     public GroupMemberList groupMemberList;
     @Inject
-    GamesApi gamesApi;
+    public GamesApi gamesApi;
 
     @Inject
     App app;

@@ -36,7 +36,7 @@ public class JoinComponentTest {
     GroupMemberList groupMemberList;
 
     JoinGameComponent joinGameComponent = new JoinGameComponent();
-    GameDto game = new GameDto(null, null, "gameId", "Game", "User", 21);
+    GameDto game = new GameDto(null, null, "gameId", "Game", "User", 21, false);
     Member newMember = new Member(null, null, "123", "User", false, null);
     Response<Member> mockResponse = Response.success(newMember);
 
