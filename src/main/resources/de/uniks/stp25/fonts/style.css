@@ -138,3 +138,21 @@
     -fx-font-size: 16px;
     -fx-text-fill: black;
 }
+
+.label.ready {
+    -fx-font-family: "Ravie";
+    -fx-font-size: 20;
+    -fx-text-fill: #09d933;
+}
+
+.label.notReady {
+    -fx-font-family: "Ravie";
+    -fx-font-size: 20;
+    -fx-text-fill: #ff0000;
+}
+
+.label.memberNameLabel {
+    -fx-font-family: "Ravie";
+    -fx-font-size: 20;
+    -fx-text-fill: black;
+}

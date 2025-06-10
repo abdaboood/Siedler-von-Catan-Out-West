@@ -3,7 +3,7 @@ package de.uniks.stp25;
 import de.uniks.stp25.api.GameMembersApi;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.Member;
-import de.uniks.stp25.component.GameRoomComponent;
+import de.uniks.stp25.component.GroupMemberList;
 import de.uniks.stp25.component.JoinGameComponent;
 import de.uniks.stp25.service.TokenStorage;
 import io.reactivex.rxjava3.core.Observable;
@@ -33,11 +33,11 @@ public class JoinComponentTest {
     @Mock
     TokenStorage tokenStorage;
     @Mock
-    GameRoomComponent gameRoomComponent;
+    GroupMemberList groupMemberList;
 
     JoinGameComponent joinGameComponent = new JoinGameComponent();
     GameDto game = new GameDto(null, null, "gameId", "Game", "User", 21);
-    Member newMember = new Member(null, null, "123", "User", false);
+    Member newMember = new Member(null, null, "123", "User", false, null);
     Response<Member> mockResponse = Response.success(newMember);
 
     @BeforeAll
@@ -54,12 +54,12 @@ public class JoinComponentTest {
     void setup() {
         lenient().when(tokenStorage.getAccessToken()).thenReturn("token");
 
-        lenient().when(gameMembersApi.joinGame(game._id(), "password")).thenReturn(Observable.just(mockResponse));
+        lenient().when(gameMembersApi.joinGame(game._id(), "password", "#e0e0e0")).thenReturn(Observable.just(mockResponse));
 
         //insert mocks
         joinGameComponent.gameMembersApi = this.gameMembersApi;
         joinGameComponent.gameDto = this.game;
-        joinGameComponent.gameRoomCom = this.gameRoomComponent;
+        joinGameComponent.groupMemberList = this.groupMemberList;
         //initialise fxml components
         joinGameComponent.lobbyPasswordField = new PasswordField();
         joinGameComponent.lobbyPasswordField.setText("password");
@@ -77,7 +77,7 @@ public class JoinComponentTest {
         AtomicReference<Throwable> error = new AtomicReference<>();
 
         joinGameComponent.joinGame();
-        gameMembersApi.joinGame(game._id(), "password");
+        gameMembersApi.joinGame(game._id(), "password", "e0e0e0");
 
         Platform.runLater(() -> {
             try {

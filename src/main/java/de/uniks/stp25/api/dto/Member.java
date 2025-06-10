@@ -4,5 +4,6 @@ public record Member(String createdAt,
                      String updatedAt,
                      String gameId,
                      String userId,
-                     Boolean ready) {
+                     Boolean ready,
+                     String color) {
 }

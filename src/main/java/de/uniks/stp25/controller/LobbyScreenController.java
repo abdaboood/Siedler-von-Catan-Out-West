@@ -102,6 +102,7 @@ public class LobbyScreenController {
     @OnRender
     public void addGameMemberComponent() {
         // TODO Implement and show the GroupMemberList in the userListContainer
+        userListContainer.getChildren().add(tokenStorage.getGroupMemberList().render());
     }
 
     @OnRender
