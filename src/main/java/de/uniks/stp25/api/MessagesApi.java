@@ -40,7 +40,7 @@ public class MessagesApi {
         return messagesRetrofitService.deleteMessage(token, "groups", groupId, messageId);
     }
 
-    interface MessagesRetrofitService {
+    public interface MessagesRetrofitService {
         @GET(MESSAGES_URL)
         Observable<List<Message>> getMessages(@Header("Authorization") String accessToken, @Path("namespace") String namespace, @Path("parent") String parent);
 

@@ -53,7 +53,7 @@ public class GameMembersApi {
         return gameMembersRetrofitService.getMember(token, gameId, userId, color);
     }
 
-    interface GameMembersRetrofitService {
+    public interface GameMembersRetrofitService {
         @GET(MEMBER_PATCH_DELETE_URL)
         Observable<Response<Member>> getMember(@Header("Authorization") String accessToken, @Path("gameId") String gameId, @Path("userId") String userId, @Query("color") String color);
 

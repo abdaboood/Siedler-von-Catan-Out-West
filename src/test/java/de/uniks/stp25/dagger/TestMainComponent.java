@@ -4,7 +4,10 @@ import dagger.BindsInstance;
 import dagger.Component;
 import de.uniks.stp25.App;
 import de.uniks.stp25.Routes;
-import de.uniks.stp25.service.AuthService;
+import de.uniks.stp25.api.*;
+import de.uniks.stp25.service.*;
+import de.uniks.stp25.util.MediaProvider;
+import de.uniks.stp25.ws.ClientEndpoint;
 import de.uniks.stp25.ws.EventListener;
 
 import javax.inject.Singleton;
@@ -12,20 +15,41 @@ import javax.inject.Singleton;
 @Component(modules = {TestMainModule.class, HttpModule.class})
 @Singleton
 public interface TestMainComponent extends MainComponent {
+
+    // Provides all controllers from Routes
     Routes routes();
 
+    // For dependency injection into App
     void inject(App app);
 
-
+    // Services
     AuthService authService();
+    TokenStorage tokenStorage();
+    MusicService musicService();
+    MediaProvider mediaProvider();
 
+    // WebSocket
+    ClientEndpoint clientEndpoint();
     EventListener eventListener();
+
+    // APIs
+    AuthenticationApi authenticationApi();
+    UsersApi usersApi();
+    MessagesApi messagesApi();
+    GroupsApi groupsApi();
+    GamesApi gamesApi();
+    GameMembersApi gameMembersApi();
+    FriendsApi friendsApi();
 
     @Component.Builder
     interface Builder {
+
         @BindsInstance
-        Builder mainApp(App app);
+        Builder app(App app); // falls du 'App' brauchst
+
+        Builder mainApp(TestMainModule module); // <-- Das ist die fehlende Methode!
 
         TestMainComponent build();
     }
+
 }

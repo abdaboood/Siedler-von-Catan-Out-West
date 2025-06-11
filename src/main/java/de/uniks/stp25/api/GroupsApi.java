@@ -34,7 +34,7 @@ public class GroupsApi {
         return groupsRetrofitService.createGroup(token, newGroup);
     }
 
-    interface GroupsRetrofitService {
+   public interface GroupsRetrofitService {
         @POST(GROUPS_URL)
         Observable<Group> createGroup(@Header("Authorization") String accessToken, @Body CreateGroupDto group);
 

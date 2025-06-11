@@ -46,7 +46,7 @@ public class FriendsApi {
         return friendsRetrofitService.deleteFriend(token, from, to);
     }
 
-    interface FriendsRetrofitService {
+    public interface FriendsRetrofitService {
         @GET(USERS_FRIENDS_URL)
         Observable<Response<List<FriendDto>>> getFriends(
                 @Header("Authorization") String accessToken,
