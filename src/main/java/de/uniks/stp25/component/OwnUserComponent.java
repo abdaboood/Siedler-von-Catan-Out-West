@@ -16,6 +16,7 @@ import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
+import org.controlsfx.control.PopOver;
 import org.controlsfx.control.ToggleSwitch;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.event.OnDestroy;
@@ -106,11 +107,13 @@ public class OwnUserComponent extends VBox implements ReusableItemComponent<Memb
                         }
                     }, Throwable::printStackTrace));
                 } else {
-                    Alert alert = new Alert(Alert.AlertType.ERROR);
-                    alert.setTitle("Color Conflict");
-                    alert.setHeaderText("Color already in use");
-                    alert.setContentText("Please choose a different color.");
-                    alert.showAndWait();
+                    Platform.runLater(() -> {
+                        Alert alert = new Alert(Alert.AlertType.ERROR);
+                        alert.setTitle("Color Conflict");
+                        alert.setHeaderText("Color already in use");
+                        alert.setContentText("Please choose a different color.");
+                        alert.showAndWait();
+                    });
                 }
             }
         }, Throwable::printStackTrace));
