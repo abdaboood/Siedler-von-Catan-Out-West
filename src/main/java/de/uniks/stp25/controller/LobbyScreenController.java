@@ -11,7 +11,6 @@ import de.uniks.stp25.api.GamesApi;
 import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.ws.EventListener;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
-import io.reactivex.rxjava3.disposables.Disposable;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
@@ -88,6 +87,7 @@ public class LobbyScreenController {
     public EventListener eventListener;
     @Inject
     GameMembersApi gameMembersApi;
+
     @SubComponent
     @Inject
     public MusicSettingComponent musicSettingComponent;
@@ -100,7 +100,6 @@ public class LobbyScreenController {
     @SubComponent
     @Inject
     LobbySettingsComponent lobbySettingsComponent;
-
     @SubComponent
     @Inject
     GroupChatComponent groupChatComponent;
@@ -271,7 +270,7 @@ public class LobbyScreenController {
     private void createPioneers() {
           gamesApi.patchGame(currentGameId, null, null, null, true).subscribe(response -> {
             if (response.isSuccessful()) {
-                startPioneers();
+                Platform.runLater(this::startPioneers);
             }
         });
     }

@@ -12,11 +12,7 @@
 <?import javafx.scene.text.Text?>
 <?import javafx.scene.text.TextFlow?>
 
-<StackPane fx:id="root" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity"
-           prefHeight="800.0" prefWidth="1600.0"
-           xmlns="http://javafx.com/javafx/23.0.1"
-           xmlns:fx="http://javafx.com/fxml/1"
-           fx:controller="de.uniks.stp25.controller.InGameScreenController">
+<StackPane fx:id="root" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="800.0" prefWidth="1600.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.controller.InGameScreenController">
    <children>
       <ImageView fx:id="backgroundView" pickOnBounds="true" preserveRatio="true" />
       <VBox prefHeight="200.0" prefWidth="100.0">
@@ -55,9 +51,9 @@
                </children></HBox>
             <HBox prefHeight="100.0" prefWidth="200.0" VBox.vgrow="ALWAYS">
                <children>
-                  <VBox alignment="BOTTOM_LEFT" prefHeight="200.0" prefWidth="300.0">
+                  <VBox alignment="BOTTOM_LEFT" maxWidth="300.0" prefWidth="300.0">
                      <children>
-                        <StackPane fx:id="leftPopupContainer" alignment="BOTTOM_LEFT" prefHeight="150.0" prefWidth="200.0" VBox.vgrow="ALWAYS">
+                        <StackPane fx:id="leftPopupContainer" alignment="BOTTOM_LEFT" maxWidth="300.0" prefWidth="300.0" VBox.vgrow="ALWAYS">
                            <children>
                               <VBox alignment="BOTTOM_LEFT">
                                  <children>
@@ -96,9 +92,9 @@
                         </HBox>
                      </children>
                   </VBox>
-                  <VBox alignment="BOTTOM_RIGHT" prefHeight="200.0" prefWidth="300.0">
+                  <VBox alignment="BOTTOM_RIGHT" maxWidth="300.0" prefWidth="300.0">
                      <children>
-                        <StackPane fx:id="rightPopupContainer" alignment="CENTER_RIGHT" prefHeight="150.0" prefWidth="200.0" VBox.vgrow="ALWAYS">
+                        <StackPane fx:id="rightPopupContainer" alignment="CENTER_RIGHT" maxWidth="300.0" prefWidth="300.0" VBox.vgrow="ALWAYS">
                            <children>
                               <VBox alignment="BOTTOM_RIGHT">
                                  <children>

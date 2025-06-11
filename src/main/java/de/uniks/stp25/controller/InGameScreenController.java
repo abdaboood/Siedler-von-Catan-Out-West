@@ -7,6 +7,7 @@ import de.uniks.stp25.component.MusicSettingComponent;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.util.InGameImageRepository;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.image.ImageView;
@@ -64,7 +65,8 @@ public class InGameScreenController {
 
     @SubComponent
     @Inject
-    MusicSettingComponent musicSettingComponent;
+    public MusicSettingComponent musicSettingComponent;
+
     @Inject
     App app;
     @Inject
@@ -87,18 +89,71 @@ public class InGameScreenController {
 
 
     @OnRender
-    public void setupRender() {
+    public void renderLobbyScreen() {
         // add backgrund Image
-        backgroundView.fitHeightProperty().bind(root.heightProperty());
         backgroundView.fitWidthProperty().bind(root.widthProperty());
-        backgroundView.setImage(null);
-
+        backgroundView.fitHeightProperty().bind(root.heightProperty());
+        backgroundView.setImage(inGameImageRepository.getBackground(style));
 
         // add music player
         musicContainer.getChildren().add(musicSettingComponent);
 
         // add group logo
         logoView.setImage(Constants.LOGO_ICON);
+
+        twoDButton.setOnAction(this::onTwoDButtonClicked);
+        threeDButton.setOnAction(this::onThreeDButtonClicked);
+    }
+
+    @OnRender
+    public void renderMapComponent() {
+        // TODO add MapComponent in the mapComponentContainer
+    }
+
+    @OnRender
+    public void renderDiceComponent() {
+        // TODO add DiceComponent in the diceComponentContainer
+    }
+
+    @OnRender
+    public void renderOwnRessourceComponent() {
+        // TODO add OwnResourceComponent ownRessourceComponentContainer
+    }
+
+    @OnRender
+    public void renderInGameMemberComponent() {
+        // TODO add InGameMemberComponent, to show the Popup you can use the leftPopupContainer or root (the button is already available)
+        // NOTE: leftPopupContainer has a maximum size of 300. This should not be changed, as it concerns the layout
+    }
+
+    @OnRender
+    public void renderBuildingComponent() {
+        // TODO add BuildingComponent, to show the Popup you can use the rightPopupContainer or root (the button is already available)
+        // NOTE: rightPopupContainer has a maximum size of 300. This should not be changed, as it concerns the layout
+    }
+
+    @OnRender
+    public void startFoundingPhase() {
+        // TODO handle founding phase logic
+    }
+
+    private void onTwoDButtonClicked(ActionEvent actionEvent) {
+        style = InGameImageRepository.TWO_D_STYLE;
+        reloadView();
+        // TODO change Button look
+    }
+
+    private void onThreeDButtonClicked(ActionEvent actionEvent) {
+        style = InGameImageRepository.THREE_D_STYLE;
+        reloadView();
+        // TODO change Button look
+    }
+
+
+    public void reloadView() {
+        backgroundView.setImage(inGameImageRepository.getBackground(style));
+
+        // TODO reload all images changed by 2D/3D
     }
 
     @OnDestroy
