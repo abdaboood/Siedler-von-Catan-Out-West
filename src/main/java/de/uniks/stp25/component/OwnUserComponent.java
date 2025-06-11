@@ -25,6 +25,8 @@ import org.jetbrains.annotations.NotNull;
 
 import javax.inject.Inject;
 
+import static org.glassfish.grizzly.http.server.Constants.QUESTION;
+
 @Component(view = "OwnUser.fxml")
 public class OwnUserComponent extends VBox implements ReusableItemComponent<Member> {
 
@@ -91,11 +93,25 @@ public class OwnUserComponent extends VBox implements ReusableItemComponent<Memb
         String hex = color.toString().replace("0x", "#");
         System.out.println(hex);
 
-        disposables.add(gameMembersApi.patchMember(memberID, gameId, null, hex).subscribe(patchResponse -> {
-            if (patchResponse.isSuccessful() && patchResponse.body() != null) {
-                Platform.runLater(() -> updateMember(patchResponse.body()));
+        disposables.add(gameMembersApi.getMembers(gameId).subscribe(response -> {
+            if (response.isSuccessful() && response.body() != null) {
+                boolean isColorUnique = response.body().stream()
+                        .noneMatch(member -> member.color() != null && member.color().equals(hex));
+
+                if (isColorUnique) {
+
+                    disposables.add(gameMembersApi.patchMember(memberID, gameId, null, hex).subscribe(patchResponse -> {
+                        if (patchResponse.isSuccessful() && patchResponse.body() != null) {
+                            Platform.runLater(() -> updateMember(patchResponse.body()));
+                        }
+                    }, Throwable::printStackTrace));
+                } else {
+                    // Optionally, handle the case where the color is not unique
+                    System.out.println("Color is already used by another member.");
+                }
             }
         }, Throwable::printStackTrace));
+
 
     }
 
@@ -132,7 +148,15 @@ public class OwnUserComponent extends VBox implements ReusableItemComponent<Memb
         // REST load: avatar URL
         usersApi.getUser(tokenStorage.getAccessToken(), memberMe.userId()).subscribe(response -> {
             if (response.isSuccessful() && response.body() != null) {
-                Platform.runLater(() -> meAvatar.setImage(new Image(response.body().avatar())));
+                Platform.runLater(() -> {
+                    if (!response.body().avatar().equals(null)) {
+                        meAvatar.setImage(new Image(response.body().avatar()));
+                    } else {
+                        // TODO: Set a default avatar image
+
+                    }
+
+                });
             }
         }, Throwable::printStackTrace);
 
