@@ -20,8 +20,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Objects;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 @ExtendWith(MockitoExtension.class)
 public class MainScreenControllerTest {
@@ -70,6 +69,8 @@ public class MainScreenControllerTest {
         mainScreenController.container = new StackPane();
         mainScreenController.chatBox = new VBox();
         mainScreenController.musicContainer = new HBox();
+        mainScreenController.blurGroup = new StackPane();
+        mainScreenController.popupLayer = new StackPane();
     }
 
     @Test
@@ -94,15 +95,15 @@ public class MainScreenControllerTest {
 
     @Test
     void logoutTest() {
-        assertFalse(mainScreenController.rootPane.getChildren().contains(logoutComponent));
-        assertFalse(mainScreenController.mainBox.isDisabled());
-        assertTrue(Objects.isNull(mainScreenController.mainBox.getEffect()));
+        assertFalse(mainScreenController.popupLayer.getChildren().contains(logoutComponent));
+        assertFalse(mainScreenController.blurGroup.isDisabled());
+        assertNull(mainScreenController.blurGroup.getEffect());
 
         mainScreenController.logout();
 
-        assertTrue(mainScreenController.rootPane.getChildren().contains(logoutComponent));
-        assertTrue(mainScreenController.mainBox.isDisabled());
-        assertTrue(Objects.nonNull(mainScreenController.mainBox.getEffect()));
+        assertTrue(mainScreenController.popupLayer.getChildren().contains(logoutComponent));
+        assertTrue(mainScreenController.blurGroup.isDisabled());
+        assertNotNull(mainScreenController.blurGroup.getEffect());
     }
 
 }
