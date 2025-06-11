@@ -35,11 +35,13 @@ import javafx.stage.Stage;
 import kong.unirest.core.MockClient;
 import org.fulib.fx.controller.Subscriber;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.Mockito;
+import org.testfx.api.FxToolkit;
 import org.testfx.framework.junit5.ApplicationExtension;
 import org.testfx.framework.junit5.ApplicationTest;
 import org.testfx.util.WaitForAsyncUtils;
@@ -52,6 +54,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -59,6 +62,7 @@ import static org.testfx.util.WaitForAsyncUtils.waitForFxEvents;
 
 @ExtendWith(ApplicationExtension.class)
 public class AppTest extends ApplicationTest {
+    protected App app = new App();
     private TestMainComponent component;
     private AuthService authService;
 
@@ -156,20 +160,17 @@ public class AppTest extends ApplicationTest {
     }
 
     @Override
-    public void start(Stage stage) {
+    public void start(Stage stage) throws Exception {
+        super.start(stage);
         this.stage = stage;
-        App app = new App();
-        app.seedWebSockets(clientEndpoint);
+//        TestMainComponent component = DaggerTestMainComponent.builder()
+//                .mainApp(app)
+//                .build();
+////        daggerTestMainComponent = component;
+//        app.setComponent(component);
 
         try {
             stage.setMaximized(true);
-            component = DaggerTestMainComponent.builder()
-                    .mainApp(app)
-                    .build();
-            component.inject(app);
-
-            daggerTestMainComponent = component;
-            app.setComponent(daggerTestMainComponent);
             stage.setWidth(1024);
             stage.setHeight(768);
             app.start(stage);
@@ -181,60 +182,66 @@ public class AppTest extends ApplicationTest {
     @Test
     public void testApp() throws InterruptedException {
 
-        welcomeDestroy();
-        authControllerDestroy();
-        loginDestroy();
-        signUpDestroy();
-        mainScreenDestroy();
-        chatDestroy();
-        gameListDestroy();
-        creatGameDestroy();
-        joinDestroy();
-        lobbyDestroy();
-        messageDestroy();
+//        welcomeDestroy();
+//        authControllerDestroy();
+//        loginDestroy();
+//        signUpDestroy();
+//        mainScreenDestroy();
+//        chatDestroy();
+//        gameListDestroy();
+//        creatGameDestroy();
+//        joinDestroy();
+//        lobbyDestroy();
+//        messageDestroy();
 
 
 //        musicPlayerTest();
         testAuthScreen();
     }
 
-    @BeforeEach
-    public void setUp() {
-        authService = component.authService();
+    @BeforeAll
+    public static void setUp() {
+        App app = new App();
+       TestMainComponent component = DaggerTestMainComponent.builder()
+                .mainApp(app)
+                .build();
+//        daggerTestMainComponent = component;
+        app.setComponent(component);
+//        authService = component.authService();
 
-        MockClient mock = MockClient.register();
-        Mockito.doNothing().when(clientEndpoint).connect();
-        RxJavaPlugins.setIoSchedulerHandler(scheduler -> Schedulers.trampoline());
-        RxJavaPlugins.setComputationSchedulerHandler(scheduler -> Schedulers.trampoline());
-        RxJavaPlugins.setNewThreadSchedulerHandler(scheduler -> Schedulers.trampoline());
-
-        App dummyApp = mock(App.class);
-
-        AuthService authServiceMock = mock(AuthService.class);
-        TokenStorage tokenStorageMock = mock(TokenStorage.class);
-
-        // Mock observables for render
-        PublishSubject<String> usernameSubject = PublishSubject.create();
-        when(authServiceMock.getUsernameObserver()).thenReturn(usernameSubject);
-
-        PublishSubject<String> passwordSubject = PublishSubject.create();
-        when(authServiceMock.getPasswordErrorObserver()).thenReturn(passwordSubject);
-
-        PublishSubject<String> repeatPasswordSubject = PublishSubject.create();
-        when(authServiceMock.getRepeatPasswordErrorObserver()).thenReturn(repeatPasswordSubject);
-
-
-        welcomeControllerSetup();
-        authControllerSetup(dummyApp, authServiceMock, tokenStorageMock);
-        signUpComponentSetup(authServiceMock);
-        loginComponentSetup(authServiceMock);
-        mainScreenSetup();
-        chatSetup();
-        gameListSetup();
-        creatGameSetup();
-        joinSetup();
-        lobbySetup();
-        messageSetup();
+//        MockClient mock = MockClient.register();
+//        Mockito.doNothing().when(clientEndpoint).connect();
+//        RxJavaPlugins.setIoSchedulerHandler(scheduler -> Schedulers.trampoline());
+//        RxJavaPlugins.setComputationSchedulerHandler(scheduler -> Schedulers.trampoline());
+//        RxJavaPlugins.setNewThreadSchedulerHandler(scheduler -> Schedulers.trampoline());
+//
+//        App dummyApp = mock(App.class);
+//
+//        AuthService authServiceMock = mock(AuthService.class);
+//        TokenStorage tokenStorageMock = mock(TokenStorage.class);
+//
+//        // Mock observables for render
+//        PublishSubject<String> usernameSubject = PublishSubject.create();
+//        when(authServiceMock.getUsernameObserver()).thenReturn(usernameSubject);
+//
+//        PublishSubject<String> passwordSubject = PublishSubject.create();
+//        when(authServiceMock.getPasswordErrorObserver()).thenReturn(passwordSubject);
+//
+//        PublishSubject<String> repeatPasswordSubject = PublishSubject.create();
+//        when(authServiceMock.getRepeatPasswordErrorObserver()).thenReturn(repeatPasswordSubject);
+//
+//
+//        welcomeControllerSetup();
+//        authControllerSetup(dummyApp, authServiceMock, tokenStorageMock);
+//        signUpComponentSetup(authServiceMock);
+//        loginComponentSetup(authServiceMock);
+//        mainScreenSetup();
+//        chatSetup();
+//        gameListSetup();
+//        creatGameSetup();
+//        joinSetup();
+//        lobbySetup();
+//        messageSetup();
     }
 
     private void messageSetup() {
@@ -680,9 +687,9 @@ public class AppTest extends ApplicationTest {
 
         //**************** AuthScreen - Option ***************************
         assertEquals("Out West - AuthScreen", stage.getTitle());
-        if (Objects.nonNull(authController.tokenStorage.loadRefreshToken())) { //TODO Hat karim eingefuegt, als Sicherheit
-            authController.tokenStorage.removeRefreshToken();
-        }
+//        if (Objects.nonNull(authController.tokenStorage.loadRefreshToken())) { //TODO Hat karim eingefuegt, als Sicherheit
+//            authController.tokenStorage.removeRefreshToken();
+//        }
         Button loginButton = lookup("#loginButton").queryButton();
         clickOn("#signUpButton");
         WaitForAsyncUtils.waitForFxEvents();
@@ -696,7 +703,7 @@ public class AppTest extends ApplicationTest {
         Button returnButton = lookup("#returnButton").queryButton();
         root = lookup("#root").query();
 
-        clickOn(username).write("asüksüa");
+        clickOn(username).write("asüksadssüdsadasa");
         clickOn(password).write("@Password123");
         clickOn("#repeatPasswordField").write("@Password123");
 

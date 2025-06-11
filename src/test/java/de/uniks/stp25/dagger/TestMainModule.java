@@ -38,6 +38,9 @@ import static org.powermock.api.mockito.PowerMockito.doNothing;
 
 @Module
 public class TestMainModule {
+    public final static String CREATED_AT = "2025-05-08T10:15:30Z";
+    public final static String UPDATED_AT = "2025-05-08T10:20:30Z";
+
     @Provides
     @Singleton
     OkHttpClient provideOkHttpClient() {
@@ -137,13 +140,24 @@ public class TestMainModule {
         return new MusicSettingComponent(musicService);
     }
 
-    public final static String CREATED_AT = "2025-05-08T10:15:30Z";
-    public final static String UPDATED_AT = "2025-05-08T10:20:30Z";
+    @Provides
+    @Singleton
+    TokenStorage provideTokenStorage() {
+        TokenStorage mock = mock(TokenStorage.class);
+        when(mock.loadRefreshToken()).thenReturn(null); // Immer null zurückgeben
+        return mock;
+    }
 
     @Provides
     @Singleton
-    public AuthenticationApi.AuthRetrofitService provideApiService() {
-        AuthenticationApi.AuthRetrofitService mockRetro = mock(AuthenticationApi.AuthRetrofitService.class);
+    public AuthenticationApi provideApiService() {
+        System.out.print("gemockt");
+
+        AuthenticationApi mockRetro = mock(AuthenticationApi.class);
+
+//        LoginResultDto response = new LoginResultDto("","","123", "MockUser","","",null, "token", "token");
+//        Observable<Response<LoginResultDto>> mockResponse = Observable.just(Response.success(response));
+//        when(mockRetro.signUp(any(), anyString(), anyString())).thenReturn(mockResponse);
         setupAuthenticationMocks(mockRetro);
 
         // We need to return the main mock, but all sub-services are set up
@@ -152,41 +166,47 @@ public class TestMainModule {
 
     // ==================== HELPER METHODS ====================
 
-    private void setupAuthenticationMocks(AuthenticationApi.AuthRetrofitService mock) {
-        // Login
-        when(mock.login(any(UserDto.class)))
+    private void setupAuthenticationMocks(AuthenticationApi mock) {
+        System.out.println("SignUp-Mock aktiviert für Benutzer: " + "username");
+
+        // Login mit 3 Strings
+        when(mock.login(anyString(), anyString(), anyString()))
                 .thenAnswer(inv -> {
-                    UserDto arg = inv.getArgument(0, UserDto.class);
-                    if (arg.name().equals("Basad") && arg.password().equals("password")) {
+                    String username = inv.getArgument(0);
+                    String password = inv.getArgument(2); // Passwort ist 3. Parameter
+
+                    if ("Basad".equals(username) && "password".equals(password)) {
                         return error("Invalid username or password.", "Unauthorized", 401);
                     }
-                    return success(
-                            new LoginResultDto(CREATED_AT, UPDATED_AT, "", arg.name(), "", "", null, "", null)
-                    );
+
+                    return success(new LoginResultDto(
+                            CREATED_AT, UPDATED_AT, "1",
+                            username, // 👈 korrekt
+                            "online", "", null,
+                            "authToken", "refreshToken"
+                    ));
+
                 });
 
-        // Refresh token
-        when(mock.refresh(any(RefreshDto.class)))
-                .thenAnswer(inv -> success(
-                        new LoginResultDto(CREATED_AT, UPDATED_AT, "", "", "", "", null, "",
-                                inv.getArgument(0, RefreshDto.class).refreshToken())
-                ));
-
-        // Sign up
-        when(mock.signUp(any(UserDto.class)))
+        // SignUp mit 3 Strings
+        when(mock.signUp(anyString(), anyString(), anyString()))
                 .thenAnswer(inv -> {
-                    if (inv.getArgument(0, UserDto.class).name().equals("Peter")) {
+                    String username = inv.getArgument(0);
+
+                    if ("Peter".equals(username)) {
                         return error("Username already taken", "Conflict", 409);
                     }
-                    return success(
-                            new LoginResultDto(CREATED_AT, UPDATED_AT, "1",
-                                    inv.getArgument(0, UserDto.class).name(), "online", "", null, "", null)
-                    );
+
+                    return success(new LoginResultDto(
+                            CREATED_AT, UPDATED_AT, "1",
+                            username, // 👈 korrekt
+                            "online", "", null,
+                            "authToken", "refreshToken"
+                    ));
                 });
     }
-
-    private UsersApi.UsersRetrofitService setupUsersMocks() {
-        UsersApi.UsersRetrofitService mock = mock(UsersApi.UsersRetrofitService.class);
+    private UsersApi setupUsersMocks() {
+        UsersApi mock = mock(UsersApi.class);
         // Get users
         when(mock.getUsers(any()))
                 .thenAnswer(inv -> success(Arrays.asList(
@@ -200,7 +220,7 @@ public class TestMainModule {
                 ));
 
         // Update user
-        when(mock.patchUser(anyString(), String.valueOf(any(UpdateUserDto.class)), any()))
+        when(mock.patchUser(anyString(), anyString(), anyString(), anyString(), anyString()))
                 .thenAnswer(inv -> success(
                         new LoginResultDto(CREATED_AT, UPDATED_AT, inv.getArgument(0),
                                 inv.getArgument(1, UpdateUserDto.class).name() != null ?
@@ -403,19 +423,18 @@ public class TestMainModule {
 
     // ==================== UTILITY METHODS ====================
 
-    private Observable<Response<?>> success(Object body) {
+    @SuppressWarnings("unchecked")
+    private <T> Observable<Response<T>> success(T body) {
         return Observable.just(Response.success(body));
     }
 
-    private Observable<Response<?>> error(String msg, String err, Integer code) {
-        return error(msg, err, code, "");
-    }
-
-    private Observable<Response<?>> error(String msg, String err, Integer code, String errorCode) {
-        String body = String.format("{\"message\":\"%s\",\"error\":\"%s\",\"statusCode\":%d,\"errorCode\":\"%s\"}",
-                msg, err, code, errorCode);
+    @SuppressWarnings("unchecked")
+    private <T> Observable<Response<T>> error(String msg, String err, Integer code) {
+        String body = String.format("{\"message\":\"%s\",\"error\":\"%s\",\"statusCode\":%d}", msg, err, code);
         Response<?> response = Response.error(code,
                 ResponseBody.create(MediaType.get("application/json"), body));
-        return Observable.error(new HttpException(response));
+        return Observable.error(new HttpException((Response<T>) response));
     }
+
+
 }
