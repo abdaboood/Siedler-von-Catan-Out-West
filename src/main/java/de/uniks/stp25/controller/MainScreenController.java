@@ -36,6 +36,14 @@ public class MainScreenController {
     public final AtomicBoolean stopLoader = new AtomicBoolean(false);
     /// / FXML fields
     @FXML
+    public StackPane blurGroup;
+    @FXML
+    public StackPane blurLayer;
+    @FXML
+    public StackPane popupLayer;
+    @FXML
+    public StackPane overlayPane;
+    @FXML
     public ImageView background;
     @FXML
     public VBox lobby;
@@ -151,11 +159,26 @@ public class MainScreenController {
     }
 
     public void logout() {
-        logoutComponent.parentPane = this.rootPane;
-        logoutComponent.mainRoot = this.mainBox;
-        mainBox.setDisable(true);
-        mainBox.setEffect(new BoxBlur());
-        rootPane.getChildren().add(logoutComponent);
+        logoutComponent.parentPane = this.popupLayer;
+        logoutComponent.mainController = this;
+
+        applyGlobalBlur(true);
+
+        logoutComponent.setPrefSize(320, 240);
+        popupLayer.getChildren().add(logoutComponent);
+        //logoutComponent.parentPane = this.rootPane;
+        //logoutComponent.mainRoot = this.mainBox;
+        //logoutComponent.mainController = this;
+
+        //applyGlobalBlur(true); // blur + disable
+
+        //logoutComponent.setPrefSize(320, 240);
+
+        //overlayPane.setEffect(new BoxBlur());
+        //overlayPane.setVisible(true);
+        //mainBox.setDisable(true);
+        //mainBox.setEffect(new BoxBlur());
+        //rootPane.getChildren().add(logoutComponent);
 
         logoutComponent.setPrefSize(320, 240);
         logoutComponent.setMaxSize(320, 240);
@@ -196,6 +219,7 @@ public class MainScreenController {
 
         mainBox.setDisable(false);
         mainBox.setEffect(null);
+
     }
 
     @OnClose
@@ -206,5 +230,11 @@ public class MainScreenController {
             mainBox.setDisable(false);
             mainBox.setEffect(null);
         }
+    }
+
+    public void applyGlobalBlur(boolean enable) {
+        BoxBlur blur = enable ? new BoxBlur(10, 10, 3) : null;
+        blurGroup.setEffect(blur);
+        blurGroup.setDisable(enable);
     }
 }
