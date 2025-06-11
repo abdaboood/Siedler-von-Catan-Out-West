@@ -1,9 +1,6 @@
 package de.uniks.stp25;
 
-import de.uniks.stp25.controller.AuthScreenController;
-import de.uniks.stp25.controller.LobbyScreenController;
-import de.uniks.stp25.controller.MainScreenController;
-import de.uniks.stp25.controller.WelcomeScreenController;
+import de.uniks.stp25.controller.*;
 import org.fulib.fx.annotation.Route;
 
 import javax.inject.Inject;
@@ -27,6 +24,10 @@ public class Routes {
     @Route("lobbyScreen")
     @Inject
     Provider<LobbyScreenController> lobbyScreenController;
+
+    @Route("inGameScreen")
+    @Inject
+    Provider<InGameScreenController> inGameScreenController;
 
     @Inject
     public Routes() {

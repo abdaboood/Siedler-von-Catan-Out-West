@@ -15,6 +15,7 @@ import de.uniks.stp25.service.MusicService;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.util.DefaultMediaProvider;
+import de.uniks.stp25.util.InGameImageRepository;
 import de.uniks.stp25.util.MediaProvider;
 import okhttp3.OkHttpClient;
 import org.fulib.fx.FulibFxApp;
@@ -85,5 +86,11 @@ public class MainModule {
     @Singleton
     public GameService provideGameService() {
         return new GameService();
+    }
+
+    @Provides
+    @Singleton
+    public InGameImageRepository provideInGameImageRepository() {
+        return new InGameImageRepository();
     }
 }

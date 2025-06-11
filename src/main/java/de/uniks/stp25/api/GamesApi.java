@@ -40,8 +40,14 @@ public class GamesApi {
         return gamesRetrofitService.deleteGame(token, gameId);
     }
 
+    public Observable<Response<GameDto>> patchGame(String gameId, String newOwnerUserId, String name, String password, Boolean started) {
+        UpdateGameDto dto = new UpdateGameDto(name, newOwnerUserId, started, password);
+        String token = "Bearer " + tokenStorage.getAccessToken();
+        return gamesRetrofitService.patchGame(token, gameId, dto);
+    }
+
     public Observable<Response<GameDto>> patchGame(String gameId, String newOwnerUserId, String name, String password) {
-        UpdateGameDto dto = new UpdateGameDto(name, newOwnerUserId, password);
+        UpdateGameDto dto = new UpdateGameDto(name, newOwnerUserId, null, password);
         String token = "Bearer " + tokenStorage.getAccessToken();
         return gamesRetrofitService.patchGame(token, gameId, dto);
     }

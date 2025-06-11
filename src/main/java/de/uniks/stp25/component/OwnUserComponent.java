@@ -155,7 +155,7 @@ public class OwnUserComponent extends VBox implements ReusableItemComponent<Memb
         usersApi.getUser(tokenStorage.getAccessToken(), memberMe.userId()).subscribe(response -> {
             if (response.isSuccessful() && response.body() != null) {
                 Platform.runLater(() -> {
-                    if (!response.body().avatar().equals(null)) {
+                    if (response.body().avatar() != null) {
                         meAvatar.setImage(new Image(response.body().avatar()));
                     } else {
                         // TODO: Set a default avatar image
