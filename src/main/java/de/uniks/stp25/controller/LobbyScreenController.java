@@ -1,20 +1,17 @@
 package de.uniks.stp25.controller;
 
 import de.uniks.stp25.App;
+import de.uniks.stp25.api.GameMembersApi;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.Member;
-import de.uniks.stp25.component.GroupChatComponent;
-import de.uniks.stp25.component.GroupMemberList;
-import de.uniks.stp25.component.LeaveLobbyPopupComponent;
-import de.uniks.stp25.component.LobbySettingsComponent;
-import de.uniks.stp25.component.LobbySettingsPopupComponent;
+import de.uniks.stp25.component.*;
 import de.uniks.stp25.service.GameService;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.api.GameMembersApi;
 import de.uniks.stp25.api.GamesApi;
-import de.uniks.stp25.component.MusicSettingComponent;
 import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.ws.EventListener;
+import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
@@ -23,6 +20,7 @@ import javafx.scene.control.Label;
 import javafx.scene.effect.GaussianBlur;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.media.MediaPlayer;
@@ -98,12 +96,24 @@ public class LobbyScreenController {
     @SubComponent
     @Inject
     LobbySettingsPopupComponent lobbySettings;
+    @SubComponent
     @Inject
     LobbySettingsComponent lobbySettingsComponent;
 
     @SubComponent
     @Inject
     GroupChatComponent groupChatComponent;
+
+
+    //_________________________________ ownUserContainer____________________________________
+    @SubComponent
+    @Inject
+    OwnUserComponent ownUserCom;
+
+    private final CompositeDisposable disposables = new CompositeDisposable();
+
+    //_________________________________ ownUserContainer____________________________________
+
     @Inject
     public LobbyScreenController() {
     }
@@ -117,21 +127,31 @@ public class LobbyScreenController {
     private int readyMemberNumber;
 
     @OnRender
+    public void render() {
+
+        //_________________________________ ownUserContainer____________________________________
+        this.userContainer.getChildren().add(ownUserCom);
+        VBox.setVgrow(ownUserCom, Priority.ALWAYS);
+        ownUserCom.setMaxWidth(Double.MAX_VALUE);
+        ownUserCom.setMaxHeight(Double.MAX_VALUE);
+        ownUserCom.prefWidthProperty().bind(userContainer.widthProperty());
+        ownUserCom.prefHeightProperty().bind(userContainer.heightProperty());
+        //_________________________________ ownUserContainer____________________________________
+
+    }
+
+    @OnRender
     public void setupRender() {
 
 
         currentGameId = gameDto._id();
 
         if (gameDto != null) {
-            subscriber.subscribe(
-                    eventListener.listen("games." + gameDto._id() + ".members.*.*", Member.class),
-                    event -> Platform.runLater(() -> {
-                        if ("deleted".equals(event.suffix())
-                                && tokenStorage.getUserId().equals(event.data().userId())) {
-                            app.show("/mainScreen");
-                        }
-                    })
-            );
+            subscriber.subscribe(eventListener.listen("games." + gameDto._id() + ".members.*.*", Member.class), event -> Platform.runLater(() -> {
+                if ("deleted".equals(event.suffix()) && tokenStorage.getUserId().equals(event.data().userId())) {
+                    app.show("/mainScreen");
+                }
+            }));
         }
 
         // add backgrund Video
@@ -176,9 +196,9 @@ public class LobbyScreenController {
                     GameDto updatedGame = event.data();
                     gameDto = updatedGame;
 
-                    // show setting button for new host
-                    boolean isNowHost = gameDto.owner().equals(tokenStorage.getUserId());
-                    settingsButton.setVisible(isNowHost);
+            // show setting button for new host
+            boolean isNowHost = gameDto.owner().equals(tokenStorage.getUserId());
+            settingsButton.setVisible(isNowHost);
 
                     GroupMemberList memberList = tokenStorage.getGroupMemberList();
                     memberList.setItem(gameDto);
@@ -242,7 +262,15 @@ public class LobbyScreenController {
 
     @OnRender
     public void addUserComponent() {
-        // TODO Implement and show the Component showing the own user and his options
+
+        disposables.add(gameMembersApi.getMember(gameDto._id(), tokenStorage.getUserId(), null).subscribe(result -> {
+            if (result.isSuccessful()) {
+                Platform.runLater(() -> {
+                    assert result.body() != null;
+                    ownUserCom.setItem(result.body());
+                });
+            }
+        }));
     }
 
     private void createPioneers() {
@@ -294,6 +322,7 @@ public class LobbyScreenController {
 
     @OnDestroy
     public void cleanup() {
+        disposables.dispose();
         subscriber.dispose();
     }
 }

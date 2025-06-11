@@ -55,12 +55,6 @@ public class HttpModule {
 
     @Provides
     @Singleton
-    public PioneersApi pioneersApi(Retrofit retrofit, TokenStorage tokenStorage) {
-        return new PioneersApi(retrofit, tokenStorage);
-    }
-
-    @Provides
-    @Singleton
     public UsersApi usersApi(Retrofit retrofit, TokenStorage tokenStorage) {
         return new UsersApi(retrofit, tokenStorage);
     }

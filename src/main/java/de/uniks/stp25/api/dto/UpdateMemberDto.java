@@ -1,4 +1,11 @@
 package de.uniks.stp25.api.dto;
 
-public record UpdateMemberDto(boolean ready, String color) {
+
+import com.fasterxml.jackson.annotation.JsonInclude;
+
+@JsonInclude(JsonInclude.Include.NON_NULL)
+public record UpdateMemberDto(
+        Boolean ready,
+       String color
+) {
 }
