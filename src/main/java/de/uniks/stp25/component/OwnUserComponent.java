@@ -8,6 +8,7 @@ import de.uniks.stp25.ws.EventListener;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.scene.control.Alert;
 import javafx.scene.control.ColorPicker;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
@@ -99,15 +100,17 @@ public class OwnUserComponent extends VBox implements ReusableItemComponent<Memb
                         .noneMatch(member -> member.color() != null && member.color().equals(hex));
 
                 if (isColorUnique) {
-
                     disposables.add(gameMembersApi.patchMember(memberID, gameId, null, hex).subscribe(patchResponse -> {
                         if (patchResponse.isSuccessful() && patchResponse.body() != null) {
                             Platform.runLater(() -> updateMember(patchResponse.body()));
                         }
                     }, Throwable::printStackTrace));
                 } else {
-                    // Optionally, handle the case where the color is not unique
-                    System.out.println("Color is already used by another member.");
+                    Alert alert = new Alert(Alert.AlertType.ERROR);
+                    alert.setTitle("Color Conflict");
+                    alert.setHeaderText("Color already in use");
+                    alert.setContentText("Please choose a different color.");
+                    alert.showAndWait();
                 }
             }
         }, Throwable::printStackTrace));
