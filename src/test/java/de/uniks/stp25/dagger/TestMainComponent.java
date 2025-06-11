@@ -43,13 +43,9 @@ public interface TestMainComponent extends MainComponent {
 
     @Component.Builder
     interface Builder {
-
         @BindsInstance
-        Builder app(App app); // falls du 'App' brauchst
-
-        Builder mainApp(TestMainModule module); // <-- Das ist die fehlende Methode!
+        Builder mainApp(App app);
 
         TestMainComponent build();
     }
-
 }

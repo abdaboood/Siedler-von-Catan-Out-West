@@ -104,13 +104,6 @@ public class GameListCreateGameComponent extends StackPane {
                         //set ready-status of host on true
                         assert response.body() != null;
                         gameMembersApi.patchMember(response.body().owner(), response.body()._id(), true, "#e0e0e0").subscribe(pathResponse -> {
-                            //if the error-message is needed
-                            //if (!pathResponse.isSuccessful()) {
-                            //    assert response.errorBody() != null;
-                            //    String errorMessage = response.errorBody().string();
-                            //    JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
-                            //    String message = error.get("message").getAsString();
-                            //}
                         });
                         // switch to lobby
                         gameBox.setDisable(false);

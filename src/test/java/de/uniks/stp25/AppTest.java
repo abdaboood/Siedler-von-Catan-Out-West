@@ -164,8 +164,7 @@ public class AppTest extends ApplicationTest {
         try {
             stage.setMaximized(true);
             component = DaggerTestMainComponent.builder()
-                    .app(app)
-                    .mainApp(new TestMainModule(app))
+                    .mainApp(app)
                     .build();
             component.inject(app);
 

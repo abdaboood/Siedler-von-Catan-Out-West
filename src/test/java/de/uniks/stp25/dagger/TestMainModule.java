@@ -19,7 +19,6 @@ import de.uniks.stp25.ws.EventListener;
 import io.reactivex.rxjava3.core.Observable;
 import okhttp3.*;
 import org.fulib.fx.FulibFxApp;
-import org.mockito.MockedConstruction;
 import retrofit2.HttpException;
 import retrofit2.Response;
 import retrofit2.Retrofit;
@@ -39,41 +38,33 @@ import static org.powermock.api.mockito.PowerMockito.doNothing;
 
 @Module
 public class TestMainModule {
-
-    private final App app;
-
-    public TestMainModule(App app) {
-        this.app = app;
+    @Provides
+    @Singleton
+    OkHttpClient provideOkHttpClient() {
+        return new OkHttpClient();
     }
 
     @Provides
     @Singleton
-    public MockedConstruction.Context provideContext() {
-        return (MockedConstruction.Context) app;
-    }
-
-    @Provides
-    @Singleton
-    public OkHttpClient provideOkHttpClient() {
-        // Echter Client für Retrofit, damit Call.Factory nicht null ist
-        return new OkHttpClient.Builder().build();
-    }
-
-    @Provides
-    @Singleton
-    public ObjectMapper provideObjectMapper() {
-        return new ObjectMapper();
-    }
-
-    @Provides
-    @Singleton
-    public Retrofit provideRetrofit(OkHttpClient client, ObjectMapper mapper) {
+    Retrofit retrofit(OkHttpClient client, ObjectMapper mapper) {
         return new Retrofit.Builder()
-                .baseUrl("http://localhost/") // Dummy URL für Tests
+                .baseUrl(Constants.BASE_API_URL)
                 .client(client)
                 .addConverterFactory(GsonConverterFactory.create())
                 .addCallAdapterFactory(RxJava3CallAdapterFactory.create())
                 .build();
+    }
+
+    @Provides
+    @Singleton
+    static ClientEndpoint provideClientEndpoint() {
+        return mock(ClientEndpoint.class);
+    }
+
+    @Provides
+    @Singleton
+    static EventListener provideEventListener() {
+        return mock(EventListener.class);
     }
 
     @Provides
@@ -113,25 +104,15 @@ public class TestMainModule {
     public ObjectMapper provideObjectMapper() {
         return new ObjectMapper();
     }*/
-//    @Provides
-//    @Singleton
-//    ObjectMapper mapper() {
-//        return new ObjectMapper()
-//                .enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
-//                .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
-//                .setSerializationInclusion(JsonInclude.Include.NON_ABSENT);
-//    }
+    @Provides
+    @Singleton
+    ObjectMapper mapper() {
+        return new ObjectMapper()
+                .enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
+                .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+                .setSerializationInclusion(JsonInclude.Include.NON_ABSENT);
+    }
 
-//    @Provides
-//    @Singleton
-//    Retrofit retrofit(OkHttpClient client, ObjectMapper mapper) {
-//        return new Retrofit.Builder()
-//                .baseUrl(Constants.BASE_API_URL)
-//                .client(client)
-//                .addConverterFactory(GsonConverterFactory.create())
-//                .addCallAdapterFactory(RxJava3CallAdapterFactory.create())
-//                .build();
-//    }
 
     @Provides
     FulibFxApp fulibFxApp(App app) {
@@ -171,12 +152,12 @@ public class TestMainModule {
 
     // ==================== HELPER METHODS ====================
 
-    public void setupAuthenticationMocks(AuthenticationApi.AuthRetrofitService mock) {
+    private void setupAuthenticationMocks(AuthenticationApi.AuthRetrofitService mock) {
         // Login
         when(mock.login(any(UserDto.class)))
                 .thenAnswer(inv -> {
                     UserDto arg = inv.getArgument(0, UserDto.class);
-                    if (arg.name().equals("Basad") && arg.password().equals("@Password12")) {
+                    if (arg.name().equals("Basad") && arg.password().equals("password")) {
                         return error("Invalid username or password.", "Unauthorized", 401);
                     }
                     return success(
@@ -204,9 +185,7 @@ public class TestMainModule {
                 });
     }
 
-    @Provides
-    @Singleton
-    public UsersApi.UsersRetrofitService setupUsersMocks() {
+    private UsersApi.UsersRetrofitService setupUsersMocks() {
         UsersApi.UsersRetrofitService mock = mock(UsersApi.UsersRetrofitService.class);
         // Get users
         when(mock.getUsers(any()))
@@ -236,9 +215,7 @@ public class TestMainModule {
         return mock;
     }
 
-    @Provides
-    @Singleton
-    public MessagesApi.MessagesRetrofitService setupMessagesMocks() {
+    private MessagesApi.MessagesRetrofitService setupMessagesMocks() {
         MessagesApi.MessagesRetrofitService mock = mock(MessagesApi.MessagesRetrofitService.class);
         // Get messages
         when(mock.getMessages(anyString(), anyString(), any()))
@@ -268,9 +245,7 @@ public class TestMainModule {
         return mock;
     }
 
-    @Provides
-    @Singleton
-    public GroupsApi.GroupsRetrofitService setupGroupsMocks() {
+    private GroupsApi.GroupsRetrofitService setupGroupsMocks() {
         GroupsApi.GroupsRetrofitService mock = mock(GroupsApi.GroupsRetrofitService.class);
         // Get all groups
         when(mock.getAllGroups(any(), anyString()))
@@ -302,9 +277,7 @@ public class TestMainModule {
         return mock;
     }
 
-    @Provides
-    @Singleton
-    public GamesApi.GamesRetrofitService setupGamesMocks() {
+    private GamesApi.GamesRetrofitService setupGamesMocks() {
         GamesApi.GamesRetrofitService mock = mock(GamesApi.GamesRetrofitService.class);
         // Get all games
         when(mock.getAllGames(any()))
@@ -349,9 +322,7 @@ public class TestMainModule {
         return mock;
     }
 
-    @Provides
-    @Singleton
-    public GameMembersApi.GameMembersRetrofitService setupGameMembersMocks() {
+    private GameMembersApi.GameMembersRetrofitService setupGameMembersMocks() {
         GameMembersApi.GameMembersRetrofitService mock = mock(GameMembersApi.GameMembersRetrofitService.class);
         // Get members
         when(mock.getMembers(any(), anyString()))
@@ -398,9 +369,7 @@ public class TestMainModule {
         return mock;
     }
 
-    @Provides
-    @Singleton
-    public FriendsApi.FriendsRetrofitService setupFriendsMocks() {
+    private FriendsApi.FriendsRetrofitService setupFriendsMocks() {
         FriendsApi.FriendsRetrofitService mock = mock(FriendsApi.FriendsRetrofitService.class);
         // Get friends
         when(mock.getFriends(any(), anyString(), any()))
@@ -431,36 +400,6 @@ public class TestMainModule {
                 ));
         return mock;
     }
-
-    @Singleton
-    @Provides
-    public ClientEndpoint provideClientEndpoint() {
-        ClientEndpoint mockWebSocket = mock(ClientEndpoint.class);
-        return mockWebSocket;
-    }
-
-    @Provides
-    @Singleton
-    public de.uniks.stp25.ws.EventListener provideEventListener() {
-        return mock(de.uniks.stp25.ws.EventListener.class);
-    }
-//
-//    @Provides
-//    @Singleton
-//    public OkHttpClient provideOkHttpClient() {
-//        OkHttpClient mockClient = mock(OkHttpClient.class);
-//        Dispatcher mockDispatcher = mock(Dispatcher.class);
-//        ExecutorService mockExecutor = mock(ExecutorService.class);
-//        ConnectionPool mockPool = mock(ConnectionPool.class);
-//
-//        when(mockClient.dispatcher()).thenReturn(mockDispatcher);
-//        when(mockDispatcher.executorService()).thenReturn(mockExecutor);
-//        when(mockClient.connectionPool()).thenReturn(mockPool);
-//
-//        return mockClient;
-//    }
-//
-
 
     // ==================== UTILITY METHODS ====================
 
