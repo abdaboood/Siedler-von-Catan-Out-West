@@ -35,7 +35,6 @@ import javafx.stage.Stage;
 import kong.unirest.core.MockClient;
 import org.fulib.fx.controller.Subscriber;
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -163,14 +162,14 @@ public class AppTest extends ApplicationTest {
     public void start(Stage stage) throws Exception {
         super.start(stage);
         this.stage = stage;
-//        TestMainComponent component = DaggerTestMainComponent.builder()
-//                .mainApp(app)
-//                .build();
-////        daggerTestMainComponent = component;
-//        app.setComponent(component);
 
         try {
             stage.setMaximized(true);
+            component = DaggerTestMainComponent.builder()
+                    .mainApp(app)
+                    .build();
+            daggerTestMainComponent = component;
+            app.setComponent(daggerTestMainComponent);
             stage.setWidth(1024);
             stage.setHeight(768);
             app.start(stage);
@@ -199,14 +198,8 @@ public class AppTest extends ApplicationTest {
         testAuthScreen();
     }
 
-    @BeforeAll
-    public static void setUp() {
-        App app = new App();
-       TestMainComponent component = DaggerTestMainComponent.builder()
-                .mainApp(app)
-                .build();
-//        daggerTestMainComponent = component;
-        app.setComponent(component);
+    @BeforeEach
+    public void setUp() {
 //        authService = component.authService();
 
 //        MockClient mock = MockClient.register();
@@ -703,7 +696,7 @@ public class AppTest extends ApplicationTest {
         Button returnButton = lookup("#returnButton").queryButton();
         root = lookup("#root").query();
 
-        clickOn(username).write("asüksadssüdsadasa");
+        clickOn(username).write("asüksadssüa");
         clickOn(password).write("@Password123");
         clickOn("#repeatPasswordField").write("@Password123");
 
