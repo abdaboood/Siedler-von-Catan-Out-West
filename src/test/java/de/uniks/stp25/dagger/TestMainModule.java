@@ -15,6 +15,7 @@ import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.util.MediaProvider;
 import de.uniks.stp25.ws.ClientEndpoint;
+import de.uniks.stp25.ws.Event;
 import de.uniks.stp25.ws.EventListener;
 import io.reactivex.rxjava3.core.Observable;
 import okhttp3.*;
@@ -27,7 +28,9 @@ import retrofit2.adapter.rxjava3.RxJava3CallAdapterFactory;
 import retrofit2.converter.gson.GsonConverterFactory;
 
 import javax.inject.Singleton;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.concurrent.ExecutorService;
 
 import static java.util.Collections.emptyList;
@@ -97,6 +100,28 @@ public class TestMainModule {
 
         when(eventListener.listen(anyString(), eq(LoginResultDto.class)))
                 .thenReturn(Observable.never());
+
+        // GetUsers Event
+        when(eventListener.listen(anyString(), eq(User.class)))
+                .thenReturn(Observable.just(
+                        new Event<>("users.2.created", new User(CREATED_AT, UPDATED_AT, "2", "TestUser", "online", "")),
+                        new Event<>("users.3.updated", new User(CREATED_AT, UPDATED_AT, "3", "UpdatedUser", "online", "")),
+                        new Event<>("users.4.deleted", new User(CREATED_AT, UPDATED_AT, "4", "DeletedUser", "offline", "")),
+                        new Event<>("users.5.created", new User(CREATED_AT, UPDATED_AT, "5", "NewUser", "online", "")),
+                        new Event<>("users.6.created", new User(CREATED_AT, UPDATED_AT, "6", "AnotherUser", "online", ""))
+                ));
+
+        // Nachrichten-Events für Gruppen
+        when(eventListener.listen(anyString(), eq(Message.class)))
+                .thenAnswer(inv -> {
+                    String topic = inv.getArgument(0);
+                    // Generiere dynamische Nachrichten-Events
+                    return Observable.just(
+                            new Event<>(topic + ".created", new Message(CREATED_AT, UPDATED_AT, "2", "TestUser", "Hallo!")),
+                            new Event<>(topic + ".created", new Message(CREATED_AT, UPDATED_AT, "1", "Du", "Wie geht's?"))
+                    );
+                });
+
 
         return eventListener;
     }
@@ -185,6 +210,9 @@ public class TestMainModule {
         //TODO RememberMe mock
 //        when(mock.loadRefreshToken()).thenReturn("refreshToken");
         when(mock.getAvatar()).thenReturn("de/uniks/stp25/icons/question.png");// Immer null zurückgeben
+        when(mock.getAccessToken()).thenReturn("authToken");
+        when(mock.getUserId()).thenReturn("1");
+        when(mock.loadRefreshToken()).thenReturn(null);
         return mock;
     }
 
@@ -216,7 +244,7 @@ public class TestMainModule {
                     }
 
                     return success(new LoginResultDto(
-                            CREATED_AT, UPDATED_AT, "1",
+                            CREATED_AT, UPDATED_AT, "2",
                             username,
                             "online", "", null,
                             "authToken", "refreshToken"
@@ -241,22 +269,20 @@ public class TestMainModule {
                     ));
                 });
     }
+
     private UsersApi setupUsersMocks() {
         UsersApi mock = mock(UsersApi.class);
         // Get users
-        when(mock.getUsers(any()))
-                .thenAnswer(inv -> success(Arrays.asList(
-                        new LoginResultDto(CREATED_AT, UPDATED_AT, "2", "PeterPeterson", "online", "", null, "", null)
-                )));
+
 
         // Get single user
-        when(mock.getUser(anyString(), anyString()))
+        when(mock.getUser(any(), any()))
                 .thenAnswer(inv -> success(
-                        new LoginResultDto(CREATED_AT, UPDATED_AT, inv.getArgument(0), "Max", "online", "", null, "", null)
+                        new User(CREATED_AT, UPDATED_AT, "2", "TestUser", "online", "")
                 ));
 
         // Update user
-        when(mock.patchUser(anyString(), anyString(), anyString(), anyString(), anyString()))
+        when(mock.patchUser(any(),any(),any(), any(), any()))
                 .thenAnswer(inv -> success(
                         new LoginResultDto(CREATED_AT, UPDATED_AT, inv.getArgument(0),
                                 inv.getArgument(1, UpdateUserDto.class).name() != null ?
@@ -265,68 +291,68 @@ public class TestMainModule {
                                         inv.getArgument(1, UpdateUserDto.class).status() : "",
                                 inv.getArgument(1, UpdateUserDto.class).avatar() != null ?
                                         inv.getArgument(1, UpdateUserDto.class).avatar() : "",
-                                null, "", null
+                                null, "authToken", null
                         )
                 ));
         return mock;
     }
 
-    private MessagesApi.MessagesRetrofitService setupMessagesMocks() {
-        MessagesApi.MessagesRetrofitService mock = mock(MessagesApi.MessagesRetrofitService.class);
+    private MessagesApi setupMessagesMocks() {
+        MessagesApi mock = mock(MessagesApi.class);
         // Get messages
-        when(mock.getMessages(anyString(), anyString(), any()))
+        when(mock.getChatMessages(any()))
                 .thenAnswer(inv -> success(Arrays.asList(
-                        new Message(CREATED_AT, UPDATED_AT, "1", "", "This is a Message"),
-                        new Message(CREATED_AT, UPDATED_AT, "2", "", "This is another Message")
+                        new Message(CREATED_AT, UPDATED_AT, "2", "TestUser", "This is a Message"),
+                        new Message(CREATED_AT, UPDATED_AT, "2", "TestUser", "This is another Message")
                 )));
 
         // Create message
-        when(mock.createMessage(anyString(), anyString(), String.valueOf(any(CreateMessageDto.class)), any()))
+        when(mock.createMessage(any(), any()))
                 .thenAnswer(inv -> success(
                         new Message(CREATED_AT, UPDATED_AT, "", "",
                                 inv.getArgument(2, CreateMessageDto.class).body())
                 ));
 
         // Get single message
-        when(mock.getMessages(anyString(), anyString(), anyString()))
+        when(mock.getChatMessages(any()))
                 .thenAnswer(inv -> success(
-                        new Message(CREATED_AT, UPDATED_AT, inv.getArgument(2), "", "This is a Message")
+                        new Message(CREATED_AT, UPDATED_AT, inv.getArgument(2), "TestUser", "This is a Message")
                 ));
 
         // Delete message
-        when(mock.deleteMessage(anyString(), anyString(), anyString(), anyString()))
+        when(mock.deleteMessage(any(),any()))
                 .thenAnswer(inv -> success(
                         new Message(CREATED_AT, UPDATED_AT, inv.getArgument(2), "", "")
                 ));
         return mock;
     }
 
-    private GroupsApi.GroupsRetrofitService setupGroupsMocks() {
-        GroupsApi.GroupsRetrofitService mock = mock(GroupsApi.GroupsRetrofitService.class);
+    private GroupsApi setupGroupsMocks() {
+        GroupsApi mock = mock(GroupsApi.class);
         // Get all groups
-        when(mock.getAllGroups(any(), anyString()))
+        // Get all groups - korrigiert
+        when(mock.getGroupsWithMember(anyString()))
                 .thenAnswer(inv -> success(
                         Arrays.asList(
-                                new Group(CREATED_AT, UPDATED_AT, "134", "A group", emptyList()),
-                                new Group(CREATED_AT, UPDATED_AT, "153", "Another group", emptyList())
+                                new Group(CREATED_AT, UPDATED_AT, "134", "A group", List.of("1", "2")),
+                                new Group(CREATED_AT, UPDATED_AT, "153", "Another group", List.of("1", "3", "4"))
                         )
                 ));
 
-        // Create group
-        when(mock.createGroup(any(), any(CreateGroupDto.class)))
+        // Create group - korrigiert
+        when(mock.createGroup(any(), any()))
                 .thenAnswer(inv -> {
-                    if (inv.getArgument(1, CreateGroupDto.class).name().isEmpty()) {
+                    CreateGroupDto dto = inv.getArgument(1);
+                    if (dto.name().isEmpty()) {
                         return error("name must be longer than or equal to 1 characters", "Conflict", 400);
                     }
                     return success(
-                            new Group(CREATED_AT, UPDATED_AT, "",
-                                    inv.getArgument(1, CreateGroupDto.class).name(),
-                                    inv.getArgument(1, CreateGroupDto.class).members())
+                            new Group(CREATED_AT, UPDATED_AT, "new-group-id", dto.name(), dto.members())
                     );
                 });
 
         // Get single group
-        when(mock.getAllGroups(any(), any()))
+        when(mock.getGroupsWithMember(any()))
                 .thenAnswer(inv -> success(
                         new Group(CREATED_AT, UPDATED_AT, inv.getArgument(0), "", emptyList())
                 ));

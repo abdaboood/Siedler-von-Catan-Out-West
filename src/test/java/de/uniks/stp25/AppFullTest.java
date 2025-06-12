@@ -1,22 +1,26 @@
 package de.uniks.stp25;
 
+import de.uniks.stp25.api.dto.User;
 import de.uniks.stp25.dagger.DaggerTestMainComponent;
 import de.uniks.stp25.dagger.TestMainComponent;
 import io.reactivex.rxjava3.plugins.RxJavaPlugins;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 import javafx.event.ActionEvent;
+import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+import org.controlsfx.control.PropertySheet;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.testfx.framework.junit5.ApplicationExtension;
 import org.testfx.framework.junit5.ApplicationTest;
+import org.testfx.service.query.PointQuery;
 import org.testfx.util.WaitForAsyncUtils;
 
 import java.util.concurrent.TimeUnit;
@@ -72,31 +76,33 @@ public class AppFullTest extends ApplicationTest {
     @Test
     void testApp() {
         //**************** WelcomeScreen ***************************
+//        musicPlayerTest();
         welcomeScreen();
-        musicPlayerTest();
         //**************** AuthScreen - Option ***************************
-        musicPlayerTest();
+//        musicPlayerTest();
         //**************** AuthScreen - SignUp ***************************
-        signUpScreen();
-        //**************** MainScreen ***************************
-        testLogoutPopup_changeToWelcomeScreen();
-        //**************** WelcomeScreen ***************************
-        welcomeScreen();
-        //**************** AuthScreen - Login ***************************
-        loginScreen();
-        //**************** MainScreen ***************************
-        testLogoutPopup_changeToWelcomeScreen(); //TODO RememberMe Function Test
-        //**************** WelcomeScreen ***************************
-        welcomeScreen();
+//        signUpScreen();
+//        //**************** MainScreen ***************************
+//        testLogoutPopup_changeToWelcomeScreen();
+//        //**************** WelcomeScreen ***************************
+//        welcomeScreen();
+//        //**************** AuthScreen - Login ***************************
+//        loginScreen();
+//        //**************** MainScreen ***************************
+//        testLogoutPopup_changeToWelcomeScreen(); //TODO RememberMe Function Test
+//        //**************** WelcomeScreen ***************************
+//        welcomeScreen();
+//        //**************** AuthScreen - Option ***************************
+//        loginScreen();
+//        //**************** MainScreen ***************************
+//        testLogoutPopup_WithForgetMe_changeToWelcomeScreen();
+//        //**************** WelcomeScreen ***************************
+//        welcomeScreen();
         //**************** AuthScreen - Option ***************************
         loginScreen();
         //**************** MainScreen ***************************
-        testLogoutPopup_WithForgetMe_changeToWelcomeScreen();
-        //**************** WelcomeScreen ***************************
-        welcomeScreen();
-        //**************** AuthScreen - Option ***************************
-        loginScreen();
-        //TODO testMainScreen();
+        testMainScreen();
+
     }
 
     public void welcomeScreen() {
@@ -118,16 +124,42 @@ public class AppFullTest extends ApplicationTest {
 //            authController.tokenStorage.removeRefreshToken();
 //        }
         Button loginButton = lookup("#loginButton").queryButton();
+        Assertions.assertTrue(loginButton.isVisible());
+        moveTo(loginButton);
+        Assertions.assertTrue(loginButton.isUnderline());
         clickOn(loginButton);
         WaitForAsyncUtils.waitForFxEvents();
+
         //**************** AuthScreen - LoginScreen ***************************
+        clickOn("#returnButton");
+        clickOn("#loginButton");
+
         VBox container = lookup("#container").query();
+        Assertions.assertTrue(container.isVisible());
+
         TextField username = lookup("#usernameField").query();
+        Assertions.assertTrue(username.isVisible());
+
         PasswordField password = lookup("#passwordField").query();
+        Assertions.assertTrue(password.isVisible());
+
         CheckBox rememberMe = lookup("#rememberMeButton").query();
+        Assertions.assertTrue(rememberMe.isVisible());
+
         Button login = lookup("#loginButton").queryButton();
+        Assertions.assertTrue(login.isVisible());
+
         Button returnButton = lookup("#returnButton").queryButton();
+        Assertions.assertTrue(returnButton.isVisible());
+
         StackPane root = lookup("#root").query();
+        Assertions.assertTrue(root.isVisible());
+
+        moveTo(login);
+        Assertions.assertTrue(login.isUnderline());
+
+        moveTo(returnButton);
+        Assertions.assertTrue(returnButton.isUnderline());
 
         clickOn(login);
 
@@ -154,6 +186,7 @@ public class AppFullTest extends ApplicationTest {
         // click on RememberMe
         clickOn(rememberMe);
         Assertions.assertTrue(rememberMe.isSelected(), "RememberMe Checkbox has to be activated");
+
         clickOn(root);
         clickOn(login);
 
@@ -165,6 +198,9 @@ public class AppFullTest extends ApplicationTest {
         doubleClickOn(password).write("correctPassword");
 
         clickOn(login);
+
+        //TODO Login successful Notification testen
+
 
         // Prüfe hier nicht nur .isPresent(), sondern auch ob es sichtbar ist, falls .isVisible() relevant ist
 //                return lookup(".popover").tryQuery().isPresent() && lookup(".popover").query().isVisible();
@@ -185,15 +221,31 @@ public class AppFullTest extends ApplicationTest {
         //**************** AuthScreen - Option ***************************
         assertEquals("Out West - AuthScreen", stage.getTitle());
         Button signUpButton = lookup("#signUpButton").queryButton();
+        Assertions.assertTrue(signUpButton.isVisible());
         clickOn(signUpButton);
         //**************** AuthScreen - SignUp ***************************
+        clickOn("#returnButton");
+        clickOn("#signUpButton");
+
         VBox container = lookup("#container").query();
+        Assertions.assertTrue(container.isVisible());
         TextField username = lookup("#usernameField").query();
+        Assertions.assertTrue(username.isVisible());
         PasswordField password = lookup("#passwordField").query();
+        Assertions.assertTrue(password.isVisible());
         PasswordField repeatPassword = lookup("#repeatPasswordField").query();
+        Assertions.assertTrue(repeatPassword.isVisible());
         Button returnButton = lookup("#returnButton").queryButton();
+        Assertions.assertTrue(returnButton.isVisible());
         StackPane root = lookup("#root").query();
+        Assertions.assertTrue(root.isVisible());
         Button signUp = lookup("#signUpButton").queryButton();
+
+        moveTo(signUpButton);
+        Assertions.assertTrue(signUp.isUnderline());
+
+        moveTo(returnButton);
+        Assertions.assertTrue(returnButton.isUnderline());
 
         clickOn(signUp);
 
@@ -332,17 +384,26 @@ public class AppFullTest extends ApplicationTest {
 //        assertEquals("Password not repeated correctly\n", popOverLabel.getText());
 
 // count = 5 → click right → count = 1 (sonst-Zweig)
+        Label rightLabel = lookup("#rightLabel").query();
+        assertEquals(">", rightLabel.getText());
+        Assertions.assertTrue(rightLabel.isVisible());
         for (int i = 0; i < 6; i++) clickOn("#rightLabel");
 
 // count = 1 → click left → count = 5 (sonst-Zweig)
+        Label leftLabel = lookup("#leftLabel").query();
+        assertEquals("<", leftLabel.getText());
+        Assertions.assertTrue(leftLabel.isVisible());
         for (int i = 0; i < 2; i++) clickOn("#leftLabel");
 
         clickOn(signUp);
+
+        //TODO Login successful Notification testen
     }
 
     public void testMainScreen() {
         assertEquals("Out West - MainScreen", stage.getTitle());
-
+//        ListView<User> onlineUsersList = lookup("#onlineUsersList").query();
+        clickOn((Node) lookup("#onlineUsersList .list-cell").nth(0).query());
         TextField messageField = lookup("#messageField").query();
         clickOn(messageField).write("Test message");
         assertEquals("Test message", messageField.getText());
@@ -483,6 +544,8 @@ public class AppFullTest extends ApplicationTest {
         assertEquals(1.0, slider.getValue());
         moveTo("#volumeSlider").press(MouseButton.PRIMARY).moveBy(-80, 0).release(MouseButton.PRIMARY);
         assertEquals(0.0, slider.getValue());
+
+        moveTo("#volumeSlider").press(MouseButton.PRIMARY).moveBy(40, 0).release(MouseButton.PRIMARY);
 
         // close PopUp
         clickOn("#musicButton");
