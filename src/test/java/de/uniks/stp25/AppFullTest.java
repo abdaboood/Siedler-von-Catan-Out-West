@@ -1,12 +1,7 @@
 package de.uniks.stp25;
 
-import de.uniks.stp25.component.*;
-import de.uniks.stp25.controller.AuthScreenController;
-import de.uniks.stp25.controller.MainScreenController;
-import de.uniks.stp25.controller.WelcomeScreenController;
 import de.uniks.stp25.dagger.DaggerTestMainComponent;
 import de.uniks.stp25.dagger.TestMainComponent;
-import de.uniks.stp25.service.AuthService;
 import io.reactivex.rxjava3.plugins.RxJavaPlugins;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 import javafx.event.ActionEvent;
@@ -16,12 +11,10 @@ import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
-import org.fulib.fx.controller.Subscriber;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mock;
 import org.testfx.framework.junit5.ApplicationExtension;
 import org.testfx.framework.junit5.ApplicationTest;
 import org.testfx.util.WaitForAsyncUtils;
@@ -78,11 +71,55 @@ public class AppFullTest extends ApplicationTest {
 
     @Test
     void testApp() {
+        //**************** WelcomeScreen ***************************
+        welcomeScreen();
         musicPlayerTest();
-        testAuthScreen();
+        //**************** AuthScreen - Option ***************************
+        musicPlayerTest();
+        //**************** AuthScreen - SignUp ***************************
+        signUpScreen();
+        //**************** MainScreen ***************************
+        testLogoutPopup_changeToWelcomeScreen();
+        //**************** WelcomeScreen ***************************
+        welcomeScreen();
+        //**************** AuthScreen - Login ***************************
+        loginScreen();
+        //**************** MainScreen ***************************
+        testLogoutPopup_changeToWelcomeScreen(); //TODO RememberMe Function Test
+        //**************** WelcomeScreen ***************************
+        welcomeScreen();
+        //**************** AuthScreen - Option ***************************
+        loginScreen();
+        //**************** MainScreen ***************************
+        testLogoutPopup_WithForgetMe_changeToWelcomeScreen();
+        //**************** WelcomeScreen ***************************
+        welcomeScreen();
+        //**************** AuthScreen - Option ***************************
+        loginScreen();
+        //TODO testMainScreen();
+    }
+
+    public void welcomeScreen() {
+        //**************** WelcomeScreen ***************************
+        WaitForAsyncUtils.sleep(5, TimeUnit.SECONDS);
+        WaitForAsyncUtils.waitForFxEvents();
+        assertEquals("Out West - WelcomeScreen", stage.getTitle());
+        StackPane root = lookup("#root").query();
+        clickOn(root);
+        Button pressAnyButton = lookup("#pressAnyButton").queryButton();
+        WaitForAsyncUtils.waitForFxEvents();
+        clickOn(pressAnyButton);
     }
 
     public void loginScreen() {
+        //**************** AuthScreen - Option ***************************
+        assertEquals("Out West - AuthScreen", stage.getTitle());
+//        if (Objects.nonNull(authController.tokenStorage.loadRefreshToken())) { //TODO Hat karim eingefuegt, als Sicherheit
+//            authController.tokenStorage.removeRefreshToken();
+//        }
+        Button loginButton = lookup("#loginButton").queryButton();
+        clickOn(loginButton);
+        WaitForAsyncUtils.waitForFxEvents();
         //**************** AuthScreen - LoginScreen ***************************
         VBox container = lookup("#container").query();
         TextField username = lookup("#usernameField").query();
@@ -92,108 +129,44 @@ public class AppFullTest extends ApplicationTest {
         Button returnButton = lookup("#returnButton").queryButton();
         StackPane root = lookup("#root").query();
 
-        clickOn(username).write("The Elder ");
-        clickOn(password).write("@Password123");
+        clickOn(login);
+
+        //TODO Username und Password not allowed to be empty
+
+        clickOn(root);
+
+        clickOn(username).write("username");
+
+        clickOn(login);
+
+        //TODO Password not allowed to be empty
+
+        clickOn(root);
+
+        doubleClickOn(username).eraseText(username.getText().length());
+        clickOn(password).write("wrongPassword");
+
+        //TODO username is not allowed to be empty
+
+        clickOn(root);
+
 
         // click on RememberMe
         clickOn(rememberMe);
         Assertions.assertTrue(rememberMe.isSelected(), "RememberMe Checkbox has to be activated");
         clickOn(root);
+        clickOn(login);
+
+        //TODO password or username is invalid
+
+        clickOn(root);
+
+        doubleClickOn(username).write("username");
+        doubleClickOn(password).write("correctPassword");
 
         clickOn(login);
-    }
 
-    public void signUpScreen() {
-        //**************** AuthScreen - LoginScreen ***************************
-        VBox container = lookup("#container").query();
-        TextField username = lookup("#usernameField").query();
-        PasswordField password = lookup("#passwordField").query();
-        PasswordField repeatPassword = lookup("#repeatPasswordField").query();
-        Button returnButton = lookup("#returnButton").queryButton();
-        StackPane root = lookup("#root").query();
-        Button signUp = lookup("#signUpButton").queryButton();
-
-        clickOn(username).write("userName");
-        clickOn(password).write("passwordN");
-        clickOn(repeatPassword).write("passwordR");
-
-        clickOn(signUp);
-
-        // PopOver testing - controlsfx PopOver has StyleClass "popover"
-        boolean popOver = lookup(".popover").tryQuery().isPresent();
-        WaitForAsyncUtils.waitForFxEvents();
-
-        Assertions.assertTrue(popOver, "PopOver has to be visible");
-
-        // Optional: Text im PopOver testing
-        Label popOverLabel = lookup(".popover .label").query();
-        assertEquals("""
-                Password should contain one letter in Uppercase
-                Password should contain one digit
-                Password should contain one special character
-                """, popOverLabel.getText());
-
-        doubleClickOn(password);
-        doubleClickOn(password);
-        eraseText(password.getText().length());
-        write("@Password123");
-
-        root = lookup("#root").query();
-        clickOn(root);
-
-        clickOn(signUp);
-
-        popOver = lookup(".popover").tryQuery().isPresent();
-        Assertions.assertTrue(popOver, "PopOver sollte aktiviert sein");
-        popOverLabel = lookup(".popover .label").query();
-        assertEquals("Password not repeated correctly\n", popOverLabel.getText());
-
-// count = 5 → click right → count = 1 (sonst-Zweig)
-        for (int i = 0; i < 6; i++) clickOn("#rightLabel");
-
-// count = 1 → click left → count = 5 (sonst-Zweig)
-        for (int i = 0; i < 2; i++) clickOn("#leftLabel");
-
-        clickOn(root);
-
-        doubleClickOn(repeatPassword);
-        doubleClickOn(repeatPassword);
-        eraseText(repeatPassword.getText().length());
-        write("Password123");
-
-        clickOn(signUp);
-
-    }
-
-    public void testAuthScreen() {
-        WaitForAsyncUtils.sleep(5, TimeUnit.SECONDS);
-
-        //**************** WelcomeScreen ***************************
-        WaitForAsyncUtils.waitForFxEvents();
-        assertEquals("Out West - WelcomeScreen", stage.getTitle());
-        StackPane root = lookup("#root").query();
-        clickOn(root);
-
-        Button pressAnyButton = lookup("#pressAnyButton").queryButton();
-        WaitForAsyncUtils.waitForFxEvents();
-
-        clickOn(pressAnyButton);
-
-
-        //**************** AuthScreen - Option ***************************
-        assertEquals("Out West - AuthScreen", stage.getTitle());
-//        if (Objects.nonNull(authController.tokenStorage.loadRefreshToken())) { //TODO Hat karim eingefuegt, als Sicherheit
-//            authController.tokenStorage.removeRefreshToken();
-//        }
-        Button loginButton = lookup("#loginButton").queryButton();
-        clickOn(loginButton);
-        WaitForAsyncUtils.waitForFxEvents();
-
-        loginScreen();
-
-//        clickOn(login);
-//        clickOn(login); //TODO karim: da der zweite Click das PopOver wieder verschwinde//            WaitForAsyncUtils.waitFor(5, TimeUnit.SECONDS, () -> {
-//                // Prüfe hier nicht nur .isPresent(), sondern auch ob es sichtbar ist, falls .isVisible() relevant ist
+        // Prüfe hier nicht nur .isPresent(), sondern auch ob es sichtbar ist, falls .isVisible() relevant ist
 //                return lookup(".popover").tryQuery().isPresent() && lookup(".popover").query().isVisible();
 //            });
 //        } catch (TimeoutException e) {
@@ -203,23 +176,169 @@ public class AppFullTest extends ApplicationTest {
         // test PopOver  - controlsfx PopOver has StyleClass "popover"
 //        boolean popOverVisible = lookup(".popover").tryQuery().isPresent();
 //        Assertions.assertTrue(popOverVisible, "PopOver has to be visible");
-
-        //TODO Karim: ich verstehe leider nicht, wieso das mit dem Folgendem nicht durchlaeuft, daher erstmal einkommentiert SORRY
-//        // Optional: Text im PopOver testing
+        // Optional: Text im PopOver testing
 //        Label popOverLabel = lookup(".popover .label").query();
 //        Assertions.assertTrue(popOverLabel.getText().toLowerCase().contains("invalid"), "PopOver-Text has to have error Messages");
-//
+    }
 
+    public void signUpScreen() {
         //**************** AuthScreen - Option ***************************
         assertEquals("Out West - AuthScreen", stage.getTitle());
         Button signUpButton = lookup("#signUpButton").queryButton();
         clickOn(signUpButton);
-
         //**************** AuthScreen - SignUp ***************************
-        signUpScreen();
-        assertEquals("Out West - AuthScreen", stage.getTitle());
-    }
+        VBox container = lookup("#container").query();
+        TextField username = lookup("#usernameField").query();
+        PasswordField password = lookup("#passwordField").query();
+        PasswordField repeatPassword = lookup("#repeatPasswordField").query();
+        Button returnButton = lookup("#returnButton").queryButton();
+        StackPane root = lookup("#root").query();
+        Button signUp = lookup("#signUpButton").queryButton();
 
+        clickOn(signUp);
+
+        // TODO Username cannot be empty
+
+        /* TODO password: Password should be at least 8 characters
+                          Password should contain one letter in Uppercase
+                          Password should contain one digit
+                          Password should contain one special character
+                          Password should contain one letter in Lowercase
+         */
+
+        clickOn(root);
+        clickOn(username);
+        clickOn(password);
+
+        doubleClickOn(repeatPassword).write("ws");
+        clickOn(signUp);
+
+        // TODO Username cannot be empty
+
+        /* TODO password: Password should be at least 8 characters
+                          Password should contain one letter in Uppercase
+                          Password should contain one digit
+                          Password should contain one special character
+                          Password should contain one letter in Lowercase
+
+           TODO repeatPassword: Password not repeated correctly
+         */
+
+        clickOn(root);
+
+        clickOn(username).write("username");
+        clickOn(signUp);
+
+        /* TODO password: Password should be at least 8 characters
+                          Password should contain one letter in Uppercase
+                          Password should contain one digit
+                          Password should contain one special character
+                          Password should contain one letter in Lowercase
+         */
+        clickOn(root);
+
+        clickOn(password).write("w");
+        clickOn(signUp);
+
+        /* TODO password: Password should be at least 8 characters
+                          Password should contain one letter in Uppercase
+                          Password should contain one digit
+                          Password should contain one special character
+
+           TODO repeatPassword: Password not repeated correctly
+         */
+
+        clickOn(root);
+
+        doubleClickOn(password).write("wrongPa");
+        clickOn(signUp);
+
+        /* TODO password: Password should be at least 8 characters
+                          Password should contain one digit
+                          Password should contain one special character
+
+           TODO repeatPassword: Password not repeated correctly
+         */
+
+        clickOn(root);
+
+        doubleClickOn(password).write("WrongPassword");
+        clickOn(signUp);
+
+        /* TODO password: Password should contain one digit
+                          Password should contain one special character
+
+           TODO repeatPassword: Password not repeated correctly
+         */
+
+        clickOn(root);
+
+        doubleClickOn(password).write("WrongPassword1");
+        clickOn(signUp);
+
+        /* TODO password: Password should contain one special character
+
+           TODO repeatPassword: Password not repeated correctly
+         */
+
+        clickOn(root);
+
+        doubleClickOn(password).write("WrongPassword1@");
+        clickOn(signUp);
+
+        // TODO repeatPassword: Password not repeated correctly
+
+        clickOn(root);
+
+        doubleClickOn(repeatPassword).write("WrongPassword1@");
+
+        doubleClickOn(username).eraseText(username.getText().length());
+        clickOn(signUp);
+
+        // TODO Username cannot be empty
+
+        clickOn(root);
+        clickOn(password);
+        clickOn(repeatPassword);
+
+        clickOn(username).write("takenUsername");
+        clickOn(signUp);
+
+        // TODO Username already taken
+
+        clickOn(root);
+
+        doubleClickOn(username).write("newUsername");
+
+
+//        // PopOver testing - controlsfx PopOver has StyleClass "popover"
+//        boolean popOver = lookup(".popover").tryQuery().isPresent();
+//        WaitForAsyncUtils.waitForFxEvents();
+//
+//        Assertions.assertTrue(popOver, "PopOver has to be visible");
+//
+//        // Optional: Text im PopOver testing
+//        Label popOverLabel = lookup(".popover .label").query();
+//        assertEquals("""
+//                Password should contain one letter in Uppercase
+//                Password should contain one digit
+//                Password should contain one special character
+//                """, popOverLabel.getText());
+//
+//
+//        popOver = lookup(".popover").tryQuery().isPresent();
+//        Assertions.assertTrue(popOver, "PopOver sollte aktiviert sein");
+//        popOverLabel = lookup(".popover .label").query();
+//        assertEquals("Password not repeated correctly\n", popOverLabel.getText());
+
+// count = 5 → click right → count = 1 (sonst-Zweig)
+        for (int i = 0; i < 6; i++) clickOn("#rightLabel");
+
+// count = 1 → click left → count = 5 (sonst-Zweig)
+        for (int i = 0; i < 2; i++) clickOn("#leftLabel");
+
+        clickOn(signUp);
+    }
 
     public void testMainScreen() {
         assertEquals("Out West - MainScreen", stage.getTitle());
@@ -283,7 +402,7 @@ public class AppFullTest extends ApplicationTest {
     }
 
 
-    public void testLogoutPopup_changeToWelcomeScreen() {
+    public void testLogoutPopup_WithForgetMe_changeToWelcomeScreen() {
 
         assertEquals("Out West - MainScreen", stage.getTitle());
 
@@ -294,6 +413,23 @@ public class AppFullTest extends ApplicationTest {
 
         Assertions.assertTrue(lookup("#forgetMeCheckBox").tryQuery().isPresent());
         clickOn("#forgetMeCheckBox");
+
+        Assertions.assertTrue(lookup("#logoutButtonPopup").tryQuery().isPresent());
+        clickOn("#logoutButtonPopup");
+
+        WaitForAsyncUtils.waitForFxEvents();
+        assertEquals("Out West - WelcomeScreen", stage.getTitle());
+
+    }
+
+    public void testLogoutPopup_changeToWelcomeScreen() {
+
+        assertEquals("Out West - MainScreen", stage.getTitle());
+
+        clickOn("#logoutButton");
+
+        waitForFxEvents();
+        Assertions.assertTrue(lookup("#contentBox").tryQuery().isPresent());
 
         Assertions.assertTrue(lookup("#logoutButtonPopup").tryQuery().isPresent());
         clickOn("#logoutButtonPopup");

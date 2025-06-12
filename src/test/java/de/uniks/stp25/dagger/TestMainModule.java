@@ -19,6 +19,7 @@ import de.uniks.stp25.ws.EventListener;
 import io.reactivex.rxjava3.core.Observable;
 import okhttp3.*;
 import org.fulib.fx.FulibFxApp;
+import org.fulib.fx.controller.Subscriber;
 import retrofit2.HttpException;
 import retrofit2.Response;
 import retrofit2.Retrofit;
@@ -66,8 +67,44 @@ public class TestMainModule {
 
     @Provides
     @Singleton
-    static EventListener provideEventListener() {
-        return mock(EventListener.class);
+    public EventListener provideEventListener() {
+        EventListener eventListener = mock(EventListener.class);
+
+        // Gib ein leeres Observable zurück, damit der Test nicht abstürzt
+        when(eventListener.listen(anyString(), eq(GameDto.class)))
+                .thenReturn(Observable.never());
+
+        when(eventListener.listen(anyString(), eq(UserDto.class)))
+                .thenReturn(Observable.never());
+
+        when(eventListener.listen(anyString(), eq(User.class)))
+                .thenReturn(Observable.never());
+
+        when(eventListener.listen(anyString(), eq(Message.class)))
+                .thenReturn(Observable.never());
+
+        when(eventListener.listen(anyString(), eq(Group.class)))
+                .thenReturn(Observable.never());
+
+        when(eventListener.listen(anyString(), eq(GameDto.class)))
+                .thenReturn(Observable.never());
+
+        when(eventListener.listen(anyString(), eq(Member.class)))
+                .thenReturn(Observable.never());
+
+        when(eventListener.listen(anyString(), eq(FriendDto.class)))
+                .thenReturn(Observable.never());
+
+        when(eventListener.listen(anyString(), eq(LoginResultDto.class)))
+                .thenReturn(Observable.never());
+
+        return eventListener;
+    }
+
+    @Provides
+    @Singleton
+    public Subscriber provideSubscriber() {
+        return new Subscriber(); // oder ggf. gemockt, falls du `dispose()` o. ä. prüfen willst
     }
 
     @Provides
@@ -144,15 +181,16 @@ public class TestMainModule {
     @Singleton
     TokenStorage provideTokenStorage() {
         TokenStorage mock = mock(TokenStorage.class);
-        when(mock.loadRefreshToken()).thenReturn(null); // Immer null zurückgeben
+
+        //TODO RememberMe mock
+//        when(mock.loadRefreshToken()).thenReturn("refreshToken");
+        when(mock.getAvatar()).thenReturn("de/uniks/stp25/icons/question.png");// Immer null zurückgeben
         return mock;
     }
 
     @Provides
     @Singleton
     public AuthenticationApi provideApiService() {
-        System.out.print("gemockt");
-
         AuthenticationApi mockRetro = mock(AuthenticationApi.class);
 
 //        LoginResultDto response = new LoginResultDto("","","123", "MockUser","","",null, "token", "token");
@@ -167,21 +205,19 @@ public class TestMainModule {
     // ==================== HELPER METHODS ====================
 
     private void setupAuthenticationMocks(AuthenticationApi mock) {
-        System.out.println("SignUp-Mock aktiviert für Benutzer: " + "username");
-
         // Login mit 3 Strings
         when(mock.login(any(), any(), any()))
                 .thenAnswer(inv -> {
                     String username = inv.getArgument(0);
                     String password = inv.getArgument(2); // Passwort ist 3. Parameter
 
-                    if ("Basad".equals(username) && "password".equals(password)) {
+                    if ("username".equals(username) && "wrongPassword".equals(password)) {
                         return error("Invalid username or password.", "Unauthorized", 401);
                     }
 
                     return success(new LoginResultDto(
                             CREATED_AT, UPDATED_AT, "1",
-                            username, // 👈 korrekt
+                            username,
                             "online", "", null,
                             "authToken", "refreshToken"
                     ));
@@ -193,7 +229,7 @@ public class TestMainModule {
                 .thenAnswer(inv -> {
                     String username = inv.getArgument(0);
 
-                    if ("Peter".equals(username)) {
+                    if ("takenUsername".equals(username)) {
                         return error("Username already taken", "Conflict", 409);
                     }
 

@@ -133,8 +133,6 @@ public class AuthService {
                     passwordErrorObserver.onNext(message);
                 }
             }, Throwable::printStackTrace);
-            System.out.println("Sign-Up Observable: " + Observable);
-
         }
     }
 

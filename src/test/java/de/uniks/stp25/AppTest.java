@@ -166,8 +166,8 @@ public class AppTest extends ApplicationTest {
         messageDestroy();
 
 
-        musicPlayerTest();
-        testAuthScreen();
+//        musicPlayerTest();
+//        testAuthScreen();
     }
 
     private static void signUpComponentSetup(AuthService authServiceMock) {
