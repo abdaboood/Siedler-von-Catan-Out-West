@@ -38,11 +38,7 @@ public class MainScreenController {
     @FXML
     public StackPane blurGroup;
     @FXML
-    public StackPane blurLayer;
-    @FXML
     public StackPane popupLayer;
-    @FXML
-    public StackPane overlayPane;
     @FXML
     public ImageView background;
     @FXML
@@ -161,36 +157,16 @@ public class MainScreenController {
     public void logout() {
         logoutComponent.parentPane = this.popupLayer;
         logoutComponent.mainController = this;
-
         applyGlobalBlur(true);
-
-        logoutComponent.setPrefSize(320, 240);
         popupLayer.getChildren().add(logoutComponent);
-        //logoutComponent.parentPane = this.rootPane;
-        //logoutComponent.mainRoot = this.mainBox;
-        //logoutComponent.mainController = this;
-
-        //applyGlobalBlur(true); // blur + disable
-
-        //logoutComponent.setPrefSize(320, 240);
-
-        //overlayPane.setEffect(new BoxBlur());
-        //overlayPane.setVisible(true);
-        //mainBox.setDisable(true);
-        //mainBox.setEffect(new BoxBlur());
-        //rootPane.getChildren().add(logoutComponent);
-
-        logoutComponent.setPrefSize(320, 240);
-        logoutComponent.setMaxSize(320, 240);
-        logoutComponent.setMinSize(320, 240);
     }
 
     public void headToSettings() {
-        mainScreenSettingsCom.rootPane = this.rootPane;
-        mainScreenSettingsCom.mainBox = this.mainBox;
-        mainBox.setDisable(true);
-        mainBox.setEffect(new BoxBlur());
-        rootPane.getChildren().add(mainScreenSettingsCom);
+        mainScreenSettingsCom.parentPane  = this.popupLayer;
+        mainScreenSettingsCom.mainController = this;
+        applyGlobalBlur(true);
+        popupLayer.getChildren().add(mainScreenSettingsCom);
+
     }
 
     @OnDestroy

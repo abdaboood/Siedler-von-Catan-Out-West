@@ -1,5 +1,6 @@
 package de.uniks.stp25.component;
 
+import de.uniks.stp25.controller.MainScreenController;
 import de.uniks.stp25.service.AuthService;
 import de.uniks.stp25.service.TokenStorage;
 import javafx.fxml.FXML;
@@ -51,6 +52,9 @@ public class MainScreenSettingsComponent extends StackPane {
     AuthService authService;
     @Inject
     TokenStorage tokenStorage;
+
+    public MainScreenController mainController;
+    public StackPane parentPane;
 
     @Inject
     public MainScreenSettingsComponent() {
@@ -113,15 +117,21 @@ public class MainScreenSettingsComponent extends StackPane {
 
 
         // disable mainBox and add blur effect
-        mainBox.setDisable(false);
-        mainBox.setEffect(null);
-        this.rootPane.getChildren().remove(this);
+        if (mainController != null) {
+            mainController.applyGlobalBlur(false);
+        }
+        if (parentPane  != null) {
+            parentPane .getChildren().remove(this);
+        }
     }
 
     public void discardChanges() {
-        mainBox.setDisable(false);
-        mainBox.setEffect(null);
-        this.rootPane.getChildren().remove(this);
+        if (mainController != null) {
+            mainController.applyGlobalBlur(false);
+        }
+        if (parentPane  != null) {
+            parentPane .getChildren().remove(this);
+        }
     }
 
     public void showPassword() {
