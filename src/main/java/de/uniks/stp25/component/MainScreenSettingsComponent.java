@@ -30,7 +30,7 @@ public class MainScreenSettingsComponent extends StackPane {
             "Avatar 4", R_PATH,
             "Avatar 5", U_ICON
     );
-    public VBox mainBox;
+
     public StackPane rootPane;
     @FXML
     ComboBox<String> avatarComboBox;
