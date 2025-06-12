@@ -1,6 +1,7 @@
 package de.uniks.stp25.component;
 
 import de.uniks.stp25.App;
+import de.uniks.stp25.controller.MainScreenController;
 import de.uniks.stp25.service.AuthService;
 import de.uniks.stp25.service.TokenStorage;
 import javafx.application.Platform;
@@ -31,6 +32,7 @@ public class LogoutComponent extends StackPane {
     App app;
     @Inject
     AuthService authService;
+    public MainScreenController mainController;
 
 
     @Inject
@@ -58,9 +60,8 @@ public class LogoutComponent extends StackPane {
         if (parentPane != null) {
             parentPane.getChildren().remove(this);
         }
-        if (mainRoot != null) {
-            mainRoot.setEffect(null);
-            mainRoot.setDisable(false);
+        if (mainController != null) {
+            mainController.applyGlobalBlur(false);
         }
     }
 }
