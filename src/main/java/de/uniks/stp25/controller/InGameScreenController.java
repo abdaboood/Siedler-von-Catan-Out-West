@@ -4,6 +4,7 @@ package de.uniks.stp25.controller;
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.PioneersApi;
 import de.uniks.stp25.component.MusicSettingComponent;
+import de.uniks.stp25.component.OwnResourcesComponent;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.util.InGameImageRepository;
@@ -67,6 +68,10 @@ public class InGameScreenController {
     @Inject
     public MusicSettingComponent musicSettingComponent;
 
+    @SubComponent
+    @Inject
+    public OwnResourcesComponent ownResourcesComponent;
+
     @Inject
     App app;
     @Inject
@@ -81,7 +86,8 @@ public class InGameScreenController {
     @Param("gameId")
     public String currentGameId;
 
-    private String style = InGameImageRepository.TWO_D_STYLE;
+    @Param("style")
+    public String style;
 
     @Inject
     public InGameScreenController() {
@@ -101,8 +107,17 @@ public class InGameScreenController {
         // add group logo
         logoView.setImage(Constants.LOGO_ICON);
 
+        // disable the buttons based on the current style
+        setDisabledProperty();
+
         twoDButton.setOnAction(this::onTwoDButtonClicked);
         threeDButton.setOnAction(this::onThreeDButtonClicked);
+
+    }
+
+    private void setDisabledProperty() {
+        twoDButton.setDisable(style.equals(InGameImageRepository.TWO_D_STYLE));
+        threeDButton.setDisable(style.equals(InGameImageRepository.THREE_D_STYLE));
     }
 
     @OnRender
@@ -117,7 +132,8 @@ public class InGameScreenController {
 
     @OnRender
     public void renderOwnRessourceComponent() {
-        // TODO add OwnResourceComponent ownRessourceComponentContainer
+        ownResourcesComponent.setImages(style);
+        this.ownRessourceComponentContainer.getChildren().add(ownResourcesComponent);
     }
 
     @OnRender
@@ -138,20 +154,25 @@ public class InGameScreenController {
     }
 
     private void onTwoDButtonClicked(ActionEvent actionEvent) {
+
         style = InGameImageRepository.TWO_D_STYLE;
         reloadView();
+        setDisabledProperty();
         // TODO change Button look
     }
 
     private void onThreeDButtonClicked(ActionEvent actionEvent) {
         style = InGameImageRepository.THREE_D_STYLE;
         reloadView();
+        setDisabledProperty();
+
         // TODO change Button look
     }
 
 
     public void reloadView() {
         backgroundView.setImage(inGameImageRepository.getBackground(style));
+        ownResourcesComponent.setImages(style);
 
         // TODO reload all images changed by 2D/3D
     }
