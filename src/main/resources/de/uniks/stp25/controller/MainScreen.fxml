@@ -99,7 +99,5 @@
         </VBox>
     </StackPane>
 
-    <StackPane fx:id="overlayPane" visible="false" pickOnBounds="false" style="-fx-background-color: transparent;"/>
-    <StackPane fx:id="blurLayer" visible="false" pickOnBounds="false"/>
     <StackPane fx:id="popupLayer" pickOnBounds="false"/>
 </StackPane>
