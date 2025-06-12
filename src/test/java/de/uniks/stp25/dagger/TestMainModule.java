@@ -170,7 +170,7 @@ public class TestMainModule {
         System.out.println("SignUp-Mock aktiviert für Benutzer: " + "username");
 
         // Login mit 3 Strings
-        when(mock.login(anyString(), anyString(), anyString()))
+        when(mock.login(any(), any(), any()))
                 .thenAnswer(inv -> {
                     String username = inv.getArgument(0);
                     String password = inv.getArgument(2); // Passwort ist 3. Parameter
@@ -189,7 +189,7 @@ public class TestMainModule {
                 });
 
         // SignUp mit 3 Strings
-        when(mock.signUp(anyString(), anyString(), anyString()))
+        when(mock.signUp(any(), any(), any()))
                 .thenAnswer(inv -> {
                     String username = inv.getArgument(0);
 
@@ -200,7 +200,7 @@ public class TestMainModule {
                     return success(new LoginResultDto(
                             CREATED_AT, UPDATED_AT, "1",
                             username, // 👈 korrekt
-                            "online", "", null,
+                            "online", null, null,
                             "authToken", "refreshToken"
                     ));
                 });

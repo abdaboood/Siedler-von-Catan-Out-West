@@ -9,11 +9,9 @@ import de.uniks.stp25.controller.MainScreenController;
 import de.uniks.stp25.controller.WelcomeScreenController;
 import de.uniks.stp25.dagger.DaggerTestMainComponent;
 import de.uniks.stp25.dagger.TestMainComponent;
-import de.uniks.stp25.dagger.TestMainModule;
 import de.uniks.stp25.service.AuthService;
 import de.uniks.stp25.service.MusicService;
 import de.uniks.stp25.service.TokenStorage;
-import de.uniks.stp25.ws.ClientEndpoint;
 import de.uniks.stp25.ws.EventListener;
 import de.uniks.stp25.ws.MockSubscriber;
 import io.reactivex.rxjava3.core.Observable;
@@ -39,21 +37,14 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
-import org.mockito.Mockito;
-import org.testfx.api.FxToolkit;
 import org.testfx.framework.junit5.ApplicationExtension;
 import org.testfx.framework.junit5.ApplicationTest;
 import org.testfx.util.WaitForAsyncUtils;
 import retrofit2.Response;
 
-import javax.inject.Inject;
-import java.net.URI;
-import java.net.URISyntaxException;
 import java.util.List;
-import java.util.Objects;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -66,7 +57,6 @@ public class AppTest extends ApplicationTest {
     private AuthService authService;
 
     private static SignUpComponent signUpComponent;
-    private final ClientEndpoint clientEndpoint = Mockito.spy(new ClientEndpoint(new URI("wss://localhost")));
     ChatComponent chatComponent;
     GameListComponent gameListComponent;
     StackPane rootP;
@@ -88,11 +78,27 @@ public class AppTest extends ApplicationTest {
     private StackPane rootPane;
     private MessageComponent messageComponent;
     private TestMainComponent daggerTestMainComponent;
+    @Override
+    public void start(Stage stage) throws Exception {
+        super.start(stage);
+        this.stage = stage;
+        component = DaggerTestMainComponent.builder()
+                .mainApp(app)
+                .build();
+        daggerTestMainComponent = component;
+        app.setComponent(daggerTestMainComponent);
 
-    public AppTest() throws URISyntaxException {
+        try {
+            stage.setMaximized(true);
+            stage.setWidth(1024);
+            stage.setHeight(768);
+            app.start(stage);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
-//    @BeforeAll
+    //    @BeforeAll
 //    public static void setupHeadless() {
 //        System.setProperty("testfx.robot", "glass");
 //        System.setProperty("testfx.headless", "true");
@@ -101,6 +107,68 @@ public class AppTest extends ApplicationTest {
 //        System.setProperty("java.awt.headless", "true");
 //        System.setProperty("headless.geometry", "1600x1200-32");
 //    }
+
+
+    @BeforeEach
+    public void setUp() {
+        RxJavaPlugins.setIoSchedulerHandler(scheduler -> Schedulers.trampoline());
+        RxJavaPlugins.setComputationSchedulerHandler(scheduler -> Schedulers.trampoline());
+        RxJavaPlugins.setNewThreadSchedulerHandler(scheduler -> Schedulers.trampoline());
+
+        authService = component.authService();
+
+        MockClient mock = MockClient.register();
+        RxJavaPlugins.setIoSchedulerHandler(scheduler -> Schedulers.trampoline());
+        RxJavaPlugins.setComputationSchedulerHandler(scheduler -> Schedulers.trampoline());
+        RxJavaPlugins.setNewThreadSchedulerHandler(scheduler -> Schedulers.trampoline());
+
+        App dummyApp = mock(App.class);
+
+        AuthService authServiceMock = mock(AuthService.class);
+        TokenStorage tokenStorageMock = mock(TokenStorage.class);
+
+        // Mock observables for render
+        PublishSubject<String> usernameSubject = PublishSubject.create();
+        when(authServiceMock.getUsernameObserver()).thenReturn(usernameSubject);
+
+        PublishSubject<String> passwordSubject = PublishSubject.create();
+        when(authServiceMock.getPasswordErrorObserver()).thenReturn(passwordSubject);
+
+        PublishSubject<String> repeatPasswordSubject = PublishSubject.create();
+        when(authServiceMock.getRepeatPasswordErrorObserver()).thenReturn(repeatPasswordSubject);
+
+
+        welcomeControllerSetup();
+        authControllerSetup(dummyApp, authServiceMock, tokenStorageMock);
+        signUpComponentSetup(authServiceMock);
+        loginComponentSetup(authServiceMock);
+        mainScreenSetup();
+        chatSetup();
+        gameListSetup();
+        creatGameSetup();
+        joinSetup();
+        lobbySetup();
+        messageSetup();
+    }
+
+    @Test
+    public void testApp() throws InterruptedException {
+        welcomeDestroy();
+        authControllerDestroy();
+        loginDestroy();
+        signUpDestroy();
+        mainScreenDestroy();
+        chatDestroy();
+        gameListDestroy();
+        creatGameDestroy();
+        joinDestroy();
+        lobbyDestroy();
+        messageDestroy();
+
+
+        musicPlayerTest();
+        testAuthScreen();
+    }
 
     private static void signUpComponentSetup(AuthService authServiceMock) {
         signUpComponent = new SignUpComponent();
@@ -158,84 +226,6 @@ public class AppTest extends ApplicationTest {
 
     }
 
-    @Override
-    public void start(Stage stage) throws Exception {
-        super.start(stage);
-        this.stage = stage;
-
-        try {
-            stage.setMaximized(true);
-            component = DaggerTestMainComponent.builder()
-                    .mainApp(app)
-                    .build();
-            daggerTestMainComponent = component;
-            app.setComponent(daggerTestMainComponent);
-            stage.setWidth(1024);
-            stage.setHeight(768);
-            app.start(stage);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
-
-    @Test
-    public void testApp() throws InterruptedException {
-
-//        welcomeDestroy();
-//        authControllerDestroy();
-//        loginDestroy();
-//        signUpDestroy();
-//        mainScreenDestroy();
-//        chatDestroy();
-//        gameListDestroy();
-//        creatGameDestroy();
-//        joinDestroy();
-//        lobbyDestroy();
-//        messageDestroy();
-
-
-//        musicPlayerTest();
-        testAuthScreen();
-    }
-
-    @BeforeEach
-    public void setUp() {
-//        authService = component.authService();
-
-//        MockClient mock = MockClient.register();
-//        Mockito.doNothing().when(clientEndpoint).connect();
-//        RxJavaPlugins.setIoSchedulerHandler(scheduler -> Schedulers.trampoline());
-//        RxJavaPlugins.setComputationSchedulerHandler(scheduler -> Schedulers.trampoline());
-//        RxJavaPlugins.setNewThreadSchedulerHandler(scheduler -> Schedulers.trampoline());
-//
-//        App dummyApp = mock(App.class);
-//
-//        AuthService authServiceMock = mock(AuthService.class);
-//        TokenStorage tokenStorageMock = mock(TokenStorage.class);
-//
-//        // Mock observables for render
-//        PublishSubject<String> usernameSubject = PublishSubject.create();
-//        when(authServiceMock.getUsernameObserver()).thenReturn(usernameSubject);
-//
-//        PublishSubject<String> passwordSubject = PublishSubject.create();
-//        when(authServiceMock.getPasswordErrorObserver()).thenReturn(passwordSubject);
-//
-//        PublishSubject<String> repeatPasswordSubject = PublishSubject.create();
-//        when(authServiceMock.getRepeatPasswordErrorObserver()).thenReturn(repeatPasswordSubject);
-//
-//
-//        welcomeControllerSetup();
-//        authControllerSetup(dummyApp, authServiceMock, tokenStorageMock);
-//        signUpComponentSetup(authServiceMock);
-//        loginComponentSetup(authServiceMock);
-//        mainScreenSetup();
-//        chatSetup();
-//        gameListSetup();
-//        creatGameSetup();
-//        joinSetup();
-//        lobbySetup();
-//        messageSetup();
-    }
 
     private void messageSetup() {
         messageComponent = new MessageComponent();
@@ -663,94 +653,42 @@ public class AppTest extends ApplicationTest {
         assertFalse(authController.container.getChildren().contains(authController.signUpComponent));
     }
 
-    public void testAuthScreen() {
-        WaitForAsyncUtils.sleep(5, TimeUnit.SECONDS);
-
-        //**************** WelcomeScreen ***************************
-        WaitForAsyncUtils.waitForFxEvents();
-        assertEquals("Out West - WelcomeScreen", stage.getTitle());
-        StackPane root = lookup("#root").query();
-        clickOn(root);
-
-        Button pressAnyButton = lookup("#pressAnyButton").queryButton();
-        WaitForAsyncUtils.waitForFxEvents();
-
-        clickOn(pressAnyButton);
-
-
-        //**************** AuthScreen - Option ***************************
-        assertEquals("Out West - AuthScreen", stage.getTitle());
-//        if (Objects.nonNull(authController.tokenStorage.loadRefreshToken())) { //TODO Hat karim eingefuegt, als Sicherheit
-//            authController.tokenStorage.removeRefreshToken();
-//        }
-        Button loginButton = lookup("#loginButton").queryButton();
-        clickOn("#signUpButton");
-        WaitForAsyncUtils.waitForFxEvents();
-
+    public void loginScreen(){
         //**************** AuthScreen - LoginScreen ***************************
         VBox container = lookup("#container").query();
         TextField username = lookup("#usernameField").query();
         PasswordField password = lookup("#passwordField").query();
-//        CheckBox rememberMe = lookup("#rememberMeButton").query();
-//        Button login = lookup("#loginButton").queryButton();
+        CheckBox rememberMe = lookup("#rememberMeButton").query();
+        Button login = lookup("#loginButton").queryButton();
         Button returnButton = lookup("#returnButton").queryButton();
-        root = lookup("#root").query();
+        StackPane root = lookup("#root").query();
 
-        clickOn(username).write("asüksadssüa");
+        clickOn(username).write("The Elder ");
         clickOn(password).write("@Password123");
-        clickOn("#repeatPasswordField").write("@Password123");
 
-        clickOn("#signUpButton");
-        clickOn("#signUpButton");
-        clickOn("#signUpButton");
+        // click on RememberMe
+        clickOn(rememberMe);
+        Assertions.assertTrue(rememberMe.isSelected(), "RememberMe Checkbox has to be activated");
+        clickOn(root);
 
-//        // click on RememberMe
-//        clickOn(rememberMe);
-//        Assertions.assertTrue(rememberMe.isSelected(), "RememberMe Checkbox has to be activated");
+        clickOn(login);
+    }
 
-//        clickOn(login);
-//        clickOn(login); //TODO karim: da der zweite Click das PopOver wieder verschwinde//            WaitForAsyncUtils.waitFor(5, TimeUnit.SECONDS, () -> {
-//                // Prüfe hier nicht nur .isPresent(), sondern auch ob es sichtbar ist, falls .isVisible() relevant ist
-//                return lookup(".popover").tryQuery().isPresent() && lookup(".popover").query().isVisible();
-//            });
-//        } catch (TimeoutException e) {
-//            throw new AssertionError("Popover did not appear within 5 seconds", e);
-//        }
-
-        // test PopOver  - controlsfx PopOver has StyleClass "popover"
-//        boolean popOverVisible = lookup(".popover").tryQuery().isPresent();
-//        Assertions.assertTrue(popOverVisible, "PopOver has to be visible");
-
-        //TODO Karim: ich verstehe leider nicht, wieso das mit dem Folgendem nicht durchlaeuft, daher erstmal einkommentiert SORRY
-//        // Optional: Text im PopOver testing
-//        Label popOverLabel = lookup(".popover .label").query();
-//        Assertions.assertTrue(popOverLabel.getText().toLowerCase().contains("invalid"), "PopOver-Text has to have error Messages");
-//
-        doubleClickOn(root);
-
-        // close PopOver or return
-        clickOn(returnButton);
-
-
-        //**************** AuthScreen - Option ***************************
-        assertEquals("Out West - AuthScreen", stage.getTitle());
-        Button signUpButton = lookup("#signUpButton").queryButton();
-        clickOn(signUpButton);
-
-        //**************** AuthScreen - SignUp ***************************
-
-        username = lookup("#usernameField").query();
-        password = lookup("#passwordField").query();
+    public void signUpScreen(){
+        //**************** AuthScreen - LoginScreen ***************************
+        VBox container = lookup("#container").query();
+        TextField username = lookup("#usernameField").query();
+        PasswordField password = lookup("#passwordField").query();
         PasswordField repeatPassword = lookup("#repeatPasswordField").query();
+        Button returnButton = lookup("#returnButton").queryButton();
+        StackPane root = lookup("#root").query();
         Button signUp = lookup("#signUpButton").queryButton();
-        lookup("#returnButton").queryButton();
 
-        clickOn(username).write("The Elder");
-        clickOn(password).write("newpassword");
-        clickOn(repeatPassword).write("newpassword");
+        clickOn(username).write("userName");
+        clickOn(password).write("passwordN");
+        clickOn(repeatPassword).write("passwordR");
 
         clickOn(signUp);
-
 
         // PopOver testing - controlsfx PopOver has StyleClass "popover"
         boolean popOver = lookup(".popover").tryQuery().isPresent();
@@ -796,6 +734,60 @@ public class AppTest extends ApplicationTest {
 
         clickOn(signUp);
 
+    }
+
+    public void testAuthScreen() {
+        WaitForAsyncUtils.sleep(5, TimeUnit.SECONDS);
+
+        //**************** WelcomeScreen ***************************
+        WaitForAsyncUtils.waitForFxEvents();
+        assertEquals("Out West - WelcomeScreen", stage.getTitle());
+        StackPane root = lookup("#root").query();
+        clickOn(root);
+
+        Button pressAnyButton = lookup("#pressAnyButton").queryButton();
+        WaitForAsyncUtils.waitForFxEvents();
+
+        clickOn(pressAnyButton);
+
+
+        //**************** AuthScreen - Option ***************************
+        assertEquals("Out West - AuthScreen", stage.getTitle());
+//        if (Objects.nonNull(authController.tokenStorage.loadRefreshToken())) { //TODO Hat karim eingefuegt, als Sicherheit
+//            authController.tokenStorage.removeRefreshToken();
+//        }
+        Button loginButton = lookup("#loginButton").queryButton();
+        clickOn(loginButton);
+        WaitForAsyncUtils.waitForFxEvents();
+
+        loginScreen();
+
+//        clickOn(login);
+//        clickOn(login); //TODO karim: da der zweite Click das PopOver wieder verschwinde//            WaitForAsyncUtils.waitFor(5, TimeUnit.SECONDS, () -> {
+//                // Prüfe hier nicht nur .isPresent(), sondern auch ob es sichtbar ist, falls .isVisible() relevant ist
+//                return lookup(".popover").tryQuery().isPresent() && lookup(".popover").query().isVisible();
+//            });
+//        } catch (TimeoutException e) {
+//            throw new AssertionError("Popover did not appear within 5 seconds", e);
+//        }
+
+        // test PopOver  - controlsfx PopOver has StyleClass "popover"
+//        boolean popOverVisible = lookup(".popover").tryQuery().isPresent();
+//        Assertions.assertTrue(popOverVisible, "PopOver has to be visible");
+
+        //TODO Karim: ich verstehe leider nicht, wieso das mit dem Folgendem nicht durchlaeuft, daher erstmal einkommentiert SORRY
+//        // Optional: Text im PopOver testing
+//        Label popOverLabel = lookup(".popover .label").query();
+//        Assertions.assertTrue(popOverLabel.getText().toLowerCase().contains("invalid"), "PopOver-Text has to have error Messages");
+//
+
+        //**************** AuthScreen - Option ***************************
+        assertEquals("Out West - AuthScreen", stage.getTitle());
+        Button signUpButton = lookup("#signUpButton").queryButton();
+        clickOn(signUpButton);
+
+        //**************** AuthScreen - SignUp ***************************
+        signUpScreen();
         assertEquals("Out West - AuthScreen", stage.getTitle());
     }
 
