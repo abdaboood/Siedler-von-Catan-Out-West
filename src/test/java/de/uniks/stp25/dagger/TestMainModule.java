@@ -9,11 +9,7 @@ import de.uniks.stp25.App;
 import de.uniks.stp25.api.*;
 import de.uniks.stp25.api.dto.*;
 import de.uniks.stp25.component.MusicSettingComponent;
-import de.uniks.stp25.service.AuthService;
-import de.uniks.stp25.service.GameService;
-import de.uniks.stp25.service.MusicService;
-import de.uniks.stp25.service.TokenStorage;
-import de.uniks.stp25.service.WebSocketService;
+import de.uniks.stp25.service.*;
 import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.util.MediaProvider;
 import de.uniks.stp25.ws.ClientEndpoint;
@@ -32,7 +28,6 @@ import retrofit2.adapter.rxjava3.RxJava3CallAdapterFactory;
 import retrofit2.converter.gson.GsonConverterFactory;
 
 import javax.inject.Singleton;
-import java.util.Arrays;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.*;
@@ -101,7 +96,7 @@ public class TestMainModule {
                     String topic = inv.getArgument(0);
                     return Observable.just(
                             new Event<>(topic + ".created", new Message(CREATED_AT, UPDATED_AT, "2", "user", "Hallo!")),
-                            new Event<>(topic + ".created", new Message(CREATED_AT, UPDATED_AT, "1", "user", "Wie geht's?"))
+                            new Event<>(topic + ".created", new Message(CREATED_AT, UPDATED_AT, "1", "user", "Hi?"))
                     );
                 });
 
@@ -118,14 +113,13 @@ public class TestMainModule {
     @Provides
     @Singleton
     public Subscriber provideSubscriber() {
-        return new Subscriber(); // oder ggf. gemockt, falls du `dispose()` o. ä. prüfen willst
+        return new Subscriber();
     }
 
     @Provides
     @Singleton
     static MediaProvider provideMockMediaProvider() {
         MediaProvider mediaProvider = mock(MediaProvider.class);
-        // Alle Medien-Rückgaben mocken
         when(mediaProvider.provide(anyString())).thenReturn(null);
         when(mediaProvider.getWelcomeMediaPlayer()).thenReturn(null);
         return mediaProvider;
@@ -136,13 +130,11 @@ public class TestMainModule {
     static MusicService musicService(MediaProvider mediaProvider) {
         MusicService mock = mock(MusicService.class);
 
-        // Korrektes Mocking für Void-Methoden
         doNothing().when(mock).playMusic();
         doNothing().when(mock).pauseMusic();
         doNothing().when(mock).nextTrack();
         doNothing().when(mock).lastTrack();
 
-        // Mocking für Methoden mit Rückgabewert
         when(mock.isMuted()).thenReturn(false);
         when(mock.isPaused()).thenReturn(false);
         when(mock.getVolume()).thenReturn(0.5);
@@ -205,7 +197,7 @@ public class TestMainModule {
 
         //TODO RememberMe mock
 //        when(mock.loadRefreshToken()).thenReturn("refreshToken");
-        when(mock.getAvatar()).thenReturn("de/uniks/stp25/icons/question.png");// Immer null zurückgeben
+        when(mock.getAvatar()).thenReturn("de/uniks/stp25/icons/question.png");
         when(mock.getAccessToken()).thenReturn("Bearer authToken");
         when(mock.loadRefreshToken()).thenReturn(null);
         when(mock.getUserId()).thenReturn("123");
@@ -233,7 +225,7 @@ public class TestMainModule {
         when(mock.login(any(), any(), any()))
                 .thenAnswer(inv -> {
                     String username = inv.getArgument(0);
-                    String password = inv.getArgument(2); // Passwort ist 3. Parameter
+                    String password = inv.getArgument(2);
 
                     if ("username".equals(username) && "wrongPassword".equals(password)) {
                         return error("Invalid username or password.", "Unauthorized", 401);
@@ -259,7 +251,7 @@ public class TestMainModule {
 
                     return success(new LoginResultDto(
                             CREATED_AT, UPDATED_AT, "1",
-                            username, // 👈 korrekt
+                            username,
                             "online", null, null,
                             "authToken", "refreshToken"
                     ));
@@ -287,7 +279,7 @@ public class TestMainModule {
                             ResponseBody.create(MediaType.get("application/json"), "Unauthorized")));
                 });
 
-        // Get single user
+        // Get a single user
         when(mock.getUser(anyString(), anyString()))
                 .thenAnswer(inv -> {
                     String token = inv.getArgument(0);
@@ -319,26 +311,22 @@ public class TestMainModule {
         when(mock.getChatMessages(anyString()))
                 .thenAnswer(inv -> {
                     String groupId = inv.getArgument(0);
-                    switch (groupId) {
-                        case "134":
-                            return Observable.just(List.of(
-                                    new Message(CREATED_AT, UPDATED_AT, "user1", null, "This is a Message from User2")
-                            ));
-                        case "153":
-                            return Observable.just(List.of(
-                                    new Message(CREATED_AT, UPDATED_AT, "user2", null, "This is another Message from User1")
-                            ));
-                        case "new-group-id":
-                            return Observable.just(List.of(
-                                    new Message(CREATED_AT, UPDATED_AT, "user3", null, "This is a third Message from User3")
-                            ));
-                        default:
-                            return Observable.just(List.of()); // leere Liste für unbekannte Gruppen
-                    }
+                    return switch (groupId) {
+                        case "134" -> Observable.just(List.of(
+                                new Message(CREATED_AT, UPDATED_AT, "user1", null, "This is a Message from User2")
+                        ));
+                        case "153" -> Observable.just(List.of(
+                                new Message(CREATED_AT, UPDATED_AT, "user2", null, "This is another Message from User1")
+                        ));
+                        case "new-group-id" -> Observable.just(List.of(
+                                new Message(CREATED_AT, UPDATED_AT, "user3", null, "This is a third Message from User3")
+                        ));
+                        default -> Observable.just(List.of());
+                    };
                 });
 
 
-        // Create message
+        // Create a message
         when(mock.createMessage(anyString(), anyString()))
                 .thenAnswer(inv -> {
                     String groupId = inv.getArgument(0);
@@ -363,9 +351,6 @@ public class TestMainModule {
     @Singleton
     GroupsApi setupGroupsMocks() {
         GroupsApi mock = mock(GroupsApi.class);
-        // Get all groups
-        // Get all groups - korrigiert
-        // Create group - korrigiert
 
         when(mock.getGroupsWithMember(anyString()))
                 .thenAnswer(inv -> {
@@ -385,12 +370,6 @@ public class TestMainModule {
                     );
                 });
 
-//
-//        // Get single group
-//        when(mock.getGroupsWithMember(any()))
-//                .thenAnswer(inv -> success(
-//                        new Group(CREATED_AT, UPDATED_AT, inv.getArgument(0), "", emptyList())
-//                ));
         return mock;
     }
 
@@ -402,9 +381,9 @@ public class TestMainModule {
         when(mock.getAllGames(any()))
                 .thenAnswer(inv -> success(
                         List.of(
-                                new GameDto(CREATED_AT, UPDATED_AT, "1", "Game1", "1", 1),
-                                new GameDto(CREATED_AT, UPDATED_AT, "2", "Game2", "2", 2),
-                                new GameDto(CREATED_AT, UPDATED_AT, "3", "Game3", "3", 2)
+                                new GameDto(CREATED_AT, UPDATED_AT, "1", "Game1", "1", 1, false),
+                                new GameDto(CREATED_AT, UPDATED_AT, "2", "Game2", "2", 2, false),
+                                new GameDto(CREATED_AT, UPDATED_AT, "3", "Game3", "3", 2, false)
                         )
                 ));
 
@@ -416,7 +395,7 @@ public class TestMainModule {
                     }
                     return success(
                             new GameDto(CREATED_AT, UPDATED_AT, "me",
-                                    inv.getArgument(0), "123", 1)
+                                    inv.getArgument(0), "123", 1, false)
                     );
                 });
 
@@ -424,18 +403,24 @@ public class TestMainModule {
         when(mock.patchGame(anyString(), any(), any(), any()))
                 .thenAnswer(inv -> success(
                         new GameDto(CREATED_AT, UPDATED_AT, "me",
-                                inv.getArgument(2), inv.getArgument(1), 1)
+                                inv.getArgument(2), inv.getArgument(1), 1, false)
+                ));
+
+        when(mock.patchGame(anyString(), any(), any(), any(), anyBoolean()))
+                .thenAnswer(inv -> success(
+                        new GameDto(CREATED_AT, UPDATED_AT, "me",
+                                inv.getArgument(2), inv.getArgument(1), 1, inv.getArgument(3))
                 ));
 
         when(mock.getGame(anyString()))
                 .thenAnswer(inv -> success(
-                        new GameDto(CREATED_AT, UPDATED_AT, inv.getArgument(0), "Test", "123", 1)
+                        new GameDto(CREATED_AT, UPDATED_AT, inv.getArgument(0), "Test", "123", 1, false)
                 ));
 
         // Delete game
         when(mock.deleteGame(any()))
                 .thenAnswer(inv -> success(
-                        new GameDto(CREATED_AT, UPDATED_AT, inv.getArgument(0), "Test", "123", 1)
+                        new GameDto(CREATED_AT, UPDATED_AT, inv.getArgument(0), "Test", "123", 1, false)
                 ));
         return mock;
     }
@@ -471,7 +456,7 @@ public class TestMainModule {
                     );
                 });
 
-        // Get single member
+        // Get a single member
         when(mock.getMember(anyString(), anyString(), anyString()))
                 .thenAnswer(inv -> success(
                         new Member(CREATED_AT, UPDATED_AT, inv.getArgument(0), inv.getArgument(1), true, inv.getArgument(2))
@@ -497,48 +482,45 @@ public class TestMainModule {
     FriendsApi setupFriendsMocks() {
         FriendsApi mock = mock(FriendsApi.class);
         // Get friends
-        when(mock.getFriends(any(), anyString(), any()))
+        when(mock.getFriends(anyString(), anyString()))
                 .thenAnswer(inv -> success(
-                        Arrays.asList(
-                                new FriendDto(CREATED_AT, UPDATED_AT, "1", inv.getArgument(0), "153", inv.getArgument(1)),
-                                new FriendDto(CREATED_AT, UPDATED_AT, "2", inv.getArgument(0), "134", inv.getArgument(1))
+                        List.of(
+                                new FriendDto(CREATED_AT, UPDATED_AT, "1", inv.getArgument(0),  inv.getArgument(1), null),
+                                new FriendDto(CREATED_AT, UPDATED_AT, "2", inv.getArgument(0),  inv.getArgument(1),null)
                         )
                 ));
 
         // Add friend
-        when(mock.addFriend(any(), anyString(), anyString()))
+        when(mock.addFriend(anyString(), anyString()))
                 .thenAnswer(inv -> success(
                         new FriendDto(CREATED_AT, UPDATED_AT, "123", inv.getArgument(0), inv.getArgument(1), "requested")
                 ));
 
         // Accept friend
-        when(mock.acceptFriend(any(), anyString(), anyString(), any(FriendsStatusUpdateDto.class)))
+        when(mock.acceptFriend(anyString(), anyString()))
                 .thenAnswer(inv -> success(
-                        new FriendDto(CREATED_AT, UPDATED_AT, "1234", inv.getArgument(0), inv.getArgument(1),
-                                inv.getArgument(3, FriendsStatusUpdateDto.class).status())
+                        new FriendDto(CREATED_AT, UPDATED_AT, "1234", inv.getArgument(0), inv.getArgument(1), "accepted")
                 ));
 
         // Delete friend
-        when(mock.deleteFriend(any(), anyString(), anyString()))
+        when(mock.deleteFriend(anyString(), anyString()))
                 .thenAnswer(inv -> success(
-                        new FriendDto(CREATED_AT, UPDATED_AT, "123", inv.getArgument(0), inv.getArgument(1), "requested")
+                        new FriendDto(CREATED_AT, UPDATED_AT, "123", inv.getArgument(0), inv.getArgument(1), null)
                 ));
         return mock;
     }
 
     // ==================== UTILITY METHODS ====================
 
-    @SuppressWarnings("unchecked")
     private <T> Observable<Response<T>> success(T body) {
         return Observable.just(Response.success(body));
     }
 
-    @SuppressWarnings("unchecked")
     private <T> Observable<Response<T>> error(String msg, String err, Integer code) {
         String body = String.format("{\"message\":\"%s\",\"error\":\"%s\",\"statusCode\":%d}", msg, err, code);
         Response<?> response = Response.error(code,
                 ResponseBody.create(MediaType.get("application/json"), body));
-        return Observable.error(new HttpException((Response<T>) response));
+        return Observable.error(new HttpException(response));
     }
 
 
