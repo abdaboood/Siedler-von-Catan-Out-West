@@ -102,7 +102,8 @@ public class ChatComponent extends StackPane {
     public void sendMessage() {
         String messageBody = messageField.getText();
         subscriber.subscribe(messagesApi.createMessage(currentChatGroup._id(), messageBody), message ->
-                Platform.runLater(() -> chatList.scrollTo(messages.size() - 1)));
+                Platform.runLater(() -> chatList.scrollTo(messages.size() - 1))
+        );
         messageField.clear();
     }
 
@@ -148,7 +149,7 @@ public class ChatComponent extends StackPane {
                 groupsApi.createGroup(selectedUserName, members),
                 group ->
                         Platform.runLater(() ->
-                        loadChat(group)));
+                                loadChat(group)));
     }
 
 

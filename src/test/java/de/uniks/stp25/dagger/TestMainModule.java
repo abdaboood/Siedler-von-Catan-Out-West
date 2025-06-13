@@ -34,9 +34,7 @@ import retrofit2.converter.gson.GsonConverterFactory;
 import javax.inject.Singleton;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
 
-import static java.util.Collections.emptyList;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -45,6 +43,7 @@ import static org.powermock.api.mockito.PowerMockito.doNothing;
 
 @Module
 public class TestMainModule {
+    private final String[] messageState = new String[] {"", ""};
     public final static String CREATED_AT = "2025-05-08T10:15:30Z";
     public final static String UPDATED_AT = "2025-05-08T10:20:30Z";
 
@@ -76,16 +75,10 @@ public class TestMainModule {
     public EventListener provideEventListener() {
         EventListener eventListener = mock(EventListener.class);
 
-        when(eventListener.listen(anyString(), eq(GameDto.class)))
-                .thenReturn(Observable.never());
-
         when(eventListener.listen(anyString(), eq(UserDto.class)))
                 .thenReturn(Observable.never());
 
         when(eventListener.listen(anyString(), eq(User.class)))
-                .thenReturn(Observable.never());
-
-        when(eventListener.listen(anyString(), eq(Message.class)))
                 .thenReturn(Observable.never());
 
         when(eventListener.listen(anyString(), eq(Group.class)))
@@ -102,6 +95,15 @@ public class TestMainModule {
 
         when(eventListener.listen(anyString(), eq(LoginResultDto.class)))
                 .thenReturn(Observable.never());
+
+        when(eventListener.listen(anyString(), eq(Message.class)))
+                .thenAnswer(inv -> {
+                    String topic = inv.getArgument(0);
+                    return Observable.just(
+                            new Event<>(topic + ".created", new Message(CREATED_AT, UPDATED_AT, "2", "user", "Hallo!")),
+                            new Event<>(topic + ".created", new Message(CREATED_AT, UPDATED_AT, "1", "user", "Wie geht's?"))
+                    );
+                });
 
         return eventListener;
     }
@@ -314,15 +316,15 @@ public class TestMainModule {
                     switch (groupId) {
                         case "134":
                             return Observable.just(List.of(
-                                    new Message(CREATED_AT, UPDATED_AT, "134", null, "This is a Message from User2")
+                                    new Message(CREATED_AT, UPDATED_AT, "user1", null, "This is a Message from User2")
                             ));
                         case "153":
                             return Observable.just(List.of(
-                                    new Message(CREATED_AT, UPDATED_AT, "153", null, "This is another Message from User1")
+                                    new Message(CREATED_AT, UPDATED_AT, "user2", null, "This is another Message from User1")
                             ));
                         case "new-group-id":
                             return Observable.just(List.of(
-                                    new Message(CREATED_AT, UPDATED_AT, "new-group-id", null, "This is a third Message from User3")
+                                    new Message(CREATED_AT, UPDATED_AT, "user3", null, "This is a third Message from User3")
                             ));
                         default:
                             return Observable.just(List.of()); // leere Liste für unbekannte Gruppen
@@ -335,10 +337,13 @@ public class TestMainModule {
                 .thenAnswer(inv -> {
                     String groupId = inv.getArgument(0);
                     String text = inv.getArgument(1);
+                    messageState[0] = groupId;
+                    messageState[1] = text;
                     return Observable.just(
-                            new Message(CREATED_AT, UPDATED_AT, groupId, "123", text)
+                            new Message(CREATED_AT, UPDATED_AT, "m2", "user", text)
                     );
                 });
+
 
 
         // Delete message
@@ -386,12 +391,12 @@ public class TestMainModule {
 
     @Provides
     @Singleton
-    GamesApi.GamesRetrofitService setupGamesMocks() {
-        GamesApi.GamesRetrofitService mock = mock(GamesApi.GamesRetrofitService.class);
+    GamesApi setupGamesMocks() {
+        GamesApi mock = mock(GamesApi.class);
         // Get all games
         when(mock.getAllGames(any()))
                 .thenAnswer(inv -> success(
-                        Arrays.asList(
+                        List.of(
                                 new GameDto(CREATED_AT, UPDATED_AT, "134", "FunGame", "", 1),
                                 new GameDto(CREATED_AT, UPDATED_AT, "153", "TheBestGame", "", 2),
                                 new GameDto(CREATED_AT, UPDATED_AT, "155", "ExtremelyFunGame", "", 2)
@@ -399,7 +404,7 @@ public class TestMainModule {
                 ));
 
         // Create game
-        when(mock.createGame(any(), any(CreateGameDto.class)))
+        when(mock.createGame(anyString(),anyString()))
                 .thenAnswer(inv -> {
                     if (inv.getArgument(1, CreateGameDto.class).password().isEmpty()) {
                         return error("password should not be empty", "", 400);
@@ -411,20 +416,20 @@ public class TestMainModule {
                 });
 
         // Get single game
-        when(mock.getGame(any(), anyString()))
+        when(mock.getGame(any()))
                 .thenAnswer(inv -> success(
                         new GameDto(CREATED_AT, UPDATED_AT, inv.getArgument(1), "", "", 1)
                 ));
 
         // Update game
-        when(mock.patchGame(anyString(), anyString(), any(UpdateGameDto.class)))
+        when(mock.patchGame(any(), anyString(), anyString(), anyString()))
                 .thenAnswer(inv -> success(
                         new GameDto(CREATED_AT, UPDATED_AT, "",
                                 inv.getArgument(2, UpdateGameDto.class).name(), "", 1)
                 ));
 
         // Delete game
-        when(mock.deleteGame(any(), anyString()))
+        when(mock.deleteGame(any()))
                 .thenAnswer(inv -> success(
                         new GameDto(CREATED_AT, UPDATED_AT, inv.getArgument(1), "", "", 1)
                 ));
