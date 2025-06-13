@@ -27,53 +27,28 @@ public class GameMembersApi {
     }
 
     public Observable<Response<Member>> joinGame(String gameId, String password, String color) {
-        String token;
-        if(tokenStorage.getAccessToken().equals("Bearer authToken")) {
-            token = tokenStorage.getAccessToken();
-        }else {
-            token = "Bearer " + tokenStorage.getAccessToken();
-        }        CreateMemberDto createMemberDto = new CreateMemberDto(true, color, password);
+       String token = "Bearer " + tokenStorage.getAccessToken();CreateMemberDto createMemberDto = new CreateMemberDto(true, color, password);
         return gameMembersRetrofitService.joinGame(token, gameId, createMemberDto);
     }
 
     public Observable<Response<List<Member>>> getMembers(String gameId) {
-        String token;
-        if(tokenStorage.getAccessToken().equals("Bearer authToken")) {
-            token = tokenStorage.getAccessToken();
-        }else {
-            token = "Bearer " + tokenStorage.getAccessToken();
-        }
+       String token = "Bearer " + tokenStorage.getAccessToken();
         return gameMembersRetrofitService.getMembers(token, gameId);
     }
 
     public Observable<Response<Member>> patchMember(String gameId, String userId, boolean readyStatus, String color) {
-        String token;
-        if(tokenStorage.getAccessToken().equals("Bearer authToken")) {
-            token = tokenStorage.getAccessToken();
-        }else {
-            token = "Bearer " + tokenStorage.getAccessToken();
-        }
+       String token = "Bearer " + tokenStorage.getAccessToken();
         UpdateMemberDto updateMemberDto = new UpdateMemberDto(readyStatus, color);
         return gameMembersRetrofitService.patchMember(token, userId, gameId, updateMemberDto);
     }
 
     public Observable<Response<Member>> deleteMember(String gameId, String userId) {
-        String token;
-        if(tokenStorage.getAccessToken().equals("Bearer authToken")) {
-            token = tokenStorage.getAccessToken();
-        }else {
-            token = "Bearer " + tokenStorage.getAccessToken();
-        }
+       String token = "Bearer " + tokenStorage.getAccessToken();
         return gameMembersRetrofitService.deleteMember(token, gameId, userId);
     }
 
     public Observable<Response<Member>> getMember(String gameId, String userId, String color) {
-        String token;
-        if(tokenStorage.getAccessToken().equals("Bearer authToken")) {
-            token = tokenStorage.getAccessToken();
-        }else {
-            token = "Bearer " + tokenStorage.getAccessToken();
-        }
+       String token = "Bearer " + tokenStorage.getAccessToken();
         return gameMembersRetrofitService.getMember(token, gameId, userId, color);
     }
 

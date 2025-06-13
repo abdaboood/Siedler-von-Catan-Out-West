@@ -23,24 +23,14 @@ public class GroupsApi {
     }
 
     public Observable<List<Group>> getGroupsWithMember(String userId) {
-        String token;
-        if(tokenStorage.getAccessToken().equals("Bearer authToken")) {
-            token = tokenStorage.getAccessToken();
-        }else {
-            token = "Bearer " + tokenStorage.getAccessToken();
-        }
+       String token = "Bearer " + tokenStorage.getAccessToken();
         String queryParam = String.join(",", tokenStorage.getUserId(), userId);
         return groupsRetrofitService.getAllGroups(token, queryParam);
     }
 
     public Observable<Group> createGroup(String name, List<String> members) {
         CreateGroupDto newGroup = new CreateGroupDto(name, members);
-        String token;
-        if(tokenStorage.getAccessToken().equals("Bearer authToken")) {
-            token = tokenStorage.getAccessToken();
-        }else {
-            token = "Bearer " + tokenStorage.getAccessToken();
-        }
+       String token = "Bearer " + tokenStorage.getAccessToken();
         return groupsRetrofitService.createGroup(token, newGroup);
     }
 

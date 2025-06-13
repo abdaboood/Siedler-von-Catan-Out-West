@@ -24,68 +24,40 @@ public class PioneersApi {
 
     //TODo implement interface
     public Observable<Response<MapDto>> getMap(String gameId) {
-        String token;
-        if(tokenStorage.getAccessToken().equals("Bearer authToken")) {
-            token = tokenStorage.getAccessToken();
-        }else {
-            token = "Bearer " + tokenStorage.getAccessToken();
-        }        return pioneersRetrofitService.getMap(token, gameId);
+       String token = "Bearer " + tokenStorage.getAccessToken();
+     return pioneersRetrofitService.getMap(token, gameId);
     }
 
     public Observable<Response<List<PlayerDto>>> getPlayers(String gameId) {
-        String token;
-        if(tokenStorage.getAccessToken().equals("Bearer authToken")) {
-            token = tokenStorage.getAccessToken();
-        }else {
-            token = "Bearer " + tokenStorage.getAccessToken();
-        }        return pioneersRetrofitService.getPlayers(token, gameId);
+       String token = "Bearer " + tokenStorage.getAccessToken();
+     return pioneersRetrofitService.getPlayers(token, gameId);
     }
 
     public Observable<Response<PlayerDto>> getPlayer(String gameId, String userId) {
-        String token;
-        if(tokenStorage.getAccessToken().equals("Bearer authToken")) {
-            token = tokenStorage.getAccessToken();
-        }else {
-            token = "Bearer " + tokenStorage.getAccessToken();
-        }        return pioneersRetrofitService.getPlayer(token, gameId, userId);
+       String token = "Bearer " + tokenStorage.getAccessToken();
+     return pioneersRetrofitService.getPlayer(token, gameId, userId);
     }
 
     public Observable<Response<StateDto>> getState(String gameId) {
-        String token;
-        if(tokenStorage.getAccessToken().equals("Bearer authToken")) {
-            token = tokenStorage.getAccessToken();
-        }else {
-            token = "Bearer " + tokenStorage.getAccessToken();
-        }        return pioneersRetrofitService.getState(token, gameId);
+       String token = "Bearer " + tokenStorage.getAccessToken();
+     return pioneersRetrofitService.getState(token, gameId);
     }
 
     public Observable<Response<List<BuildingDto>>> getBuildings(String gameId) {
-        String token;
-        if(tokenStorage.getAccessToken().equals("Bearer authToken")) {
-            token = tokenStorage.getAccessToken();
-        }else {
-            token = "Bearer " + tokenStorage.getAccessToken();
-        }        return pioneersRetrofitService.getBuildings(token, gameId);
+       String token = "Bearer " + tokenStorage.getAccessToken();
+     return pioneersRetrofitService.getBuildings(token, gameId);
     }
 
     public Observable<Response<BuildingDto>> getBuilding(String gameId, String buildingId) {
-        String token;
-        if(tokenStorage.getAccessToken().equals("Bearer authToken")) {
-            token = tokenStorage.getAccessToken();
-        }else {
-            token = "Bearer " + tokenStorage.getAccessToken();
-        }        return pioneersRetrofitService.getBuilding(token, gameId, buildingId);
+       String token = "Bearer " + tokenStorage.getAccessToken();
+     return pioneersRetrofitService.getBuilding(token, gameId, buildingId);
     }
 
     //todo this methods needs overhault with the right information
     public Observable<Response<MoveDto>> postMove(String gameId, String action, CreateBuildingDto building) {
         CreateMoveDto move = new CreateMoveDto(action, building);
-        String token;
-        if(tokenStorage.getAccessToken().equals("Bearer authToken")) {
-            token = tokenStorage.getAccessToken();
-        }else {
-            token = "Bearer " + tokenStorage.getAccessToken();
-        }        return pioneersRetrofitService.postMove(token, gameId, move);
+       String token = "Bearer " + tokenStorage.getAccessToken();
+     return pioneersRetrofitService.postMove(token, gameId, move);
     }
 
     interface PioneersRetrofitService {
