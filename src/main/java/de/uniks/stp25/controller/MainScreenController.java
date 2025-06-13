@@ -27,6 +27,7 @@ import org.fulib.fx.annotation.event.OnRender;
 import org.fulib.fx.controller.Subscriber;
 
 import javax.inject.Inject;
+import java.awt.*;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -158,6 +159,8 @@ public class MainScreenController {
         logoutComponent.parentPane = this.popupLayer;
         logoutComponent.mainController = this;
         applyGlobalBlur(true);
+        logoutComponent.toFront();
+        logoutComponent.requestFocus();
         popupLayer.getChildren().add(logoutComponent);
     }
 

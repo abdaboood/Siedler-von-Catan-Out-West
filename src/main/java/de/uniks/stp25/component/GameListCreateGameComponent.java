@@ -52,7 +52,6 @@ public class GameListCreateGameComponent extends StackPane {
     public GroupMemberList groupMemberList;
     @Inject
     public GamesApi gamesApi;
-
     @Inject
     App app;
 
@@ -107,7 +106,7 @@ public class GameListCreateGameComponent extends StackPane {
                         groupMemberList.setItem(response.body());
                         groupMemberList.container = this.container;
                         groupMemberList.gameDto = response.body();
-                        tokenStorage.setGroupMemberList(groupMemberList);
+                        app.setGroupMemberList(groupMemberList);
 
                         // opens the LobbyScreen of the created game
                         app.show("/lobbyScreen", Map.of("activeGame", Objects.requireNonNull(response.body())));

@@ -102,7 +102,8 @@ public class ChatComponent extends StackPane {
     public void sendMessage() {
         String messageBody = messageField.getText();
         subscriber.subscribe(messagesApi.createMessage(currentChatGroup._id(), messageBody), message ->
-                Platform.runLater(() -> chatList.scrollTo(messages.size() - 1)));
+                Platform.runLater(() -> chatList.scrollTo(messages.size() - 1))
+        );
         messageField.clear();
     }
 
@@ -129,7 +130,7 @@ public class ChatComponent extends StackPane {
         // Get the private chat that includes the selected user and the current user
         subscriber.subscribe(groupsApi.getGroupsWithMember(selectedUserId), groups -> {
             Group privateChat = groups.stream()
-                    .filter(g -> g.members().size() == 2 && g.members().contains(currentUserId))
+                    .filter(g -> g.members().size() == 2 && g.members().contains(currentUserId) && g.members().contains(selectedUserId))
                     .findFirst()
                     .orElse(null);
             if (privateChat != null) {
@@ -146,7 +147,9 @@ public class ChatComponent extends StackPane {
         List<String> members = List.of(currentUserId, selectedUserId);
         subscriber.subscribe(
                 groupsApi.createGroup(selectedUserName, members),
-                group -> Platform.runLater(() -> loadChat(group)));
+                group ->
+                        Platform.runLater(() ->
+                                loadChat(group)));
     }
 
 

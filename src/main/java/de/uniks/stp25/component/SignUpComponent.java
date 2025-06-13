@@ -64,8 +64,7 @@ public class SignUpComponent extends StackPane {
     public void render() {
         underlineHandler();
 
-        EventHandler<ActionEvent> returnButtonHandler = event -> app.show("/authScreen");
-        returnButton.setOnAction(returnButtonHandler);
+        returnButton.setOnAction(evt -> app.show("/authScreen"));
 
         EventHandler<ActionEvent> signUpButtonHandler = event -> {
             String username = usernameField.getText();
@@ -83,7 +82,8 @@ public class SignUpComponent extends StackPane {
             } else {
                 createLabel(result, usernameField);
             }
-        }));
+        })
+        );
 
         Disposable repeatPwdSub = authService.getRepeatPasswordErrorObserver().subscribe(result -> Platform.runLater(() -> createLabel(result, repeatPasswordField)));
 

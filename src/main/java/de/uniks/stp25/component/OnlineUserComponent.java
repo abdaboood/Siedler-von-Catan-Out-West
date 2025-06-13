@@ -70,7 +70,6 @@ public class OnlineUserComponent extends StackPane {
                         .collect(Collectors.toList());
                 Platform.runLater(() -> users.setAll(userList));
             } else {
-                System.out.println("Fehler beim Laden der User: " + response.code());
             }
         }, Throwable::printStackTrace);
 
