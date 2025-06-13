@@ -76,7 +76,6 @@ public class TestMainModule {
     public EventListener provideEventListener() {
         EventListener eventListener = mock(EventListener.class);
 
-        // Gib ein leeres Observable zurück, damit der Test nicht abstürzt
         when(eventListener.listen(anyString(), eq(GameDto.class)))
                 .thenReturn(Observable.never());
 
@@ -104,29 +103,13 @@ public class TestMainModule {
         when(eventListener.listen(anyString(), eq(LoginResultDto.class)))
                 .thenReturn(Observable.never());
 
-        // GetUsers Event
-//        when(eventListener.listen(anyString(), eq(User.class)))
-//                .thenReturn(Observable.just(
-//                        new Event<>("users.2.created", new User(CREATED_AT, UPDATED_AT, "2", "TestUser", "online", "")),
-//                        new Event<>("users.3.updated", new User(CREATED_AT, UPDATED_AT, "3", "UpdatedUser", "online", "")),
-//                        new Event<>("users.4.deleted", new User(CREATED_AT, UPDATED_AT, "4", "DeletedUser", "offline", "")),
-//                        new Event<>("users.5.created", new User(CREATED_AT, UPDATED_AT, "5", "NewUser", "online", "")),
-//                        new Event<>("users.6.created", new User(CREATED_AT, UPDATED_AT, "6", "AnotherUser", "online", ""))
-//                ));
-
-//        // Nachrichten-Events für Gruppen
-//        when(eventListener.listen(anyString(), eq(Message.class)))
-//                .thenAnswer(inv -> {
-//                    String topic = inv.getArgument(0);
-//                    // Generiere dynamische Nachrichten-Events
-//                    return Observable.just(
-//                            new Event<>(topic + ".created", new Message(CREATED_AT, UPDATED_AT, "2", "TestUser", "Hallo!")),
-//                            new Event<>(topic + ".created", new Message(CREATED_AT, UPDATED_AT, "1", "Du", "Wie geht's?"))
-//                    );
-//                });
-
-
         return eventListener;
+    }
+
+    @Provides
+    @Singleton
+    WebSocketService provideWebSocketService() {
+        return mock(WebSocketService.class);
     }
 
 
@@ -348,11 +331,15 @@ public class TestMainModule {
 
 
         // Create message
-        when(mock.createMessage(any(), any()))
-                .thenAnswer(inv -> Observable.just(
-                        new Message(CREATED_AT, UPDATED_AT, "", "",
-                                inv.getArgument(2, CreateMessageDto.class).body())
-                ));
+        when(mock.createMessage(anyString(), anyString()))
+                .thenAnswer(inv -> {
+                    String groupId = inv.getArgument(0);
+                    String text = inv.getArgument(1);
+                    return Observable.just(
+                            new Message(CREATED_AT, UPDATED_AT, groupId, "123", text)
+                    );
+                });
+
 
         // Delete message
         when(mock.deleteMessage(any(), any()))
