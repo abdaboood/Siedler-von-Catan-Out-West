@@ -123,20 +123,21 @@ public class GameListComponent extends StackPane {
         loadingIndicator.setVisible(true);
         loadingIndicator.setProgress(0);
 
-        // Create a thread for the loading animation
-        new Thread(() -> {
-            while (loadingIndicator.getProgress() <= 1) {
-                Platform.runLater(() ->
-                        loadingIndicator.setProgress(loadingIndicator.getProgress() + 0.1));
+        if (System.getenv("CI") == null){        // Create a thread for the loading animation
+            new Thread(() -> {
+                while (loadingIndicator.getProgress() <= 1) {
+                    Platform.runLater(() ->
+                            loadingIndicator.setProgress(loadingIndicator.getProgress() + 0.1));
 
-                try {
-                    Thread.sleep(100);
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt(); // restore interrupt status
-                    break; // exit loop if interrupted
+                    try {
+                        Thread.sleep(100);
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt(); // restore interrupt status
+                        break; // exit loop if interrupted
+                    }
                 }
-            }
-        }).start();
+            }).start();
+        }
         // Set the items of the gameList
         gameList.setItems(games);
         gameList.setCellFactory(list -> new ComponentListCell<>(app, () -> {

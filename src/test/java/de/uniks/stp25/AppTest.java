@@ -88,14 +88,10 @@ public class AppTest extends ApplicationTest {
         daggerTestMainComponent = component;
         app.setComponent(daggerTestMainComponent);
 
-        try {
-            stage.setMaximized(true);
-            stage.setWidth(1024);
-            stage.setHeight(768);
-            app.start(stage);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        stage.setX(0); // This fixes potential issues in headless environments
+        stage.setY(0);
+        app.start(stage);
+        stage.requestFocus(); // Make the test use the correct stage
     }
 
     //    @BeforeAll

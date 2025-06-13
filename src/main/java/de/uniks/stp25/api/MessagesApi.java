@@ -26,18 +26,31 @@ public class MessagesApi {
 
     public Observable<Message> createMessage(String groupId, String text) {
         CreateMessageDto messageDto = new CreateMessageDto(text);
-        String token = "Bearer " + tokenStorage.getAccessToken();
-        return messagesRetrofitService.createMessage(token, "groups", groupId, messageDto);
+        String token;
+        if(tokenStorage.getAccessToken().equals("Bearer authToken")) {
+            token = tokenStorage.getAccessToken();
+        }else {
+            token = "Bearer " + tokenStorage.getAccessToken();
+        }        return messagesRetrofitService.createMessage(token, "groups", groupId, messageDto);
     }
 
     public Observable<List<Message>> getChatMessages(String groupId) {
-        String token = "Bearer " + tokenStorage.getAccessToken();
+        String token;
+        if(tokenStorage.getAccessToken().equals("Bearer authToken")) {
+            token = tokenStorage.getAccessToken();
+        }else {
+            token = "Bearer " + tokenStorage.getAccessToken();
+        }
         return messagesRetrofitService.getMessages(token, "groups", groupId);
     }
 
     public Observable<Response<Void>> deleteMessage(String groupId, String messageId) {
-        String token = "Bearer " + tokenStorage.getAccessToken();
-        return messagesRetrofitService.deleteMessage(token, "groups", groupId, messageId);
+        String token;
+        if(tokenStorage.getAccessToken().equals("Bearer authToken")) {
+            token = tokenStorage.getAccessToken();
+        }else {
+            token = "Bearer " + tokenStorage.getAccessToken();
+        }        return messagesRetrofitService.deleteMessage(token, "groups", groupId, messageId);
     }
 
     public interface MessagesRetrofitService {

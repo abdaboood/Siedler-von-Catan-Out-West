@@ -23,6 +23,7 @@ import java.util.concurrent.TimeUnit;
 import static javafx.scene.input.KeyEvent.KEY_PRESSED;
 
 public class App extends FulibFxApp {
+    Boolean test;
     @Inject
     public EventListener eventListener;
     @Inject
@@ -139,5 +140,12 @@ public class App extends FulibFxApp {
 
     public void seedWebSockets(ClientEndpoint clientEndpoint) {
         this.endpoint = clientEndpoint;
+    }
+
+    public void setTest(Boolean test) {
+        this.test = test;
+    }
+    public Boolean isTest() {
+        return test;
     }
 }

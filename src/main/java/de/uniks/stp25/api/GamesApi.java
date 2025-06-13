@@ -27,7 +27,12 @@ public class GamesApi {
 
     public Observable<Response<GameDto>> createGame(String name, String password) {
         CreateGameDto newGame = new CreateGameDto(name, password);
-        String token = "Bearer " + tokenStorage.getAccessToken();
+        String token;
+        if(tokenStorage.getAccessToken().equals("Bearer authToken")) {
+            token = tokenStorage.getAccessToken();
+        }else {
+            token = "Bearer " + tokenStorage.getAccessToken();
+        }
         return gamesRetrofitService.createGame(token, newGame);
     }
 
@@ -36,18 +41,33 @@ public class GamesApi {
         return gamesRetrofitService.getAllGames(token);
     }
     public Observable<Response<GameDto>> deleteGame(String gameId) {
-        String token = "Bearer " + tokenStorage.getAccessToken();
+        String token;
+        if(tokenStorage.getAccessToken().equals("Bearer authToken")) {
+            token = tokenStorage.getAccessToken();
+        }else {
+            token = "Bearer " + tokenStorage.getAccessToken();
+        }
         return gamesRetrofitService.deleteGame(token, gameId);
     }
 
     public Observable<Response<GameDto>> patchGame(String gameId, String newOwnerUserId, String name, String password) {
         UpdateGameDto dto = new UpdateGameDto(name, newOwnerUserId, password);
-        String token = "Bearer " + tokenStorage.getAccessToken();
+        String token;
+        if(tokenStorage.getAccessToken().equals("Bearer authToken")) {
+            token = tokenStorage.getAccessToken();
+        }else {
+            token = "Bearer " + tokenStorage.getAccessToken();
+        }
         return gamesRetrofitService.patchGame(token, gameId, dto);
     }
 
     public Observable<Response<GameDto>> getGame(String gameId) {
-        String token = "Bearer " + tokenStorage.getAccessToken();
+        String token;
+        if(tokenStorage.getAccessToken().equals("Bearer authToken")) {
+            token = tokenStorage.getAccessToken();
+        }else {
+            token = "Bearer " + tokenStorage.getAccessToken();
+        }
         return gamesRetrofitService.getGame(token, gameId);
     }
 

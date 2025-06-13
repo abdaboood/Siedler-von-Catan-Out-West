@@ -53,8 +53,7 @@ public class LoginComponent extends StackPane {
     public void render() {
         underlineHandler();
 
-        EventHandler<ActionEvent> returnButtonHandler = event -> app.show("/authScreen");
-        returnButton.setOnAction(returnButtonHandler);
+        returnButton.setOnAction(evt -> app.show("/authScreen"));
 
         EventHandler<ActionEvent> loginButtonHandler = event -> {
             String username = usernameField.getText();
@@ -63,8 +62,9 @@ public class LoginComponent extends StackPane {
         };
         loginButton.setOnAction(loginButtonHandler);
 
-        Disposable pwdSub = authService.getPasswordErrorObserver().subscribe(result -> Platform.runLater(() -> createLabel(result, passwordField)));
-
+        Disposable pwdSub = authService.getPasswordErrorObserver().subscribe(result ->  Platform.runLater(() -> {
+                    createLabel(result, passwordField);
+                }));
         Disposable usernameSub = authService.getUsernameObserver().subscribe(result -> Platform.runLater(() -> {
             if (result.equals(LOGIN_SUCCESSFUL)) {
                 app.show("/mainScreen");

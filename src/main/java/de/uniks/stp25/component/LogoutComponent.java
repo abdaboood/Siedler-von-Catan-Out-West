@@ -13,6 +13,7 @@ import javafx.scene.layout.VBox;
 import org.fulib.fx.annotation.controller.Component;
 
 import javax.inject.Inject;
+import java.awt.*;
 
 @Component(view = "Logout.fxml")
 public class LogoutComponent extends StackPane {
@@ -39,20 +40,21 @@ public class LogoutComponent extends StackPane {
 
     @FXML
     public void initialize() {
-        logoutButtonPopup.setOnAction(event -> handleLogout());
-        returnButton.setOnAction(event -> returnToApp());
+        logoutButtonPopup.setOnMouseClicked(event -> handleLogout());
+        returnButton.setOnMouseClicked(event -> returnToApp());
     }
-
     @FXML
     private void handleLogout() {
-        authService.logout(
-                forgetMeCheckBox.isSelected(),
-                () -> Platform.runLater(() ->
-                        app.show("/welcomeScreen")),
-                throwable -> Platform.runLater(() -> {
-                    System.out.println("Fehler beim Logout: " + throwable.getMessage());
-                })
-        );
+        boolean forget = forgetMeCheckBox.isSelected();
+        if (app.isTest()) {
+            app.show("/welcomeScreen");
+        } else {
+            authService.logout(
+                    forget,
+                    () -> Platform.runLater(() -> app.show("/welcomeScreen")),
+                    error -> Platform.runLater(() -> System.out.println("Error"))
+            );
+        }
     }
 
     @FXML

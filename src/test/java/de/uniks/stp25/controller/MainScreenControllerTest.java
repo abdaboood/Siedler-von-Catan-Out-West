@@ -38,19 +38,25 @@ public class MainScreenControllerTest {
     OnlineUserComponent onlineUserComponent = new OnlineUserComponent();
     ChatComponent chatComponent = new ChatComponent();
     MusicSettingComponent musicSettingComponent = new MusicSettingComponent(null);
-
-    @BeforeAll
-    public static void initJfxToolkit() {
-        try {
-            Platform.startup(() -> {
-            });
-        } catch (IllegalStateException e) {
-            e.printStackTrace();
-        }
-    }
+//
+//    @BeforeAll
+//    public static void initJfxToolkit() {
+//        try {
+//            Platform.startup(() -> {
+//            });
+//        } catch (IllegalStateException e) {
+//            e.printStackTrace();
+//        }
+//    }
 
     @BeforeEach
     void setup() {
+//        try {
+//            Platform.startup(() -> {
+//            });
+//        } catch (IllegalStateException e) {
+//            e.printStackTrace();
+//        }
         mainScreenController.tokenStorage = this.tokenStorage;
         mainScreenController.eventListener = this.eventListener;
         mainScreenController.subscriber = this.subscriber;
@@ -61,7 +67,6 @@ public class MainScreenControllerTest {
         mainScreenController.chatComponent = this.chatComponent;
         mainScreenController.musicSettingComponent = this.musicSettingComponent;
 
-        mainScreenController.background = new ImageView();
         mainScreenController.lobby = new VBox();
         mainScreenController.vid = new MediaView();
         mainScreenController.rootPane = new StackPane();

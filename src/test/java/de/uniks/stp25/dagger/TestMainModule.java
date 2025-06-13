@@ -19,6 +19,7 @@ import de.uniks.stp25.ws.ClientEndpoint;
 import de.uniks.stp25.ws.Event;
 import de.uniks.stp25.ws.EventListener;
 import io.reactivex.rxjava3.core.Observable;
+import io.reactivex.rxjava3.subjects.PublishSubject;
 import okhttp3.MediaType;
 import okhttp3.OkHttpClient;
 import okhttp3.ResponseBody;
@@ -104,25 +105,25 @@ public class TestMainModule {
                 .thenReturn(Observable.never());
 
         // GetUsers Event
-        when(eventListener.listen(anyString(), eq(User.class)))
-                .thenReturn(Observable.just(
-                        new Event<>("users.2.created", new User(CREATED_AT, UPDATED_AT, "2", "TestUser", "online", "")),
-                        new Event<>("users.3.updated", new User(CREATED_AT, UPDATED_AT, "3", "UpdatedUser", "online", "")),
-                        new Event<>("users.4.deleted", new User(CREATED_AT, UPDATED_AT, "4", "DeletedUser", "offline", "")),
-                        new Event<>("users.5.created", new User(CREATED_AT, UPDATED_AT, "5", "NewUser", "online", "")),
-                        new Event<>("users.6.created", new User(CREATED_AT, UPDATED_AT, "6", "AnotherUser", "online", ""))
-                ));
+//        when(eventListener.listen(anyString(), eq(User.class)))
+//                .thenReturn(Observable.just(
+//                        new Event<>("users.2.created", new User(CREATED_AT, UPDATED_AT, "2", "TestUser", "online", "")),
+//                        new Event<>("users.3.updated", new User(CREATED_AT, UPDATED_AT, "3", "UpdatedUser", "online", "")),
+//                        new Event<>("users.4.deleted", new User(CREATED_AT, UPDATED_AT, "4", "DeletedUser", "offline", "")),
+//                        new Event<>("users.5.created", new User(CREATED_AT, UPDATED_AT, "5", "NewUser", "online", "")),
+//                        new Event<>("users.6.created", new User(CREATED_AT, UPDATED_AT, "6", "AnotherUser", "online", ""))
+//                ));
 
-        // Nachrichten-Events für Gruppen
-        when(eventListener.listen(anyString(), eq(Message.class)))
-                .thenAnswer(inv -> {
-                    String topic = inv.getArgument(0);
-                    // Generiere dynamische Nachrichten-Events
-                    return Observable.just(
-                            new Event<>(topic + ".created", new Message(CREATED_AT, UPDATED_AT, "2", "TestUser", "Hallo!")),
-                            new Event<>(topic + ".created", new Message(CREATED_AT, UPDATED_AT, "1", "Du", "Wie geht's?"))
-                    );
-                });
+//        // Nachrichten-Events für Gruppen
+//        when(eventListener.listen(anyString(), eq(Message.class)))
+//                .thenAnswer(inv -> {
+//                    String topic = inv.getArgument(0);
+//                    // Generiere dynamische Nachrichten-Events
+//                    return Observable.just(
+//                            new Event<>(topic + ".created", new Message(CREATED_AT, UPDATED_AT, "2", "TestUser", "Hallo!")),
+//                            new Event<>(topic + ".created", new Message(CREATED_AT, UPDATED_AT, "1", "Du", "Wie geht's?"))
+//                    );
+//                });
 
 
         return eventListener;
@@ -196,6 +197,7 @@ public class TestMainModule {
     @Provides
     @Singleton
     public AuthService authService(TokenStorage tokenStorage, AuthenticationApi authenticationApi, UsersApi usersApi) {
+
         return new AuthService(tokenStorage, authenticationApi, usersApi);
     }
 
@@ -213,7 +215,7 @@ public class TestMainModule {
         //TODO RememberMe mock
 //        when(mock.loadRefreshToken()).thenReturn("refreshToken");
         when(mock.getAvatar()).thenReturn("de/uniks/stp25/icons/question.png");// Immer null zurückgeben
-        when(mock.getAccessToken()).thenReturn("authToken");
+        when(mock.getAccessToken()).thenReturn("Bearer authToken");
         when(mock.getUserId()).thenReturn("1");
         when(mock.loadRefreshToken()).thenReturn(null);
         return mock;
@@ -250,7 +252,7 @@ public class TestMainModule {
                             CREATED_AT, UPDATED_AT, "2",
                             username,
                             "online", "", null,
-                            "authToken", "refreshToken"
+                            "authToken", null
                     ));
 
                 });
@@ -273,51 +275,78 @@ public class TestMainModule {
                 });
     }
 
-    private UsersApi setupUsersMocks() {
+    @Provides
+    @Singleton
+    UsersApi provideUsersApi() {
         UsersApi mock = mock(UsersApi.class);
-        // Get
 
         when(mock.getUsers(anyString()))
-                .thenReturn(
-                        success(
-                            Arrays.asList(
-                                    new User(CREATED_AT, UPDATED_AT, "1", "User1", "online", ""),
-                                    new User(CREATED_AT, UPDATED_AT, "2", "User2", "online", ""),
-                                    new User(CREATED_AT, UPDATED_AT, "3", "User3", "online", ""),
-                                    new User(CREATED_AT, UPDATED_AT, "4", "User4", "online", "")
-                            ))
-                );
+                .thenAnswer(inv -> {
+                    String token = inv.getArgument(0);
+                    System.out.println("Mock getUsers aufgerufen mit Token: " + token);
+
+                    if ("Bearer authToken".equals(token)) {
+                        return Observable.just(Response.success(List.of(
+                                new User(CREATED_AT, UPDATED_AT, "1", "User1", "online", ""),
+                                new User(CREATED_AT, UPDATED_AT, "2", "User2", "online", ""),
+                                new User(CREATED_AT, UPDATED_AT, "3", "User3", "online", ""),
+                                new User(CREATED_AT, UPDATED_AT, "4", "User4", "offline", "")                )));
+                    }
+
+                    return Observable.just(Response.error(401,
+                            ResponseBody.create(MediaType.get("application/json"), "Unauthorized")));
+                });
 
         // Get single user
-        when(mock.getUser(any(), any()))
-                .thenAnswer(inv -> success(
-                        new User(CREATED_AT, UPDATED_AT, "2", "TestUser", "online", "")
-                ));
+        when(mock.getUser(anyString(), anyString()))
+                .thenAnswer(inv -> {
+                    String token = inv.getArgument(0);
+                    System.out.println("Mock getUsers aufgerufen mit Token: " + token);
 
-        // Update user
-        when(mock.patchUser(any(),any(),any(), any(), any()))
-                .thenAnswer(inv -> success(
-                        new LoginResultDto(CREATED_AT, UPDATED_AT, inv.getArgument(0),
-                                inv.getArgument(1, UpdateUserDto.class).name() != null ?
-                                        inv.getArgument(1, UpdateUserDto.class).name() : "",
-                                inv.getArgument(1, UpdateUserDto.class).status() != null ?
-                                        inv.getArgument(1, UpdateUserDto.class).status() : "",
-                                inv.getArgument(1, UpdateUserDto.class).avatar() != null ?
-                                        inv.getArgument(1, UpdateUserDto.class).avatar() : "",
-                                null, "authToken", null
-                        )
+                    if ("Bearer authToken".equals(token)) {
+                        return Observable.just(Response.success(List.of(
+                                new User(CREATED_AT, UPDATED_AT, "1", "getUser", "online", ""))));
+                    }
+
+                    return Observable.just(Response.error(401,
+                            ResponseBody.create(MediaType.get("application/json"), "Unauthorized")));
+                });
+
+        // Patch user
+        when(mock.patchUser(anyString(),anyString(),any(),any(),any(),any()
+        )).thenAnswer(inv -> {
+            String token = inv.getArgument(0);
+            System.out.println(">>> Wrapper patchUser() wurde aufgerufen mit id=" + inv.getArgument(0));
+            if ("Bearer authToken".equals(token)) {
+                return Observable.just(Response.success(
+                        new LoginResultDto(CREATED_AT, UPDATED_AT, "5", null,
+                                "online", null, null, "authToken", null)
                 ));
+            }
+            return Observable.just(Response.error(401,
+                    ResponseBody.create(MediaType.get("application/json"), "Unauthorized")));
+        });
+
         return mock;
     }
 
-    private MessagesApi setupMessagesMocks() {
+    @Provides
+    @Singleton
+     MessagesApi setupMessagesMocks() {
         MessagesApi mock = mock(MessagesApi.class);
         // Get messages
-        when(mock.getChatMessages(any()))
-                .thenAnswer(inv -> success(Arrays.asList(
-                        new Message(CREATED_AT, UPDATED_AT, "2", "TestUser", "This is a Message"),
-                        new Message(CREATED_AT, UPDATED_AT, "2", "TestUser", "This is another Message")
-                )));
+        when(mock.getChatMessages(anyString()))
+                .thenAnswer(inv -> {
+                    System.out.println("Mock getChatMessages aufgerufen mit ID: " + inv.getArgument(0));
+                    if("2".equals(inv.getArgument(0))) {
+                        return success(List.of(
+                                new Message(CREATED_AT, UPDATED_AT, "2", "User2", "This is a Message"),
+                                new Message(CREATED_AT, UPDATED_AT, "2", "User2", "This is another Message")
+                        ));
+                    }
+                    return Observable.just(Response.error(401,
+                            ResponseBody.create(MediaType.get("application/json"), "Unauthorized")));
+                });
 
         // Create message
         when(mock.createMessage(any(), any()))
@@ -340,7 +369,9 @@ public class TestMainModule {
         return mock;
     }
 
-    private GroupsApi setupGroupsMocks() {
+    @Provides
+    @Singleton
+     GroupsApi setupGroupsMocks() {
         GroupsApi mock = mock(GroupsApi.class);
         // Get all groups
         // Get all groups - korrigiert
@@ -372,7 +403,9 @@ public class TestMainModule {
         return mock;
     }
 
-    private GamesApi.GamesRetrofitService setupGamesMocks() {
+    @Provides
+    @Singleton
+     GamesApi.GamesRetrofitService setupGamesMocks() {
         GamesApi.GamesRetrofitService mock = mock(GamesApi.GamesRetrofitService.class);
         // Get all games
         when(mock.getAllGames(any()))
@@ -417,7 +450,9 @@ public class TestMainModule {
         return mock;
     }
 
-    private GameMembersApi.GameMembersRetrofitService setupGameMembersMocks() {
+    @Provides
+    @Singleton
+     GameMembersApi.GameMembersRetrofitService setupGameMembersMocks() {
         GameMembersApi.GameMembersRetrofitService mock = mock(GameMembersApi.GameMembersRetrofitService.class);
         // Get members
         when(mock.getMembers(any(), anyString()))
@@ -464,7 +499,9 @@ public class TestMainModule {
         return mock;
     }
 
-    private FriendsApi.FriendsRetrofitService setupFriendsMocks() {
+    @Provides
+    @Singleton
+     FriendsApi.FriendsRetrofitService setupFriendsMocks() {
         FriendsApi.FriendsRetrofitService mock = mock(FriendsApi.FriendsRetrofitService.class);
         // Get friends
         when(mock.getFriends(any(), anyString(), any()))

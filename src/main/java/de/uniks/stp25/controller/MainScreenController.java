@@ -27,6 +27,7 @@ import org.fulib.fx.annotation.event.OnRender;
 import org.fulib.fx.controller.Subscriber;
 
 import javax.inject.Inject;
+import java.awt.*;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -155,11 +156,14 @@ public class MainScreenController {
         logoutComponent.mainRoot = this.mainBox;
         mainBox.setDisable(true);
         mainBox.setEffect(new BoxBlur());
-        rootPane.getChildren().add(logoutComponent);
-
+        
+        logoutComponent.toFront();
+        logoutComponent.requestFocus();
         logoutComponent.setPrefSize(320, 240);
         logoutComponent.setMaxSize(320, 240);
         logoutComponent.setMinSize(320, 240);
+
+        rootPane.getChildren().add(logoutComponent);
     }
 
     public void headToSettings() {
