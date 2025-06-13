@@ -43,7 +43,7 @@ import static org.powermock.api.mockito.PowerMockito.doNothing;
 
 @Module
 public class TestMainModule {
-    private final String[] messageState = new String[] {"", ""};
+    private final String[] messageState = new String[]{"", ""};
     public final static String CREATED_AT = "2025-05-08T10:15:30Z";
     public final static String UPDATED_AT = "2025-05-08T10:20:30Z";
 
@@ -287,8 +287,8 @@ public class TestMainModule {
                     String token = inv.getArgument(0);
 
                     if ("Bearer authToken".equals(token)) {
-                        return Observable.just(Response.success(List.of(
-                                new User(CREATED_AT, UPDATED_AT, "1", "getUser", "online", ""))));
+                        return Observable.just(Response.success(
+                                new UserDto("User1", null, "123")));
                     }
 
                     return Observable.just(Response.error(401,
@@ -345,7 +345,6 @@ public class TestMainModule {
                 });
 
 
-
         // Delete message
         when(mock.deleteMessage(any(), any()))
                 .thenAnswer(inv -> success(
@@ -397,41 +396,35 @@ public class TestMainModule {
         when(mock.getAllGames(any()))
                 .thenAnswer(inv -> success(
                         List.of(
-                                new GameDto(CREATED_AT, UPDATED_AT, "134", "FunGame", "", 1),
-                                new GameDto(CREATED_AT, UPDATED_AT, "153", "TheBestGame", "", 2),
-                                new GameDto(CREATED_AT, UPDATED_AT, "155", "ExtremelyFunGame", "", 2)
+                                new GameDto(CREATED_AT, UPDATED_AT, "134", "Game1", "1", 1),
+                                new GameDto(CREATED_AT, UPDATED_AT, "153", "Game2", "1", 2),
+                                new GameDto(CREATED_AT, UPDATED_AT, "155", "Game3", "1", 2)
                         )
                 ));
 
         // Create game
-        when(mock.createGame(anyString(),anyString()))
+        when(mock.createGame(any(), any()))
                 .thenAnswer(inv -> {
-                    if (inv.getArgument(1, CreateGameDto.class).password().isEmpty()) {
+                    if ("".equals(inv.getArgument(1))) {
                         return error("password should not be empty", "", 400);
                     }
                     return success(
                             new GameDto(CREATED_AT, UPDATED_AT, "2",
-                                    inv.getArgument(1, CreateGameDto.class).name(), "", 1)
+                                    inv.getArgument(0), "123", 1)
                     );
                 });
 
-        // Get single game
-        when(mock.getGame(any()))
-                .thenAnswer(inv -> success(
-                        new GameDto(CREATED_AT, UPDATED_AT, inv.getArgument(1), "", "", 1)
-                ));
-
         // Update game
-        when(mock.patchGame(any(), anyString(), anyString(), anyString()))
+        when(mock.patchGame(anyString(), any(), any(), any()))
                 .thenAnswer(inv -> success(
-                        new GameDto(CREATED_AT, UPDATED_AT, "",
-                                inv.getArgument(2, UpdateGameDto.class).name(), "", 1)
+                        new GameDto(CREATED_AT, UPDATED_AT, "2",
+                                inv.getArgument(2),inv.getArgument(1), 1)
                 ));
 
         // Delete game
         when(mock.deleteGame(any()))
                 .thenAnswer(inv -> success(
-                        new GameDto(CREATED_AT, UPDATED_AT, inv.getArgument(1), "", "", 1)
+                        new GameDto(CREATED_AT, UPDATED_AT, inv.getArgument(0), "Game4", "123", 1)
                 ));
         return mock;
     }
