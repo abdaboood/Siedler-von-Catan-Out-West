@@ -19,7 +19,6 @@ import de.uniks.stp25.ws.ClientEndpoint;
 import de.uniks.stp25.ws.Event;
 import de.uniks.stp25.ws.EventListener;
 import io.reactivex.rxjava3.core.Observable;
-import io.reactivex.rxjava3.subjects.PublishSubject;
 import okhttp3.MediaType;
 import okhttp3.OkHttpClient;
 import okhttp3.ResponseBody;
@@ -396,9 +395,9 @@ public class TestMainModule {
         when(mock.getAllGames(any()))
                 .thenAnswer(inv -> success(
                         List.of(
-                                new GameDto(CREATED_AT, UPDATED_AT, "134", "Game1", "1", 1),
-                                new GameDto(CREATED_AT, UPDATED_AT, "153", "Game2", "1", 2),
-                                new GameDto(CREATED_AT, UPDATED_AT, "155", "Game3", "1", 2)
+                                new GameDto(CREATED_AT, UPDATED_AT, "1", "Game1", "1", 1),
+                                new GameDto(CREATED_AT, UPDATED_AT, "2", "Game2", "2", 2),
+                                new GameDto(CREATED_AT, UPDATED_AT, "3", "Game3", "3", 2)
                         )
                 ));
 
@@ -409,7 +408,7 @@ public class TestMainModule {
                         return error("password should not be empty", "", 400);
                     }
                     return success(
-                            new GameDto(CREATED_AT, UPDATED_AT, "2",
+                            new GameDto(CREATED_AT, UPDATED_AT, "me",
                                     inv.getArgument(0), "123", 1)
                     );
                 });
@@ -417,63 +416,71 @@ public class TestMainModule {
         // Update game
         when(mock.patchGame(anyString(), any(), any(), any()))
                 .thenAnswer(inv -> success(
-                        new GameDto(CREATED_AT, UPDATED_AT, "2",
-                                inv.getArgument(2),inv.getArgument(1), 1)
+                        new GameDto(CREATED_AT, UPDATED_AT, "me",
+                                inv.getArgument(2), inv.getArgument(1), 1)
+                ));
+
+        when(mock.getGame(anyString()))
+                .thenAnswer(inv -> success(
+                        new GameDto(CREATED_AT, UPDATED_AT, inv.getArgument(0), "Test", "123", 1)
                 ));
 
         // Delete game
         when(mock.deleteGame(any()))
                 .thenAnswer(inv -> success(
-                        new GameDto(CREATED_AT, UPDATED_AT, inv.getArgument(0), "Game4", "123", 1)
+                        new GameDto(CREATED_AT, UPDATED_AT, inv.getArgument(0), "Test", "123", 1)
                 ));
         return mock;
     }
 
     @Provides
     @Singleton
-    GameMembersApi.GameMembersRetrofitService setupGameMembersMocks() {
-        GameMembersApi.GameMembersRetrofitService mock = mock(GameMembersApi.GameMembersRetrofitService.class);
+    GameMembersApi setupGameMembersMocks() {
+        GameMembersApi mock = mock(GameMembersApi.class);
         // Get members
-        when(mock.getMembers(any(), anyString()))
+        when(mock.getMembers(anyString()))
                 .thenAnswer(inv -> success(
-                        Arrays.asList(
-                                new Member(CREATED_AT, UPDATED_AT, "134", "134", true, "#ff0000"),
-                                new Member(CREATED_AT, UPDATED_AT, "153", "153", false, "#ff0000")
+                        List.of(
+                                new Member(CREATED_AT, UPDATED_AT, "2", "1", true, "#ff0000"),
+                                new Member(CREATED_AT, UPDATED_AT, "2", "2", false, "#ff4500"),
+                                new Member(CREATED_AT, UPDATED_AT, "3", "1", true, "#00ff00"),
+                                new Member(CREATED_AT, UPDATED_AT, "1", "1", false, "#0000ff")
                         )
                 ));
 
         // Join game
-        when(mock.joinGame(anyString(), anyString(), any(CreateMemberDto.class)))
+        when(mock.joinGame(anyString(), any(), any()))
                 .thenAnswer(inv -> {
-                    if (!"maracuyaMaary".equals(inv.getArgument(2, CreateMemberDto.class).password())) {
+                    if (!"test".equals(inv.getArgument(1))) {
                         return error("Invalid Password", "", 401);
                     }
-                    return success(new Member(
-                            CREATED_AT, UPDATED_AT,
-                            inv.getArgument(0),
-                            "",
-                            inv.getArgument(2, CreateMemberDto.class).ready(),
-                            "#ff0000")
+                    return success(
+                            new Member(
+                                    CREATED_AT, UPDATED_AT,
+                                    inv.getArgument(0),
+                                    "123",
+                                    false,
+                                    "#bf0300")
                     );
                 });
 
         // Get single member
-        when(mock.getMember(anyString(), anyString(), anyString(), anyString()))
+        when(mock.getMember(anyString(), anyString(), anyString()))
                 .thenAnswer(inv -> success(
-                        new Member(CREATED_AT, UPDATED_AT, inv.getArgument(0), inv.getArgument(1), true, "#ff0000")
+                        new Member(CREATED_AT, UPDATED_AT, inv.getArgument(0), inv.getArgument(1), true, inv.getArgument(2))
                 ));
 
         // Update member
-        when(mock.patchMember(anyString(), anyString(), anyString(), any(UpdateMemberDto.class)))
+        when(mock.patchMember(anyString(), anyString(), anyBoolean(), any()))
                 .thenAnswer(inv -> success(
                         new Member(CREATED_AT, UPDATED_AT, inv.getArgument(0), inv.getArgument(1),
-                                inv.getArgument(3, UpdateMemberDto.class).ready(), "#ff0000")
+                                inv.getArgument(2), inv.getArgument(3))
                 ));
 
         // Delete member
-        when(mock.deleteMember(any(), anyString(), anyString()))
+        when(mock.deleteMember(anyString(), anyString()))
                 .thenAnswer(inv -> success(
-                        new Member(CREATED_AT, UPDATED_AT, inv.getArgument(1), inv.getArgument(2), false, "#ff0000")
+                        new Member(CREATED_AT, UPDATED_AT, inv.getArgument(0), inv.getArgument(1), null, null)
                 ));
         return mock;
     }

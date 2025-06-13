@@ -113,7 +113,7 @@ public class GameListCreateGameComponent extends StackPane {
                         groupMemberList.setItem(response.body());
                         groupMemberList.container = this.container;
                         groupMemberList.gameDto = response.body();
-                        tokenStorage.setGroupMemberList(groupMemberList);
+                        app.setGroupMemberList(groupMemberList);
                         Platform.runLater(() -> app.show("/lobbyScreen"));
                     });
                 } else {

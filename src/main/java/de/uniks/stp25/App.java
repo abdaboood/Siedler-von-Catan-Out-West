@@ -1,6 +1,7 @@
 package de.uniks.stp25;
 
 import de.uniks.stp25.api.AuthenticationApi;
+import de.uniks.stp25.component.GroupMemberList;
 import de.uniks.stp25.dagger.DaggerMainComponent;
 import de.uniks.stp25.dagger.MainComponent;
 import de.uniks.stp25.util.Constants;
@@ -36,6 +37,7 @@ public class App extends FulibFxApp {
     OkHttpClient okHttpClient;
     private MainComponent mainComp;
     private ClientEndpoint endpoint;
+    private GroupMemberList groupMemberList;
 
     @Inject
     public App() {
@@ -147,5 +149,12 @@ public class App extends FulibFxApp {
     }
     public Boolean isTest() {
         return test;
+    }
+
+    public GroupMemberList getGroupMemberList() {
+        return groupMemberList;
+    }
+    public void setGroupMemberList(GroupMemberList groupMemberList) {
+        this.groupMemberList = groupMemberList;
     }
 }

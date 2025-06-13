@@ -21,6 +21,8 @@ import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.event.OnDestroy;
 
 import javax.inject.Inject;
+import java.util.Map;
+import java.util.Objects;
 
 @Component(view = "GameListJoinGame.fxml")
 public class JoinGameComponent extends StackPane {
@@ -64,16 +66,7 @@ public class JoinGameComponent extends StackPane {
         joinGameSubscription = gameMembersApi.joinGame(gameDto._id(), password, "#e0e0e0").subscribe(response -> {
             if (response.isSuccessful()) {
                 //switch to lobby
-                Platform.runLater(() -> {
-                    this.rootPane.getChildren().remove(this);
-                    gameService.setActiveGame(gameDto);
-                    groupMemberList.setItem(gameDto);
-                    groupMemberList.container = this.container;
-                    groupMemberList.gameDto = gameDto;
-                    groupMemberList.userDto = userDto;
-                    tokenStorage.setGroupMemberList(groupMemberList);
-                    Platform.runLater(() -> app.show("/lobbyScreen"));
-                });
+                Platform.runLater(this::showGameScreen);
             } else {
                 //in case of a failure broadcast the servers error message
                 assert response.errorBody() != null;
@@ -90,6 +83,19 @@ public class JoinGameComponent extends StackPane {
                 Platform.runLater(() -> pop.show(lobbyPasswordField));
             }
         }, Throwable::printStackTrace);
+    }
+
+    private void showGameScreen() {
+        this.rootPane.getChildren().remove(this);
+
+        groupMemberList.setItem(gameDto);
+        groupMemberList.container = this.container;
+        groupMemberList.gameDto = gameDto;
+        groupMemberList.userDto = userDto;
+        app.setGroupMemberList(groupMemberList);
+
+        // opens the LobbyScreen of the joined game
+        app.show("/lobbyScreen", Map.of("activeGame", Objects.requireNonNull(gameDto)));
     }
 
     public String getTitle() {

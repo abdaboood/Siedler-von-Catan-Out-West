@@ -75,7 +75,7 @@ public class AppFullTest extends ApplicationTest {
 
     @Test
     void testApp() {
-        sleep(20000); // wait for the app to start and load the main screen
+        sleep(200000); // wait for the app to start and load the main screen
         //**************** WelcomeScreen ***************************
 //        musicPlayerTest();
         welcomeScreen();
