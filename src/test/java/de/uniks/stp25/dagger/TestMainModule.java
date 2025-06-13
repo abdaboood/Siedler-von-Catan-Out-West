@@ -12,13 +12,16 @@ import de.uniks.stp25.component.MusicSettingComponent;
 import de.uniks.stp25.service.AuthService;
 import de.uniks.stp25.service.MusicService;
 import de.uniks.stp25.service.TokenStorage;
+import de.uniks.stp25.service.WebSocketService;
 import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.util.MediaProvider;
 import de.uniks.stp25.ws.ClientEndpoint;
 import de.uniks.stp25.ws.Event;
 import de.uniks.stp25.ws.EventListener;
 import io.reactivex.rxjava3.core.Observable;
-import okhttp3.*;
+import okhttp3.MediaType;
+import okhttp3.OkHttpClient;
+import okhttp3.ResponseBody;
 import org.fulib.fx.FulibFxApp;
 import org.fulib.fx.controller.Subscriber;
 import retrofit2.HttpException;
@@ -28,10 +31,9 @@ import retrofit2.adapter.rxjava3.RxJava3CallAdapterFactory;
 import retrofit2.converter.gson.GsonConverterFactory;
 
 import javax.inject.Singleton;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.concurrent.ExecutorService;
+import java.util.Map;
 
 import static java.util.Collections.emptyList;
 import static org.mockito.ArgumentMatchers.*;
@@ -125,6 +127,7 @@ public class TestMainModule {
 
         return eventListener;
     }
+
 
     @Provides
     @Singleton
@@ -272,8 +275,18 @@ public class TestMainModule {
 
     private UsersApi setupUsersMocks() {
         UsersApi mock = mock(UsersApi.class);
-        // Get users
+        // Get
 
+        when(mock.getUsers(anyString()))
+                .thenReturn(
+                        success(
+                            Arrays.asList(
+                                    new User(CREATED_AT, UPDATED_AT, "1", "User1", "online", ""),
+                                    new User(CREATED_AT, UPDATED_AT, "2", "User2", "online", ""),
+                                    new User(CREATED_AT, UPDATED_AT, "3", "User3", "online", ""),
+                                    new User(CREATED_AT, UPDATED_AT, "4", "User4", "online", "")
+                            ))
+                );
 
         // Get single user
         when(mock.getUser(any(), any()))

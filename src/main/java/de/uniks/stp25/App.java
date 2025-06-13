@@ -66,14 +66,8 @@ public class App extends FulibFxApp {
                 }
             });
 
-            if (System.getenv("CI") != null) {
-                primaryStage.setWidth(1024);
-                primaryStage.setHeight(768);
-                primaryStage.setFullScreen(true);
-            } else {
-                primaryStage.setWidth(1600);
-                primaryStage.setHeight(800);
-            }
+            primaryStage.setMaximized(true);
+
 
             // Set minimal window size
             primaryStage.setMinWidth(1200);
@@ -95,7 +89,7 @@ public class App extends FulibFxApp {
         if (authService != null && tokenStorage != null && tokenStorage.getUserId() != null) {
             CountDownLatch logoutLatch = new CountDownLatch(1);
             authService.logout(
-                    false, 
+                    false,
                     () -> {
                         System.out.println("Logged out successfully during shutdown (async).");
                         logoutLatch.countDown();
@@ -106,7 +100,7 @@ public class App extends FulibFxApp {
                     }
             );
             try {
-                logoutLatch.await(2, TimeUnit.SECONDS); 
+                logoutLatch.await(2, TimeUnit.SECONDS);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 System.err.println("Shutdown interrupted while waiting for logout completion.");

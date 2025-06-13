@@ -45,14 +45,10 @@ public class AppFullTest extends ApplicationTest {
         daggerTestMainComponent = component;
         app.setComponent(daggerTestMainComponent);
 
-        try {
-            stage.setMaximized(true);
-            stage.setWidth(1024);
-            stage.setHeight(768);
-            app.start(stage);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        stage.setX(0); // This fixes potential issues in headless environments
+        stage.setY(0);
+        app.start(stage);
+        stage.requestFocus(); // Make the test use the correct stage
     }
 
     //    @BeforeAll
@@ -76,15 +72,15 @@ public class AppFullTest extends ApplicationTest {
     @Test
     void testApp() {
         //**************** WelcomeScreen ***************************
-//        musicPlayerTest();
+        musicPlayerTest();
         welcomeScreen();
         //**************** AuthScreen - Option ***************************
-//        musicPlayerTest();
+        musicPlayerTest();
         //**************** AuthScreen - SignUp ***************************
-//        signUpScreen();
-//        //**************** MainScreen ***************************
-//        testLogoutPopup_changeToWelcomeScreen();
-//        //**************** WelcomeScreen ***************************
+        signUpScreen();
+        //**************** MainScreen ***************************
+        testLogoutPopup_changeToWelcomeScreen();
+        //**************** WelcomeScreen ***************************
 //        welcomeScreen();
 //        //**************** AuthScreen - Login ***************************
 //        loginScreen();
@@ -98,10 +94,10 @@ public class AppFullTest extends ApplicationTest {
 //        testLogoutPopup_WithForgetMe_changeToWelcomeScreen();
 //        //**************** WelcomeScreen ***************************
 //        welcomeScreen();
-        //**************** AuthScreen - Option ***************************
-        loginScreen();
-        //**************** MainScreen ***************************
-        testMainScreen();
+//        //**************** AuthScreen - Option ***************************
+//        loginScreen();
+//        //**************** MainScreen ***************************
+//        testMainScreen();
 
     }
 
@@ -241,7 +237,7 @@ public class AppFullTest extends ApplicationTest {
         Assertions.assertTrue(root.isVisible());
         Button signUp = lookup("#signUpButton").queryButton();
 
-        moveTo(signUpButton);
+        moveTo(signUp);
         Assertions.assertTrue(signUp.isUnderline());
 
         moveTo(returnButton);
@@ -402,8 +398,7 @@ public class AppFullTest extends ApplicationTest {
 
     public void testMainScreen() {
         assertEquals("Out West - MainScreen", stage.getTitle());
-//        ListView<User> onlineUsersList = lookup("#onlineUsersList").query();
-        clickOn((Node) lookup("#onlineUsersList .list-cell").nth(0).query());
+
         TextField messageField = lookup("#messageField").query();
         clickOn(messageField).write("Test message");
         assertEquals("Test message", messageField.getText());
@@ -493,6 +488,7 @@ public class AppFullTest extends ApplicationTest {
         Assertions.assertTrue(lookup("#contentBox").tryQuery().isPresent());
 
         Assertions.assertTrue(lookup("#logoutButtonPopup").tryQuery().isPresent());
+        clickOn("#logoutButtonPopup");
         clickOn("#logoutButtonPopup");
 
         WaitForAsyncUtils.waitForFxEvents();
