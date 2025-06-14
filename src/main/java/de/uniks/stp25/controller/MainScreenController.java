@@ -197,9 +197,10 @@ public class MainScreenController {
             loaderThread.interrupt();
         }
 
-        mainBox.setDisable(false);
-        mainBox.setEffect(null);
-
+        if(mainBox != null) {
+            mainBox.setDisable(true);
+            mainBox.setEffect(new BoxBlur(10, 10, 3));
+        }
     }
 
     @OnClose
