@@ -61,15 +61,15 @@ public class GroupChatTest {
     Observable<List<Message>> getMessagesObservable = Observable.just(messages);
     Observable<Message> createMessageObservable = Observable.just(message3);
 
-    @BeforeAll
-    public static void initJfxToolkit() {
-        try {
-            Platform.startup(() -> {
-            });
-        } catch (IllegalStateException e) {
-            e.printStackTrace();
-        }
-    }
+//    @BeforeAll
+//    public static void initJfxToolkit() {
+//        try {
+//            Platform.startup(() -> {
+//            });
+//        } catch (IllegalStateException e) {
+//            e.printStackTrace();
+//        }
+//    }
 
     @BeforeEach
     public void setup() {

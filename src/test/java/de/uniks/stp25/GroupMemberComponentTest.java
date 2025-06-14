@@ -51,15 +51,15 @@ public class GroupMemberComponentTest {
 
     Response<UserDto> mockResponse = Response.success(user);
 
-    @BeforeAll
-    public static void initJfxToolkit() {
-        try {
-            Platform.startup(() -> {
-            });
-        } catch (IllegalStateException e) {
-            e.printStackTrace();
-        }
-    }
+//    @BeforeAll
+//    public static void initJfxToolkit() {
+//        try {
+//            Platform.startup(() -> {
+//            });
+//        } catch (IllegalStateException e) {
+//            e.printStackTrace();
+//        }
+//    }
 
     @BeforeEach
     void setUp() {

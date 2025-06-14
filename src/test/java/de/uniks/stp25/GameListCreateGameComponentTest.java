@@ -47,15 +47,15 @@ public class GameListCreateGameComponentTest {
     Response<GameDto> response = Response.success(gameDto);
     Response<Member> response2 = Response.success(firstMember);
 
-    @BeforeAll
-    public static void initJfxToolkit() {
-        try {
-            Platform.startup(() -> {
-            });
-        } catch (IllegalStateException e) {
-            e.printStackTrace();
-        }
-    }
+//    @BeforeAll
+//    public static void initJfxToolkit() {
+//        try {
+//            Platform.startup(() -> {
+//            });
+//        } catch (IllegalStateException e) {
+//            e.printStackTrace();
+//        }
+//    }
 
     @BeforeEach
     void setup() {

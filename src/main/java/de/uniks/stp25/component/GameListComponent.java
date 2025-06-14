@@ -123,9 +123,9 @@ public class GameListComponent extends StackPane {
     @SuppressWarnings("BusyWait")
     @OnRender
     public void render() {
-        if(!Constants.isRunningInCI()) {
             loadingIndicator.setVisible(true);
             loadingIndicator.setProgress(0);
+        if(Constants.isRunningInCI()) {
 
             // Create a thread for the loading animation
             new Thread(() -> {

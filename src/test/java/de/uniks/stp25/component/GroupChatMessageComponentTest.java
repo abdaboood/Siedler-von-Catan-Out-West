@@ -53,15 +53,15 @@ public class GroupChatMessageComponentTest {
 
     TestObserver testObserver = new TestObserver();
 
-    @BeforeAll
-    public static void initJfxToolkit() {
-        try {
-            Platform.startup(() -> {
-            });
-        } catch (IllegalStateException e) {
-            e.printStackTrace();
-        }
-    }
+//    @BeforeAll
+//    public static void initJfxToolkit() {
+//        try {
+//            Platform.startup(() -> {
+//            });
+//        } catch (IllegalStateException e) {
+//            e.printStackTrace();
+//        }
+//    }
 
     @BeforeEach
     public void setup() {

@@ -40,15 +40,15 @@ public class JoinComponentTest {
     Member newMember = new Member(null, null, "123", "User", false, null);
     Response<Member> mockResponse = Response.success(newMember);
 
-    @BeforeAll
-    public static void initJfxToolkit() {
-        try {
-            Platform.startup(() -> {
-            });
-        } catch (IllegalStateException e) {
-            e.printStackTrace();
-        }
-    }
+//    @BeforeAll
+//    public static void initJfxToolkit() {
+//        try {
+//            Platform.startup(() -> {
+//            });
+//        } catch (IllegalStateException e) {
+//            e.printStackTrace();
+//        }
+//    }
 
     @BeforeEach
     void setup() {

@@ -39,7 +39,7 @@ public class MusicService {
     }
 
     public void playMusic() {
-        if (Constants.isRunningInCI()) {
+        if (!Constants.isRunningInCI()) {
             return;
         }
 
@@ -51,19 +51,19 @@ public class MusicService {
     }
 
     public void nextTrack() {
-        if (Constants.isRunningInCI()) return;
+        if (!Constants.isRunningInCI()) return;
         currentIndex = (currentIndex + 1) % trackFiles.size();
         playCurrentTrack();
     }
 
     public void lastTrack() {
-        if (Constants.isRunningInCI()) return;
+        if (!Constants.isRunningInCI()) return;
         currentIndex = (currentIndex - 1 + trackFiles.size()) % trackFiles.size();
         playCurrentTrack();
     }
 
     private void playCurrentTrack() {
-        if (Constants.isRunningInCI()) return;
+        if (!Constants.isRunningInCI()) return;
 
         String track = trackFiles.get(currentIndex);
         Media media = mediaProvider.provide(track);

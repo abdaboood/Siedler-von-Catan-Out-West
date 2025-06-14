@@ -21,14 +21,14 @@ public class MusicTest {
     @Mock
     MusicService musicService;
 
-    @BeforeAll
-    public static void initJfxToolkit() {
-        try {
-            Platform.startup(() -> {
-            });
-        } catch (IllegalStateException ignored) {
-        }
-    }
+//    @BeforeAll
+//    public static void initJfxToolkit() {
+//        try {
+//            Platform.startup(() -> {
+//            });
+//        } catch (IllegalStateException ignored) {
+//        }
+//    }
 
     @BeforeEach
     void setup() {

@@ -94,7 +94,7 @@ public class Constants {
     }
 
     public static boolean isRunningInCI() {
-        return "true".equals(System.getenv("CI"));
+        return "false".equals(System.getenv("CI"));
     }
 
 

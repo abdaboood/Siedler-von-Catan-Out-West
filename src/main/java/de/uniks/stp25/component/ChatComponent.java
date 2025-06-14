@@ -160,10 +160,10 @@ public class ChatComponent extends StackPane {
     public void loadChat(Group privateChat) {
         messages.clear();
         this.currentChatGroup = privateChat;
-        if(Constants.isRunningInCI()){
             // Set the loading indicator
             loadingIndicator.setVisible(true);
             loadingIndicator.setProgress(0);
+        if(Constants.isRunningInCI()){
 
             // Create a thread for the loading animation
             new Thread(() -> {
