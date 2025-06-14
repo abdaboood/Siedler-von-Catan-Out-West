@@ -48,7 +48,7 @@ public class App extends FulibFxApp {
     }
 
     // for testing
-    void setComponent(MainComponent mainComponent) {
+    public void setComponent(MainComponent mainComponent) {
         this.mainComp = mainComponent;
         this.mainComp.inject(this);
     }
@@ -147,6 +147,7 @@ public class App extends FulibFxApp {
     public void setTest(Boolean test) {
         this.test = test;
     }
+
     public Boolean isTest() {
         return test;
     }
@@ -154,6 +155,7 @@ public class App extends FulibFxApp {
     public GroupMemberList getGroupMemberList() {
         return groupMemberList;
     }
+
     public void setGroupMemberList(GroupMemberList groupMemberList) {
         this.groupMemberList = groupMemberList;
     }

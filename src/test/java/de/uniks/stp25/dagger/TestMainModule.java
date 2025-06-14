@@ -344,6 +344,33 @@ public class TestMainModule {
                 .thenAnswer(inv -> success(
                         new Message(CREATED_AT, UPDATED_AT, inv.getArgument(2), "", "")
                 ));
+
+        // Create a message for games
+        when(mock.createMessageGames(anyString(), any())).thenAnswer(inv -> {
+            String gameId = inv.getArgument(0);
+            String text = inv.getArgument(1);
+            messageState[0] = gameId;
+            messageState[1] = text;
+            return Observable.just(
+                    new Message(CREATED_AT, UPDATED_AT, "m2", "user", text)
+            );
+        });
+
+        // Get messages for games
+        when(mock.getChatMessagesGames(anyString()))
+                .thenAnswer(inv -> {
+                    String gameId = inv.getArgument(0);
+                    return Observable.just(List.of(
+                            new Message(CREATED_AT, UPDATED_AT, "user1", "User1", "This is a Message from User1 in game "),
+                            new Message(CREATED_AT, UPDATED_AT, "user2", "User2", "This is another Message from User2 in game ")
+                    ));
+                });
+        // Delete message for games
+        when(mock.deleteMessageGames(any(), any()))
+                .thenAnswer(inv -> success(
+                        new Message(CREATED_AT, UPDATED_AT, inv.getArgument(1), "user", "")
+                ));
+
         return mock;
     }
 
@@ -457,13 +484,13 @@ public class TestMainModule {
                 });
 
         // Get a single member
-        when(mock.getMember(anyString(), anyString(), anyString()))
+        when(mock.getMember(anyString(), anyString(), any()))
                 .thenAnswer(inv -> success(
-                        new Member(CREATED_AT, UPDATED_AT, inv.getArgument(0), inv.getArgument(1), true, inv.getArgument(2))
+                        new Member(CREATED_AT, UPDATED_AT, inv.getArgument(0), inv.getArgument(1), false, inv.getArgument(2))
                 ));
 
         // Update member
-        when(mock.patchMember(anyString(), anyString(), anyBoolean(), any()))
+        when(mock.patchMember(anyString(), anyString(), any(), any()))
                 .thenAnswer(inv -> success(
                         new Member(CREATED_AT, UPDATED_AT, inv.getArgument(0), inv.getArgument(1),
                                 inv.getArgument(2), inv.getArgument(3))

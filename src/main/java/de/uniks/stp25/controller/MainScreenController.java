@@ -158,7 +158,7 @@ public class MainScreenController {
     public void logout() {
         logoutComponent.parentPane = this.popupLayer;
         logoutComponent.mainController = this;
-        applyGlobalBlur(true);
+//        applyGlobalBlur(true);
         logoutComponent.toFront();
         logoutComponent.requestFocus();
         popupLayer.getChildren().add(logoutComponent);
