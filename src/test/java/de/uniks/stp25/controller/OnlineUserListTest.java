@@ -47,14 +47,14 @@ class OnlineUserListTest {
     User userOffline = new User("2025-01-01T00:00:00Z", "2025-01-01T01:00:00Z", "user3", "Eve", "offline", "avatar3");
 
 
-//    @BeforeAll
-//    public static void initJavaFX() {
-//        try {
-//            Platform.startup(() -> {
-//            });
-//        } catch (IllegalStateException ignored) {
-//        }
-//    }
+    @BeforeAll
+    public static void initJavaFX() {
+        try {
+            Platform.startup(() -> {
+            });
+        } catch (IllegalStateException ignored) {
+        }
+    }
 
     @BeforeEach
     void setup() {

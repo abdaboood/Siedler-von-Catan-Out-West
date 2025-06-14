@@ -40,15 +40,15 @@ public class GameListEntryComponentTest {
     UserDto userDto = new UserDto("user1", null, "password");
     Response<UserDto> response = Response.success(userDto);
 
-//    @BeforeAll
-//    public static void initJfxToolkit() {
-//        try {
-//            Platform.startup(() -> {
-//            });
-//        } catch (IllegalStateException e) {
-//            e.printStackTrace();
-//        }
-//    }
+    @BeforeAll
+    public static void initJfxToolkit() {
+        try {
+            Platform.startup(() -> {
+            });
+        } catch (IllegalStateException e) {
+            e.printStackTrace();
+        }
+    }
 
     @BeforeEach
     void setup() {

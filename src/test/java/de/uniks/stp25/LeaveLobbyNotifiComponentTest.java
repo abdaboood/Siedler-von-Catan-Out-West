@@ -37,15 +37,15 @@ public class LeaveLobbyNotifiComponentTest {
     Member firstMember = new Member(null, null, "gamId", "user2", true, "e0e0e0");
     Response<Member> mockResponse = Response.success(firstMember);
 
-//    @BeforeAll
-//    public static void initJfxToolkit() {
-//        try {
-//            Platform.startup(() -> {
-//            });
-//        } catch (IllegalStateException e) {
-//            e.printStackTrace();
-//        }
-//    }
+    @BeforeAll
+    public static void initJfxToolkit() {
+        try {
+            Platform.startup(() -> {
+            });
+        } catch (IllegalStateException e) {
+            e.printStackTrace();
+        }
+    }
 
     @BeforeEach
     void setUp() {

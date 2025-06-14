@@ -62,14 +62,14 @@ public class ChatTest {
     Group group = new Group("2025-04-20T10:00:00Z", "2025-05-20T10:05:00Z", "group1", otherUser.name(), List.of(currentUser.name(), otherUser.name()));
     List<Group> groups = List.of(group);
 
-//    @BeforeAll
-//    public static void initJfxToolkit() {
-//        try {
-//            Platform.startup(() -> {
-//            });
-//        } catch (IllegalStateException ignored) {
-//        }
-//    }
+    @BeforeAll
+    public static void initJfxToolkit() {
+        try {
+            Platform.startup(() -> {
+            });
+        } catch (IllegalStateException ignored) {
+        }
+    }
 
     private ChatComponent createComponent() {
         ChatComponent c = new ChatComponent();
