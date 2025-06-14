@@ -70,37 +70,78 @@ public class AppFullTest extends ApplicationTest {
         //**************** WelcomeScreen ***************************
         musicPlayerTest();
         welcomeScreen();
+
         //**************** AuthScreen - Option ***************************
         musicPlayerTest();
+
         //**************** AuthScreen - SignUp ***************************
         signUpScreen();
+
         //**************** MainScreen ***************************
         testLogoutPopup_changeToWelcomeScreen();
+
         //**************** WelcomeScreen ***************************
         welcomeScreen();
+
         //**************** AuthScreen - Login ***************************
         loginScreen();
+
         //**************** MainScreen ***************************
         testLogoutPopup_changeToWelcomeScreen(); //TODO RememberMe Function Test
+
         //**************** WelcomeScreen ***************************
 //        welcomeScreen();
-//        //**************** AuthScreen - Option ***************************
+//
+// **************** AuthScreen - Option ***************************
 //        loginScreen();
-//        //**************** MainScreen ***************************
+//
+// **************** MainScreen ***************************
 //        testLogoutPopup_WithForgetMe_changeToWelcomeScreen();
         //**************** WelcomeScreen ***************************
         welcomeScreen();
+
         //**************** AuthScreen - Option ***************************
         loginScreen();
+
         //**************** MainScreen ***************************
         testLogoutPopup_returnKeepsMainScreen();
         musicPlayerTest();
 
-        chat();
+        //Test Setting
         mainSetting();
-        createGame();
-        joinGame();
+        //Test Chat
+        chat();
+        //Test Online User
         onlineUser();
+        // create a game
+        createGame();
+
+        //**************** LobbyScreen ***************************
+        //Test Lobby Settings
+        lobbySettings();
+        //Test Member List
+        memberList();
+        //Test Lobby Chat
+        lobbbyChat();
+        //Test Own User
+        ownUser();
+        //Test Leave Lobby
+        leaveLobby();
+
+        //***************** MainScreen ***************************
+        joinGame();
+
+        //**************** LobbyScreen ***************************
+        //Test Lobby Settings
+        lobbySettings();
+        //Test Member List
+        memberList();
+        //Test Lobby Chat
+        lobbbyChat();
+        //Test Own User
+        ownUser();
+        //Test Leave Lobby
+        leaveLobby();
     }
 
     public void welcomeScreen() {
