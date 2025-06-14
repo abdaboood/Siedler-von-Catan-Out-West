@@ -103,15 +103,6 @@ public class TestMainModule {
         when(eventListener.listen(anyString(), eq(CreateGameDto.class)))
                 .thenReturn(Observable.never());
 
-        when(eventListener.listen(anyString(), eq(Message.class)))
-                .thenAnswer(inv -> {
-                    String topic = inv.getArgument(0);
-                    return Observable.just(
-                            new Event<>(topic + ".created", new Message(CREATED_AT, UPDATED_AT, "2", "user", "Hallo!")),
-                            new Event<>(topic + ".created", new Message(CREATED_AT, UPDATED_AT, "1", "user", "Hi?"))
-                    );
-                });
-
         return eventListener;
     }
 

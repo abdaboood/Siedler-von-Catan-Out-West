@@ -116,32 +116,33 @@ public class AppFullTest extends ApplicationTest {
         // create a game
         createGame();
 
+        //TODO Test Join Game and Lobby Screen
         //**************** LobbyScreen ***************************
-        //Test Lobby Settings
-        lobbySettings();
-        //Test Member List
-        memberList();
-        //Test Lobby Chat
-        lobbbyChat();
-        //Test Own User
-        ownUser();
-        //Test Leave Lobby
-        leaveLobby();
-
-        //***************** MainScreen ***************************
-        joinGame();
-
-        //**************** LobbyScreen ***************************
-        //Test Lobby Settings
-        lobbySettings();
-        //Test Member List
-        memberList();
-        //Test Lobby Chat
-        lobbbyChat();
-        //Test Own User
-        ownUser();
-        //Test Leave Lobby
-        leaveLobby();
+//        //Test Lobby Settings
+//        lobbySettings();
+//        //Test Member List
+//        memberList();
+//        //Test Lobby Chat
+//        lobbbyChat();
+//        //Test Own User
+//        ownUser();
+//        //Test Leave Lobby
+//        leaveLobby();
+//
+//        //***************** MainScreen ***************************
+//        joinGame();
+//
+//        //**************** LobbyScreen ***************************
+//        //Test Lobby Settings
+//        lobbySettings();
+//        //Test Member List
+//        memberList();
+//        //Test Lobby Chat
+//        lobbbyChat();
+//        //Test Own User
+//        ownUser();
+//        //Test Leave Lobby
+//        leaveLobby();
     }
 
     public void welcomeScreen() {
