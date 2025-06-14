@@ -155,15 +155,20 @@ public class GameListComponent extends StackPane {
 
     @OnDestroy
     public void destroy() {
-        subscriber.dispose();
-
-        rootPane.getChildren().remove(gameListCreateGameCom);
-
+        if(subscriber != null) {
+            subscriber.dispose();
+            subscriber = null;
+        }
+        if (rootPane != null) {
+            rootPane.getChildren().remove(gameListCreateGameCom);
+        }
         games.clear();
 
-        gameList.setItems(null);
-        gameList.setCellFactory(null);
-
+        if(gameList != null) {
+            gameList.setItems(null);
+            gameList.setCellFactory(null);
+            gameList = null;
+        }
     }
 
     @OnClose

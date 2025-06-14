@@ -146,24 +146,41 @@ public class AuthScreenController {
 
     @OnDestroy
     public void destroy() {
-        // Remove subcomponents from container
-        container.getChildren().remove(loginComponent);
-        container.getChildren().remove(signUpComponent);
-
-        // Dispose subscription
-        if (usernameObserverSubscription != null && !usernameObserverSubscription.isDisposed()) {
-            usernameObserverSubscription.dispose();
+        // 1. Eigene Subkomponenten destroyen (wenn vorhanden)
+        if (loginComponent != null) {
+            loginComponent.destroy();
+        }
+        if (signUpComponent != null) {
+            signUpComponent.destroy();
+        }
+        if (musicSettingComponent != null) {
+            musicSettingComponent.destroy();
         }
 
-        // Remove action handlers (optional but clean)
-        loginButton.setOnAction(null);
-        signUpButton.setOnAction(null);
+        // 2. Subkomponenten aus Container entfernen
+        container.getChildren().remove(loginComponent);
+        container.getChildren().remove(signUpComponent);
+        musicContainer.getChildren().clear();
 
-        // Remove mouse listeners
-        loginButton.setOnMouseEntered(null);
-        loginButton.setOnMouseExited(null);
-        signUpButton.setOnMouseEntered(null);
-        signUpButton.setOnMouseExited(null);
+        // 3. RxJava Subscription sauber dispose
+        if (usernameObserverSubscription != null && !usernameObserverSubscription.isDisposed()) {
+            usernameObserverSubscription.dispose();
+            usernameObserverSubscription = null;
+        }
+
+        if (loginButton != null) {        // 4. Event-Handler entfernen
+            loginButton.setOnAction(null);
+            loginButton.setOnMouseEntered(null);
+            loginButton.setOnMouseExited(null);
+            loginButton = null;
+        }
+
+        if (signUpButton != null) {
+            signUpButton.setOnAction(null);
+            signUpButton.setOnMouseEntered(null);
+            signUpButton.setOnMouseExited(null);
+            signUpButton = null;
+        }
     }
 
     @OnClose

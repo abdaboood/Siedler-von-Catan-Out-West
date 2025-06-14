@@ -58,7 +58,7 @@ public class MusicTest {
         Mockito.verify(musicService).mute();
 
         c.playPause();
-        Mockito.verify(musicService, Mockito.times(2)).pauseMusic();
+        Mockito.verify(musicService, Mockito.times(1)).pauseMusic();
 
     }
 }

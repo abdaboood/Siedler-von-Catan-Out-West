@@ -2,6 +2,7 @@ package de.uniks.stp25.component;
 
 import de.uniks.stp25.service.MusicService;
 import de.uniks.stp25.util.Constants;
+import javafx.beans.value.ChangeListener;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Slider;
@@ -29,6 +30,8 @@ public class MusicSettingComponent extends HBox {
 
     public MusicService musicService;
 
+    private ChangeListener<Number> volumeListener;
+
     @Inject
     public MusicSettingComponent(MusicService musicService) {
         this.musicService = musicService;
@@ -40,36 +43,36 @@ public class MusicSettingComponent extends HBox {
             musicService.playMusic();
         }
 
-        if (musicService != null && !musicService.isMuted()) {
-            muteImage.setImage(Constants.UNMUTE_ICON);
-        } else {
-            muteImage.setImage(Constants.MUTE_ICON);
-        }
+        muteImage.setImage(musicService.isMuted() ? Constants.MUTE_ICON : Constants.UNMUTE_ICON);
+        stopMusicImage.setImage(musicService.isPaused() ? Constants.PLAY_ICON : Constants.PAUSE_ICON);
 
-        if (musicService.isPaused()) {
-            stopMusicImage.setImage(Constants.PLAY_ICON);
-        } else {
-            stopMusicImage.setImage(Constants.PAUSE_ICON);
-        }
-
-
-        //set initial volume
         volumeSlider.setMin(0);
         volumeSlider.setMax(1);
         volumeSlider.setValue(musicService.getVolume());
 
-        //set changing volume
-        volumeSlider.valueProperty().addListener((obs, oldVal, newVal) -> {
-            musicService.setVolume(newVal.doubleValue());
-            if (musicService.getVolume() == 0.0) {
-                muteImage.setImage(Constants.MUTE_ICON);
-            } else if (musicService.getVolume() != 0.0 && !musicService.isMuted()) {
-                muteImage.setImage(Constants.UNMUTE_ICON);
-            }
-        });
+        // Nur einmal registrieren
+        if (volumeListener == null) {
+            volumeListener = (obs, oldVal, newVal) -> {
+                musicService.setVolume(newVal.doubleValue());
+                muteImage.setImage(musicService.getVolume() == 0.0
+                        ? Constants.MUTE_ICON
+                        : Constants.UNMUTE_ICON);
+            };
+            volumeSlider.valueProperty().addListener(volumeListener);
+        }
 
         musicPopUp.setDisable(true);
         musicPopUp.setVisible(false);
+    }
+
+    public void destroy() {
+        if (volumeListener != null) {
+            volumeSlider.valueProperty().removeListener(volumeListener);
+            volumeListener = null;
+        }
+        if(this != null) {
+            this.getChildren().clear();
+        }
     }
 
     public void lastTrack() {
@@ -78,11 +81,7 @@ public class MusicSettingComponent extends HBox {
 
     public void mute() {
         musicService.mute();
-        if (musicService.isMuted()) {
-            muteImage.setImage(Constants.MUTE_ICON);
-        } else {
-            muteImage.setImage(Constants.UNMUTE_ICON);
-        }
+        muteImage.setImage(musicService.isMuted() ? Constants.MUTE_ICON : Constants.UNMUTE_ICON);
     }
 
     public void nextTrack() {
@@ -92,24 +91,13 @@ public class MusicSettingComponent extends HBox {
     public void playPause() {
         boolean wasPlaying = !musicService.isPaused();
         musicService.pauseMusic();
-        if (wasPlaying) {
-            stopMusicImage.setImage(Constants.PLAY_ICON);
-        } else {
-            stopMusicImage.setImage(Constants.PAUSE_ICON);
-        }
-        musicService.pauseMusic();
+        stopMusicImage.setImage(wasPlaying ? Constants.PLAY_ICON : Constants.PAUSE_ICON);
     }
 
     public void headToMusicSettings() {
-        if (musicButton.getEffect() == null) {
-            musicButton.setEffect(new BoxBlur());
-            musicPopUp.setDisable(false);
-            musicPopUp.setVisible(true);
-        } else {
-            musicButton.setEffect(null);
-            musicPopUp.setDisable(true);
-            musicPopUp.setVisible(false);
-        }
+        boolean isOpen = musicButton.getEffect() != null;
+        musicButton.setEffect(isOpen ? null : new BoxBlur());
+        musicPopUp.setDisable(isOpen);
+        musicPopUp.setVisible(!isOpen);
     }
-
 }

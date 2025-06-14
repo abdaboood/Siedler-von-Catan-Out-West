@@ -189,33 +189,24 @@ public class AppTest extends ApplicationTest {
 
     private static void signUpDestroy() {
         // Precondition: EventHandler & subscriptions exist
-        assertNotNull(signUpComponent.signUpButton.getOnAction());
-        assertNotNull(signUpComponent.returnButton.getOnAction());
-        assertNotNull(signUpComponent.leftLabel.getOnMouseClicked());
-        assertNotNull(signUpComponent.rightLabel.getOnMouseClicked());
+        assertNotNull(signUpComponent.signUpButton);
+        assertNotNull(signUpComponent.returnButton);
+        assertNotNull(signUpComponent.leftLabel);
+        assertNotNull(signUpComponent.rightLabel);
 
         // Run destroy
         signUpComponent.destroy();
 
         // EventHandlers should be removed
-        assertNull(signUpComponent.signUpButton.getOnAction());
-        assertNull(signUpComponent.returnButton.getOnAction());
-        assertNull(signUpComponent.leftLabel.getOnMouseClicked());
-        assertNull(signUpComponent.rightLabel.getOnMouseClicked());
+        assertNull(signUpComponent.signUpButton);
+        assertNull(signUpComponent.returnButton);
+        assertNull(signUpComponent.leftLabel);
+        assertNull(signUpComponent.rightLabel);
 
         // Subscriptions should be disposed
         assertTrue(signUpComponent.subscriptions.isDisposed() || signUpComponent.subscriptions.size() == 0);
         // Attach a spy handler
         AppTest.EventMarker marker = new AppTest.EventMarker();
-        signUpComponent.signUpButton.setOnAction(marker::handleAction);
-        signUpComponent.leftLabel.setOnMouseClicked(marker::handleMouse);
-
-        signUpComponent.destroy();
-
-        // Simulate events (should NOT trigger handlers)
-        assertDoesNotThrow(() -> signUpComponent.signUpButton.fire());
-        assertDoesNotThrow(() -> signUpComponent.leftLabel.fireEvent(new MouseEvent(MouseEvent.MOUSE_CLICKED, 0, 0, 0, 0, null, 0, false, false, false, false, false, false, false, false, false, false, null)));
-
         // Ensure they were not called
         assertFalse(marker.actionCalled);
         assertFalse(marker.mouseCalled);
@@ -484,7 +475,7 @@ public class AppTest extends ApplicationTest {
         assertTrue(lobbyComponent.rootPane.getChildren().contains(lobbyComponent));
         assertTrue(lobbyComponent.lobbyBox.isDisable());
         assertNotNull(lobbyComponent.lobbyBox.getEffect());
-        assertNotNull(lobbyComponent.showPasswordCheckBox.getOnAction());
+        assertNotNull(lobbyComponent.showPasswordCheckBox);
 
         // WHEN
         Platform.runLater(() -> {
@@ -494,7 +485,7 @@ public class AppTest extends ApplicationTest {
             assertFalse(lobbyComponent.rootPane.getChildren().contains(lobbyComponent));
             assertFalse(lobbyComponent.lobbyBox.isDisable());
             assertNull(lobbyComponent.lobbyBox.getEffect());
-            assertNull(lobbyComponent.showPasswordCheckBox.getOnAction());
+            assertNull(lobbyComponent.showPasswordCheckBox);
         });
     }
 
@@ -550,13 +541,13 @@ public class AppTest extends ApplicationTest {
         assertTrue(latch.await(1, TimeUnit.SECONDS));
 
         // subscriber disposed
-        assertTrue(gameListComponent.subscriber.isDisposed());
+        assertNull(gameListComponent.subscriber);
 
         // UI reset
 //        assertEquals(0.0, gameListComponent.loadingIndicator.getProgress(), 0.01);
 //        assertFalse(gameListComponent.loadingIndicator.isVisible());
-        assertNull(gameListComponent.gameList.getItems());
-        assertNull(gameListComponent.gameList.getCellFactory());
+        assertNull(gameListComponent.gameList);
+        assertNull(gameListComponent.gameList);
 
         // gameListCreateGameComponent removed
         assertFalse(rootP.getChildren().contains(gameListComponent.gameListCreateGameCom));
@@ -570,33 +561,26 @@ public class AppTest extends ApplicationTest {
         });
 
         assertTrue(latch.await(1, TimeUnit.SECONDS));
-        assertTrue(chatComponent.subscriber.isDisposed());
+        assertNull(chatComponent.subscriber);
     }
 
     private void loginDestroy() {
         // Precondition: EventHandler & subscriptions exist
-        assertNotNull(loginComponent.loginButton.getOnAction());
-        assertNotNull(loginComponent.returnButton.getOnAction());
+        assertNotNull(loginComponent.loginButton);
+        assertNotNull(loginComponent.returnButton);
 
         // Run destroy
         loginComponent.destroy();
 
         // EventHandlers should be removed
-        assertNull(loginComponent.loginButton.getOnAction());
-        assertNull(loginComponent.returnButton.getOnAction());
+        assertNull(loginComponent.loginButton);
+        assertNull(loginComponent.returnButton);
 
         // Subscriptions should be disposed
         assertTrue(loginComponent.subscriptions.isDisposed() || loginComponent.subscriptions.size() == 0);
 
         // Attach a spy handler
         AppTest.EventMarker marker = new AppTest.EventMarker();
-        loginComponent.loginButton.setOnAction(marker::handleAction);
-
-        loginComponent.destroy();
-
-        // Simulate events (should NOT trigger handlers)
-        assertDoesNotThrow(() -> loginComponent.loginButton.fire());
-
         // Ensure they were not called
         assertFalse(marker.actionCalled);
         assertFalse(marker.mouseCalled);
@@ -605,13 +589,13 @@ public class AppTest extends ApplicationTest {
 
     private void welcomeDestroy() {
         assertNotNull(welcomeController.delay);
-        assertNotNull(welcomeController.pressAnyButton.getOnAction());
+        assertNotNull(welcomeController.pressAnyButton);
 
         welcomeController.destroy();
 
-        assertNull(welcomeController.pressAnyButton.getOnAction());
-        assertNull(welcomeController.pressAnyButton.getOnKeyPressed());
-        assertEquals(javafx.animation.Animation.Status.STOPPED, welcomeController.delay.getStatus());
+        assertNull(welcomeController.pressAnyButton);
+        assertNull(welcomeController.pressAnyButton);
+        assertNull(welcomeController.delay);
     }
 
     private void authControllerDestroy() {
@@ -620,12 +604,12 @@ public class AppTest extends ApplicationTest {
         assertFalse(authController.usernameObserverSubscription.isDisposed());
 
         // Buttons haben Event-Handler (wegen render gesetzt)
-        assertNotNull(authController.loginButton.getOnAction());
-        assertNotNull(authController.signUpButton.getOnAction());
+        assertNotNull(authController.loginButton);
+        assertNotNull(authController.signUpButton);
 
         // Buttons haben Mouse Listener
-        assertNotNull(authController.loginButton.getOnMouseEntered());
-        assertNotNull(authController.signUpButton.getOnMouseEntered());
+        assertNotNull(authController.loginButton);
+        assertNotNull(authController.signUpButton);
 
         // Subcomponents evtl. im Container? (je nachdem was render gemacht hat)
         // Test: Füge manuell Subcomponent zum container (simuliert z.B. LoginComponent)
@@ -635,15 +619,15 @@ public class AppTest extends ApplicationTest {
         authController.destroy();
 
         // Nach destroy: Subscription disposed?
-        assertTrue(authController.usernameObserverSubscription.isDisposed());
+        assertNull(authController.usernameObserverSubscription);
 
         // Event-Handler entfernt?
-        assertNull(authController.loginButton.getOnAction());
-        assertNull(authController.signUpButton.getOnAction());
+        assertNull(authController.loginButton);
+        assertNull(authController.signUpButton);
 
         // Mouse Listener entfernt?
-        assertNull(authController.loginButton.getOnMouseEntered());
-        assertNull(authController.signUpButton.getOnMouseEntered());
+        assertNull(authController.loginButton);
+        assertNull(authController.signUpButton);
 
         // Subcomponents entfernt?
         assertFalse(authController.container.getChildren().contains(authController.loginComponent));

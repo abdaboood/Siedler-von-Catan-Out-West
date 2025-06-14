@@ -112,15 +112,46 @@ public class WelcomeScreenController {
 
     @OnDestroy
     public void destroy() {
-        // Stop and clear the transition
+//        // 1. Stoppe die Hintergrundvideo-Wiedergabe sicher
+//        MediaPlayer player = vid.getMediaPlayer();
+//        if (player != null) {
+//            player.stop();
+//            vid.setMediaPlayer(null);
+//        }
+
+        // 2. Entferne Event-Handler
+        if( pressAnyButton != null) {
+            pressAnyButton.setOnAction(null);
+            pressAnyButton.setVisible(false);
+            pressAnyButton = null;
+        }
+        if (root != null){
+            root.setOnKeyPressed(null);
+            root = null;
+        }
+
+        // 3. Stoppe und lösche die PauseTransition
         if (delay != null) {
             delay.stop();
             delay.setOnFinished(null);
+            delay = null;
         }
 
-        // Remove listeners
-        pressAnyButton.setOnAction(null);
-        pressAnyButton.setOnKeyPressed(null);
+        // 4. UI-Status zurücksetzen (optional, aber hilfreich)
+        container.setVisible(false);
+        container.setOpacity(0);  // In case FadeTransition verändert hat
+
+        // 5. Entferne Subkomponenten aus Containern
+        musicContainer.getChildren().clear();
+
+        // 6. Subkomponente selbst zerstören
+        if (musicSettingComponent != null) {
+            musicSettingComponent.destroy();  // Falls vorhanden!
+            musicSettingComponent = null;
+        }
+
+        // 7. Hintergrundbild (falls gesetzt) entfernen (optional)
+        background.setImage(null);
     }
 
     @OnClose

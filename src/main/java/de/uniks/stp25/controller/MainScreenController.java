@@ -164,7 +164,7 @@ public class MainScreenController {
     }
 
     public void headToSettings() {
-        mainScreenSettingsCom.parentPane  = this.popupLayer;
+        mainScreenSettingsCom.parentPane = this.popupLayer;
         mainScreenSettingsCom.mainController = this;
         if (!Constants.isRunningInCI()) {
             applyGlobalBlur(true);
@@ -172,36 +172,72 @@ public class MainScreenController {
         popupLayer.getChildren().add(mainScreenSettingsCom);
 
     }
-
     @OnDestroy
     public void destroy() {
+        // 1. Subscriber & WebSocket
         subscriber.dispose();
 
-        // Remove subcomponents from container
-        if (container != null && chatBox != null && rootPane != null) {
-        container.getChildren().remove(gameListComponent);
-        chatBox.getChildren().remove(chatComponent);
-        rootPane.getChildren().remove(mainScreenSettingsCom);
-    }
-        // Dispose subscriptions
+        // 2. Subscriptions
         if (userListSubscription != null && !userListSubscription.isDisposed()) {
             userListSubscription.dispose();
         }
 
+        // 3. Subkomponenten destroy() aufrufen
+        if (gameListComponent != null) {
+            gameListComponent.destroy();
+        }
+
+        if (chatComponent != null) {
+            chatComponent.destroy();
+        }
+
+        if (musicSettingComponent != null) {
+            musicSettingComponent.destroy();
+        }
+
+        if (onlineUsersComponent != null) {
+            onlineUsersComponent.destroy();
+        }
+
+        if (logoutComponent != null) {
+            logoutComponent.destroy();
+        }
+
+        if (mainScreenSettingsCom != null) {
+            mainScreenSettingsCom.destroy();
+        }
+
+        // 4. UI aufräumen
         if (onlineUsersList != null) {
             onlineUsersList.getChildren().remove(onlineUsersComponent);
         }
 
-        // Stop background thread
+        if (container != null) {
+            container.getChildren().remove(gameListComponent);
+        }
+
+        if (chatBox != null) {
+            chatBox.getChildren().remove(chatComponent);
+        }
+
+        if (musicContainer != null) {
+            musicContainer.getChildren().remove(musicSettingComponent);
+        }
+
+        if (popupLayer != null) {
+            popupLayer.getChildren().clear();
+        }
+
+        if (rootPane != null) {
+            mainBox.setEffect(null);
+            mainBox.setDisable(false);
+            rootPane.getChildren().clear();
+        }
+
+        // 5. Hintergrundthread stoppen
         stopLoader.set(true);
         if (loaderThread != null && loaderThread.isAlive()) {
             loaderThread.interrupt();
-        }
-
-        if (rootPane.getChildren().contains(mainScreenSettingsCom)) {
-            rootPane.getChildren().remove(mainScreenSettingsCom);
-            mainBox.setDisable(false);
-            mainBox.setEffect(null);
         }
     }
 

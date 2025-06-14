@@ -69,4 +69,18 @@ public class LogoutComponent extends StackPane {
             mainController.applyGlobalBlur(false);
         }
     }
+    public void destroy() {
+        // Entferne Event-Handler
+        if (logoutButtonPopup != null) {
+            logoutButtonPopup.setOnAction(null);
+        }
+        if (returnButton != null) {
+            returnButton.setOnAction(null);
+        }
+
+        // Optionale Aufräumarbeiten
+        parentPane = null;
+        mainController = null;
+    }
+
 }
