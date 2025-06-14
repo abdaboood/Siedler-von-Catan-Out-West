@@ -30,4 +30,11 @@ public class DefaultMediaProvider implements MediaProvider {
         Media media = provide(source);
         return media != null ? new MediaPlayer(media) : null;
     }
+
+
+    @Override
+    public Boolean isTest() {
+        return false;
+    }
+
 }

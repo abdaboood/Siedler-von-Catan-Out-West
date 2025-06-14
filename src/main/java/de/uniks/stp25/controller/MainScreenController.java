@@ -34,6 +34,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 @Controller
 @Title("Out West - MainScreen")
 public class MainScreenController {
+
     public final AtomicBoolean stopLoader = new AtomicBoolean(false);
     /// / FXML fields
     @FXML
@@ -158,8 +159,9 @@ public class MainScreenController {
     public void logout() {
         logoutComponent.parentPane = this.popupLayer;
         logoutComponent.mainController = this;
-//        applyGlobalBlur(true);
-        logoutComponent.toFront();
+        if (!mediaProvider.isTest()) {
+            applyGlobalBlur(true);
+        }        logoutComponent.toFront();
         logoutComponent.requestFocus();
         popupLayer.getChildren().add(logoutComponent);
     }
@@ -167,7 +169,9 @@ public class MainScreenController {
     public void headToSettings() {
         mainScreenSettingsCom.parentPane  = this.popupLayer;
         mainScreenSettingsCom.mainController = this;
-        applyGlobalBlur(true);
+        if (!mediaProvider.isTest()) {
+            applyGlobalBlur(true);
+        }
         popupLayer.getChildren().add(mainScreenSettingsCom);
 
     }
@@ -177,10 +181,11 @@ public class MainScreenController {
         subscriber.dispose();
 
         // Remove subcomponents from container
+        if (container != null && chatBox != null && rootPane != null) {
         container.getChildren().remove(gameListComponent);
         chatBox.getChildren().remove(chatComponent);
         rootPane.getChildren().remove(mainScreenSettingsCom);
-
+    }
         // Dispose subscriptions
         if (userListSubscription != null && !userListSubscription.isDisposed()) {
             userListSubscription.dispose();

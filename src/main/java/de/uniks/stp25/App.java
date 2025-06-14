@@ -144,14 +144,6 @@ public class App extends FulibFxApp {
         this.endpoint = clientEndpoint;
     }
 
-    public void setTest(Boolean test) {
-        this.test = test;
-    }
-
-    public Boolean isTest() {
-        return test;
-    }
-
     public GroupMemberList getGroupMemberList() {
         return groupMemberList;
     }

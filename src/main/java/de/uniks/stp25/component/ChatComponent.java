@@ -7,6 +7,7 @@ import de.uniks.stp25.api.dto.Group;
 import de.uniks.stp25.api.dto.Message;
 import de.uniks.stp25.api.dto.User;
 import de.uniks.stp25.service.TokenStorage;
+import de.uniks.stp25.util.MediaProvider;
 import de.uniks.stp25.ws.EventListener;
 import jakarta.websocket.OnClose;
 import javafx.animation.PauseTransition;
@@ -35,6 +36,8 @@ import java.util.List;
 
 @Component(view = "Chat.fxml")
 public class ChatComponent extends StackPane {
+    @Inject
+    MediaProvider mediaProvider;
     /// / Observable lists
     public final ObservableList<Group> groups = FXCollections.observableArrayList();
     public final ObservableList<Message> messages = FXCollections.observableArrayList();
@@ -157,23 +160,25 @@ public class ChatComponent extends StackPane {
     public void loadChat(Group privateChat) {
         messages.clear();
         this.currentChatGroup = privateChat;
-        // Set the loading indicator
-        loadingIndicator.setVisible(true);
-        loadingIndicator.setProgress(0);
+        if(mediaProvider.isTest() =){
+            // Set the loading indicator
+            loadingIndicator.setVisible(true);
+            loadingIndicator.setProgress(0);
 
-        // Create a thread for the loading animation
-        new Thread(() -> {
-            while (loadingIndicator.getProgress() <= 1) {
-                Platform.runLater(() ->
-                        loadingIndicator.setProgress(loadingIndicator.getProgress() + 0.1));
-                try {
-                    Thread.sleep(100);
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt(); // restore interrupt status
-                    break; // exit loop if interrupted
+            // Create a thread for the loading animation
+            new Thread(() -> {
+                while (loadingIndicator.getProgress() <= 1) {
+                    Platform.runLater(() ->
+                            loadingIndicator.setProgress(loadingIndicator.getProgress() + 0.1));
+                    try {
+                        Thread.sleep(100);
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt(); // restore interrupt status
+                        break; // exit loop if interrupted
+                    }
                 }
-            }
-        }).start();
+            }).start();
+        }
 
         // Load messages for the selected private chat
         subscriber.subscribe(
@@ -222,6 +227,4 @@ public class ChatComponent extends StackPane {
         currentChatGroup = null;
         selectedUserName = null;
     }
-
-
 }

@@ -6,6 +6,7 @@ import de.uniks.stp25.App;
 import de.uniks.stp25.api.GamesApi;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.service.TokenStorage;
+import de.uniks.stp25.util.MediaProvider;
 import de.uniks.stp25.ws.EventListener;
 import jakarta.websocket.OnClose;
 import javafx.animation.PauseTransition;
@@ -32,6 +33,8 @@ import javax.inject.Provider;
 
 @Component(view = "GameList.fxml")
 public class GameListComponent extends StackPane {
+    @Inject
+    MediaProvider mediaProvider;
     /// / Observable lists
     public final ObservableList<GameDto> games = FXCollections.observableArrayList();
     /// / FXML fields
@@ -87,14 +90,16 @@ public class GameListComponent extends StackPane {
             if (response.isSuccessful()) {
                 this.games.setAll(response.body());
 
-                // Complete the loading animation
-                Platform.runLater(() -> {
-                    loadingIndicator.setProgress(1);
-                    // Optionally hide after delay
-                    PauseTransition delay = new PauseTransition(Duration.seconds(0.5));
-                    delay.setOnFinished(e -> loadingIndicator.setVisible(false));
-                    delay.play();
-                });
+                if(!mediaProvider.isTest()){
+                    // Complete the loading animation
+                    Platform.runLater(() -> {
+                        loadingIndicator.setProgress(1);
+                        // Optionally hide after delay
+                        PauseTransition delay = new PauseTransition(Duration.seconds(0.5));
+                        delay.setOnFinished(e -> loadingIndicator.setVisible(false));
+                        delay.play();
+                    });
+                }
 
             } else {
                 assert response.errorBody() != null;
@@ -120,23 +125,25 @@ public class GameListComponent extends StackPane {
     @SuppressWarnings("BusyWait")
     @OnRender
     public void render() {
-        loadingIndicator.setVisible(true);
-        loadingIndicator.setProgress(0);
+        if(!mediaProvider.isTest()) {
+            loadingIndicator.setVisible(true);
+            loadingIndicator.setProgress(0);
 
-        // Create a thread for the loading animation
-        new Thread(() -> {
-            while (loadingIndicator.getProgress() <= 1) {
-                Platform.runLater(() ->
-                        loadingIndicator.setProgress(loadingIndicator.getProgress() + 0.1));
+            // Create a thread for the loading animation
+            new Thread(() -> {
+                while (loadingIndicator.getProgress() <= 1) {
+                    Platform.runLater(() ->
+                            loadingIndicator.setProgress(loadingIndicator.getProgress() + 0.1));
 
-                try {
-                    Thread.sleep(100);
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt(); // restore interrupt status
-                    break; // exit loop if interrupted
+                    try {
+                        Thread.sleep(100);
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt(); // restore interrupt status
+                        break; // exit loop if interrupted
+                    }
                 }
-            }
-        }).start();
+            }).start();
+        }
         // Set the items of the gameList
         gameList.setItems(games);
         gameList.setCellFactory(list -> new ComponentListCell<>(app, () -> {

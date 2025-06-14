@@ -1,19 +1,16 @@
 package de.uniks.stp25;
 
-import de.uniks.stp25.api.dto.User;
 import de.uniks.stp25.dagger.DaggerTestMainComponent;
 import de.uniks.stp25.dagger.TestMainComponent;
 import io.reactivex.rxjava3.plugins.RxJavaPlugins;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 import javafx.event.ActionEvent;
-import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
-import org.controlsfx.control.PropertySheet;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -21,40 +18,35 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.testfx.framework.junit5.ApplicationExtension;
 import org.testfx.framework.junit5.ApplicationTest;
-import org.testfx.service.query.PointQuery;
 import org.testfx.util.WaitForAsyncUtils;
 
 import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.testfx.util.WaitForAsyncUtils.waitForAsync;
+import static org.testfx.util.WaitForAsyncUtils.waitFor;
 import static org.testfx.util.WaitForAsyncUtils.waitForFxEvents;
 
 @ExtendWith(ApplicationExtension.class)
 public class AppFullTest extends ApplicationTest {
     protected App app = new App();
-    private TestMainComponent component;
     private Stage stage;
-    private TestMainComponent daggerTestMainComponent;
     private int count = 0;
 
     @Override
     public void start(Stage stage) throws Exception {
         super.start(stage);
         this.stage = stage;
-        component = DaggerTestMainComponent.builder()
+        TestMainComponent component = DaggerTestMainComponent.builder()
                 .mainApp(app)
                 .build();
-        daggerTestMainComponent = component;
-        app.setComponent(daggerTestMainComponent);
-        app.setTest(true);
+        app.setComponent(component);
 
         stage.setX(0); // This fixes potential issues in headless environments
         stage.setY(0);
         app.start(stage);
         stage.requestFocus(); // Make the test use the correct stage
     }
-//
+
 //        @BeforeAll
 //    public static void setupHeadless() {
 //        System.setProperty("testfx.robot", "glass");
@@ -75,35 +67,33 @@ public class AppFullTest extends ApplicationTest {
 
     @Test
     void testApp() {
-        sleep(200000); // wait for the app to start and load the main screen
         //**************** WelcomeScreen ***************************
-//        musicPlayerTest();
+        musicPlayerTest();
         welcomeScreen();
-//        //**************** AuthScreen - Option ***************************
-//        musicPlayerTest();
-//        //**************** AuthScreen - SignUp ***************************
-//        signUpScreen();
-//        //**************** MainScreen ***************************
-//        testLogoutPopup_changeToWelcomeScreen();
-//        //**************** WelcomeScreen ***************************
+        //**************** AuthScreen - Option ***************************
+        musicPlayerTest();
+        //**************** AuthScreen - SignUp ***************************
+        signUpScreen();
+        //**************** MainScreen ***************************
+        testLogoutPopup_changeToWelcomeScreen();
+        //**************** WelcomeScreen ***************************
+        welcomeScreen();
+        //**************** AuthScreen - Login ***************************
+        loginScreen();
+        //**************** MainScreen ***************************
+        testLogoutPopup_changeToWelcomeScreen(); //TODO RememberMe Function Test
+        //**************** WelcomeScreen ***************************
 //        welcomeScreen();
-//        //**************** AuthScreen - Login ***************************
+//        //**************** AuthScreen - Option ***************************
 //        loginScreen();
 //        //**************** MainScreen ***************************
-//        testLogoutPopup_changeToWelcomeScreen(); //TODO RememberMe Function Test
-//        //**************** WelcomeScreen ***************************
-//        welcomeScreen();
-//        //**************** AuthScreen - Option ***************************
-//        loginScreen();
-//        //**************** MainScreen ***************************
-//        testLogoutPopup_WithForgetMe_changeToWelcomeScreen();
-//        //**************** WelcomeScreen ***************************
-//        welcomeScreen();
+//        testLogoutPopup_WithForgetMe_changeToWelcomeScreen(); TODO ForgetMe Function Test
+        //**************** WelcomeScreen ***************************
+        welcomeScreen();
         //**************** AuthScreen - Option ***************************
         loginScreen();
         //**************** MainScreen ***************************
         testLogoutPopup_returnKeepsMainScreen();
-        sleep(10000);
         musicPlayerTest();
         testMainScreen();
 
@@ -127,6 +117,8 @@ public class AppFullTest extends ApplicationTest {
 //        if (Objects.nonNull(authController.tokenStorage.loadRefreshToken())) { //TODO Hat karim eingefuegt, als Sicherheit
 //            authController.tokenStorage.removeRefreshToken();
 //        }
+        waitForFxEvents();
+        WaitForAsyncUtils.sleep(5, TimeUnit.SECONDS);
         Button loginButton = lookup("#loginButton").queryButton();
         Assertions.assertTrue(loginButton.isVisible());
         moveTo(loginButton);
@@ -202,8 +194,10 @@ public class AppFullTest extends ApplicationTest {
 
         clickOn(root);
 
+        clickOn(password);
+
         doubleClickOn(username).write("username");
-        doubleClickOn(password).write("correctPassword");
+        doubleClickOn(password).write("@Passwor123");
 
         clickOn(login);
 
@@ -226,6 +220,8 @@ public class AppFullTest extends ApplicationTest {
     }
 
     public void signUpScreen() {
+        waitForFxEvents();
+        WaitForAsyncUtils.sleep(5, TimeUnit.SECONDS);
         //**************** AuthScreen - Option ***************************
         assertEquals("Out West - AuthScreen", stage.getTitle());
         Button signUpButton = lookup("#signUpButton").queryButton();
@@ -432,7 +428,7 @@ public class AppFullTest extends ApplicationTest {
         assertEquals("TestPassword", passwordField.getText());
         clickOn("#returnButton");
 
-        //// Main Settings -Game Test
+        //// Main Settings - Game Test
         clickOn("#settingsButton");
         TextField userNameField = lookup("#usernameField").query();
         clickOn(userNameField).write("TestName");
@@ -517,7 +513,7 @@ public class AppFullTest extends ApplicationTest {
     }
 
     public void testLogoutPopup_changeToWelcomeScreen() {
-        // Wait for MainScreen to be fully loaded
+        // Wait for the MainScreen to be fully loaded
         WaitForAsyncUtils.waitForFxEvents();
         WaitForAsyncUtils.sleep(5, TimeUnit.SECONDS);
 
@@ -533,7 +529,7 @@ public class AppFullTest extends ApplicationTest {
         Button logoutButtonPopup = from(contentBox).lookup("#logoutButtonPopup").queryButton();
         Assertions.assertTrue(logoutButtonPopup.isVisible());
 
-        // Click logout button and wait for transition
+        // Click the logout button and wait for transition
         clickOn(logoutButtonPopup);
 
         // Verify welcome screen

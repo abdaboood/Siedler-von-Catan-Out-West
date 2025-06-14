@@ -92,6 +92,18 @@ public class TestMainModule {
                 .thenReturn(Observable.never());
 
         when(eventListener.listen(anyString(), eq(Message.class)))
+                .thenReturn(Observable.never());
+
+        when(eventListener.listen(anyString(), eq(CreateMemberDto.class)))
+                .thenReturn(Observable.never());
+
+        when(eventListener.listen(anyString(), eq(CreateGroupDto.class)))
+                .thenReturn(Observable.never());
+
+        when(eventListener.listen(anyString(), eq(CreateGameDto.class)))
+                .thenReturn(Observable.never());
+
+        when(eventListener.listen(anyString(), eq(Message.class)))
                 .thenAnswer(inv -> {
                     String topic = inv.getArgument(0);
                     return Observable.just(
@@ -122,6 +134,7 @@ public class TestMainModule {
         MediaProvider mediaProvider = mock(MediaProvider.class);
         when(mediaProvider.provide(anyString())).thenReturn(null);
         when(mediaProvider.getWelcomeMediaPlayer()).thenReturn(null);
+        when(mediaProvider.isTest()).thenReturn(true);
         return mediaProvider;
     }
 

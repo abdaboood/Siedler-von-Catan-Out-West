@@ -101,7 +101,7 @@ public class AuthScreenController {
             container.getChildren().add(signUpComponent);
         });
 
-        //if a refreshToken exists then change directly to the mainScreen
+        //if a refreshToken exists, then change directly to the mainScreen
         usernameObserverSubscription = authService.getUsernameObserver().subscribe(result -> Platform.runLater(() -> {
             if (result.equals("Login successfully")) {
                 ImageView avatar;
