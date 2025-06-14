@@ -1,14 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.control.ListView?>
-<?import javafx.scene.layout.StackPane?>
-<?import javafx.scene.layout.VBox?>
-<fx:root xmlns:fx="http://javafx.com/fxml/1" fx:id="root" type="StackPane" xmlns="http://javafx.com/javafx/21"
-         fx:controller="de.uniks.stp25.component.OnlineUserComponent">
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<fx:root fx:id="root" type="StackPane" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.OnlineUserComponent">
     <VBox>
-        <ListView fx:id="onlineUsersList" onMouseClicked="#onMouseClicked" prefHeight="450.0"
-                  prefWidth="166.0" style="-fx-border-color: #543614; -fx-border-width: 3;"
-                  styleClass="users-list" stylesheets="@../styles/styles.css"/>
+        <ListView fx:id="onlineUsersList" onMouseClicked="#onMouseClicked" prefHeight="450.0" prefWidth="166.0" style="-fx-border-color: #543614; -fx-border-width: 3;" styleClass="users-list" stylesheets="@../styles/styles.css" />
+      <TextField fx:id="searchTextField" promptText="Search" styleClass="search-TextField" stylesheets="@../fonts/style.css" />
     </VBox>
 </fx:root>
-
