@@ -146,7 +146,6 @@ public class AuthScreenController {
 
     @OnDestroy
     public void destroy() {
-        // 1. Eigene Subkomponenten destroyen (wenn vorhanden)
         if (loginComponent != null) {
             loginComponent.destroy();
         }
@@ -157,18 +156,16 @@ public class AuthScreenController {
             musicSettingComponent.destroy();
         }
 
-        // 2. Subkomponenten aus Container entfernen
         container.getChildren().remove(loginComponent);
         container.getChildren().remove(signUpComponent);
         musicContainer.getChildren().clear();
 
-        // 3. RxJava Subscription sauber dispose
         if (usernameObserverSubscription != null && !usernameObserverSubscription.isDisposed()) {
             usernameObserverSubscription.dispose();
             usernameObserverSubscription = null;
         }
 
-        if (loginButton != null) {        // 4. Event-Handler entfernen
+        if (loginButton != null) {
             loginButton.setOnAction(null);
             loginButton.setOnMouseEntered(null);
             loginButton.setOnMouseExited(null);

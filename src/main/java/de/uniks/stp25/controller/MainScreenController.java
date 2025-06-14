@@ -108,7 +108,6 @@ public class MainScreenController {
     }
 
 
-    @SuppressWarnings("BusyWait")
     @OnRender
     void render() {
 
@@ -182,7 +181,6 @@ public class MainScreenController {
             userListSubscription.dispose();
         }
 
-        // 3. Subkomponenten destroy() aufrufen
         if (gameListComponent != null) {
             gameListComponent.destroy();
         }
@@ -207,7 +205,6 @@ public class MainScreenController {
             mainScreenSettingsCom.destroy();
         }
 
-        // 4. UI aufräumen
         if (onlineUsersList != null) {
             onlineUsersList.getChildren().remove(onlineUsersComponent);
         }
@@ -234,7 +231,6 @@ public class MainScreenController {
             rootPane.getChildren().clear();
         }
 
-        // 5. Hintergrundthread stoppen
         stopLoader.set(true);
         if (loaderThread != null && loaderThread.isAlive()) {
             loaderThread.interrupt();

@@ -90,8 +90,8 @@ public class WelcomeScreenController {
 
         delay = new PauseTransition(Duration.seconds(3));
         delay.setOnFinished(event -> {
-            fadeInNode(container, 1000); // 1 Sekunde Einblendung
-            pressAnyButton.setVisible(true); // optional, da im container enthalten
+            fadeInNode(container);
+            pressAnyButton.setVisible(true);
             root.setOnKeyPressed(keyEvent -> app.show("/authScreen"));
 
         });
@@ -100,11 +100,10 @@ public class WelcomeScreenController {
 
     }
 
-    // Helfermethode zur Einblendung
-    private void fadeInNode(Node node, int durationMillis) {
+    private void fadeInNode(Node node) {
         node.setOpacity(0);
         node.setVisible(true);
-        FadeTransition fade = new FadeTransition(Duration.millis(durationMillis), node);
+        FadeTransition fade = new FadeTransition(Duration.millis(1000), node);
         fade.setFromValue(0);
         fade.setToValue(1);
         fade.play();
@@ -112,14 +111,6 @@ public class WelcomeScreenController {
 
     @OnDestroy
     public void destroy() {
-//        // 1. Stoppe die Hintergrundvideo-Wiedergabe sicher
-//        MediaPlayer player = vid.getMediaPlayer();
-//        if (player != null) {
-//            player.stop();
-//            vid.setMediaPlayer(null);
-//        }
-
-        // 2. Entferne Event-Handler
         if( pressAnyButton != null) {
             pressAnyButton.setOnAction(null);
             pressAnyButton.setVisible(false);
@@ -130,27 +121,22 @@ public class WelcomeScreenController {
             root = null;
         }
 
-        // 3. Stoppe und lösche die PauseTransition
         if (delay != null) {
             delay.stop();
             delay.setOnFinished(null);
             delay = null;
         }
 
-        // 4. UI-Status zurücksetzen (optional, aber hilfreich)
         container.setVisible(false);
-        container.setOpacity(0);  // In case FadeTransition verändert hat
+        container.setOpacity(0);
 
-        // 5. Entferne Subkomponenten aus Containern
         musicContainer.getChildren().clear();
 
-        // 6. Subkomponente selbst zerstören
         if (musicSettingComponent != null) {
-            musicSettingComponent.destroy();  // Falls vorhanden!
+            musicSettingComponent.destroy();
             musicSettingComponent = null;
         }
 
-        // 7. Hintergrundbild (falls gesetzt) entfernen (optional)
         background.setImage(null);
     }
 

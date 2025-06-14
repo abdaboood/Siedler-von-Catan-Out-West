@@ -70,7 +70,6 @@ public class LogoutComponent extends StackPane {
         }
     }
     public void destroy() {
-        // Entferne Event-Handler
         if (logoutButtonPopup != null) {
             logoutButtonPopup.setOnAction(null);
         }
@@ -78,7 +77,6 @@ public class LogoutComponent extends StackPane {
             returnButton.setOnAction(null);
         }
 
-        // Optionale Aufräumarbeiten
         parentPane = null;
         mainController = null;
     }

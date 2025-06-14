@@ -43,6 +43,7 @@ public class MusicSettingComponent extends HBox {
             musicService.playMusic();
         }
 
+        assert musicService != null;
         muteImage.setImage(musicService.isMuted() ? Constants.MUTE_ICON : Constants.UNMUTE_ICON);
         stopMusicImage.setImage(musicService.isPaused() ? Constants.PLAY_ICON : Constants.PAUSE_ICON);
 
@@ -50,7 +51,6 @@ public class MusicSettingComponent extends HBox {
         volumeSlider.setMax(1);
         volumeSlider.setValue(musicService.getVolume());
 
-        // Nur einmal registrieren
         if (volumeListener == null) {
             volumeListener = (obs, oldVal, newVal) -> {
                 musicService.setVolume(newVal.doubleValue());
@@ -70,9 +70,7 @@ public class MusicSettingComponent extends HBox {
             volumeSlider.valueProperty().removeListener(volumeListener);
             volumeListener = null;
         }
-        if(this != null) {
-            this.getChildren().clear();
-        }
+        this.getChildren().clear();
     }
 
     public void lastTrack() {
