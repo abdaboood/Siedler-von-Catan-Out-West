@@ -12,6 +12,7 @@ import javafx.fxml.FXML;
 import javafx.scene.Parent;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
+import javafx.scene.control.TextField;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.StackPane;
 import org.fulib.fx.annotation.controller.Component;
@@ -23,12 +24,14 @@ import org.fulib.fx.controller.Subscriber;
 import javax.inject.Inject;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 @Component(view = "OnlineUsers.fxml")
 public class OnlineUserComponent extends StackPane {
     public final ObservableList<User> users = FXCollections.observableArrayList();
+    public final ObservableList<User> searchedUsers = FXCollections.observableArrayList();
     @Inject
     public UsersApi usersApi;
     @Inject
@@ -39,6 +42,8 @@ public class OnlineUserComponent extends StackPane {
     public EventListener eventListener;
     @FXML
     public ListView<User> onlineUsersList;
+    @FXML
+    public TextField searchTextField;
     @Inject
     App app;
     private Consumer<User> onUserDoubleClicked;
@@ -96,9 +101,28 @@ public class OnlineUserComponent extends StackPane {
 
     }
 
+    private void search(String keyword) {
+        searchedUsers.clear();
+        searchedUsers.setAll(users.stream().filter(user -> user.name().toLowerCase().replaceAll(" ", "")
+                        .contains(keyword.toLowerCase().replaceAll(" ", "")))
+                .sorted(Comparator.comparing(u -> u.name().startsWith(keyword) ? 0 : 1))
+                .collect(Collectors.toList()));
+
+        onlineUsersList.setItems(searchedUsers);
+    }
+
     @OnRender
     public Parent render() {
+        searchTextField.textProperty().addListener((event, oldValue, newValue) -> {
+            if (newValue.isBlank()) {
+                onlineUsersList.setItems(users);
+            } else {
+                search(newValue);
+            }
+        });
+
         onlineUsersList.setItems(users);
+
         onlineUsersList.setCellFactory(param -> new ListCell<>() {
             @Override
             protected void updateItem(User user, boolean empty) {
@@ -108,6 +132,7 @@ public class OnlineUserComponent extends StackPane {
         });
         return this;
     }
+
 
     public void setOnUserDoubleClicked(Consumer<User> callback) {
         this.onUserDoubleClicked = callback;

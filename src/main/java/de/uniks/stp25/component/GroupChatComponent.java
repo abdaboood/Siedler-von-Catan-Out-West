@@ -8,6 +8,9 @@ import de.uniks.stp25.api.dto.Message;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.EventListener;
 import jakarta.websocket.OnClose;
+import javafx.animation.Animation;
+import javafx.animation.RotateTransition;
+import javafx.animation.Timeline;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -78,7 +81,7 @@ public class GroupChatComponent extends StackPane implements ReusableItemCompone
     @OnRender
     public void render() {
         shootImageView.setImage(new Image(Objects.requireNonNull(Main.class.getResource("icons/weapon.png")).toExternalForm()));
-
+        
         chatList.setItems(messages);
         chatList.setCellFactory(list -> new ComponentListCell<>(app, () -> {
             GroupChatMessageComponent groupChatMessageComponent = groupChatMessageComponentProvider.get();

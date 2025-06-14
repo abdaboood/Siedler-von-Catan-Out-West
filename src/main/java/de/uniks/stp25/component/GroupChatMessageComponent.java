@@ -61,7 +61,6 @@ public class GroupChatMessageComponent extends HBox implements ReusableItemCompo
         messageTextFlow.getChildren().clear();
 
         Text text = new Text(message.body());
-//        text.setFill(Color.DARKGRAY);
         text.wrappingWidthProperty().bind(messageTextFlow.widthProperty());
         messageTextFlow.getChildren().add(text);
 
