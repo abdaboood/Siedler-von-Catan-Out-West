@@ -138,6 +138,7 @@ public class GameListComponent extends StackPane {
     private void saveHostName() {
         for (GameDto g : games) {
             usersApi.getUser(token.getAccessToken(), g.owner()).subscribe(response -> {
+                assert response.body() != null;
                 gameMemberNames.put(response.body().name(), g.owner());
             }, Throwable::printStackTrace);
         }
