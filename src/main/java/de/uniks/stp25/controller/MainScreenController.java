@@ -5,7 +5,6 @@ import de.uniks.stp25.api.*;
 import de.uniks.stp25.component.*;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.util.Constants;
-import de.uniks.stp25.util.MediaProvider;
 import de.uniks.stp25.ws.EventListener;
 import io.reactivex.rxjava3.disposables.Disposable;
 import jakarta.websocket.OnClose;
@@ -27,7 +26,6 @@ import org.fulib.fx.annotation.event.OnRender;
 import org.fulib.fx.controller.Subscriber;
 
 import javax.inject.Inject;
-import java.awt.*;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -96,8 +94,6 @@ public class MainScreenController {
     @SubComponent
     @Inject
     public MusicSettingComponent musicSettingComponent;
-    @Inject
-    public MediaProvider mediaProvider;
     // Subscriptions
     public Disposable userListSubscription;
     // Background loader thread flag
@@ -159,7 +155,7 @@ public class MainScreenController {
     public void logout() {
         logoutComponent.parentPane = this.popupLayer;
         logoutComponent.mainController = this;
-        if (!mediaProvider.isTest()) {
+        if (!Constants.isRunningInCI()) {
             applyGlobalBlur(true);
         }        logoutComponent.toFront();
         logoutComponent.requestFocus();
@@ -169,7 +165,7 @@ public class MainScreenController {
     public void headToSettings() {
         mainScreenSettingsCom.parentPane  = this.popupLayer;
         mainScreenSettingsCom.mainController = this;
-        if (!mediaProvider.isTest()) {
+        if (!Constants.isRunningInCI()) {
             applyGlobalBlur(true);
         }
         popupLayer.getChildren().add(mainScreenSettingsCom);

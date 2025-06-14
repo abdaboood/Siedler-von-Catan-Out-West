@@ -12,6 +12,7 @@ import de.uniks.stp25.dagger.TestMainComponent;
 import de.uniks.stp25.service.AuthService;
 import de.uniks.stp25.service.MusicService;
 import de.uniks.stp25.service.TokenStorage;
+import de.uniks.stp25.util.MediaProvider;
 import de.uniks.stp25.ws.EventListener;
 import de.uniks.stp25.ws.MockSubscriber;
 import io.reactivex.rxjava3.core.Observable;
@@ -279,7 +280,7 @@ public class AppTest extends ApplicationTest {
         mainScreenController.vid = new MediaView();
 
 
-        mainScreenController.musicSettingComponent = new MusicSettingComponent(new MusicService(mainScreenController.mediaProvider));
+        mainScreenController.musicSettingComponent = new MusicSettingComponent(new MusicService(mock(MediaProvider.class)));
 
         // UI Setup
         mainScreenController.container = container = new StackPane();

@@ -6,7 +6,7 @@ import de.uniks.stp25.App;
 import de.uniks.stp25.api.GamesApi;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.service.TokenStorage;
-import de.uniks.stp25.util.MediaProvider;
+import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.ws.EventListener;
 import jakarta.websocket.OnClose;
 import javafx.animation.PauseTransition;
@@ -33,8 +33,6 @@ import javax.inject.Provider;
 
 @Component(view = "GameList.fxml")
 public class GameListComponent extends StackPane {
-    @Inject
-    MediaProvider mediaProvider;
     /// / Observable lists
     public final ObservableList<GameDto> games = FXCollections.observableArrayList();
     /// / FXML fields
@@ -90,7 +88,7 @@ public class GameListComponent extends StackPane {
             if (response.isSuccessful()) {
                 this.games.setAll(response.body());
 
-                if(!mediaProvider.isTest()){
+                if(!Constants.isRunningInCI()){
                     // Complete the loading animation
                     Platform.runLater(() -> {
                         loadingIndicator.setProgress(1);
@@ -125,7 +123,7 @@ public class GameListComponent extends StackPane {
     @SuppressWarnings("BusyWait")
     @OnRender
     public void render() {
-        if(!mediaProvider.isTest()) {
+        if(!Constants.isRunningInCI()) {
             loadingIndicator.setVisible(true);
             loadingIndicator.setProgress(0);
 

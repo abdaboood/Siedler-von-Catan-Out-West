@@ -4,7 +4,7 @@ import de.uniks.stp25.App;
 import de.uniks.stp25.controller.MainScreenController;
 import de.uniks.stp25.service.AuthService;
 import de.uniks.stp25.service.TokenStorage;
-import de.uniks.stp25.util.MediaProvider;
+import de.uniks.stp25.util.Constants;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -18,8 +18,6 @@ import javax.inject.Inject;
 
 @Component(view = "Logout.fxml")
 public class LogoutComponent extends StackPane {
-    @Inject
-    MediaProvider mediaProvider;
     public StackPane parentPane;
     public VBox contentBox;
     public Region mainRoot;
@@ -51,7 +49,7 @@ public class LogoutComponent extends StackPane {
     @FXML
     private void handleLogout() {
         boolean forget = forgetMeCheckBox.isSelected();
-        if (mediaProvider.isTest()) {
+        if (Constants.isRunningInCI()) {
             app.show("/welcomeScreen");
         } else {
             authService.logout(

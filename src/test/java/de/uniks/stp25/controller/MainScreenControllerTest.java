@@ -36,16 +36,16 @@ public class MainScreenControllerTest {
     OnlineUserComponent onlineUserComponent = new OnlineUserComponent();
     ChatComponent chatComponent = new ChatComponent();
     MusicSettingComponent musicSettingComponent = new MusicSettingComponent(null);
-//
-//    @BeforeAll
-//    public static void initJfxToolkit() {
-//        try {
-//            Platform.startup(() -> {
-//            });
-//        } catch (IllegalStateException e) {
-//            e.printStackTrace();
-//        }
-//    }
+
+    @BeforeAll
+    public static void initJfxToolkit() {
+        try {
+            Platform.startup(() -> {
+            });
+        } catch (IllegalStateException e) {
+            e.printStackTrace();
+        }
+    }
 
     @BeforeEach
     void setup() {

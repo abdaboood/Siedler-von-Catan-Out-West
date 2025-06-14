@@ -7,6 +7,7 @@ import de.uniks.stp25.api.dto.Group;
 import de.uniks.stp25.api.dto.Message;
 import de.uniks.stp25.api.dto.User;
 import de.uniks.stp25.service.TokenStorage;
+import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.util.MediaProvider;
 import de.uniks.stp25.ws.EventListener;
 import jakarta.websocket.OnClose;
@@ -36,8 +37,7 @@ import java.util.List;
 
 @Component(view = "Chat.fxml")
 public class ChatComponent extends StackPane {
-    @Inject
-    MediaProvider mediaProvider;
+
     /// / Observable lists
     public final ObservableList<Group> groups = FXCollections.observableArrayList();
     public final ObservableList<Message> messages = FXCollections.observableArrayList();
@@ -160,7 +160,7 @@ public class ChatComponent extends StackPane {
     public void loadChat(Group privateChat) {
         messages.clear();
         this.currentChatGroup = privateChat;
-        if(mediaProvider.isTest() =){
+        if(Constants.isRunningInCI()){
             // Set the loading indicator
             loadingIndicator.setVisible(true);
             loadingIndicator.setProgress(0);
