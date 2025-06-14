@@ -1,5 +1,7 @@
 package de.uniks.stp25.component;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.service.TokenStorage;
@@ -65,14 +67,13 @@ public class GameListEntryComponent extends HBox implements ReusableItemComponen
                     assert userResponse.body() != null;
                     hostLabel.setText(userResponse.body().name());
                 });
+            } else {
+                assert userResponse.errorBody() != null;
+                String errorMessage = userResponse.errorBody().string();
+                JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
+                String message = error.get("message").getAsString();
+                System.err.println(message);
             }
-            //if the error-message is needed
-            //else {
-            //    assert userResponse.errorBody() != null;
-            //    String errorMessage = userResponse.errorBody().string();
-            //    JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
-            //    String message = error.get("message").getAsString();
-            //}
         }, Throwable::printStackTrace);
 
         lobbyNameLabel.setText(gameDto.name());

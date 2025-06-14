@@ -67,7 +67,7 @@ public class GroupChatMessageComponent extends HBox implements ReusableItemCompo
         subscriber.subscribe(usersApi.getUser(tokenStorage.getAccessToken(), message.sender()), sender -> Platform.runLater(() -> {
             assert sender.body() != null;
             senderName.onNext(sender.body().name());
-        }), throwable -> System.out.println("GroupChatMessageComp/getUser : " + throwable.getMessage()));
+        }), throwable -> System.err.println("GroupChatMessageComp/getUser : " + throwable.getMessage()));
 
         senderLabel.setTextFill(Color.DARKGOLDENROD);
         if (message.sender().equals(tokenStorage.getUserId())) {
@@ -82,7 +82,7 @@ public class GroupChatMessageComponent extends HBox implements ReusableItemCompo
             messageTextFlow.setTextAlignment(TextAlignment.LEFT);
         }
 
-        senderName.subscribe(result -> senderLabel.setText(result), throwable -> System.out.println("GroupChatMessageComp/getUser : " + throwable.getMessage()));
+        senderName.subscribe(result -> senderLabel.setText(result), throwable -> System.err.println("GroupChatMessageComp/getUser : " + throwable.getMessage()));
 
     }
 
