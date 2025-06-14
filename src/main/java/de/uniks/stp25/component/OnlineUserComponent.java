@@ -24,7 +24,6 @@ import org.fulib.fx.controller.Subscriber;
 import javax.inject.Inject;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
@@ -68,6 +67,7 @@ public class OnlineUserComponent extends StackPane {
         String accessToken = tokenStorage.getAccessToken();
         usersApi.getUsers(accessToken).subscribe(response -> {
             if (response.isSuccessful()) {
+                assert response.body() != null;
                 List<User> userList = response.body().stream()
                         .filter(user -> !user._id().equals(tokenStorage.getUserId())) // todo karim: man selbst wird nicht mehr angezeigt
                         .filter(user -> "online".equalsIgnoreCase(user.status()))
@@ -81,23 +81,21 @@ public class OnlineUserComponent extends StackPane {
 
 
         // connect webSocket
-        subscriber.subscribe(eventListener.listen("users.*.*", User.class), event -> {
-            Platform.runLater(() -> {
+        subscriber.subscribe(eventListener.listen("users.*.*", User.class), event -> Platform.runLater(() -> {
 
-                switch (event.suffix()) {
-                    case "created" -> users.add(event.data());
-                    case "updated" -> {
-                        if (users.stream().noneMatch(u -> u._id().equals(event.data()._id()))) {
-                            users.add(event.data());
-                        }
-                        users.replaceAll(u -> u._id().equals(event.data()._id()) ? event.data() : u);
-                        users.removeIf(u -> u.status().equalsIgnoreCase("offline"));
+            switch (event.suffix()) {
+                case "created" -> users.add(event.data());
+                case "updated" -> {
+                    if (users.stream().noneMatch(u -> u._id().equals(event.data()._id()))) {
+                        users.add(event.data());
                     }
-                    case "deleted" -> users.removeIf(u -> u._id().equals(event.data()._id()));
+                    users.replaceAll(u -> u._id().equals(event.data()._id()) ? event.data() : u);
+                    users.removeIf(u -> u.status().equalsIgnoreCase("offline"));
                 }
-                FXCollections.sort(users, Comparator.comparing(User::name, String.CASE_INSENSITIVE_ORDER));
-            });
-        });
+                case "deleted" -> users.removeIf(u -> u._id().equals(event.data()._id()));
+            }
+            FXCollections.sort(users, Comparator.comparing(User::name, String.CASE_INSENSITIVE_ORDER));
+        }));
 
     }
 
