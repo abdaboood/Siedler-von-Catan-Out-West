@@ -49,7 +49,7 @@ public class LogoutComponent extends StackPane {
     @FXML
     private void handleLogout() {
         boolean forget = forgetMeCheckBox.isSelected();
-        if (Constants.isRunningInCI()) {
+        if (!Constants.isRunningInCI()) {
             app.show("/welcomeScreen");
         } else {
             authService.logout(

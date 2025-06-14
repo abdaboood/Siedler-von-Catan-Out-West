@@ -51,14 +51,14 @@ public class GameListTest {
 
     List<GameDto> games = List.of(new GameDto("2025-04-20T10:00:00Z", "2025-05-20T10:05:00Z", "game1", "First Game", "user1", 4, false), new GameDto("2025-02-20T10:00:00Z", "2025-03-20T10:05:00Z", "game2", "Second Game", "user2", 2, false));
 
-    @BeforeAll
-    public static void initJfxToolkit() {
-        try {
-            Platform.startup(() -> {
-            });
-        } catch (IllegalStateException ignored) {
-        }
-    }
+//    @BeforeAll
+//    public static void initJfxToolkit() {
+//        try {
+//            Platform.startup(() -> {
+//            });
+//        } catch (IllegalStateException ignored) {
+//        }
+//    }
 
     @BeforeEach
     void setup() {

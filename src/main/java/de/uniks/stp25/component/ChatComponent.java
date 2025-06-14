@@ -163,7 +163,7 @@ public class ChatComponent extends StackPane {
             // Set the loading indicator
             loadingIndicator.setVisible(true);
             loadingIndicator.setProgress(0);
-        if(Constants.isRunningInCI()){
+        if(!Constants.isRunningInCI()){
 
             // Create a thread for the loading animation
             new Thread(() -> {

@@ -50,14 +50,14 @@ public class LeaveLobbyPopupTest {
 
     private static boolean fxStarted = false;
 
-    @BeforeAll
-    static void initToolkit() {
-        if (!fxStarted) {
-            new JFXPanel(); // Initializes JavaFX
-            Platform.setImplicitExit(false);
-            fxStarted = true;
-        }
-    }
+//    @BeforeAll
+//    static void initToolkit() {
+//        if (!fxStarted) {
+//            new JFXPanel(); // Initializes JavaFX
+//            Platform.setImplicitExit(false);
+//            fxStarted = true;
+//        }
+//    }
     @BeforeEach
     public void setup() {
         gamesApi = mock(GamesApi.class);

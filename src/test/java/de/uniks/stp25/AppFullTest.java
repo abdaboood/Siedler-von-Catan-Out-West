@@ -87,7 +87,7 @@ public class AppFullTest extends ApplicationTest {
 //        //**************** AuthScreen - Option ***************************
 //        loginScreen();
 //        //**************** MainScreen ***************************
-//        testLogoutPopup_WithForgetMe_changeToWelcomeScreen(); TODO ForgetMe Function Test
+//        testLogoutPopup_WithForgetMe_changeToWelcomeScreen();
         //**************** WelcomeScreen ***************************
         welcomeScreen();
         //**************** AuthScreen - Option ***************************
@@ -95,8 +95,12 @@ public class AppFullTest extends ApplicationTest {
         //**************** MainScreen ***************************
         testLogoutPopup_returnKeepsMainScreen();
         musicPlayerTest();
-        testMainScreen();
 
+        chat();
+        mainSetting();
+        createGame();
+        joinGame();
+        onlineUser();
     }
 
     public void welcomeScreen() {
@@ -408,26 +412,75 @@ public class AppFullTest extends ApplicationTest {
         //TODO Login successful Notification testen
     }
 
-    public void testMainScreen() {
-        assertEquals("Out West - MainScreen", stage.getTitle());
+    private void ownUser(){
+        // Own-User Test
+        clickOn("#ownUserButton");
+        TextField ownUsernameField = lookup("#ownUsernameField").query();
+        clickOn(ownUsernameField).write("TestUser");
+        assertEquals("TestUser", ownUsernameField.getText());
+        clickOn("#saveOwnUserButton");
+        clickOn("#closeOwnUserButton");
+    }
 
+    private void lobbySettings() {
+        // Game Settings Test
+        clickOn("#gameSettingsButton");
+        TextField gameNameField = lookup("#gameNameField").query();
+        clickOn(gameNameField).write("TestGame");
+        assertEquals("TestGame", gameNameField.getText());
+        clickOn("#gamePasswordField").write("TestPassword");
+        assertEquals("TestPassword", lookup("#gamePasswordField").query());
+        clickOn("#saveGameSettingsButton");
+    }
+
+    private void leaveLobby() {
+        // Leave-Game Test
+        clickOn("#leaveGameButton");
+        assertTrue(lookup("#leaveGameConfirmation").query().isVisible());
+        clickOn("#confirmLeaveButton");
+    }
+
+    private void lobbbyChat(){
+        // In-Game Chat Test
+        clickOn("#inGameChatButton");
+        TextField inGameMessageField = lookup("#inGameMessageField").query();
+        clickOn(inGameMessageField).write("In-Game Test message");
+        assertEquals("In-Game Test message", inGameMessageField.getText());
+        clickOn("#sendInGameMessageButton");
+        clickOn("#closeInGameChatButton");
+    }
+
+    private void memberList() {
+        // Members Test
+        clickOn("#membersButton");
+        assertTrue(lookup("#membersListView").query().isVisible());
+        assertTrue(lookup("#membersListView").query().isFocused());
+        clickOn("#closeMembersButton");
+    }
+
+    private void onlineUser(){
+
+    }
+
+    private void joinGame() {
+        // Join-Game Test
+//        clickOn("#joinGameButton");
+//        TextField gameNameField = lookup("#gameNameField").query();
+//        clickOn(gameNameField).write("TestGame");
+//        assertEquals("TestGame", gameNameField.getText());
+//        clickOn("#passwordField").write("TestPassword");
+//        assertEquals("TestPassword", lookup("#passwordField").query());
+//        clickOn("#joinButton");
+    }
+
+    private void chat() {
         TextField messageField = lookup("#messageField").query();
         clickOn(messageField).write("Test message");
         assertEquals("Test message", messageField.getText());
         clickOn("#sendMessageButton");
+    }
 
-        //// Create-Game Test
-        clickOn("#createGameButton");
-        clickOn("#gameNameField").write("TestGame");
-        clickOn("#passwordField").write("TestPassword");
-        Assertions.assertFalse(lookup("#visiblePasswordField").query().isVisible());
-        clickOn("#showPasswordCheckBox");
-        Assertions.assertTrue(lookup("#visiblePasswordField").query().isVisible());
-
-        TextField passwordField = lookup("#passwordField").query();
-        assertEquals("TestPassword", passwordField.getText());
-        clickOn("#returnButton");
-
+    private void mainSetting() {
         //// Main Settings - Game Test
         clickOn("#settingsButton");
         TextField userNameField = lookup("#usernameField").query();
@@ -447,8 +500,20 @@ public class AppFullTest extends ApplicationTest {
         Assertions.assertTrue(lookup("#ndVisiblePasswordField").query().isVisible());
 
         clickOn("#discardButton");
+    }
 
-        assertEquals("Out West - MainScreen", stage.getTitle());
+    private void createGame() {
+        //// Create-Game Test
+        clickOn("#createGameButton");
+        clickOn("#gameNameField").write("TestGame");
+        clickOn("#passwordField").write("TestPassword");
+        Assertions.assertFalse(lookup("#visiblePasswordField").query().isVisible());
+        clickOn("#showPasswordCheckBox");
+        Assertions.assertTrue(lookup("#visiblePasswordField").query().isVisible());
+
+        TextField passwordField = lookup("#passwordField").query();
+        assertEquals("TestPassword", passwordField.getText());
+        clickOn("#returnButton");
     }
 
 

@@ -125,7 +125,7 @@ public class GameListComponent extends StackPane {
     public void render() {
             loadingIndicator.setVisible(true);
             loadingIndicator.setProgress(0);
-        if(Constants.isRunningInCI()) {
+        if(!Constants.isRunningInCI()) {
 
             // Create a thread for the loading animation
             new Thread(() -> {

@@ -157,7 +157,8 @@ public class MainScreenController {
         logoutComponent.mainController = this;
         if (!Constants.isRunningInCI()) {
             applyGlobalBlur(true);
-        }        logoutComponent.toFront();
+        }
+        logoutComponent.toFront();
         logoutComponent.requestFocus();
         popupLayer.getChildren().add(logoutComponent);
     }
@@ -197,9 +198,10 @@ public class MainScreenController {
             loaderThread.interrupt();
         }
 
-        if(mainBox != null) {
-            mainBox.setDisable(true);
-            mainBox.setEffect(new BoxBlur(10, 10, 3));
+        if (rootPane.getChildren().contains(mainScreenSettingsCom)) {
+            rootPane.getChildren().remove(mainScreenSettingsCom);
+            mainBox.setDisable(false);
+            mainBox.setEffect(null);
         }
     }
 
