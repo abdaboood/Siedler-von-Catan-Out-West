@@ -14,6 +14,7 @@
 <?import javafx.scene.text.Font?>
 
 <!--suppress ALL -->
+
 <fx:root fx:id="rootPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="500.0" prefWidth="567.0" style="-fx-border-color: #543614; -fx-background-color: #fee59a; -fx-border-width: 3;" type="StackPane" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.GameListComponent">
     <AnchorPane prefHeight="500.0" prefWidth="550.0">
         <Label alignment="CENTER" contentDisplay="CENTER" layoutX="12.0" layoutY="6.0" prefHeight="42.0" prefWidth="530.0" styleClass="wtwb" stylesheets="@../fonts/style.css" text="WHERE THE WEST BEGINS..." textAlignment="CENTER" textFill="#543614">
@@ -50,4 +51,9 @@
             </AnchorPane>
         </VBox>
     </AnchorPane>
+   <Label fx:id="noResultsFoundLabel" text="No Results Found" visible="false">
+      <font>
+         <Font name="Ravie" size="17.0" />
+      </font>
+   </Label>
 </fx:root>

@@ -14,6 +14,7 @@ import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.ProgressIndicator;
 import javafx.scene.control.TextField;
@@ -57,6 +58,8 @@ public class GameListComponent extends StackPane {
     public TextField searchLobbyTextField;
     @FXML
     public TextField searchHostTextField;
+    @FXML
+    public Label noResultsFoundLabel;
     public StackPane container;
     @Inject
     public EventListener eventListener;
@@ -166,6 +169,7 @@ public class GameListComponent extends StackPane {
         }).start();
 
         searchLobbyTextField.textProperty().addListener((event, oldValue, newValue) -> {
+            noResultsFoundLabel.setVisible(false);
             if (newValue.isBlank()) {
                 gameList.setItems(games);
             } else {
@@ -174,6 +178,7 @@ public class GameListComponent extends StackPane {
         });
 
         searchHostTextField.textProperty().addListener((event, oldValue, newValue) -> {
+            noResultsFoundLabel.setVisible(false);
             if (newValue.isBlank()) {
                 gameList.setItems(games);
             } else {
@@ -210,6 +215,10 @@ public class GameListComponent extends StackPane {
                 }).sorted(Comparator.comparing(u -> u.name().startsWith(keyword) ? 0 : 1))
                 .sorted(Comparator.comparing(u -> !u.started() ? 0 : 1))
                 .collect(Collectors.toList()));
+
+        if (searchedGames.isEmpty()) {
+            noResultsFoundLabel.setVisible(true);
+        }
 
         gameList.setItems(searchedGames);
     }

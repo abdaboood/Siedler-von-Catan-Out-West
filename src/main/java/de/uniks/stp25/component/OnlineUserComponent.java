@@ -10,6 +10,7 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.Parent;
+import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
@@ -43,6 +44,8 @@ public class OnlineUserComponent extends StackPane {
     public ListView<User> onlineUsersList;
     @FXML
     public TextField searchTextField;
+    @FXML
+    public Label noResultsFoundLabel;
     @Inject
     App app;
     private Consumer<User> onUserDoubleClicked;
@@ -106,12 +109,17 @@ public class OnlineUserComponent extends StackPane {
                 .sorted(Comparator.comparing(u -> u.name().startsWith(keyword) ? 0 : 1))
                 .collect(Collectors.toList()));
 
+        if(searchedUsers.isEmpty()){
+            noResultsFoundLabel.setVisible(true);
+        }
+
         onlineUsersList.setItems(searchedUsers);
     }
 
     @OnRender
     public Parent render() {
         searchTextField.textProperty().addListener((event, oldValue, newValue) -> {
+            noResultsFoundLabel.setVisible(false);
             if (newValue.isBlank()) {
                 onlineUsersList.setItems(users);
             } else {
