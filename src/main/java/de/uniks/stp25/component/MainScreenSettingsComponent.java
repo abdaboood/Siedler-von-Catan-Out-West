@@ -159,5 +159,65 @@ public class  MainScreenSettingsComponent extends StackPane {
             secondPasswordField.setText(ndVisiblePasswordField.getText());
         }
     }
+    public void destroy() {
+        // Clear all field values
+        if( usernameField != null) {
+            usernameField.setText("");
+            usernameField.setManaged(false);
+            usernameField.setVisible(false);
+            usernameField.clear();
+        }
+        if( firstPasswordField != null) {
+            firstPasswordField.setText("");
+            firstPasswordField.setManaged(false);
+            firstPasswordField.setVisible(false);
+            firstPasswordField.clear();
+        }
+        if( secondPasswordField != null) {
+            secondPasswordField.setText("");
+            secondPasswordField.setManaged(false);
+            secondPasswordField.setVisible(false);
+            secondPasswordField.clear();
+        }
+        if( stVisiblePasswordField != null) {
+            stVisiblePasswordField.setText("");
+            stVisiblePasswordField.setManaged(false);
+            stVisiblePasswordField.setVisible(false);
+            stVisiblePasswordField.clear();
+        }
+        if( ndVisiblePasswordField != null) {
+            ndVisiblePasswordField.setText("");
+            ndVisiblePasswordField.setManaged(false);
+            ndVisiblePasswordField.setVisible(false);
+            ndVisiblePasswordField.clear();
+        }
+        if( avatarComboBox != null) {
+            avatarComboBox.getSelectionModel().clearSelection();
+            avatarComboBox.setManaged(false);
+            avatarComboBox.setVisible(false);
+        }
+        if( avatarPreview != null) {
+            avatarPreview.setImage(null);
+            avatarPreview.setManaged(false);
+            avatarPreview.setVisible(false);
+        }
+        if( showPasswordCheckBox != null) {
+            showPasswordCheckBox.setSelected(false);
+            showPasswordCheckBox.setManaged(false);
+            showPasswordCheckBox.setVisible(false);
+        }
+
+        if(mainController != null) {
+            // Remove references
+            mainController = null;
+        }
+        if(parentPane != null) {
+            parentPane = null;
+        }
+        if(avatarPreview != null) {
+        // Optional: Reset avatar preview
+        avatarPreview.setImage(null);
+        }
+    }
 
 }

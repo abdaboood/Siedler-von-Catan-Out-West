@@ -26,27 +26,27 @@ public class FriendsApi {
     }
 
     public Observable<Response<List<FriendDto>>> getFriends(String from, String status) {
-        String token = "Bearer " + tokenStorage.getAccessToken();
+       String token = "Bearer " + tokenStorage.getAccessToken();
         return friendsRetrofitService.getFriends(token, from, status);
     }
 
     public Observable<Response<FriendDto>> addFriend(String from, String to) {
-        String token = "Bearer " + tokenStorage.getAccessToken();
+       String token = "Bearer " + tokenStorage.getAccessToken();
         return friendsRetrofitService.addFriend(token, from, to);
     }
 
     public Observable<Response<FriendDto>> acceptFriend(String from, String to) {
         FriendsStatusUpdateDto statusUpdate = new FriendsStatusUpdateDto("accepted");
-        String token = "Bearer " + tokenStorage.getAccessToken();
+       String token = "Bearer " + tokenStorage.getAccessToken();
         return friendsRetrofitService.acceptFriend(token, from, to, statusUpdate);
     }
 
     public Observable<Response<FriendDto>> deleteFriend(String from, String to) {
-        String token = "Bearer " + tokenStorage.getAccessToken();
+       String token = "Bearer " + tokenStorage.getAccessToken();
         return friendsRetrofitService.deleteFriend(token, from, to);
     }
 
-    interface FriendsRetrofitService {
+    public interface FriendsRetrofitService {
         @GET(USERS_FRIENDS_URL)
         Observable<Response<List<FriendDto>>> getFriends(
                 @Header("Authorization") String accessToken,

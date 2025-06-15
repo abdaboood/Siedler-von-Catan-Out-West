@@ -248,7 +248,7 @@ public class LobbyScreenController {
     @OnRender
     public void addGameMemberComponent() {
         userListContainer.getChildren().clear();
-        GroupMemberList memberlist = tokenStorage.getGroupMemberList();
+        GroupMemberList memberlist = app.getGroupMemberList();
         memberlist.setItem(gameDto);
         userListContainer.getChildren().add(memberlist.render());
 

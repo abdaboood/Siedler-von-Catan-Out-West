@@ -102,7 +102,7 @@ public class AuthScreenController {
             container.getChildren().add(signUpComponent);
         });
 
-        //if a refreshToken exists then change directly to the mainScreen
+        //if a refreshToken exists, then change directly to the mainScreen
         usernameObserverSubscription = authService.getUsernameObserver().subscribe(result -> Platform.runLater(() -> {
             if (result.equals("Login successfully")) {
                 ImageView avatar;
@@ -147,24 +147,38 @@ public class AuthScreenController {
 
     @OnDestroy
     public void destroy() {
-        // Remove subcomponents from container
-        container.getChildren().remove(loginComponent);
-        container.getChildren().remove(signUpComponent);
-
-        // Dispose subscription
-        if (usernameObserverSubscription != null && !usernameObserverSubscription.isDisposed()) {
-            usernameObserverSubscription.dispose();
+        if (loginComponent != null) {
+            loginComponent.destroy();
+        }
+        if (signUpComponent != null) {
+            signUpComponent.destroy();
+        }
+        if (musicSettingComponent != null) {
+            musicSettingComponent.destroy();
         }
 
-        // Remove action handlers (optional but clean)
-        loginButton.setOnAction(null);
-        signUpButton.setOnAction(null);
+        container.getChildren().remove(loginComponent);
+        container.getChildren().remove(signUpComponent);
+        musicContainer.getChildren().clear();
 
-        // Remove mouse listeners
-        loginButton.setOnMouseEntered(null);
-        loginButton.setOnMouseExited(null);
-        signUpButton.setOnMouseEntered(null);
-        signUpButton.setOnMouseExited(null);
+        if (usernameObserverSubscription != null && !usernameObserverSubscription.isDisposed()) {
+            usernameObserverSubscription.dispose();
+            usernameObserverSubscription = null;
+        }
+
+        if (loginButton != null) {
+            loginButton.setOnAction(null);
+            loginButton.setOnMouseEntered(null);
+            loginButton.setOnMouseExited(null);
+            loginButton = null;
+        }
+
+        if (signUpButton != null) {
+            signUpButton.setOnAction(null);
+            signUpButton.setOnMouseEntered(null);
+            signUpButton.setOnMouseExited(null);
+            signUpButton = null;
+        }
     }
 
     @OnClose

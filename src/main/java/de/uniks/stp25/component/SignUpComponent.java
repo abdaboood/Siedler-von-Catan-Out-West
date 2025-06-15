@@ -72,8 +72,7 @@ public class SignUpComponent extends StackPane {
     public void render() {
         underlineHandler();
 
-        EventHandler<ActionEvent> returnButtonHandler = event -> app.show("/authScreen");
-        returnButton.setOnAction(returnButtonHandler);
+        returnButton.setOnAction(evt -> app.show("/authScreen"));
 
         EventHandler<ActionEvent> signUpButtonHandler = event -> {
             String username = usernameField.getText();
@@ -91,7 +90,8 @@ public class SignUpComponent extends StackPane {
             } else {
                 createLabel(result, usernameField);
             }
-        }));
+        })
+        );
 
         Disposable repeatPwdSub = authService.getRepeatPasswordErrorObserver().subscribe(result -> Platform.runLater(() -> createLabel(result, repeatPasswordField)));
 
@@ -157,6 +157,24 @@ public class SignUpComponent extends StackPane {
         // Remove event handlers explicitly
         returnButton.setOnAction(null);
         signUpButton.setOnAction(null);
+
+        if( returnButton != null) {
+            returnButton.setOnAction(null);
+            returnButton.setOnMouseExited(null);
+            returnButton.setOnMouseEntered(null);
+            returnButton = null;
+        }
+        if (signUpButton != null) {
+            signUpButton.setOnMouseEntered(null);
+            signUpButton.setOnMouseExited(null);
+            signUpButton = null;
+        }
+        if (avatarImageView != null) {
+            avatarImageView.setOnMouseClicked(null);
+            avatarImageView.setOnMouseEntered(null);
+            avatarImageView.setOnMouseExited(null);
+            avatarImageView = null;
+        }
     }
 
     @OnClose

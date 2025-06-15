@@ -5,7 +5,6 @@ import de.uniks.stp25.api.*;
 import de.uniks.stp25.component.*;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.util.Constants;
-import de.uniks.stp25.util.MediaProvider;
 import de.uniks.stp25.ws.EventListener;
 import io.reactivex.rxjava3.disposables.Disposable;
 import jakarta.websocket.OnClose;
@@ -33,6 +32,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 @Controller
 @Title("Out West - MainScreen")
 public class MainScreenController {
+
     public final AtomicBoolean stopLoader = new AtomicBoolean(false);
     /// / FXML fields
     @FXML
@@ -94,8 +94,6 @@ public class MainScreenController {
     @SubComponent
     @Inject
     public MusicSettingComponent musicSettingComponent;
-    @Inject
-    public MediaProvider mediaProvider;
     // Subscriptions
     public Disposable userListSubscription;
     // Background loader thread flag
@@ -110,7 +108,6 @@ public class MainScreenController {
     }
 
 
-    @SuppressWarnings("BusyWait")
     @OnRender
     void render() {
 
@@ -157,45 +154,87 @@ public class MainScreenController {
     public void logout() {
         logoutComponent.parentPane = this.popupLayer;
         logoutComponent.mainController = this;
-        applyGlobalBlur(true);
+        if (!Constants.isRunningInCI()) {
+            applyGlobalBlur(true);
+        }
+        logoutComponent.toFront();
+        logoutComponent.requestFocus();
         popupLayer.getChildren().add(logoutComponent);
     }
 
     public void headToSettings() {
-        mainScreenSettingsCom.parentPane  = this.popupLayer;
+        mainScreenSettingsCom.parentPane = this.popupLayer;
         mainScreenSettingsCom.mainController = this;
-        applyGlobalBlur(true);
+        if (!Constants.isRunningInCI()) {
+            applyGlobalBlur(true);
+        }
         popupLayer.getChildren().add(mainScreenSettingsCom);
 
     }
-
     @OnDestroy
     public void destroy() {
+        // 1. Subscriber & WebSocket
         subscriber.dispose();
 
-        // Remove subcomponents from container
-        container.getChildren().remove(gameListComponent);
-        chatBox.getChildren().remove(chatComponent);
-        rootPane.getChildren().remove(mainScreenSettingsCom);
-
-        // Dispose subscriptions
+        // 2. Subscriptions
         if (userListSubscription != null && !userListSubscription.isDisposed()) {
             userListSubscription.dispose();
+        }
+
+        if (gameListComponent != null) {
+            gameListComponent.destroy();
+        }
+
+        if (chatComponent != null) {
+            chatComponent.destroy();
+        }
+
+        if (musicSettingComponent != null) {
+            musicSettingComponent.destroy();
+        }
+
+        if (onlineUsersComponent != null) {
+            onlineUsersComponent.destroy();
+        }
+
+        if (logoutComponent != null) {
+            logoutComponent.destroy();
+        }
+
+        if (mainScreenSettingsCom != null) {
+            mainScreenSettingsCom.destroy();
         }
 
         if (onlineUsersList != null) {
             onlineUsersList.getChildren().remove(onlineUsersComponent);
         }
 
-        // Stop background thread
+        if (container != null) {
+            container.getChildren().remove(gameListComponent);
+        }
+
+        if (chatBox != null) {
+            chatBox.getChildren().remove(chatComponent);
+        }
+
+        if (musicContainer != null) {
+            musicContainer.getChildren().remove(musicSettingComponent);
+        }
+
+        if (popupLayer != null) {
+            popupLayer.getChildren().clear();
+        }
+
+        if (rootPane != null) {
+            mainBox.setEffect(null);
+            mainBox.setDisable(false);
+            rootPane.getChildren().clear();
+        }
+
         stopLoader.set(true);
         if (loaderThread != null && loaderThread.isAlive()) {
             loaderThread.interrupt();
         }
-
-        mainBox.setDisable(false);
-        mainBox.setEffect(null);
-
     }
 
     @OnClose

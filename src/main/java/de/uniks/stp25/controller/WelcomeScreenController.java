@@ -90,8 +90,8 @@ public class WelcomeScreenController {
 
         delay = new PauseTransition(Duration.seconds(3));
         delay.setOnFinished(event -> {
-            fadeInNode(container, 1000); // 1 Sekunde Einblendung
-            pressAnyButton.setVisible(true); // optional, da im container enthalten
+            fadeInNode(container);
+            pressAnyButton.setVisible(true);
             root.setOnKeyPressed(keyEvent -> app.show("/authScreen"));
 
         });
@@ -100,11 +100,10 @@ public class WelcomeScreenController {
 
     }
 
-    // Helfermethode zur Einblendung
-    private void fadeInNode(Node node, int durationMillis) {
+    private void fadeInNode(Node node) {
         node.setOpacity(0);
         node.setVisible(true);
-        FadeTransition fade = new FadeTransition(Duration.millis(durationMillis), node);
+        FadeTransition fade = new FadeTransition(Duration.millis(1000), node);
         fade.setFromValue(0);
         fade.setToValue(1);
         fade.play();
@@ -112,15 +111,33 @@ public class WelcomeScreenController {
 
     @OnDestroy
     public void destroy() {
-        // Stop and clear the transition
+        if( pressAnyButton != null) {
+            pressAnyButton.setOnAction(null);
+            pressAnyButton.setVisible(false);
+            pressAnyButton = null;
+        }
+        if (root != null){
+            root.setOnKeyPressed(null);
+            root = null;
+        }
+
         if (delay != null) {
             delay.stop();
             delay.setOnFinished(null);
+            delay = null;
         }
 
-        // Remove listeners
-        pressAnyButton.setOnAction(null);
-        pressAnyButton.setOnKeyPressed(null);
+        container.setVisible(false);
+        container.setOpacity(0);
+
+        musicContainer.getChildren().clear();
+
+        if (musicSettingComponent != null) {
+            musicSettingComponent.destroy();
+            musicSettingComponent = null;
+        }
+
+        background.setImage(null);
     }
 
     @OnClose

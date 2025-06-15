@@ -43,7 +43,7 @@ public class AuthenticationApi {
     }
 
 
-    interface AuthRetrofitService {
+    public interface AuthRetrofitService {
         @POST(USERS_URL)
         Observable<Response<LoginResultDto>> signUp(@Body UserDto user);
 
