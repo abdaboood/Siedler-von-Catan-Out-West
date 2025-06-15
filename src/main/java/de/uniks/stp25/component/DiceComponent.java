@@ -4,6 +4,7 @@ import de.uniks.stp25.Main;
 import de.uniks.stp25.api.PioneersApi;
 import de.uniks.stp25.api.dto.CreateBuildingDto;
 import de.uniks.stp25.api.dto.ExpectedMoveDto;
+import de.uniks.stp25.api.dto.PlayerDto;
 import de.uniks.stp25.api.dto.StateDto;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.EventListener;
@@ -94,6 +95,16 @@ public class DiceComponent extends StackPane implements ReusableItemComponent<St
             this.currentPlayer = event.data().expectedMoves().getFirst().players().getFirst();
             updateState();
         });
+
+        subscriber.subscribe(eventListener.listen("games." + this.gameId + ".players.*.*", PlayerDto.class), event -> {
+            switch (event.suffix()) {
+                case "updated" -> {
+                    setDiceImages(event.data().foundingRoll());
+                    animationTimer.start();
+                }
+            }
+        });
+
     }
 
     public void rollDice() {
