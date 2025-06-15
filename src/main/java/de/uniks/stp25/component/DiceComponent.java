@@ -10,7 +10,6 @@ import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.EventListener;
 import jakarta.websocket.OnClose;
 import javafx.animation.AnimationTimer;
-import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.image.Image;
@@ -103,12 +102,10 @@ public class DiceComponent extends StackPane implements ReusableItemComponent<St
             subscriber.subscribe(pioneersApi.postMove(this.gameId, "founding-roll", buildingDto),
                     response -> {
                         if (response.isSuccessful()) {
-                            Platform.runLater(() -> {
-                                assert response.body() != null;
-                                setDiceImages(response.body().roll());
-                                startAnimation();
-                                updateState();
-                            });
+                            assert response.body() != null;
+                            setDiceImages(response.body().roll());
+                            startAnimation();
+                            updateState();
                         }
                     }, Throwable::printStackTrace);
         }
@@ -154,12 +151,10 @@ public class DiceComponent extends StackPane implements ReusableItemComponent<St
         subscriber.subscribe(eventListener.listen("games." + this.gameId + ".players.*.*", PlayerDto.class), event -> {
             switch (event.suffix()) {
                 case "updated" -> {
-                    Platform.runLater(() -> {
-                        if (!event.data().userId().equals(tokenStorage.getUserId())) {
-                            setDiceImages(event.data().foundingRoll());
-                            startAnimation();
-                        }
-                    });
+                    if (!event.data().userId().equals(tokenStorage.getUserId())) {
+                        setDiceImages(event.data().foundingRoll());
+                        startAnimation();
+                    }
                 }
             }
         });
