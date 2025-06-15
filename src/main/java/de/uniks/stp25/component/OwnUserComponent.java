@@ -87,8 +87,8 @@ public class OwnUserComponent extends VBox implements ReusableItemComponent<Memb
         readyButton.setStyle("-fx-font-size: 9px;");
         readyButton.setOnMouseClicked(this::handleReadyClick);
 
-        meAvatar.fitWidthProperty().bind(widthProperty().multiply(0.6));
-        meAvatar.fitHeightProperty().bind(heightProperty().multiply(0.3));
+//        meAvatar.fitWidthProperty().bind(widthProperty().multiply(0.6));
+//        meAvatar.fitHeightProperty().bind(heightProperty().multiply(0.3));
     }
 
     private void applyPickedColor(Color color) {

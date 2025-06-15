@@ -80,6 +80,11 @@ public class GroupMemberList extends ListView<Member> implements ReusableItemCom
             //show KickButton if the current-user is the host
             component.owner = tokenStorage.getUserId().equals(this.gameDto.owner());
             component.meUser = tokenStorage.getUserId();
+            this.setStyle("-fx-background-color: transparent;\n" +
+                    "    -fx-control-inner-background: transparent;\n" +
+                    "    -fx-background-insets: 0;\n" +
+                    "    -fx-padding: 0;\n" +
+                    "    -fx-border-color: transparent;");
             return component;
         }));
 

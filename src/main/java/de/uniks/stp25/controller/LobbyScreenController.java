@@ -212,7 +212,7 @@ public class LobbyScreenController {
                     // update member and readyMember number and text
                     memberNumber = Objects.requireNonNull(listResponse.body()).size();
                     readyMemberNumber = (int) listResponse.body().stream().filter(Member::ready).count();
-                    readyMemberText.setText(readyMemberNumber + "/" + memberNumber + "members are ready");
+                    readyMemberText.setText(readyMemberNumber + "/" + memberNumber);
                     startButton.setDisable(readyMemberNumber != memberNumber);
                 });
             }
@@ -251,7 +251,6 @@ public class LobbyScreenController {
         GroupMemberList memberlist = app.getGroupMemberList();
         memberlist.setItem(gameDto);
         userListContainer.getChildren().add(memberlist.render());
-
     }
 
     @OnRender

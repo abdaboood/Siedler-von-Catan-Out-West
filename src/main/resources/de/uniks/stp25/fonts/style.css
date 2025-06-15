@@ -194,3 +194,7 @@
     -fx-prompt-text-fill: #999999;    /* Prompt-Text */
     -fx-padding: 6 12 6 12;
 }
+
+.lobby-container {
+    -fx-background-color: rgba(226, 197, 107, 0.7);
+}
