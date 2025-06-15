@@ -18,7 +18,7 @@
         <ImageView fx:id="background" fitHeight="1.0" fitWidth="1.0" pickOnBounds="true" preserveRatio="true" />
         <MediaView fx:id="vid" fitHeight="200.0" fitWidth="200.0" />
 
-        <VBox fx:id="mainContent" prefHeight="200.0" prefWidth="100.0">
+        <VBox fx:id="mainContent" prefHeight="200.0" prefWidth="1683.0">
             <opaqueInsets>
                 <Insets />
             </opaqueInsets>
@@ -45,7 +45,7 @@
                                     <Image url="@../icons/Lobby/Leave_Settings_button.png" />
                                  </image>
                               </ImageView>
-                              <Button fx:id="settingsButton" mnemonicParsing="false" prefHeight="10.0" prefWidth="162.0" stylesheets="@../fonts/style.css" text="Setting">
+                              <Button fx:id="settingsButton" mnemonicParsing="false" onAction="#onSettingsClicked" prefHeight="10.0" prefWidth="162.0" stylesheets="@../fonts/style.css" text="Setting">
                                  <StackPane.margin>
                                     <Insets top="20.0" />
                                  </StackPane.margin>
@@ -59,7 +59,7 @@
                                     <Image url="@../icons/Lobby/Leave_Settings_button.png" />
                                  </image>
                               </ImageView>
-                              <Button fx:id="leaveButton" mnemonicParsing="false" prefHeight="50.0" prefWidth="142.0" stylesheets="@../fonts/style.css" text="Leave">
+                              <Button fx:id="leaveButton" mnemonicParsing="false" onAction="#onLeaveClicked" prefHeight="50.0" prefWidth="142.0" stylesheets="@../fonts/style.css" text="Leave">
                                  <StackPane.margin>
                                     <Insets top="20.0" />
                                  </StackPane.margin>
@@ -79,7 +79,7 @@
                                 <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
                             </HBox.margin>
                             <children>
-                                <VBox alignment="TOP_CENTER" prefHeight="610.0" prefWidth="82.0" HBox.hgrow="ALWAYS">
+                                <VBox alignment="TOP_CENTER" prefHeight="580.0" prefWidth="748.0" HBox.hgrow="ALWAYS">
                                     <HBox.margin>
                                         <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
                                     </HBox.margin>
@@ -148,15 +148,19 @@
                               <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
                            </HBox.margin>
                            <children>
-                                      <VBox alignment="TOP_RIGHT" prefHeight="200.0" prefWidth="100.0">
+                                      <VBox alignment="TOP_RIGHT" prefHeight="200.0" prefWidth="100.0" StackPane.alignment="CENTER_RIGHT">
                                           <children>
-                                              <HBox alignment="TOP_RIGHT" prefHeight="48.0" prefWidth="420.0">
+                                              <HBox alignment="TOP_RIGHT" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="85.0" prefWidth="350.0" VBox.vgrow="ALWAYS">
                                                   <children>
-                                          <ImageView fx:id="chatButton" fitHeight="50.0" fitWidth="50.0">
-                                             <image>
-                                                <Image url="@../icons/Lobby/comment.png" />
-                                             </image>
-                                          </ImageView>
+                                          <HBox alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="61.0" prefWidth="70.0" style="-fx-background-color: white; -fx-background-radius: 10; -fx-border-color: black; -fx-border-width: 3; -fx-border-radius: 10;" HBox.hgrow="ALWAYS">
+                                             <children>
+                                                <ImageView fx:id="chatButton" fitHeight="50.0" fitWidth="48.0" onMouseClicked="#onChatButtonClicked">
+                                                   <image>
+                                                      <Image url="@../icons/Lobby/comment.png" />
+                                                   </image>
+                                                </ImageView>
+                                             </children>
+                                          </HBox>
                                                   </children>
                                                   <opaqueInsets>
                                                       <Insets />
@@ -165,14 +169,14 @@
                                                       <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
                                                   </padding>
                                               </HBox>
-                                    <StackPane prefHeight="540.0" prefWidth="344.0">
+                                    <StackPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="510.0" prefWidth="351.0" VBox.vgrow="ALWAYS">
                                        <children>
                                           <ImageView fitHeight="222.0" fitWidth="266.0" StackPane.alignment="BOTTOM_RIGHT">
                                              <image>
                                                 <Image url="@../icons/Lobby/readyMembersSignpost.png" />
                                              </image>
                                           </ImageView>
-                                                      <TextFlow maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="52.0" prefWidth="63.0" stylesheets="@../fonts/style.css" textAlignment="CENTER" StackPane.alignment="BOTTOM_CENTER">
+                                                      <TextFlow maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="52.0" prefWidth="63.0" stylesheets="@../fonts/style.css" textAlignment="RIGHT" StackPane.alignment="BOTTOM_CENTER">
                                                           <children>
                                                               <Text fx:id="readyMemberText" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="subtitle" text="x/y">
                                                                   <font>
@@ -187,7 +191,7 @@
                                                 <Insets bottom="160.0" left="40.0" />
                                              </StackPane.margin>
                                                       </TextFlow>
-                                          <Text fx:id="readyMemberText1" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="subtitle" text="members are ready" wrappingWidth="95.43577575683594" StackPane.alignment="BOTTOM_CENTER">
+                                          <Text fx:id="readyMemberText1" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="subtitle" text="members are ready" textAlignment="RIGHT" wrappingWidth="95.43577575683594" StackPane.alignment="BOTTOM_CENTER">
                                              <font>
                                                 <Font name="System Bold" size="21.0" />
                                              </font>
@@ -195,12 +199,12 @@
                                                 <Insets bottom="130.0" left="50.0" />
                                              </StackPane.margin>
                                           </Text>
-                                          <ImageView fx:id="startButton" fitHeight="125.0" fitWidth="233.0" StackPane.alignment="BOTTOM_RIGHT">
+                                          <ImageView fitHeight="125.0" fitWidth="231.0" StackPane.alignment="BOTTOM_RIGHT">
                                              <image>
                                                 <Image url="@../icons/Lobby/startSignpost.png" />
                                              </image>
                                           </ImageView>
-                                          <ImageView fitHeight="41.0" fitWidth="42.0">
+                                          <ImageView fx:id="sad" fitHeight="41.0" fitWidth="42.0" StackPane.alignment="CENTER">
                                              <image>
                                                 <Image url="@../icons/Lobby/sadCowboy.png" />
                                              </image>
@@ -208,7 +212,15 @@
                                                 <Insets left="220.0" top="170.0" />
                                              </StackPane.margin>
                                           </ImageView>
-                                          <Button fx:id="startButton" mnemonicParsing="false" prefHeight="74.0" prefWidth="187.0" text="Start" StackPane.alignment="BOTTOM_CENTER">
+                                          <ImageView fx:id="happy" fitHeight="41.0" fitWidth="42.0" layoutX="287.0" layoutY="329.0" visible="false" StackPane.alignment="CENTER">
+                                             <image>
+                                                <Image url="@../icons/Lobby/happyCowboy.png" />
+                                             </image>
+                                             <StackPane.margin>
+                                                <Insets left="220.0" top="170.0" />
+                                             </StackPane.margin>
+                                          </ImageView>
+                                          <Button fx:id="startButton" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" prefHeight="74.0" prefWidth="233.0" text="Start" StackPane.alignment="BOTTOM_CENTER">
                                              <StackPane.margin>
                                                 <Insets bottom="40.0" left="110.0" />
                                              </StackPane.margin>

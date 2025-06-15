@@ -1,30 +1,36 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.control.*?>
-<?import javafx.scene.image.*?>
-<?import javafx.scene.layout.*?>
-<?import javafx.scene.text.*?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.text.Font?>
 
-<fx:root alignment="CENTER_LEFT" prefHeight="114.0" prefWidth="380.0" spacing="90.0" type="HBox"
-         xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1"
-         fx:controller="de.uniks.stp25.component.GroupMemberComponent">
-    <AnchorPane prefHeight="114.0" prefWidth="399.0" style="-fx-border-radius: 10;" HBox.hgrow="ALWAYS">
-        <ImageView fx:id="avatarImageView" fitHeight="102.0" fitWidth="125.0" layoutX="6.0" layoutY="10.0"
-                   pickOnBounds="true" preserveRatio="true"/>
-        <Label fx:id="memberReadyLabel" layoutX="133.0" layoutY="67.0" lineSpacing="9.0" prefHeight="46.0"
-               prefWidth="164.0" text="Label">
-            <font>
-                <Font size="30.0"/>
-            </font>
-        </Label>
-        <Label fx:id="memberNameLabel" layoutX="131.0" layoutY="5.0" prefHeight="54.0" prefWidth="208.0" text="Label">
-            <font>
-                <Font size="36.0"/>
-            </font>
-        </Label>
-        <ImageView fx:id="kickBoot" fitHeight="90.0" fitWidth="104.0" layoutX="325.0" layoutY="22.0"
-                   onMouseClicked="#kickMember">
-            <Image url="@../icons/cowboy.png"/>
+<fx:root alignment="CENTER_LEFT" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="140.0" prefWidth="403.0" spacing="90.0" style="-fx-background-color: transparent;" type="HBox" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.GroupMemberComponent">
+    <AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="142.0" prefWidth="404.0" style="-fx-background-color: transparent;" HBox.hgrow="ALWAYS">
+      <AnchorPane fx:id="memberContainer" layoutY="-1.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="142.0" prefWidth="346.0" style="-fx-border-color: black; -fx-border-width: 2; -fx-background-color: white;">
+         <children>
+            <HBox alignment="CENTER" layoutX="28.799999999999997" layoutY="24.799999999999997" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="97.0" prefWidth="87.0" style="-fx-border-color: black; -fx-border-width: 3;" AnchorPane.bottomAnchor="34.0" AnchorPane.leftAnchor="26.0" AnchorPane.rightAnchor="228.0" AnchorPane.topAnchor="18.0">
+               <children>
+                    <ImageView fx:id="avatarImageView" fitHeight="82.0" fitWidth="85.0" pickOnBounds="true" preserveRatio="true" />
+               </children>
+            </HBox>
+              <Label fx:id="memberReadyLabel" alignment="CENTER" layoutX="127.0" layoutY="68.0" lineSpacing="9.0" prefHeight="46.0" prefWidth="164.0" text="Label">
+                  <font>
+                      <Font size="30.0" />
+                  </font>
+              </Label>
+              <Label fx:id="memberNameLabel" alignment="CENTER" layoutX="127.0" layoutY="14.0" prefHeight="54.0" prefWidth="170.0" text="Label">
+                  <font>
+                      <Font size="36.0" />
+                  </font>
+              </Label>
+         </children>
+      </AnchorPane>
+        <ImageView fx:id="kickBoot" fitHeight="54.0" fitWidth="51.0" layoutX="347.0" layoutY="20.0" onMouseClicked="#kickMember" rotate="15.6" AnchorPane.bottomAnchor="68.4" AnchorPane.leftAnchor="347.0" AnchorPane.rightAnchor="6.0" AnchorPane.topAnchor="20.0">
+            <Image url="@../icons/cowboy.png" />
         </ImageView>
+      <Label fx:id="kickLabel" alignment="CENTER" layoutX="352.0" layoutY="88.0" prefHeight="22.0" prefWidth="41.0" styleClass="errorMessage" stylesheets="@../fonts/style.css" text="kick" />
     </AnchorPane>
 </fx:root>

@@ -53,7 +53,7 @@ public class GroupChatComponent extends StackPane implements ReusableItemCompone
     @Inject
     public EventListener eventListener;
 
-    public Button chatButton;
+    public ImageView chatButton;
 
     @Inject
     public Provider<GroupChatMessageComponent> groupChatMessageComponentProvider;

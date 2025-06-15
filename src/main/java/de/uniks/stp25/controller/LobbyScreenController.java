@@ -63,7 +63,7 @@ public class LobbyScreenController {
     @FXML
     public VBox userContainer;
     @FXML
-    public Button chatButton;
+    public ImageView chatButton;
     @FXML
     public Text readyMemberText;
     @FXML
@@ -72,6 +72,10 @@ public class LobbyScreenController {
     public ImageView groupLogo;
     @FXML
     public StackPane rootPane;
+    @FXML
+    public ImageView sad;
+    @FXML
+    public ImageView happy;
 
     @Inject
     App app;
@@ -169,7 +173,7 @@ public class LobbyScreenController {
         groupLogo.setImage(Constants.LOGO_ICON);
 
         // implement start button
-        startButton.setOnAction(event -> {
+        startButton.setOnMouseClicked(event -> {
             createPioneers();
         });
 
@@ -214,6 +218,8 @@ public class LobbyScreenController {
                     readyMemberNumber = (int) listResponse.body().stream().filter(Member::ready).count();
                     readyMemberText.setText(readyMemberNumber + "/" + memberNumber);
                     startButton.setDisable(readyMemberNumber != memberNumber);
+                    sad.setVisible(readyMemberNumber != memberNumber);
+                    happy.setVisible(readyMemberNumber == memberNumber);
                 });
             }
         });

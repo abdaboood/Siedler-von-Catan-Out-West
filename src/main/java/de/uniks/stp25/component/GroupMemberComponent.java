@@ -12,6 +12,7 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
@@ -53,6 +54,10 @@ public class GroupMemberComponent extends HBox implements ReusableItemComponent<
     public ImageView avatarImageView;
     @FXML
     public ImageView kickBoot;
+    @FXML
+    public AnchorPane memberContainer;
+    @FXML
+    public Label kickLabel;
 
     @Inject
     App app;
@@ -84,6 +89,7 @@ public class GroupMemberComponent extends HBox implements ReusableItemComponent<
         //show Kick-Button if the current-user is the host,
         //only members beside the host can be kicked out
         kickBoot.setVisible(!userId.equals(ownerId) & owner);
+        kickLabel.setVisible(!userId.equals(ownerId) & owner);
 
         // Get user information from the server
         usersApi.getUser(tokenStorage.getAccessToken(), member.userId()).subscribe(response -> {
@@ -117,7 +123,7 @@ public class GroupMemberComponent extends HBox implements ReusableItemComponent<
 
                             boolean isValid; // Validate URL
                             try {
-                                new URL(response.body().avatar()).toURI(); // Prüft Format und Syntax
+                                new URL(response.body().avatar()).toURI();
                                 isValid = true;
                             } catch (Exception e) {
                                 isValid = false;
@@ -131,9 +137,7 @@ public class GroupMemberComponent extends HBox implements ReusableItemComponent<
                             // Get color from the server response
                             assert memberResponse.body() != null;
                             if (memberResponse.body().color() != null && !memberResponse.body().color().isBlank()) {
-                                this.setStyle("-fx-background-color: " + memberResponse.body().color() + "; -fx-border-color: black;");
-                            } else {
-                                this.setStyle("-fx-background-color: #e0e0e0; -fx-border-color: black;");
+                                memberContainer.setStyle("-fx-background-color: " + memberResponse.body().color() + "; -fx-border-color: black; -fx-border-width: 3px;");
                             }
 
                         });
