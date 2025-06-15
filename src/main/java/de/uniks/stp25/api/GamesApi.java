@@ -57,7 +57,7 @@ public class GamesApi {
         return gamesRetrofitService.getGame(token, gameId);
     }
 
-    interface GamesRetrofitService {
+    public interface GamesRetrofitService {
         @GET(GAMES_URL)
         Observable<Response<List<GameDto>>> getAllGames(@Header("Authorization") String accessToken);
 
