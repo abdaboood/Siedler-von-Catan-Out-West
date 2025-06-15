@@ -1,5 +1,6 @@
 package de.uniks.stp25.component;
 
+import de.uniks.stp25.controller.MainScreenController;
 import de.uniks.stp25.service.AuthService;
 import de.uniks.stp25.service.TokenStorage;
 import javafx.fxml.FXML;
@@ -29,7 +30,7 @@ public class MainScreenSettingsComponent extends StackPane {
             "Avatar 4", R_PATH,
             "Avatar 5", U_ICON
     );
-    public VBox mainBox;
+
     public StackPane rootPane;
     @FXML
     ComboBox<String> avatarComboBox;
@@ -51,6 +52,9 @@ public class MainScreenSettingsComponent extends StackPane {
     AuthService authService;
     @Inject
     TokenStorage tokenStorage;
+
+    public MainScreenController mainController;
+    public StackPane parentPane;
 
     @Inject
     public MainScreenSettingsComponent() {
@@ -113,15 +117,21 @@ public class MainScreenSettingsComponent extends StackPane {
 
 
         // disable mainBox and add blur effect
-        mainBox.setDisable(false);
-        mainBox.setEffect(null);
-        this.rootPane.getChildren().remove(this);
+        if (mainController != null) {
+            mainController.applyGlobalBlur(false);
+        }
+        if (parentPane  != null) {
+            parentPane .getChildren().remove(this);
+        }
     }
 
     public void discardChanges() {
-        mainBox.setDisable(false);
-        mainBox.setEffect(null);
-        this.rootPane.getChildren().remove(this);
+        if (mainController != null) {
+            mainController.applyGlobalBlur(false);
+        }
+        if (parentPane  != null) {
+            parentPane .getChildren().remove(this);
+        }
     }
 
     public void showPassword() {
@@ -147,6 +157,66 @@ public class MainScreenSettingsComponent extends StackPane {
         } else {
             firstPasswordField.setText(stVisiblePasswordField.getText());
             secondPasswordField.setText(ndVisiblePasswordField.getText());
+        }
+    }
+    public void destroy() {
+        // Clear all field values
+        if( usernameField != null) {
+            usernameField.setText("");
+            usernameField.setManaged(false);
+            usernameField.setVisible(false);
+            usernameField.clear();
+        }
+        if( firstPasswordField != null) {
+            firstPasswordField.setText("");
+            firstPasswordField.setManaged(false);
+            firstPasswordField.setVisible(false);
+            firstPasswordField.clear();
+        }
+        if( secondPasswordField != null) {
+            secondPasswordField.setText("");
+            secondPasswordField.setManaged(false);
+            secondPasswordField.setVisible(false);
+            secondPasswordField.clear();
+        }
+        if( stVisiblePasswordField != null) {
+            stVisiblePasswordField.setText("");
+            stVisiblePasswordField.setManaged(false);
+            stVisiblePasswordField.setVisible(false);
+            stVisiblePasswordField.clear();
+        }
+        if( ndVisiblePasswordField != null) {
+            ndVisiblePasswordField.setText("");
+            ndVisiblePasswordField.setManaged(false);
+            ndVisiblePasswordField.setVisible(false);
+            ndVisiblePasswordField.clear();
+        }
+        if( avatarComboBox != null) {
+            avatarComboBox.getSelectionModel().clearSelection();
+            avatarComboBox.setManaged(false);
+            avatarComboBox.setVisible(false);
+        }
+        if( avatarPreview != null) {
+            avatarPreview.setImage(null);
+            avatarPreview.setManaged(false);
+            avatarPreview.setVisible(false);
+        }
+        if( showPasswordCheckBox != null) {
+            showPasswordCheckBox.setSelected(false);
+            showPasswordCheckBox.setManaged(false);
+            showPasswordCheckBox.setVisible(false);
+        }
+
+        if(mainController != null) {
+            // Remove references
+            mainController = null;
+        }
+        if(parentPane != null) {
+            parentPane = null;
+        }
+        if(avatarPreview != null) {
+        // Optional: Reset avatar preview
+        avatarPreview.setImage(null);
         }
     }
 

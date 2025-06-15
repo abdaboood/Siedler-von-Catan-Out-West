@@ -92,7 +92,7 @@ public class JoinGameComponent extends StackPane {
         groupMemberList.container = this.container;
         groupMemberList.gameDto = gameDto;
         groupMemberList.userDto = userDto;
-        tokenStorage.setGroupMemberList(groupMemberList);
+        app.setGroupMemberList(groupMemberList);
 
         // opens the LobbyScreen of the joined game
         app.show("/lobbyScreen", Map.of("activeGame", Objects.requireNonNull(gameDto)));

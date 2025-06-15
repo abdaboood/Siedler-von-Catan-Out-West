@@ -42,7 +42,7 @@ public class UsersApi {
         return usersRetrofitService.getUsers(token);
     }
 
-    interface UsersRetrofitService {
+    public interface UsersRetrofitService {
         @GET(PATCH_URL)
         Observable<Response<UserDto>> getUser(@Header("Authorization") String accessToken, @Path("id") String userId);
 
