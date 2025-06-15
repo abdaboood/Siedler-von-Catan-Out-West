@@ -153,7 +153,7 @@ public class DiceComponent extends StackPane implements ReusableItemComponent<St
         subscriber.subscribe(eventListener.listen("games." + this.gameId + ".players.*.*", PlayerDto.class), event -> {
             switch (event.suffix()) {
                 case "updated" -> {
-                    if(!event.data().userId().equals(this.currentPlayer)) {
+                    if(!event.data().userId().equals(tokenStorage.getUserId())) {
                         setDiceImages(event.data().foundingRoll());
                         startAnimation();
                     }
