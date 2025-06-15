@@ -106,9 +106,8 @@ public class DiceComponent extends StackPane implements ReusableItemComponent<St
                         if (response.isSuccessful()) {
                             assert response.body() != null;
                             setDiceImages(response.body().roll());
-                            updateState();
-
                             startAnimation();
+                            updateState();
                         }
                     }, Throwable::printStackTrace);
         }
@@ -154,8 +153,10 @@ public class DiceComponent extends StackPane implements ReusableItemComponent<St
         subscriber.subscribe(eventListener.listen("games." + this.gameId + ".players.*.*", PlayerDto.class), event -> {
             switch (event.suffix()) {
                 case "updated" -> {
-                    setDiceImages(event.data().foundingRoll());
-                    startAnimation();
+                    if(!event.data().userId().equals(this.currentPlayer)) {
+                        setDiceImages(event.data().foundingRoll());
+                        startAnimation();
+                    }
                 }
             }
         });
