@@ -20,6 +20,10 @@ import org.fulib.fx.constructs.listview.ReusableItemComponent;
 import org.jetbrains.annotations.NotNull;
 
 import javax.inject.Inject;
+import java.net.MalformedURLException;
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.net.URL;
 import java.util.Objects;
 
 import static de.uniks.stp25.util.Constants.QUESTION_PATH;
@@ -110,7 +114,15 @@ public class GroupMemberComponent extends HBox implements ReusableItemComponent<
 
                             }
 
-                            if (Objects.nonNull(response.body().avatar())) {
+
+                            boolean isValid; // Validate URL
+                            try {
+                                new URL(response.body().avatar()).toURI(); // Prüft Format und Syntax
+                                isValid = true;
+                            } catch (Exception e) {
+                                isValid = false;
+                            }
+                            if (Objects.nonNull(response.body().avatar()) && isValid) {
                                 avatarImageView.setImage(new Image(response.body().avatar()));
                             } else {
                                 avatarImageView.setImage(new Image(QUESTION_PATH, true));
