@@ -1,9 +1,10 @@
 package de.uniks.stp25;
 
 import de.uniks.stp25.api.AuthenticationApi;
-import de.uniks.stp25.dagger.MainComponent;
+import de.uniks.stp25.component.GroupMemberList;
 import de.uniks.stp25.dagger.DaggerMainComponent;
 import de.uniks.stp25.dagger.MainComponent;
+import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.service.AuthService;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.ClientEndpoint;
@@ -23,6 +24,7 @@ import java.util.concurrent.TimeUnit;
 import static javafx.scene.input.KeyEvent.KEY_PRESSED;
 
 public class App extends FulibFxApp {
+    Boolean test;
     @Inject
     public EventListener eventListener;
     @Inject
@@ -35,6 +37,7 @@ public class App extends FulibFxApp {
     OkHttpClient okHttpClient;
     private MainComponent mainComp;
     private ClientEndpoint endpoint;
+    private GroupMemberList groupMemberList;
 
     @Inject
     public App() {
@@ -66,14 +69,8 @@ public class App extends FulibFxApp {
                 }
             });
 
-            if (System.getenv("CI") != null) {
-                primaryStage.setWidth(1024);
-                primaryStage.setHeight(768);
-                primaryStage.setFullScreen(true);
-            } else {
-                primaryStage.setWidth(1600);
-                primaryStage.setHeight(800);
-            }
+            primaryStage.setMaximized(true);
+
 
             // Set minimal window size
             primaryStage.setMinWidth(1200);
@@ -145,5 +142,13 @@ public class App extends FulibFxApp {
 
     public void seedWebSockets(ClientEndpoint clientEndpoint) {
         this.endpoint = clientEndpoint;
+    }
+
+    public GroupMemberList getGroupMemberList() {
+        return groupMemberList;
+    }
+
+    public void setGroupMemberList(GroupMemberList groupMemberList) {
+        this.groupMemberList = groupMemberList;
     }
 }

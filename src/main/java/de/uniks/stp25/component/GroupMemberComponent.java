@@ -119,10 +119,8 @@ public class GroupMemberComponent extends HBox implements ReusableItemComponent<
                             // Get color from the server response
                             assert memberResponse.body() != null;
                             if (memberResponse.body().color() != null && !memberResponse.body().color().isBlank()) {
-                                System.out.println(memberResponse.body().color() + " color is set");
                                 this.setStyle("-fx-background-color: " + memberResponse.body().color() + "; -fx-border-color: black;");
                             } else {
-                                System.out.println("Fallback color is set");
                                 this.setStyle("-fx-background-color: #e0e0e0; -fx-border-color: black;");
                             }
 

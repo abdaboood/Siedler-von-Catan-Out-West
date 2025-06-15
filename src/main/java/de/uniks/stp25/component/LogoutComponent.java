@@ -4,6 +4,7 @@ import de.uniks.stp25.App;
 import de.uniks.stp25.controller.MainScreenController;
 import de.uniks.stp25.service.AuthService;
 import de.uniks.stp25.service.TokenStorage;
+import de.uniks.stp25.util.Constants;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -47,12 +48,16 @@ public class LogoutComponent extends StackPane {
 
     @FXML
     private void handleLogout() {
-        authService.logout(
-                forgetMeCheckBox.isSelected(),
-                () -> Platform.runLater(() ->
-                        app.show("/welcomeScreen")),
-                throwable -> Platform.runLater(() -> System.out.println("Fehler beim Logout: " + throwable.getMessage()))
-        );
+        boolean forget = forgetMeCheckBox.isSelected();
+        if (!Constants.isRunningInCI()) {
+            app.show("/welcomeScreen");
+        } else {
+            authService.logout(
+                    forget,
+                    () -> Platform.runLater(() -> app.show("/welcomeScreen")),
+                    error -> Platform.runLater(() -> System.out.println("Error"))
+            );
+        }
     }
 
     @FXML
@@ -64,4 +69,16 @@ public class LogoutComponent extends StackPane {
             mainController.applyGlobalBlur(false);
         }
     }
+    public void destroy() {
+        if (logoutButtonPopup != null) {
+            logoutButtonPopup.setOnAction(null);
+        }
+        if (returnButton != null) {
+            returnButton.setOnAction(null);
+        }
+
+        parentPane = null;
+        mainController = null;
+    }
+
 }

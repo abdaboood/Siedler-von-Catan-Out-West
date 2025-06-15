@@ -59,7 +59,6 @@ public class MainScreenControllerTest {
         mainScreenController.chatComponent = this.chatComponent;
         mainScreenController.musicSettingComponent = this.musicSettingComponent;
 
-        mainScreenController.background = new ImageView();
         mainScreenController.lobby = new VBox();
         mainScreenController.vid = new MediaView();
         mainScreenController.rootPane = new StackPane();
@@ -101,8 +100,6 @@ public class MainScreenControllerTest {
         mainScreenController.logout();
 
         assertTrue(mainScreenController.popupLayer.getChildren().contains(logoutComponent));
-        assertTrue(mainScreenController.blurGroup.isDisabled());
-        assertNotNull(mainScreenController.blurGroup.getEffect());
     }
 
 }

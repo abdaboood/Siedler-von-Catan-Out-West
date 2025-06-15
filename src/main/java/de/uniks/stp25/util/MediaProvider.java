@@ -10,6 +10,8 @@ public interface MediaProvider {
 
     MediaPlayer getMediaPlayer(String source);
 
+    Boolean isTest();
+
     default Media safeProvide(String source) {
         try {
             return provide(source);
