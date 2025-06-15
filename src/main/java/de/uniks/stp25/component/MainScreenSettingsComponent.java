@@ -1,5 +1,7 @@
 package de.uniks.stp25.component;
 
+import de.uniks.stp25.App;
+import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.controller.MainScreenController;
 import de.uniks.stp25.service.AuthService;
 import de.uniks.stp25.service.TokenStorage;
@@ -10,30 +12,25 @@ import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.util.Pair;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.event.OnRender;
+import org.fulib.fx.controller.Subscriber;
 
 import javax.inject.Inject;
 import java.util.Map;
+import java.util.function.Consumer;
 
 import static de.uniks.stp25.util.Constants.*;
 
 @Component(view = "MainScreenSettings.fxml")
 public class  MainScreenSettingsComponent extends StackPane {
 
-    private final Map<String, String> avatarMap = Map.of(
-            "Avatar 1", B_PATH,
-            "Avatar 2", F_PATH,
-            "Avatar 3", L_PATH,
-            "Avatar 4", R_PATH,
-            "Avatar 5", U_ICON
-    );
-
     public StackPane rootPane;
-    @FXML
-    ComboBox<String> avatarComboBox;
+
     @FXML
     ImageView avatarPreview;
     @FXML
@@ -52,9 +49,16 @@ public class  MainScreenSettingsComponent extends StackPane {
     AuthService authService;
     @Inject
     TokenStorage tokenStorage;
+    @Inject
+    App app;
+    @Inject
+    Subscriber subscriber;
+    @Inject
+    UsersApi usersApi;
 
     public MainScreenController mainController;
     public StackPane parentPane;
+    private String avatar;
 
     @Inject
     public MainScreenSettingsComponent() {
@@ -62,23 +66,11 @@ public class  MainScreenSettingsComponent extends StackPane {
 
     @OnRender
     public void render() {
-        // Initialize the avatar combo box with the keys from the avatarMap
-        avatarComboBox.getItems().addAll(avatarMap.keySet());
 
         String currentAvatarPath = tokenStorage.getAvatar();
 
         avatarPreview.setImage(new Image(currentAvatarPath));
 
-        if (currentAvatarPath != null) {
-            for (Map.Entry<String, String> entry : avatarMap.entrySet()) {
-                if (entry.getValue().equals(currentAvatarPath)) {
-                    avatarComboBox.getSelectionModel().select(entry.getKey());
-                    break;
-                }
-            }
-        } else {
-            avatarPreview.setImage(new Image(QUESTION_PATH));
-        }
         // Set the default selected item
 //        avatarComboBox.getSelectionModel().selectFirst();
 //        // Set the initial avatar preview
@@ -92,27 +84,35 @@ public class  MainScreenSettingsComponent extends StackPane {
 //        }
     }
 
-    public void updateAvatarPrev() {
-        String selected = avatarComboBox.getValue();
-        if (selected != null) {
-            String path = avatarMap.get(selected);
-            if (path != null) {
-                avatarPreview.setImage(new Image(path));
-            }
-        }
+
+    @OnRender
+    public void renderAvatarSelector() {
+        avatarPreview.setOnMouseClicked(this::openAvatarSelector);
+    }
+
+    private void openAvatarSelector(MouseEvent mouseEvent) {
+        parentPane.getChildren().add(
+                app.initAndRender("/avatarSelector", Map.of(
+                                "selectAvatar", (Consumer<Pair<String, Image>>) this::handleSelectAvatar,
+                                "container", parentPane),
+                        subscriber)
+        );
+    }
+
+    private void handleSelectAvatar(Pair<String, Image> avatar) {
+        this.avatar = avatar.getKey();
+        avatarPreview.setImage(avatar.getValue());
     }
 
     public void applyChanges() {
         String username = usernameField.getText();
         String firstPassword = firstPasswordField.getText();
         String secondPassword = secondPasswordField.getText();
-        String avatar = avatarComboBox.getValue();
-        String avatarPath = avatarMap.get(avatar);
         // Check if the password fields are not empty and match
         boolean validEntry = authService.isValid(username, firstPassword, secondPassword);
-        if (avatarPath != null && validEntry) {
+        if (avatar != null && validEntry) {
             System.out.println("Valid entries");
-            //authService.updateUser(username, firstPassword, secondPassword, avatarPath);
+            usersApi.patchUser(tokenStorage.getUserId(), username, null, avatar, firstPassword);
         }
 
 
@@ -190,11 +190,6 @@ public class  MainScreenSettingsComponent extends StackPane {
             ndVisiblePasswordField.setManaged(false);
             ndVisiblePasswordField.setVisible(false);
             ndVisiblePasswordField.clear();
-        }
-        if( avatarComboBox != null) {
-            avatarComboBox.getSelectionModel().clearSelection();
-            avatarComboBox.setManaged(false);
-            avatarComboBox.setVisible(false);
         }
         if( avatarPreview != null) {
             avatarPreview.setImage(null);

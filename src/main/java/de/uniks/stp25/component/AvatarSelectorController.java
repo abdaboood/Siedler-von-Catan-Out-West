@@ -2,7 +2,6 @@ package de.uniks.stp25.component;
 
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.UsersApi;
-import de.uniks.stp25.controller.Controller;
 import de.uniks.stp25.service.AvatarService;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
