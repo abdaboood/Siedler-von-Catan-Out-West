@@ -53,8 +53,7 @@ public class LoginComponent extends StackPane {
     public void render() {
         underlineHandler();
 
-        EventHandler<ActionEvent> returnButtonHandler = event -> app.show("/authScreen");
-        returnButton.setOnAction(returnButtonHandler);
+        returnButton.setOnAction(evt -> app.show("/authScreen"));
 
         EventHandler<ActionEvent> loginButtonHandler = event -> {
             String username = usernameField.getText();
@@ -63,8 +62,9 @@ public class LoginComponent extends StackPane {
         };
         loginButton.setOnAction(loginButtonHandler);
 
-        Disposable pwdSub = authService.getPasswordErrorObserver().subscribe(result -> Platform.runLater(() -> createLabel(result, passwordField)));
-
+        Disposable pwdSub = authService.getPasswordErrorObserver().subscribe(result -> Platform.runLater(() -> {
+            createLabel(result, passwordField);
+        }));
         Disposable usernameSub = authService.getUsernameObserver().subscribe(result -> Platform.runLater(() -> {
             if (result.equals(LOGIN_SUCCESSFUL)) {
                 app.show("/mainScreen");
@@ -118,13 +118,18 @@ public class LoginComponent extends StackPane {
     public void destroy() {
         subscriptions.clear();  // unsubscribe all reactive subscriptions
 
-        returnButton.setOnAction(null);
-        loginButton.setOnAction(null);
-
-        loginButton.setOnMouseEntered(null);
-        loginButton.setOnMouseExited(null);
-        returnButton.setOnMouseEntered(null);
-        returnButton.setOnMouseExited(null);
+        if (returnButton != null) {
+            returnButton.setOnAction(null);
+            returnButton.setOnMouseExited(null);
+            returnButton.setOnMouseEntered(null);
+            returnButton = null;
+        }
+        if (loginButton != null) {
+            loginButton.setOnAction(null);
+            loginButton.setOnMouseEntered(null);
+            loginButton.setOnMouseExited(null);
+            loginButton = null;
+        }
     }
 
     @OnClose

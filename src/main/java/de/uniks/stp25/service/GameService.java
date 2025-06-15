@@ -1,7 +1,6 @@
 package de.uniks.stp25.service;
 
 import de.uniks.stp25.api.GamesApi;
-import de.uniks.stp25.api.dto.GameDto;
 import io.reactivex.rxjava3.subjects.PublishSubject;
 import javax.inject.Inject;
 import javax.inject.Singleton;

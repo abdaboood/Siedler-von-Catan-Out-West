@@ -2,12 +2,12 @@ package de.uniks.stp25.controller;
 
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.GameMembersApi;
-import de.uniks.stp25.api.GamesApi;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.Member;
 import de.uniks.stp25.component.*;
 import de.uniks.stp25.service.GameService;
 import de.uniks.stp25.service.TokenStorage;
+import de.uniks.stp25.api.GamesApi;
 import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.ws.EventListener;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
@@ -35,6 +35,7 @@ import org.fulib.fx.annotation.param.Param;
 import org.fulib.fx.controller.Subscriber;
 
 import javax.inject.Inject;
+import java.util.Map;
 import java.util.Objects;
 
 @Controller(view = "LobbyScreen.fxml")
@@ -87,6 +88,7 @@ public class LobbyScreenController {
     public EventListener eventListener;
     @Inject
     GameMembersApi gameMembersApi;
+
     @SubComponent
     @Inject
     public MusicSettingComponent musicSettingComponent;
@@ -99,7 +101,6 @@ public class LobbyScreenController {
     @SubComponent
     @Inject
     LobbySettingsComponent lobbySettingsComponent;
-
     @SubComponent
     @Inject
     GroupChatComponent groupChatComponent;
@@ -174,7 +175,6 @@ public class LobbyScreenController {
         // implement start button
         startButton.setOnAction(event -> {
             createPioneers();
-            startPioneers();
         });
 
         // initialize view
@@ -269,7 +269,7 @@ public class LobbyScreenController {
     @OnRender
     public void addGameMemberComponent() {
         userListContainer.getChildren().clear();
-        GroupMemberList memberlist = tokenStorage.getGroupMemberList();
+        GroupMemberList memberlist = app.getGroupMemberList();
         memberlist.setItem(gameDto);
         userListContainer.getChildren().add(memberlist.render());
 
@@ -289,11 +289,15 @@ public class LobbyScreenController {
     }
 
     private void createPioneers() {
-        // TODO create a new Game(Pioneers) to start in
+          gamesApi.patchGame(currentGameId, null, null, null, true).subscribe(response -> {
+            if (response.isSuccessful()) {
+                Platform.runLater(this::startPioneers);
+            }
+        });
     }
 
     private void startPioneers() {
-        // TODO change Scene
+        app.show("/inGameScreen", Map.of("gameId", currentGameId));
     }
 
     @FXML

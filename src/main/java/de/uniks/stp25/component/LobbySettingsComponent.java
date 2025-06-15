@@ -71,7 +71,13 @@ public class LobbySettingsComponent extends StackPane {
             lobbyBox.setEffect(null);
         }
 
-        showPasswordCheckBox.setOnAction(null);
+        if( showPasswordCheckBox != null) {
+            showPasswordCheckBox.setOnAction(null);
+            showPasswordCheckBox.setSelected(false);
+            showPasswordCheckBox.setVisible(false);
+            showPasswordCheckBox.setManaged(false);
+            showPasswordCheckBox = null;
+        }
     }
 
     @OnClose
