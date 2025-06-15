@@ -10,6 +10,7 @@ import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.EventListener;
 import jakarta.websocket.OnClose;
 import javafx.animation.AnimationTimer;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.image.Image;
@@ -92,15 +93,19 @@ public class DiceComponent extends StackPane implements ReusableItemComponent<St
 
         //connect webSocket
         subscriber.subscribe(eventListener.listen("games." + this.gameId + ".state.*", StateDto.class), event -> {
-            this.currentPlayer = event.data().expectedMoves().getFirst().players().getFirst();
-            updateState();
+            Platform.runLater(() -> {
+                this.currentPlayer = event.data().expectedMoves().getFirst().players().getFirst();
+                updateState();
+            });
         });
 
         subscriber.subscribe(eventListener.listen("games." + this.gameId + ".players.*.*", PlayerDto.class), event -> {
             switch (event.suffix()) {
                 case "updated" -> {
-                    setDiceImages(event.data().foundingRoll());
-                    animationTimer.start();
+                    Platform.runLater(() -> {
+                        setDiceImages(event.data().foundingRoll());
+                        animationTimer.start();
+                    });
                 }
             }
         });
