@@ -63,14 +63,6 @@ public class DiceComponent extends StackPane implements ReusableItemComponent<St
 
     @OnRender
     public void render() {
-        x = diceTwoImageView.getX();
-        y = diceTwoImageView.getY();
-
-        diceOneImageView.setX(diceOneImageView.getX() + 300);
-        diceTwoImageView.setX(diceTwoImageView.getX() + 300);
-        diceOneImageView.setY(diceOneImageView.getY() + 300);
-        diceTwoImageView.setY(diceTwoImageView.getY() + 300);
-
         animationTimer = new AnimationTimer() {
 
             @Override
@@ -104,10 +96,17 @@ public class DiceComponent extends StackPane implements ReusableItemComponent<St
                             assert response.body() != null;
                             setDiceImages(response.body().roll());
                             updateState();
+
+                            x = diceTwoImageView.getX();
+                            y = diceTwoImageView.getY();
+                            diceOneImageView.setX(diceOneImageView.getX() + 300);
+                            diceTwoImageView.setX(diceTwoImageView.getX() + 300);
+                            diceOneImageView.setY(diceOneImageView.getY() + 300);
+                            diceTwoImageView.setY(diceTwoImageView.getY() + 300);
+                            animationTimer.start();
                         }
                     }, Throwable::printStackTrace);
         }
-        animationTimer.start();
     }
 
     private void updateState() {
