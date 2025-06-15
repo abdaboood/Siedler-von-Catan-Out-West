@@ -45,8 +45,11 @@ public class DiceComponent extends StackPane implements ReusableItemComponent<St
     @Inject
     public EventListener eventListener;
     AnimationTimer animationTimer;
-    double x = 14;
-    double y = 71;
+    double x = 50;
+    double y = 80;
+    double counter1 = 30;
+    double counter2 = 15;
+    double counter3 = 20;
 
 
     String gameId;
@@ -67,14 +70,18 @@ public class DiceComponent extends StackPane implements ReusableItemComponent<St
 
             @Override
             public void handle(long l) {
-                diceOneImageView.setRotate(diceOneImageView.getRotate() + 30);
-                diceTwoImageView.setRotate(diceTwoImageView.getRotate() + 40);
+                counter1 -= Math.random();
+                counter2 -= Math.random();
+                counter3 -= Math.random();
 
-                diceOneImageView.setX(diceOneImageView.getX() - 15);
-                diceTwoImageView.setX(diceTwoImageView.getX() - 15);
+                diceOneImageView.setRotate(diceOneImageView.getRotate() + counter1);
+                diceTwoImageView.setRotate(diceTwoImageView.getRotate() + counter1 * 2);
 
-                diceOneImageView.setY(diceOneImageView.getY() - 10);
-                diceTwoImageView.setY(diceTwoImageView.getY() - 10);
+                diceOneImageView.setX(diceOneImageView.getX() - counter2);
+                diceTwoImageView.setX(diceTwoImageView.getX() - counter2);
+
+                diceOneImageView.setY(diceOneImageView.getY() - counter3);
+                diceTwoImageView.setY(diceTwoImageView.getY() - counter3);
 
                 if (diceTwoImageView.getX() <= x | diceTwoImageView.getY() <= y) {
                     animationTimer.stop();
@@ -85,10 +92,10 @@ public class DiceComponent extends StackPane implements ReusableItemComponent<St
     }
 
     public void startAnimation() {
-        diceOneImageView.setX(x + 300);
-        diceTwoImageView.setX(x + 400);
-        diceOneImageView.setY(y + 300);
-        diceTwoImageView.setY(y + 400);
+        diceOneImageView.setX(x + 200);
+        diceTwoImageView.setX(x + 270);
+        diceOneImageView.setY(y + 200);
+        diceTwoImageView.setY(y + 200);
 
         animationTimer.start();
     }
