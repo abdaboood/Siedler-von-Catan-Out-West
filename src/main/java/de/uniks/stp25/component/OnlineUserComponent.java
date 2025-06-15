@@ -46,6 +46,7 @@ public class OnlineUserComponent extends StackPane {
     public TextField searchTextField;
     @FXML
     public Label noResultsFoundLabel;
+    public StackPane root;
     @Inject
     App app;
     private Consumer<User> onUserDoubleClicked;
