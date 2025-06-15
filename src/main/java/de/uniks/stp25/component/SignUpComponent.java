@@ -153,28 +153,6 @@ public class SignUpComponent extends StackPane {
     @OnDestroy
     public void destroy() {
         subscriptions.clear();  // dispose reactive subscriptions
-
-        // Remove event handlers explicitly
-        returnButton.setOnAction(null);
-        signUpButton.setOnAction(null);
-
-        if( returnButton != null) {
-            returnButton.setOnAction(null);
-            returnButton.setOnMouseExited(null);
-            returnButton.setOnMouseEntered(null);
-            returnButton = null;
-        }
-        if (signUpButton != null) {
-            signUpButton.setOnMouseEntered(null);
-            signUpButton.setOnMouseExited(null);
-            signUpButton = null;
-        }
-        if (avatarImageView != null) {
-            avatarImageView.setOnMouseClicked(null);
-            avatarImageView.setOnMouseEntered(null);
-            avatarImageView.setOnMouseExited(null);
-            avatarImageView = null;
-        }
     }
 
     @OnClose

@@ -28,7 +28,7 @@ public class AvatarService {
                 .scan()) {
 
             var resources = scanResult.getAllResources(); // or other image formats
-            resources.forEachInputStream((resource, inputStream) -> {
+            resources.forEachInputStreamThrowingIOException((resource, inputStream) -> {
                 try {
                     String resourcePath = "/" + resource.getPath();
                     Image avatar = new Image(inputStream); // Load image directly from the stream
@@ -38,6 +38,8 @@ public class AvatarService {
                     e.printStackTrace();
                 }
             });
+        } catch (IOException e) {
+            System.err.println("Failed to load Avatars");
         }
     }
 

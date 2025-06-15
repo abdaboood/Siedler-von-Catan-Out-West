@@ -5,11 +5,9 @@ import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.controller.MainScreenController;
 import de.uniks.stp25.service.AuthService;
 import de.uniks.stp25.service.TokenStorage;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.scene.control.CheckBox;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.PasswordField;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseEvent;
@@ -30,7 +28,10 @@ import static de.uniks.stp25.util.Constants.*;
 public class  MainScreenSettingsComponent extends StackPane {
 
     public StackPane rootPane;
-
+    @FXML
+    public Button applyButton;
+    @FXML
+    public Button discardButton;
     @FXML
     ImageView avatarPreview;
     @FXML
@@ -71,6 +72,9 @@ public class  MainScreenSettingsComponent extends StackPane {
 
         avatarPreview.setImage(new Image(currentAvatarPath));
 
+        applyButton.setOnAction(this::applyChanges);
+        discardButton.setOnAction(this::discardChanges);
+
         // Set the default selected item
 //        avatarComboBox.getSelectionModel().selectFirst();
 //        // Set the initial avatar preview
@@ -83,7 +87,6 @@ public class  MainScreenSettingsComponent extends StackPane {
 //                            getResourceAsStream(defaultPath))));
 //        }
     }
-
 
     @OnRender
     public void renderAvatarSelector() {
@@ -104,7 +107,7 @@ public class  MainScreenSettingsComponent extends StackPane {
         avatarPreview.setImage(avatar.getValue());
     }
 
-    public void applyChanges() {
+    public void applyChanges(ActionEvent actionEvent) {
         String username = usernameField.getText();
         String firstPassword = firstPasswordField.getText();
         String secondPassword = secondPasswordField.getText();
@@ -125,7 +128,7 @@ public class  MainScreenSettingsComponent extends StackPane {
         }
     }
 
-    public void discardChanges() {
+    public void discardChanges(ActionEvent actionEvent) {
         if (mainController != null) {
             mainController.applyGlobalBlur(false);
         }
