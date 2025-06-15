@@ -83,7 +83,7 @@ public class DiceComponent extends StackPane implements ReusableItemComponent<St
                 diceOneImageView.setY(diceOneImageView.getY() - 10);
                 diceTwoImageView.setY(diceTwoImageView.getY() - 10);
 
-                if(diceTwoImageView.getX() <= x | diceTwoImageView.getY() <= y) {
+                if (diceTwoImageView.getX() <= x | diceTwoImageView.getY() <= y) {
                     animationTimer.stop();
                 }
             }
@@ -91,6 +91,7 @@ public class DiceComponent extends StackPane implements ReusableItemComponent<St
 
         //connect webSocket
         subscriber.subscribe(eventListener.listen("games." + this.gameId + ".state.*", StateDto.class), event -> {
+            this.currentPlayer = event.data().expectedMoves().getFirst().players().getFirst();
             updateState();
         });
     }
