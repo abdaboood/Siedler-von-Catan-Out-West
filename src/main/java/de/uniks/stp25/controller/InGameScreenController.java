@@ -3,6 +3,7 @@ package de.uniks.stp25.controller;
 
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.PioneersApi;
+import de.uniks.stp25.component.DiceComponent;
 import de.uniks.stp25.component.MusicSettingComponent;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.util.Constants;
@@ -77,6 +78,10 @@ public class InGameScreenController {
     Subscriber subscriber;
     @Inject
     InGameImageRepository inGameImageRepository;
+    @SubComponent
+    @Inject
+    public DiceComponent diceComponent;
+
 
     @Param("gameId")
     public String currentGameId;
@@ -112,7 +117,8 @@ public class InGameScreenController {
 
     @OnRender
     public void renderDiceComponent() {
-        // TODO add DiceComponent in the diceComponentContainer
+        diceComponentContainer.getChildren().add(diceComponent);
+        diceComponent.setItem(this.currentGameId);
     }
 
     @OnRender
