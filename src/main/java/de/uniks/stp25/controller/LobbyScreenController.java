@@ -25,6 +25,7 @@ import javafx.scene.layout.VBox;
 import javafx.scene.media.MediaPlayer;
 import javafx.scene.media.MediaView;
 import javafx.scene.text.Text;
+import org.controlsfx.control.PopOver;
 import org.fulib.fx.annotation.controller.Controller;
 import org.fulib.fx.annotation.controller.SubComponent;
 import org.fulib.fx.annotation.controller.Title;
@@ -110,12 +111,15 @@ public class LobbyScreenController {
     @Inject
     OwnUserComponent ownUserCom;
 
-    private final CompositeDisposable disposables = new CompositeDisposable();
+    private final CompositeDisposable disposables;
+    private final PopOver popOver;
 
     //_________________________________ ownUserContainer____________________________________
 
     @Inject
     public LobbyScreenController() {
+        disposables = new CompositeDisposable();
+        popOver = new PopOver();
     }
 
     @Param("activeGame")
@@ -128,7 +132,7 @@ public class LobbyScreenController {
 
     @OnRender
     public void render() {
-
+        startButton.setDisable(true);
         //_________________________________ ownUserContainer____________________________________
         this.userContainer.getChildren().add(ownUserCom);
         VBox.setVgrow(ownUserCom, Priority.ALWAYS);
@@ -188,32 +192,49 @@ public class LobbyScreenController {
             }
         });
 
-        subscriber.subscribe(
-                eventListener.listen("games." + gameDto._id() + ".updated", GameDto.class),
-                event -> Platform.runLater(() -> {
-                    GameDto updatedGame = event.data();
-                    gameDto = updatedGame;
+        subscriber.subscribe(eventListener.listen("games." + gameDto._id() + ".updated", GameDto.class), event -> Platform.runLater(() -> {
+            GameDto updatedGame = event.data();
+            gameDto = updatedGame;
 
             // show setting button for new host
             boolean isNowHost = gameDto.owner().equals(tokenStorage.getUserId());
             settingsButton.setVisible(isNowHost);
 
-                    GroupMemberList memberList = tokenStorage.getGroupMemberList();
-                    memberList.setItem(gameDto);
-                    memberList.refresh();
-                })
-        );
+            GroupMemberList memberList = tokenStorage.getGroupMemberList();
+            memberList.setItem(gameDto);
+            memberList.refresh();
+        }));
     }
 
     private void updateMemberView() {
         gameMembersApi.getMembers(currentGameId).subscribe(listResponse -> {
             if (listResponse.isSuccessful()) {
                 Platform.runLater(() -> {
+                    // check if user is host and display features
+                    if (!gameDto.owner().equals(tokenStorage.getUserId())) {
+                        popOver.hide();
+                        return;
+                    }
+
                     // update member and readyMember number and text
                     memberNumber = Objects.requireNonNull(listResponse.body()).size();
                     readyMemberNumber = (int) listResponse.body().stream().filter(Member::ready).count();
                     readyMemberText.setText(readyMemberNumber + "/" + memberNumber + "members are ready");
-                    startButton.setDisable(readyMemberNumber != memberNumber);
+
+                    boolean allHavePickedColor = listResponse.body().stream().allMatch(member -> member.color() != null && !member.color().isEmpty());
+                    boolean hasUniqueColors = listResponse.body().stream().map(Member::color).distinct().count() == listResponse.body().size();
+                    boolean noStart = !hasUniqueColors || readyMemberNumber != memberNumber || !allHavePickedColor;
+                    startButton.setDisable(noStart);
+
+                    if (noStart) {
+                        popOver.setContentNode(new Text("Please make sure all members have picked a unique color and are ready to start the game."));
+                        popOver.setHideOnEscape(true);
+                        popOver.setArrowLocation(PopOver.ArrowLocation.TOP_CENTER);
+                        popOver.show(startButton);
+
+                    } else {
+                        popOver.hide();
+                    }
                 });
             }
         });
