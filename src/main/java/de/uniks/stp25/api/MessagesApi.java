@@ -56,7 +56,7 @@ public class MessagesApi {
         return messagesRetrofitService.deleteMessage(token, "games", gamesId, messageId);
     }
 
-    interface MessagesRetrofitService {
+    public interface MessagesRetrofitService {
         @GET(MESSAGES_URL)
         Observable<List<Message>> getMessages(@Header("Authorization") String accessToken, @Path("namespace") String namespace, @Path("parent") String parent);
 

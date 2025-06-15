@@ -76,18 +76,6 @@ public class Constants {
     private static Image backgroundImage;
     private static MediaPlayer backgroundVideo;
 
-    public static Image getBackgroundImage() {
-        if (backgroundImage == null && !isRunningInCI()) {
-            try {
-                backgroundImage = new Image(new FileInputStream("src/main/resources/de/uniks/stp25/icons/background.jpg"),
-                        1600, 800, false, true);
-            } catch (FileNotFoundException e) {
-                // Fallback für Tests
-            }
-        }
-        return backgroundImage;
-    }
-
     public static MediaPlayer getBackgroundVideo() {
         if (backgroundVideo == null && !isRunningInCI()) {
             try {
