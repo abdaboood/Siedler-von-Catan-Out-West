@@ -10,6 +10,7 @@ import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.EventListener;
 import jakarta.websocket.OnClose;
 import javafx.animation.AnimationTimer;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.image.Image;
@@ -86,9 +87,9 @@ public class DiceComponent extends StackPane implements ReusableItemComponent<St
 
     public void startAnimation() {
         diceOneImageView.setX(x + 300);
-        diceTwoImageView.setX(x + 320);
+        diceTwoImageView.setX(x + 400);
         diceOneImageView.setY(y + 300);
-        diceTwoImageView.setY(y + 320);
+        diceTwoImageView.setY(y + 400);
 
         animationTimer.start();
     }
@@ -102,10 +103,12 @@ public class DiceComponent extends StackPane implements ReusableItemComponent<St
             subscriber.subscribe(pioneersApi.postMove(this.gameId, "founding-roll", buildingDto),
                     response -> {
                         if (response.isSuccessful()) {
-                            assert response.body() != null;
-                            setDiceImages(response.body().roll());
-                            startAnimation();
-                            updateState();
+                            Platform.runLater(() -> {
+                                assert response.body() != null;
+                                setDiceImages(response.body().roll());
+                                startAnimation();
+                                updateState();
+                            });
                         }
                     }, Throwable::printStackTrace);
         }
@@ -151,10 +154,12 @@ public class DiceComponent extends StackPane implements ReusableItemComponent<St
         subscriber.subscribe(eventListener.listen("games." + this.gameId + ".players.*.*", PlayerDto.class), event -> {
             switch (event.suffix()) {
                 case "updated" -> {
-                    if (!event.data().userId().equals(tokenStorage.getUserId())) {
-                        setDiceImages(event.data().foundingRoll());
-                        startAnimation();
-                    }
+                    Platform.runLater(() -> {
+                        if (!event.data().userId().equals(tokenStorage.getUserId())) {
+                            setDiceImages(event.data().foundingRoll());
+                            startAnimation();
+                        }
+                    });
                 }
             }
         });
