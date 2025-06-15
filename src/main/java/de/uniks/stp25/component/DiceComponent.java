@@ -45,8 +45,8 @@ public class DiceComponent extends StackPane implements ReusableItemComponent<St
     @Inject
     public EventListener eventListener;
     AnimationTimer animationTimer;
-    double x;
-    double y;
+    double x = 14;
+    double y = 71;
 
 
     String gameId;
@@ -85,12 +85,10 @@ public class DiceComponent extends StackPane implements ReusableItemComponent<St
     }
 
     public void startAnimation() {
-        x = diceTwoImageView.getX();
-        y = diceTwoImageView.getY();
-        diceOneImageView.setX(diceOneImageView.getX() + 300);
-        diceTwoImageView.setX(diceTwoImageView.getX() + 300);
-        diceOneImageView.setY(diceOneImageView.getY() + 300);
-        diceTwoImageView.setY(diceTwoImageView.getY() + 300);
+        diceOneImageView.setX(x + 300);
+        diceTwoImageView.setX(x + 320);
+        diceOneImageView.setY(y + 300);
+        diceTwoImageView.setY(y + 320);
 
         animationTimer.start();
     }
@@ -153,7 +151,7 @@ public class DiceComponent extends StackPane implements ReusableItemComponent<St
         subscriber.subscribe(eventListener.listen("games." + this.gameId + ".players.*.*", PlayerDto.class), event -> {
             switch (event.suffix()) {
                 case "updated" -> {
-                    if(!event.data().userId().equals(tokenStorage.getUserId())) {
+                    if (!event.data().userId().equals(tokenStorage.getUserId())) {
                         setDiceImages(event.data().foundingRoll());
                         startAnimation();
                     }
