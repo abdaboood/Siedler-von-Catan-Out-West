@@ -45,7 +45,7 @@ public class DiceComponent extends StackPane implements ReusableItemComponent<St
     @Inject
     public EventListener eventListener;
     AnimationTimer animationTimer;
-    double x = 50;
+    double x = 10;
     double y = 80;
     double counter1 = 30;
     double counter2 = 15;
@@ -70,9 +70,9 @@ public class DiceComponent extends StackPane implements ReusableItemComponent<St
 
             @Override
             public void handle(long l) {
-                counter1 -= Math.random();
-                counter2 -= Math.random();
-                counter3 -= Math.random();
+                counter1 = Math.max(counter1 - Math.random(), 0);
+                counter2 = Math.max(counter2 - Math.random(), 0);
+                counter3 = Math.max(counter3 - Math.random(), 0);
 
                 diceOneImageView.setRotate(diceOneImageView.getRotate() + counter1);
                 diceTwoImageView.setRotate(diceTwoImageView.getRotate() + counter1 * 2);
@@ -92,6 +92,9 @@ public class DiceComponent extends StackPane implements ReusableItemComponent<St
     }
 
     public void startAnimation() {
+        counter1 = 30;
+        counter2 = 15;
+        counter3 = 20;
         diceOneImageView.setX(x + 200);
         diceTwoImageView.setX(x + 270);
         diceOneImageView.setY(y + 200);
@@ -106,15 +109,14 @@ public class DiceComponent extends StackPane implements ReusableItemComponent<St
 
         if (tokenStorage.getUserId().equals(this.currentPlayer)) {
             CreateBuildingDto buildingDto = new CreateBuildingDto(0, 0, 0, 0, "settlement");
-            subscriber.subscribe(pioneersApi.postMove(this.gameId, "founding-roll", buildingDto),
-                    response -> {
-                        if (response.isSuccessful()) {
-                            assert response.body() != null;
-                            setDiceImages(response.body().roll());
-                            startAnimation();
-                            updateState();
-                        }
-                    }, Throwable::printStackTrace);
+            subscriber.subscribe(pioneersApi.postMove(this.gameId, "founding-roll", buildingDto), response -> {
+                if (response.isSuccessful()) {
+                    assert response.body() != null;
+                    setDiceImages(response.body().roll());
+                    startAnimation();
+                    updateState();
+                }
+            }, Throwable::printStackTrace);
         }
     }
 
@@ -156,12 +158,10 @@ public class DiceComponent extends StackPane implements ReusableItemComponent<St
         });
 
         subscriber.subscribe(eventListener.listen("games." + this.gameId + ".players.*.*", PlayerDto.class), event -> {
-            switch (event.suffix()) {
-                case "updated" -> {
-                    if (!event.data().userId().equals(tokenStorage.getUserId())) {
-                        setDiceImages(event.data().foundingRoll());
-                        startAnimation();
-                    }
+            if (event.suffix().equals("updated")) {
+                if (!event.data().userId().equals(tokenStorage.getUserId())) {
+                    setDiceImages(event.data().foundingRoll());
+                    startAnimation();
                 }
             }
         });
