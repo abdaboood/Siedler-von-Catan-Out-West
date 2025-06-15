@@ -2,19 +2,21 @@ package de.uniks.stp25.component;
 
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.UsersApi;
+import de.uniks.stp25.controller.Controller;
 import de.uniks.stp25.service.AvatarService;
-import io.reactivex.rxjava3.disposables.CompositeDisposable;
-import io.reactivex.rxjava3.disposables.Disposable;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.image.Image;
 import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.util.Pair;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.event.OnRender;
+import org.fulib.fx.annotation.param.Param;
+import org.fulib.fx.controller.Subscriber;
 
 import javax.inject.Inject;
 import java.util.Map;
@@ -38,6 +40,13 @@ public class AvatarSelectorController extends VBox {
     App app;
     @Inject
     AvatarService avatarService;
+    @Inject
+    Subscriber subscriber;
+
+    @Param("selectAvatar")
+    Consumer<Pair<String, Image>> selectThis;
+    @Param("container")
+    StackPane container;
 
     @Inject
     public AvatarSelectorController() {}
@@ -53,24 +62,20 @@ public class AvatarSelectorController extends VBox {
             avatarDisplayField.getChildren().add(
                     app.initAndRender("/avatarCard", Map.of(
                             "avatarContainer", avatarContainer,
-                            "selectAvatar", (Consumer<String>) this::handleSelectAvatar
-                    ))
+                            "selectAvatar", (Consumer<Pair<String, Image>>) this::handleSelectAvatar),
+                            subscriber)
             );
         }
 
     }
 
     private void closePopup(ActionEvent actionEvent) {
-        // TODO close popup
+        container.getChildren().remove(this);
     }
 
-    public void handleSelectAvatar(String selectedAvatar) {
-        Disposable disposable = usersApi.patchUser(null,null,null, selectedAvatar,null).subscribe(response -> {
-            if (response.isSuccessful()) {
-                closePopup(null);
-            }
-        });
-        disposable.dispose();
+    public void handleSelectAvatar(Pair<String, Image> selectedAvatar) {
+        selectThis.accept(selectedAvatar);
+        closePopup(null);
     }
 
 

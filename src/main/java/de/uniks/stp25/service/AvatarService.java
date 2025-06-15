@@ -15,7 +15,7 @@ import java.util.List;
 
 @Singleton
 public class AvatarService {
-    public final String AVATAR_FOLDER_PATH = "/de/uniks/stp25/image/icons/avatar";
+    public final String AVATAR_FOLDER_PATH = "/de/uniks/stp25/icons/avatar";
     private List<Pair<String, Image>> avatarContainers = null;
 
     @Inject
@@ -29,7 +29,6 @@ public class AvatarService {
 
             var resources = scanResult.getAllResources(); // or other image formats
             resources.forEachInputStream((resource, inputStream) -> {
-                System.out.println(resource.toString());
                 try {
                     String resourcePath = "/" + resource.getPath();
                     Image avatar = new Image(inputStream); // Load image directly from the stream
@@ -53,7 +52,7 @@ public class AvatarService {
     }
 
     public List<Pair<String, Image>> getAvatarURLs() {
-        // returns the local avatar images and the url needed to patch the user
+        // returns the local avatar images and the string needed to patch the user
         // the local avatars get only loaded once
         if (avatarContainers == null) {
             loadLocalAvatars();

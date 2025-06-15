@@ -9,7 +9,7 @@
 
 <fx:root alignment="CENTER" fillWidth="false" type="VBox"
          xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml/1"
-         fx:controller="de.uniks.stp25.view.dialog.AvatarSelectorController">
+         fx:controller="de.uniks.stp25.component.AvatarSelectorController">
     <padding>
         <Insets bottom="30.0" left="30.0" right="30.0" top="30.0"/>
     </padding>

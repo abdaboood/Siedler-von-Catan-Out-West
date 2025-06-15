@@ -98,6 +98,7 @@ public class AuthScreenController {
         signUpButton.setOnAction(event -> {
             container.getChildren().clear();
             signUpComponent.container = this.container;
+            signUpComponent.root = this.root;
             container.getChildren().add(signUpComponent);
         });
 

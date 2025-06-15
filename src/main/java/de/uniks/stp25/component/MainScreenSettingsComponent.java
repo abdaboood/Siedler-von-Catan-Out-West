@@ -21,7 +21,7 @@ import java.util.Map;
 import static de.uniks.stp25.util.Constants.*;
 
 @Component(view = "MainScreenSettings.fxml")
-public class MainScreenSettingsComponent extends StackPane {
+public class  MainScreenSettingsComponent extends StackPane {
 
     private final Map<String, String> avatarMap = Map.of(
             "Avatar 1", B_PATH,

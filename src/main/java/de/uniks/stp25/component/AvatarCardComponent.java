@@ -19,7 +19,7 @@ public class AvatarCardComponent extends VBox {
     @Param("avatarContainer")
     Pair<String, Image> avatarContainer;
     @Param("selectAvatar")
-    Consumer<String> selectThis;
+    Consumer<Pair<String, Image>> selectThis;
 
     @Inject
     public AvatarCardComponent() {
@@ -27,7 +27,7 @@ public class AvatarCardComponent extends VBox {
 
     @OnRender
     public void setupRender() {
-        this.setOnMouseClicked(e -> selectThis.accept(avatarContainer.getKey()));
+        this.setOnMouseClicked(e -> selectThis.accept(avatarContainer));
         avatarImage.setImage(avatarContainer.getValue());
     }
 }
