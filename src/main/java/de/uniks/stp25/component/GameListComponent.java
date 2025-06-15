@@ -7,6 +7,7 @@ import de.uniks.stp25.api.GamesApi;
 import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.service.TokenStorage;
+import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.ws.EventListener;
 import jakarta.websocket.OnClose;
 import javafx.animation.PauseTransition;
@@ -47,6 +48,12 @@ public class GameListComponent extends StackPane {
     Map<String, String> gameMemberNames = new HashMap<>();
     /// / FXML fields
     @FXML
+    public TextField searchLobbyTextField;
+    @FXML
+    public TextField searchHostTextField;
+    @FXML
+    public Label noResultsFoundLabel;
+    @FXML
     public VBox gameBox;
     @FXML
     public StackPane rootPane;
@@ -54,23 +61,17 @@ public class GameListComponent extends StackPane {
     public ListView<GameDto> gameList;
     @FXML
     public ProgressIndicator loadingIndicator;
-    @FXML
-    public TextField searchLobbyTextField;
-    @FXML
-    public TextField searchHostTextField;
-    @FXML
-    public Label noResultsFoundLabel;
     public StackPane container;
     @Inject
     public EventListener eventListener;
     @Inject
     public GamesApi gamesApi;
     @Inject
-    public UsersApi usersApi;
-    @Inject
     public Subscriber subscriber;
     @Inject
     public TokenStorage token;
+    @Inject
+    public UsersApi usersApi;
     /// / SubComponent
     @SubComponent
     @Inject
@@ -105,16 +106,18 @@ public class GameListComponent extends StackPane {
         gamesApi.getAllGames(accessToken).subscribe(response -> {
             if (response.isSuccessful()) {
                 this.games.setAll(response.body());
-                //save the name of the host
                 saveHostName();
-                // Complete the loading animation
-                Platform.runLater(() -> {
-                    loadingIndicator.setProgress(1);
-                    // Optionally hide after delay
-                    PauseTransition delay = new PauseTransition(Duration.seconds(0.5));
-                    delay.setOnFinished(e -> loadingIndicator.setVisible(false));
-                    delay.play();
-                });
+
+                if(!Constants.isRunningInCI()){
+                    // Complete the loading animation
+                    Platform.runLater(() -> {
+                        loadingIndicator.setProgress(1);
+                        // Optionally hide after delay
+                        PauseTransition delay = new PauseTransition(Duration.seconds(0.5));
+                        delay.setOnFinished(e -> loadingIndicator.setVisible(false));
+                        delay.play();
+                    });
+                }
 
             } else {
                 assert response.errorBody() != null;
@@ -138,36 +141,30 @@ public class GameListComponent extends StackPane {
 
     }
 
-    private void saveHostName() {
-        for (GameDto g : games) {
-            usersApi.getUser(token.getAccessToken(), g.owner()).subscribe(response -> {
-                assert response.body() != null;
-                gameMemberNames.put(response.body().name(), g.owner());
-            }, Throwable::printStackTrace);
-        }
-    }
-
     @SuppressWarnings("BusyWait")
     @OnRender
     public void render() {
         loadingIndicator.setVisible(true);
         loadingIndicator.setProgress(0);
+        if(!Constants.isRunningInCI()) {
 
-        // Create a thread for the loading animation
-        new Thread(() -> {
-            while (loadingIndicator.getProgress() <= 1) {
-                Platform.runLater(() ->
-                        loadingIndicator.setProgress(loadingIndicator.getProgress() + 0.1));
+            // Create a thread for the loading animation
+            new Thread(() -> {
+                while (loadingIndicator.getProgress() <= 1) {
+                    Platform.runLater(() ->
+                            loadingIndicator.setProgress(loadingIndicator.getProgress() + 0.1));
 
-                try {
-                    Thread.sleep(100);
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt(); // restore interrupt status
-                    break; // exit loop if interrupted
+                    try {
+                        Thread.sleep(100);
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt(); // restore interrupt status
+                        break; // exit loop if interrupted
+                    }
                 }
-            }
-        }).start();
+            }).start();
+        }
 
+        //search-function
         searchLobbyTextField.textProperty().addListener((event, oldValue, newValue) -> {
             noResultsFoundLabel.setVisible(false);
             if (newValue.isBlank()) {
@@ -188,7 +185,6 @@ public class GameListComponent extends StackPane {
 
         // Set the items of the gameList
         gameList.setItems(games);
-
         gameList.setCellFactory(list -> new ComponentListCell<>(app, () -> {
             GameListEntryComponent gameListEntryCom = gameListEntryComponentProvider.get();
             gameListEntryCom.rootPane = this.rootPane;
@@ -197,6 +193,16 @@ public class GameListComponent extends StackPane {
             return gameListEntryCom;
         }));
     }
+
+    private void saveHostName() {
+        for (GameDto g : games) {
+            usersApi.getUser(token.getAccessToken(), g.owner()).subscribe(response -> {
+                assert response.body() != null;
+                gameMemberNames.put(response.body().name(), g.owner());
+            }, Throwable::printStackTrace);
+        }
+    }
+
 
     private void searchLobby(String keyword, String host) {
         searchedGames.clear();
@@ -223,17 +229,23 @@ public class GameListComponent extends StackPane {
         gameList.setItems(searchedGames);
     }
 
+
     @OnDestroy
     public void destroy() {
-        subscriber.dispose();
-
-        rootPane.getChildren().remove(gameListCreateGameCom);
-
+        if(subscriber != null) {
+            subscriber.dispose();
+            subscriber = null;
+        }
+        if (rootPane != null) {
+            rootPane.getChildren().remove(gameListCreateGameCom);
+        }
         games.clear();
 
-        gameList.setItems(null);
-        gameList.setCellFactory(null);
-
+        if(gameList != null) {
+            gameList.setItems(null);
+            gameList.setCellFactory(null);
+            gameList = null;
+        }
     }
 
     @OnClose
