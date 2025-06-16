@@ -6,6 +6,8 @@ import de.uniks.stp25.api.dto.User;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.EventListener;
 import javafx.application.Platform;
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -78,7 +80,6 @@ public class OnlineUserComponent extends StackPane {
                         .sorted(Comparator.comparing(User::name, String.CASE_INSENSITIVE_ORDER))
                         .collect(Collectors.toList());
                 Platform.runLater(() -> users.setAll(userList));
-            } else {
             }
         }, Throwable::printStackTrace);
 
@@ -102,6 +103,7 @@ public class OnlineUserComponent extends StackPane {
 
     }
 
+    //--------------------------------Search Online Users------------------------------//
     private void search(String keyword) {
         searchedUsers.clear();
         searchedUsers.setAll(users.stream().filter(user -> user.name().toLowerCase().replaceAll(" ", "")
@@ -109,23 +111,29 @@ public class OnlineUserComponent extends StackPane {
                 .sorted(Comparator.comparing(u -> u.name().startsWith(keyword) ? 0 : 1))
                 .collect(Collectors.toList()));
 
-        if(searchedUsers.isEmpty()){
+        if (searchedUsers.isEmpty()) {
             noResultsFoundLabel.setVisible(true);
         }
 
         onlineUsersList.setItems(searchedUsers);
     }
 
-    @OnRender
-    public Parent render() {
-        searchTextField.textProperty().addListener((event, oldValue, newValue) -> {
+    //--------------------------------Search Listener------------------------------//
+    private final ChangeListener<String> searchFieldListener = new ChangeListener<>() {
+        @Override
+        public void changed(ObservableValue<? extends String> observableValue, String oldValue, String newValue) {
             noResultsFoundLabel.setVisible(false);
             if (newValue.isBlank()) {
                 onlineUsersList.setItems(users);
             } else {
                 search(newValue);
             }
-        });
+        }
+    };
+
+    @OnRender
+    public Parent render() {
+        searchTextField.textProperty().addListener(searchFieldListener);
 
         onlineUsersList.setItems(users);
 
@@ -147,6 +155,7 @@ public class OnlineUserComponent extends StackPane {
     @OnDestroy
     public void destroy() {
         subscriber.dispose();
+        searchTextField.textProperty().removeListener(searchFieldListener);
     }
 }
 

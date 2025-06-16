@@ -10,6 +10,7 @@ import javafx.scene.layout.VBox;
 import org.fulib.fx.annotation.controller.Component;
 
 import javax.inject.Inject;
+import java.util.Objects;
 
 @Component(view = "LeaveLobbyNotif.fxml")
 public class LeaveLobbyNotifComponent extends StackPane {
@@ -40,8 +41,7 @@ public class LeaveLobbyNotifComponent extends StackPane {
         String userId = tokenStorage.getUserId();
         gameMembersApi.deleteMember(gameDto._id(), userId).subscribe(response -> {
             if (!response.isSuccessful()) {
-                assert response.errorBody() != null;
-                String errorMessage = response.errorBody().string();
+                String errorMessage = Objects.requireNonNull(response.errorBody()).string();
                 JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
                 String message = error.get("message").getAsString();
                 System.err.println(message);
