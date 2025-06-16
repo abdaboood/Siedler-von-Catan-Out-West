@@ -262,8 +262,10 @@ public class GameListComponent extends StackPane {
             gameList = null;
         }
 
-        searchLobbyTextField.textProperty().removeListener(searchLobbyListener);
-        searchHostTextField.textProperty().removeListener(searchHostListener);
+        if (Objects.nonNull(searchLobbyTextField) && Objects.nonNull(searchHostTextField)) {
+            searchLobbyTextField.textProperty().removeListener(searchLobbyListener);
+            searchHostTextField.textProperty().removeListener(searchHostListener);
+        }
     }
 
     @OnClose

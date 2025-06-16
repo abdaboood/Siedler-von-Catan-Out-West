@@ -27,6 +27,7 @@ import org.fulib.fx.controller.Subscriber;
 import javax.inject.Inject;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
@@ -133,7 +134,9 @@ public class OnlineUserComponent extends StackPane {
 
     @OnRender
     public Parent render() {
-        searchTextField.textProperty().addListener(searchFieldListener);
+        if (Objects.nonNull(searchTextField)) {
+            searchTextField.textProperty().addListener(searchFieldListener);
+        }
 
         usersList.setItems(users);
 
