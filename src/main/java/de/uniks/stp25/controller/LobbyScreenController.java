@@ -276,7 +276,7 @@ public class LobbyScreenController {
     }
 
     private void startPioneers() {
-        app.show("/inGameScreen", Map.of("gameId", currentGameId));
+        app.show("/inGameScreen", Map.of("gameId", currentGameId, "gameDto", gameDto));
     }
 
     @FXML

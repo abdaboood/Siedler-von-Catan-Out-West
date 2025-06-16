@@ -70,7 +70,7 @@ public class DiceComponent extends StackPane implements ReusableItemComponent<St
 
             @Override
             public void handle(long l) {
-                counter1 = Math.max(counter1 - Math.random(), 0);
+                counter1 -= Math.random() * 10 + 1;
                 counter2 = Math.max(counter2 - Math.random(), 0);
                 counter3 = Math.max(counter3 - Math.random(), 0);
 
@@ -166,20 +166,7 @@ public class DiceComponent extends StackPane implements ReusableItemComponent<St
             }
         });
 
-        subscriber.subscribe(pioneersApi.getState(this.gameId), response -> {
-            if (response.isSuccessful()) {
-                assert response.body() != null;
-                this.currentPlayer = response.body().expectedMoves().getFirst().players().getFirst();
-
-                if (!tokenStorage.getUserId().equals(this.currentPlayer)) {
-                    rollButton.setDisable(true);
-                    rollButtonImageView.setStyle("-fx-opacity: 0.4");
-                } else {
-                    rollButton.setDisable(false);
-                    rollButtonImageView.setStyle("-fx-opacity: 1");
-                }
-            }
-        }, Throwable::printStackTrace);
+        updateState();
     }
 
     private void setDiceImages(int roll) {

@@ -3,7 +3,9 @@ package de.uniks.stp25.controller;
 
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.PioneersApi;
+import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.component.DiceComponent;
+import de.uniks.stp25.component.GroupChatComponent;
 import de.uniks.stp25.component.MusicSettingComponent;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.util.Constants;
@@ -67,6 +69,9 @@ public class InGameScreenController {
     @SubComponent
     @Inject
     public MusicSettingComponent musicSettingComponent;
+    @SubComponent
+    @Inject
+    GroupChatComponent groupChatComponent;
 
     @Inject
     App app;
@@ -82,9 +87,10 @@ public class InGameScreenController {
     @Inject
     public DiceComponent diceComponent;
 
-
     @Param("gameId")
     public String currentGameId;
+    @Param("gameDto")
+    public GameDto gameDto;
 
     private String style = InGameImageRepository.TWO_D_STYLE;
 
@@ -108,6 +114,23 @@ public class InGameScreenController {
 
         twoDButton.setOnAction(this::onTwoDButtonClicked);
         threeDButton.setOnAction(this::onThreeDButtonClicked);
+    }
+
+    @OnRender
+    public void addGroupChatComponent() {
+        rightPopupContainer.getChildren().add(groupChatComponent);
+        groupChatComponent.setItem(this.gameDto);
+        groupChatComponent.chatButton = this.chatButton;
+        groupChatComponent.rootPane.setVisible(false);
+        groupChatComponent.rootPane.setDisable(true);
+    }
+
+    public void onChatButtonClicked() {
+        groupChatComponent.rootPane.setVisible(true);
+        groupChatComponent.rootPane.setDisable(false);
+
+        chatButton.setDisable(true);
+        chatButton.setVisible(false);
     }
 
     @OnRender
