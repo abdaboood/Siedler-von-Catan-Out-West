@@ -13,9 +13,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<!--suppress ALL -->
-
-<fx:root fx:id="rootPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="500.0" prefWidth="567.0" style="-fx-border-color: #543614; -fx-background-color: #fee59a; -fx-border-width: 3;" type="StackPane" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.GameListComponent">
+<fx:root fx:id="rootPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="500.0" prefWidth="567.0" style="-fx-border-color: #543614; -fx-background-color: #fee59a; -fx-border-width: 3;" type="StackPane" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.GameListComponent">
     <AnchorPane prefHeight="500.0" prefWidth="550.0">
         <Label alignment="CENTER" contentDisplay="CENTER" layoutX="12.0" layoutY="6.0" prefHeight="42.0" prefWidth="530.0" styleClass="wtwb" stylesheets="@../fonts/style.css" text="WHERE THE WEST BEGINS..." textAlignment="CENTER" textFill="#543614">
             <font>
@@ -24,30 +22,31 @@
         </Label>
         <VBox fx:id="gameBox" layoutX="9.0" layoutY="54.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="438.0" prefWidth="530.0">
             <AnchorPane prefHeight="507.0" prefWidth="550.0">
-                <ImageView fitHeight="46.0" fitWidth="145.0" layoutX="18.0" pickOnBounds="true" preserveRatio="true">
-                    <Image url="@../icons/Lobby_Name.png" />
+                <ImageView fitHeight="50.0" fitWidth="145.0" layoutX="18.0" pickOnBounds="true" preserveRatio="true">
+                    <Image url="@../icons/lobbyNameSign.png" />
                 </ImageView>
-                <ImageView fitHeight="46.0" fitWidth="145.0" layoutX="186.0" pickOnBounds="true" preserveRatio="true">
-                    <Image url="@../icons/Host.png" />
+                <ImageView fitHeight="50.0" fitWidth="145.0" layoutX="166.0" pickOnBounds="true" preserveRatio="true">
+                    <Image url="@../icons/hostNameSign.png" />
                 </ImageView>
-                <ImageView fitHeight="46.0" fitWidth="145.0" layoutX="321.0" pickOnBounds="true" preserveRatio="true">
-                    <Image url="@../icons/Player_Count.png" />
+                <ImageView fitHeight="50.0" fitWidth="145.0" layoutX="314.0" pickOnBounds="true" preserveRatio="true">
+                    <Image url="@../icons/playerCountSign.png" />
                 </ImageView>
                 <StackPane layoutX="-2.0" layoutY="46.0" prefHeight="314.0" prefWidth="552.0">
                     <ListView fx:id="gameList" prefHeight="314.0" prefWidth="553.0" style="-fx-border-color: #543614; -fx-border-width: 3;" styleClass="game-list" stylesheets="@../styles/styles.css" />
                     <ProgressIndicator fx:id="loadingIndicator" progress="0.0" stylesheets="@../styles/styles.css" visible="false" />
                 </StackPane>
-            <HBox alignment="CENTER_LEFT" layoutY="360.0" prefHeight="75.0" prefWidth="349.0" spacing="12.0">
+                <Button fx:id="createGameButton" alignment="CENTER" contentDisplay="CENTER" layoutX="363.0" layoutY="374.0" mnemonicParsing="false" onAction="#createGame" prefHeight="48.0" prefWidth="146.0" style="-fx-border-radius: 10; -fx-background-radius: 10; -fx-border-color: #3e250f;" styleClass="brown-button" stylesheets="@../fonts/style.css" text="create game" textFill="#d4b979">
+
+                    <font>
+                        <Font name="System Bold" size="15.0" />
+                    </font>
+                </Button>
+            <HBox alignment="CENTER_LEFT" layoutX="1.0" layoutY="360.0" prefHeight="75.0" prefWidth="349.0" spacing="12.0">
                <children>
                   <TextField fx:id="searchLobbyTextField" prefHeight="25.0" prefWidth="160.0" promptText="Search Lobbys" style="-fx-border-color: #543614; -fx-border-width: 2;" styleClass="search-TextField" stylesheets="@../fonts/style.css" />
                   <TextField fx:id="searchHostTextField" prefHeight="31.0" prefWidth="152.0" promptText="Search Hosts" style="-fx-border-color: #543614; -fx-border-width: 2;" styleClass="search-TextField" stylesheets="@../fonts/style.css" />
                </children>
             </HBox>
-            <Button fx:id="createGameButton" alignment="CENTER" contentDisplay="CENTER" layoutX="366.0" layoutY="374.0" mnemonicParsing="false" onAction="#createGame" prefHeight="48.0" prefWidth="146.0" style="-fx-border-radius: 10; -fx-background-radius: 10; -fx-border-color: #3e250f;" styleClass="brown-button" stylesheets="@../fonts/style.css" text="create game" textFill="#d4b979">
-               <font>
-                  <Font name="System Bold" size="15.0" />
-               </font>
-            </Button>
             </AnchorPane>
         </VBox>
     </AnchorPane>
