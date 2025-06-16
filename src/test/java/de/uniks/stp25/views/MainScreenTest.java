@@ -85,7 +85,6 @@ public class MainScreenTest extends ApplicationTest {
         assertEquals(0, listView.getItems().size());
 
 
-        WaitForAsyncUtils.waitForFxEvents();
         ListView<User> list = lookup("#usersList").queryAs(ListView.class);
 
         clickOn("#searchTextField").write("User");
