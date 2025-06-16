@@ -122,6 +122,5 @@ public class GroupMemberComponentTest {
         if (error.get() != null) {
             fail(error.get());
         }
-
     }
 }
