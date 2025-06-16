@@ -43,7 +43,7 @@ public class OnlineUserComponent extends StackPane {
     @Inject
     public EventListener eventListener;
     @FXML
-    public ListView<User> onlineUsersList;
+    public ListView<User> usersList;
     @FXML
     public TextField searchTextField;
     @FXML
@@ -60,7 +60,7 @@ public class OnlineUserComponent extends StackPane {
     @FXML
     private void onMouseClicked(MouseEvent event) {
         if (event.getClickCount() == 1) {
-            User selected = onlineUsersList.getSelectionModel().getSelectedItem();
+            User selected = usersList.getSelectionModel().getSelectedItem();
             if (selected != null && onUserDoubleClicked != null) {
                 onUserDoubleClicked.accept(selected);
             }
@@ -115,7 +115,7 @@ public class OnlineUserComponent extends StackPane {
             noResultsFoundLabel.setVisible(true);
         }
 
-        onlineUsersList.setItems(searchedUsers);
+        usersList.setItems(searchedUsers);
     }
 
     //--------------------------------Search Listener------------------------------//
@@ -124,7 +124,7 @@ public class OnlineUserComponent extends StackPane {
         public void changed(ObservableValue<? extends String> observableValue, String oldValue, String newValue) {
             noResultsFoundLabel.setVisible(false);
             if (newValue.isBlank()) {
-                onlineUsersList.setItems(users);
+                usersList.setItems(users);
             } else {
                 search(newValue);
             }
@@ -135,9 +135,9 @@ public class OnlineUserComponent extends StackPane {
     public Parent render() {
         searchTextField.textProperty().addListener(searchFieldListener);
 
-        onlineUsersList.setItems(users);
+        usersList.setItems(users);
 
-        onlineUsersList.setCellFactory(param -> new ListCell<>() {
+        usersList.setCellFactory(param -> new ListCell<>() {
             @Override
             protected void updateItem(User user, boolean empty) {
                 super.updateItem(user, empty);

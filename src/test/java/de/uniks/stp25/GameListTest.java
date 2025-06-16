@@ -13,6 +13,7 @@ import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.ListView;
 import javafx.scene.control.ProgressIndicator;
+import javafx.scene.control.TextField;
 import org.fulib.fx.controller.Subscriber;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -45,6 +46,10 @@ public class GameListTest {
     Subscriber subscriber;
     @FXML
     ListView gameList = new ListView();
+    @FXML
+    TextField searchLobbyTextField = new TextField();
+    @FXML
+    TextField searchHostTextField = new TextField();
 
     GameDto game1 = new GameDto("2025-04-20T10:00:00Z", "2025-05-20T10:05:00Z", "game1", "First Game", "user1", 4, false);
     GameDto game2 = new GameDto("2025-02-20T10:00:00Z", "2025-03-20T10:05:00Z", "game2", "Second Game", "user2", 2, false);
@@ -83,6 +88,8 @@ public class GameListTest {
         c.gameList = gameList;
         c.loadingIndicator = loadingIndicator;
         c.gamesApi = gamesApi;
+        c.searchLobbyTextField = searchLobbyTextField;
+        c.searchHostTextField = searchHostTextField;
 
 
         c.init();
@@ -105,6 +112,9 @@ public class GameListTest {
         c.gameList = gameList;
         c.loadingIndicator = loadingIndicator;
         c.gamesApi = gamesApi;
+        c.searchLobbyTextField = searchLobbyTextField;
+        c.searchHostTextField = searchHostTextField;
+
         c.init();
 
         int oldSize = c.games.size();
@@ -133,6 +143,8 @@ public class GameListTest {
         c.gameList = gameList;
         c.loadingIndicator = loadingIndicator;
         c.gamesApi = gamesApi;
+        c.searchLobbyTextField = searchLobbyTextField;
+        c.searchHostTextField = searchHostTextField;
 
 
         c.init();
@@ -166,6 +178,8 @@ public class GameListTest {
         c.gameList = gameList;
         c.loadingIndicator = loadingIndicator;
         c.gamesApi = gamesApi;
+        c.searchLobbyTextField = searchLobbyTextField;
+        c.searchHostTextField = searchHostTextField;
 
         c.init();
 

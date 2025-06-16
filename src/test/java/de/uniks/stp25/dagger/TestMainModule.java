@@ -284,18 +284,54 @@ public class TestMainModule {
                 });
 
         // Get a single user
-        when(mock.getUser(anyString(), anyString()))
-                .thenAnswer(inv -> {
-                    String token = inv.getArgument(0);
+        when(mock.getUser(anyString(), eq("1"))).thenAnswer(inv -> {
+            String token = inv.getArgument(0);
 
-                    if ("Bearer authToken".equals(token)) {
-                        return Observable.just(Response.success(
-                                new UserDto("User1", null, "123")));
-                    }
+            if ("Bearer authToken".equals(token)) {
+                return Observable.just(Response.success(
+                        new UserDto("User1", null, "123")));
+            }
 
-                    return Observable.just(Response.error(401,
-                            ResponseBody.create(MediaType.get("application/json"), "Unauthorized")));
-                });
+            return Observable.just(Response.error(401,
+                    ResponseBody.create(MediaType.get("application/json"), "Unauthorized")));
+        });
+        // Get a single user
+        when(mock.getUser(anyString(), eq("2"))).thenAnswer(inv -> {
+            String token = inv.getArgument(0);
+
+            if ("Bearer authToken".equals(token)) {
+                return Observable.just(Response.success(
+                        new UserDto("User2", null, "123")));
+            }
+
+            return Observable.just(Response.error(401,
+                    ResponseBody.create(MediaType.get("application/json"), "Unauthorized")));
+        });
+        // Get a single user
+        when(mock.getUser(anyString(), eq("3"))).thenAnswer(inv -> {
+            String token = inv.getArgument(0);
+
+            if ("Bearer authToken".equals(token)) {
+                return Observable.just(Response.success(
+                        new UserDto("User3", null, "123")));
+            }
+
+            return Observable.just(Response.error(401,
+                    ResponseBody.create(MediaType.get("application/json"), "Unauthorized")));
+        });
+
+//        when(mock.getUser(anyString(), anyString()))
+//                .thenAnswer(inv -> {
+//                    String token = inv.getArgument(0);
+//
+//                    if ("Bearer authToken".equals(token)) {
+//                        return Observable.just(Response.success(
+//                                new UserDto("User1", null, "123")));
+//                    }
+//
+//                    return Observable.just(Response.error(401,
+//                            ResponseBody.create(MediaType.get("application/json"), "Unauthorized")));
+//                });
 
         // Patch user
         when(mock.patchUser(anyString(), any(), any(), any(), any()

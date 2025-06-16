@@ -83,7 +83,7 @@ public class MainScreenControllerTest {
 
         //gameListComponent should be added to container
         assertTrue(mainScreenController.container.getChildren().contains(gameListComponent));
-        //onlineUsersComponent should be added to onlineUsersList
+        //onlineUsersComponent should be added to usersList
         assertTrue(mainScreenController.onlineUsersList.getChildren().contains(onlineUserComponent));
 
         assertTrue(mainScreenController.chatBox.getChildren().contains(chatComponent));
