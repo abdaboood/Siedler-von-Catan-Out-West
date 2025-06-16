@@ -5,9 +5,11 @@ import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.User;
 import de.uniks.stp25.dagger.DaggerTestMainComponent;
 import de.uniks.stp25.dagger.TestMainComponent;
+import io.reactivex.rxjava3.plugins.RxJavaPlugins;
+import io.reactivex.rxjava3.schedulers.Schedulers;
 import javafx.scene.control.ListView;
 import javafx.stage.Stage;
-import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.testfx.framework.junit5.ApplicationExtension;
@@ -33,6 +35,13 @@ public class MainScreenTest extends ApplicationTest {
         app.start(stage);
         stage.requestFocus();
         app.show("/mainScreen");
+    }
+
+    @BeforeEach
+    public void setUp() {
+        RxJavaPlugins.setIoSchedulerHandler(scheduler -> Schedulers.trampoline());
+        RxJavaPlugins.setComputationSchedulerHandler(scheduler -> Schedulers.trampoline());
+        RxJavaPlugins.setNewThreadSchedulerHandler(scheduler -> Schedulers.trampoline());
     }
 
 //    @BeforeAll
@@ -74,10 +83,8 @@ public class MainScreenTest extends ApplicationTest {
 
         clickOn("#searchHostTextField").write("4");
         assertEquals(0, listView.getItems().size());
-    }
 
-    @Test
-    void testHostSearch() {
+
         WaitForAsyncUtils.waitForFxEvents();
         ListView<User> list = lookup("#usersList").queryAs(ListView.class);
 
