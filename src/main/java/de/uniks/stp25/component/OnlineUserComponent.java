@@ -158,7 +158,9 @@ public class OnlineUserComponent extends StackPane {
     @OnDestroy
     public void destroy() {
         subscriber.dispose();
-        searchTextField.textProperty().removeListener(searchFieldListener);
+        if (Objects.nonNull(searchTextField)) {
+            searchTextField.textProperty().removeListener(searchFieldListener);
+        }
     }
 }
 

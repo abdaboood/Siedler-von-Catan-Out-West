@@ -167,8 +167,10 @@ public class GameListComponent extends StackPane {
         }
 
         //--------------------------------Search Listener------------------------------//
-        searchLobbyTextField.textProperty().addListener(searchLobbyListener);
-        searchHostTextField.textProperty().addListener(searchHostListener);
+        if (Objects.nonNull(searchLobbyTextField) && Objects.nonNull(searchHostTextField)) {
+            searchLobbyTextField.textProperty().addListener(searchLobbyListener);
+            searchHostTextField.textProperty().addListener(searchHostListener);
+        }
 
         // Set the items of the gameList
         gameList.setItems(games);

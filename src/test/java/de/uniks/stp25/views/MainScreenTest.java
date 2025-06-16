@@ -35,15 +35,15 @@ public class MainScreenTest extends ApplicationTest {
         app.show("/mainScreen");
     }
 
-    @BeforeAll
-    public static void setupHeadless() {
-        System.setProperty("testfx.robot", "glass");
-        System.setProperty("testfx.headless", "true");
-        System.setProperty("prism.order", "sw");
-        System.setProperty("prism.text", "t2k");
-        System.setProperty("java.awt.headless", "true");
-        System.setProperty("headless.geometry", "1600x1200-32");
-    }
+//    @BeforeAll
+//    public static void setupHeadless() {
+//        System.setProperty("testfx.robot", "glass");
+//        System.setProperty("testfx.headless", "true");
+//        System.setProperty("prism.order", "sw");
+//        System.setProperty("prism.text", "t2k");
+//        System.setProperty("java.awt.headless", "true");
+//        System.setProperty("headless.geometry", "1600x1200-32");
+//    }
 
     @Test
     void testLobbySearch() {
