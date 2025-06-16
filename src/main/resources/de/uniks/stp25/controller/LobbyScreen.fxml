@@ -26,12 +26,12 @@
                 <HBox prefHeight="88.0" prefWidth="1560.0">
                     <children>
                         <HBox fx:id="musicContainer" prefHeight="100.0" prefWidth="200.0" HBox.hgrow="ALWAYS" />
-                        <Label fx:id="lobbynameLabel" styleClass="labels" stylesheets="@../fonts/style.css" text="LobbyName">
+                        <Label fx:id="lobbynameLabel" styleClass="lobby" stylesheets="@../fonts/style.css" text="LobbyName">
                             <font>
                                 <Font name="System Bold" size="60.0" />
                             </font>
                         </Label>
-                        <Label styleClass="labels" stylesheets="@../fonts/style.css" text="-Lobby">
+                        <Label styleClass="lobby" stylesheets="@../fonts/style.css" text="-Lobby">
                             <font>
                                 <Font name="System Bold" size="60.0" />
                             </font>
@@ -45,7 +45,7 @@
                                     <Image url="@../icons/Lobby/Leave_Settings_button.png" />
                                  </image>
                               </ImageView>
-                              <Button fx:id="settingsButton" mnemonicParsing="false" onAction="#onSettingsClicked" prefHeight="10.0" prefWidth="162.0" stylesheets="@../fonts/style.css" text="Setting">
+                              <Button fx:id="settingsButton" mnemonicParsing="false" onAction="#onSettingsClicked" prefHeight="10.0" prefWidth="162.0" styleClass="lobby" stylesheets="@../fonts/style.css" text="Setting">
                                  <StackPane.margin>
                                     <Insets top="20.0" />
                                  </StackPane.margin>
@@ -59,7 +59,7 @@
                                     <Image url="@../icons/Lobby/Leave_Settings_button.png" />
                                  </image>
                               </ImageView>
-                              <Button fx:id="leaveButton" mnemonicParsing="false" onAction="#onLeaveClicked" prefHeight="50.0" prefWidth="142.0" stylesheets="@../fonts/style.css" text="Leave">
+                              <Button fx:id="leaveButton" mnemonicParsing="false" onAction="#onLeaveClicked" prefHeight="50.0" prefWidth="142.0" styleClass="lobby" stylesheets="@../fonts/style.css" text="Leave">
                                  <StackPane.margin>
                                     <Insets top="20.0" />
                                  </StackPane.margin>
@@ -93,7 +93,7 @@
                                     </ImageView>
                                               <HBox alignment="CENTER" prefHeight="187.0" prefWidth="496.0">
                                                   <children>
-                                                      <Label prefHeight="16.0" prefWidth="249.0" styleClass="labels" stylesheets="@../fonts/style.css" text="Wanted">
+                                                      <Label prefHeight="16.0" prefWidth="249.0" styleClass="lobby" stylesheets="@../fonts/style.css" text="Wanted">
                                                           <font>
                                                               <Font name="System Bold" size="60.0" />
                                                           </font>
@@ -125,7 +125,7 @@
                            <children>
                               <StackPane prefHeight="680.0" prefWidth="542.0">
                                  <children>
-                                    <ImageView fitHeight="245.0" fitWidth="330.0">
+                                    <ImageView fitHeight="291.0" fitWidth="330.0">
                                        <image>
                                           <Image url="@../icons/Lobby/userProfileBackground2.png" />
                                        </image>
@@ -133,7 +133,7 @@
                                           <Insets bottom="210.0" />
                                        </StackPane.margin>
                                     </ImageView>
-                                            <VBox fx:id="userContainer" alignment="TOP_CENTER" maxHeight="-Infinity" maxWidth="-Infinity" prefHeight="390.0" prefWidth="310.0" StackPane.alignment="CENTER">
+                                            <VBox fx:id="userContainer" alignment="TOP_CENTER" maxHeight="-Infinity" maxWidth="-Infinity" prefHeight="426.0" prefWidth="283.0" StackPane.alignment="CENTER">
                                        <StackPane.margin>
                                           <Insets />
                                        </StackPane.margin>
@@ -152,9 +152,9 @@
                                           <children>
                                               <HBox alignment="TOP_RIGHT" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="85.0" prefWidth="350.0" VBox.vgrow="ALWAYS">
                                                   <children>
-                                          <HBox alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="61.0" prefWidth="70.0" style="-fx-background-color: white; -fx-background-radius: 10; -fx-border-color: black; -fx-border-width: 3; -fx-border-radius: 10;" HBox.hgrow="ALWAYS">
+                                          <HBox fx:id="hb" alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" onMouseClicked="#onChatButtonClicked" prefHeight="61.0" prefWidth="70.0" style="-fx-background-color: white; -fx-background-radius: 10; -fx-border-color: black; -fx-border-width: 3; -fx-border-radius: 10;" HBox.hgrow="ALWAYS">
                                              <children>
-                                                <ImageView fx:id="chatButton" fitHeight="50.0" fitWidth="48.0" onMouseClicked="#onChatButtonClicked">
+                                                <ImageView fx:id="chatButton" fitHeight="57.0" fitWidth="61.0" onMouseClicked="#onChatButtonClicked">
                                                    <image>
                                                       <Image url="@../icons/Lobby/comment.png" />
                                                    </image>
@@ -176,9 +176,9 @@
                                                 <Image url="@../icons/Lobby/readyMembersSignpost.png" />
                                              </image>
                                           </ImageView>
-                                                      <TextFlow maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="52.0" prefWidth="63.0" stylesheets="@../fonts/style.css" textAlignment="RIGHT" StackPane.alignment="BOTTOM_CENTER">
+                                                      <TextFlow maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="37.0" prefWidth="63.0" stylesheets="@../fonts/style.css" textAlignment="RIGHT" StackPane.alignment="BOTTOM_CENTER">
                                                           <children>
-                                                              <Text fx:id="readyMemberText" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="subtitle" text="x/y">
+                                                              <Text fx:id="readyMemberText" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="textL" text="x/y" wrappingWidth="41.4931640625">
                                                                   <font>
                                                                       <Font name="System Bold" size="21.0" />
                                                                   </font>
@@ -191,7 +191,7 @@
                                                 <Insets bottom="160.0" left="40.0" />
                                              </StackPane.margin>
                                                       </TextFlow>
-                                          <Text fx:id="readyMemberText1" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="subtitle" text="members are ready" textAlignment="RIGHT" wrappingWidth="95.43577575683594" StackPane.alignment="BOTTOM_CENTER">
+                                          <Text fx:id="readyMemberText1" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="textL" text="members are ready" textAlignment="RIGHT" wrappingWidth="129.0357437133789" StackPane.alignment="BOTTOM_CENTER">
                                              <font>
                                                 <Font name="System Bold" size="21.0" />
                                              </font>
@@ -220,7 +220,7 @@
                                                 <Insets left="220.0" top="170.0" />
                                              </StackPane.margin>
                                           </ImageView>
-                                          <Button fx:id="startButton" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" prefHeight="74.0" prefWidth="233.0" text="Start" StackPane.alignment="BOTTOM_CENTER">
+                                          <Button fx:id="startButton" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" prefHeight="74.0" prefWidth="233.0" styleClass="lobby" stylesheets="@../fonts/style.css" text="Start" StackPane.alignment="BOTTOM_CENTER">
                                              <StackPane.margin>
                                                 <Insets bottom="40.0" left="110.0" />
                                              </StackPane.margin>

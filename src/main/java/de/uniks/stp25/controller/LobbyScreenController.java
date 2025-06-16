@@ -64,7 +64,9 @@ public class LobbyScreenController {
     @FXML
     public VBox userContainer;
     @FXML
-    public Button chatButton;
+    public ImageView chatButton;
+    @FXML
+    public HBox hb;
     @FXML
     public Text readyMemberText;
     @FXML
@@ -227,7 +229,6 @@ public class LobbyScreenController {
                     startButton.setDisable(readyMemberNumber != memberNumber);
                     sad.setVisible(readyMemberNumber != memberNumber);
                     happy.setVisible(readyMemberNumber == memberNumber);
-                    readyMemberText.setText(readyMemberNumber + "/" + memberNumber + "members are ready");
 
                     boolean allHavePickedColor = listResponse.body().stream().allMatch(member -> member.color() != null && !member.color().isEmpty());
                     boolean hasUniqueColors = listResponse.body().stream().map(Member::color).distinct().count() == listResponse.body().size();
@@ -270,6 +271,7 @@ public class LobbyScreenController {
         rootPaneChat.getChildren().add(groupChatComponent);
         groupChatComponent.setItem(gameDto);
         groupChatComponent.chatButton = this.chatButton;
+        groupChatComponent.box = this.hb;
         groupChatComponent.rootPane.setVisible(false);
         groupChatComponent.rootPane.setDisable(true);
     }
@@ -329,6 +331,7 @@ public class LobbyScreenController {
 
         chatButton.setDisable(true);
         chatButton.setVisible(false);
+        hb.setVisible(false);
     }
 
     @FXML

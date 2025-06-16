@@ -113,10 +113,12 @@ public class GroupMemberComponent extends HBox implements ReusableItemComponent<
                                 memberReadyLabel.setText("Ready");
                                 memberReadyLabel.getStylesheets().add("de/uniks/stp25/fonts/style.css");
                                 memberReadyLabel.getStyleClass().add("ready");
+                                memberReadyLabel.getStyleClass().remove("notReady");
                             } else {
                                 memberReadyLabel.setText("Not Ready");
                                 memberReadyLabel.getStylesheets().add("de/uniks/stp25/fonts/style.css");
                                 memberReadyLabel.getStyleClass().add("notReady");
+                                memberReadyLabel.getStyleClass().remove("ready");
 
                             }
 
