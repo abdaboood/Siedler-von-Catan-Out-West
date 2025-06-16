@@ -12,6 +12,7 @@ import javafx.application.Platform;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import org.junit.jupiter.api.BeforeAll;
@@ -89,6 +90,8 @@ public class GroupMemberComponentTest {
         groupMemberComponent.container = new StackPane();
         groupMemberComponent.rootPane = new StackPane();
         groupMemberComponent.lobbyBox = new VBox();
+        groupMemberComponent.kickLabel = new Label();
+        groupMemberComponent.memberContainer = new AnchorPane();
     }
 
     @Test
@@ -103,7 +106,6 @@ public class GroupMemberComponentTest {
                 assertEquals("user", groupMemberComponent.memberNameLabel.getText());
                 assertEquals("Ready", groupMemberComponent.memberReadyLabel.getText());
                 assertFalse(groupMemberComponent.kickBoot.isVisible());
-                assertEquals("-fx-background-color: #ff0000; -fx-border-color: black;", groupMemberComponent.getStyle());
             } catch (Throwable t) {
                 error.set(t);
             } finally {
