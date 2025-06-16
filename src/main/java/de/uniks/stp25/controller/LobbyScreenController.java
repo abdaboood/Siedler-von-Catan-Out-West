@@ -9,6 +9,7 @@ import de.uniks.stp25.service.GameService;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.api.GamesApi;
 import de.uniks.stp25.util.Constants;
+import de.uniks.stp25.util.InGameImageRepository;
 import de.uniks.stp25.ws.EventListener;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import javafx.application.Platform;
@@ -297,7 +298,7 @@ public class LobbyScreenController {
     }
 
     private void startPioneers() {
-        app.show("/inGameScreen", Map.of("gameId", currentGameId, "gameDto", gameDto));
+        app.show("/inGameScreen", Map.of("gameId", currentGameId, "gameDto", gameDto, "style", InGameImageRepository.TWO_D_STYLE));
     }
 
     @FXML
