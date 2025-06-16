@@ -4,6 +4,7 @@ import javafx.scene.image.Image;
 import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
 
+import java.awt.*;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.util.Objects;
@@ -94,7 +95,7 @@ public class Constants {
     }
 
     public static boolean isRunningInCI() {
-        return "true".equals(System.getenv("CI"));
+        return "true".equals(System.getenv("CI")) || GraphicsEnvironment.isHeadless();
     }
 
 
