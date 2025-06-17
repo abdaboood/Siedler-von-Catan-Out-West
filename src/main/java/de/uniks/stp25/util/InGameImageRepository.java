@@ -34,6 +34,10 @@ public class InGameImageRepository {
     public static final String ROAD_BUILDING = "road";
     public static final String SETTLEMENT_BUILDING = "settlement";
 
+    // robber and number tokens
+    public static final String ROBBER = "robber";
+    public static final String TOKEN = "token";
+
     // default
     private final Image DEFAULT = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/question.png")).toString());
 
@@ -76,12 +80,13 @@ public class InGameImageRepository {
     private final Image THREE_D_SETTLEMENT = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/threeD/buildings/settlement.png")).toString());
 
     @Inject
-    public InGameImageRepository() {}
+    public InGameImageRepository() {
+    }
 
     /**
      * Returns the tile image of the selected type in the selected style
      *
-     * @param type the type of tile, that is requested. Supported inputs are found as static constants in this class.
+     * @param type  the type of tile, that is requested. Supported inputs are found as static constants in this class.
      * @param style the style the image is supposed to be in. Supported inputs are found as static constants in this class.
      * @return the requested image
      */
@@ -154,7 +159,7 @@ public class InGameImageRepository {
     /**
      * Returns the building image of the selected type in the selected style
      *
-     * @param type the type of building, that is requested. Supported inputs are found as static constants in this class.
+     * @param type  the type of building, that is requested. Supported inputs are found as static constants in this class.
      * @param style the style the image is supposed to be in. Supported inputs are found as static constants in this class.
      * @return the requested image
      */
@@ -197,7 +202,7 @@ public class InGameImageRepository {
     /**
      * Returns the resource image of the selected type in the selected style
      *
-     * @param type the type of resource, that is requested. Supported inputs are found as static constants in this class.
+     * @param type  the type of resource, that is requested. Supported inputs are found as static constants in this class.
      * @param style the style the image is supposed to be in. Supported inputs are found as static constants in this class.
      * @return the requested image
      */
@@ -258,6 +263,30 @@ public class InGameImageRepository {
     }
 
     /**
+     * Returns the misc image of the selected type in the selected style
+     *
+     * @param type  the type of misc image, that is requested. Supported inputs are found as static constants in this class.
+     * @param style the style the image is supposed to be in. Supported inputs are found as static constants in this class.
+     * @return the requested image
+     */
+//    public Image getMiscImage(String type, String style) {
+//        switch (type) {
+//            case ROBBER -> {
+//                switch (style) {
+//                    case TWO_D_STYLE -> {
+//                        return TWO_D_ROBBER;
+//                    }
+//                    case THREE_D_STYLE -> {
+//                        return THREE_D_ROBBER;
+//                    }
+//                }
+//            }
+//            // Weitere misc images können hier hinzugefügt werden
+//        }
+//        return DEFAULT;
+//    }
+
+    /**
      * Returns the background image for the inGameScreen in the selected style
      *
      * @param style the style the image is supposed to be in. Supported inputs are found as static constants in this class
@@ -274,5 +303,15 @@ public class InGameImageRepository {
             }
         }
         return DEFAULT;
+    }
+
+    public Image getMiscImage(String type, String style) {
+        String path = "/de/uniks/stp25/icons/inGame/" + style + "/" + type + ".png";
+        try {
+            return new Image(Objects.requireNonNull(Main.class.getResource(path)).toString());
+        } catch (Exception e) {
+            System.err.println("Could not load misc image: " + path);
+            return DEFAULT;
+        }
     }
 }

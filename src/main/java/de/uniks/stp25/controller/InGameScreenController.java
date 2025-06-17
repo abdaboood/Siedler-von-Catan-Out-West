@@ -4,18 +4,17 @@ package de.uniks.stp25.controller;
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.PioneersApi;
 import de.uniks.stp25.api.dto.GameDto;
-import de.uniks.stp25.component.DiceComponent;
-import de.uniks.stp25.component.GroupChatComponent;
-import de.uniks.stp25.component.MusicSettingComponent;
-import de.uniks.stp25.component.OwnResourcesComponent;
+import de.uniks.stp25.component.*;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.util.InGameImageRepository;
+import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Text;
@@ -66,6 +65,10 @@ public class InGameScreenController {
     public Button chatButton;
     @FXML
     public ImageView logoView;
+
+    @SubComponent
+    @Inject
+    GameBoardComponent gameBoardComponent;
 
     @SubComponent
     @Inject
@@ -150,7 +153,31 @@ public class InGameScreenController {
 
     @OnRender
     public void renderMapComponent() {
-        // TODO add MapComponent in the mapComponentContainer
+        System.out.println("InGameScreenController: renderMapComponent() aufgerufen.");
+        mapComponentContainer.getChildren().clear();
+
+        gameBoardComponent.gameId = this.currentGameId;
+        System.out.println("InGameScreenController: gameBoardComponent.gameId gesetzt auf: " + gameBoardComponent.gameId);
+
+        // Call initializeBoardData here explicitly, if it's not already called in @OnInit of GameBoardComponent
+        // or ensure it's triggered by the parameter being set if your GameBoardComponent has an @Param handler for gameId
+        // If initializeBoardData is heavy, ensure it's only called once or when gameId actually changes.
+        // The conditional check in GameBoardComponent.initializeBoardData() helps with this.
+        gameBoardComponent.init(); // Ensure this is called when gameId is set
+
+        mapComponentContainer.getChildren().add(gameBoardComponent);
+
+        VBox.setVgrow(gameBoardComponent, Priority.ALWAYS);
+        gameBoardComponent.setMaxWidth(Double.MAX_VALUE);
+        gameBoardComponent.setMaxHeight(Double.MAX_VALUE);
+
+        gameBoardComponent.prefWidthProperty().bind(mapComponentContainer.widthProperty());
+        gameBoardComponent.prefHeightProperty().bind(mapComponentContainer.heightProperty());
+
+        Platform.runLater(() -> {
+            System.out.println("InGameScreenController: Laufzeit-Größe mapComponentContainer (Parent von GameBoardComponent): w=" + mapComponentContainer.getWidth() + ", h=" + mapComponentContainer.getHeight());
+            System.out.println("InGameScreenController: Laufzeit-Größe GameBoardComponent (nach Bindings): w=" + gameBoardComponent.getWidth() + ", h=" + gameBoardComponent.getHeight());
+        });
     }
 
     @OnRender
