@@ -91,6 +91,7 @@ public class InGameScreenController {
 
     @Inject
     public InGameScreenController() {
+        // Default constructor for dependency injection
     }
 
 
@@ -133,6 +134,7 @@ public class InGameScreenController {
     @OnRender
     public void renderOwnRessourceComponent() {
         ownResourcesComponent.setImages(style);
+        ownResourcesComponent.initOwnResourceListener(currentGameId, tokenStorage.getUserId());
         this.ownRessourceComponentContainer.getChildren().add(ownResourcesComponent);
     }
 
