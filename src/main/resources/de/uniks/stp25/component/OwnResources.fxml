@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+<fx:root maxHeight="-Infinity" maxWidth="-Infinity" prefHeight="85.0" prefWidth="965.0"
+         style="-fx-background-radius: 5; -fx-border-color: brown; -fx-border-width: 5; -fx-border-radius: 5;"
+         type="javafx.scene.layout.GridPane" xmlns="http://javafx.com/javafx/17.0.12"
+         xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.OwnResourcesComponent">
+    <columnConstraints>
+        <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0"/>
+        <ColumnConstraints halignment="CENTER" hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0"/>
+        <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0"/>
+        <ColumnConstraints halignment="CENTER" hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0"/>
+        <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0"/>
+        <ColumnConstraints halignment="CENTER" hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0"/>
+        <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0"/>
+        <ColumnConstraints halignment="CENTER" hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0"/>
+        <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0"/>
+        <ColumnConstraints halignment="CENTER" hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0"/>
+    </columnConstraints>
+    <rowConstraints>
+        <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES"/>
+    </rowConstraints>
+    <ImageView fx:id="brickImageView" fitHeight="75.0" fitWidth="75.0" pickOnBounds="true" preserveRatio="true"
+               GridPane.columnIndex="3">
+    </ImageView>
+    <ImageView fx:id="lumberImageView" fitHeight="75.0" fitWidth="75.0" pickOnBounds="true" preserveRatio="true"
+               GridPane.columnIndex="1">
+    </ImageView>
+    <ImageView fx:id="oreImageView" fitHeight="75.0" fitWidth="75.0" pickOnBounds="true" preserveRatio="true"
+               GridPane.columnIndex="9">
+    </ImageView>
+    <ImageView fx:id="woolImageView" fitHeight="84.0" fitWidth="75.0" pickOnBounds="true" preserveRatio="true"
+               GridPane.columnIndex="7">
+    </ImageView>
+    <ImageView fx:id="grainImageView" fitHeight="60.0" fitWidth="75.0" pickOnBounds="true" preserveRatio="true"
+               GridPane.columnIndex="5">
+    </ImageView>
+    <Label fx:id="lumbersLabel" text="Label">
+        <GridPane.margin>
+            <Insets/>
+        </GridPane.margin>
+        <padding>
+            <Insets right="10.0"/>
+        </padding>
+    </Label>
+    <Label fx:id="bricksLabel" text="Label" GridPane.columnIndex="2">
+        <padding>
+            <Insets right="10.0"/>
+        </padding>
+    </Label>
+    <Label fx:id="grainLabel" text="Label" GridPane.columnIndex="4">
+        <padding>
+            <Insets right="10.0"/>
+        </padding>
+    </Label>
+    <Label fx:id="woolLabel" text="Label" GridPane.columnIndex="6">
+        <padding>
+            <Insets right="10.0"/>
+        </padding>
+    </Label>
+    <Label fx:id="oresLabel" text="Label" GridPane.columnIndex="8">
+        <padding>
+            <Insets right="10.0"/>
+        </padding>
+    </Label>
+</fx:root>

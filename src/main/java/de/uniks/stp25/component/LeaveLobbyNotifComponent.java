@@ -1,5 +1,7 @@
 package de.uniks.stp25.component;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import de.uniks.stp25.api.GameMembersApi;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.service.TokenStorage;
@@ -8,6 +10,7 @@ import javafx.scene.layout.VBox;
 import org.fulib.fx.annotation.controller.Component;
 
 import javax.inject.Inject;
+import java.util.Objects;
 
 @Component(view = "LeaveLobbyNotif.fxml")
 public class LeaveLobbyNotifComponent extends StackPane {
@@ -37,13 +40,12 @@ public class LeaveLobbyNotifComponent extends StackPane {
         //delete Member from lobby
         String userId = tokenStorage.getUserId();
         gameMembersApi.deleteMember(gameDto._id(), userId).subscribe(response -> {
-            //if the error-message is needed
-            //if (!response.isSuccessful()) {
-            //    assert response.errorBody() != null;
-            //    String errorMessage = response.errorBody().string();
-            //    JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
-            //    String message = error.get("message").getAsString();
-            //}
+            if (!response.isSuccessful()) {
+                String errorMessage = Objects.requireNonNull(response.errorBody()).string();
+                JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
+                String message = error.get("message").getAsString();
+                System.err.println(message);
+            }
         });
         // disable lobbyBox and add blur effect
         lobbyBox.setDisable(false);

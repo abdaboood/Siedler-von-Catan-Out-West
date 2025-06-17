@@ -5,7 +5,7 @@
 
 
 <fx:root fx:id="rootPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity"
-         prefHeight="400.0" prefWidth="600.0" type="StackPane" xmlns="http://javafx.com/javafx/23.0.1"
+         prefHeight="400.0" prefWidth="600.0" type="StackPane" xmlns="http://javafx.com/javafx/21"
          xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.GroupMemberList">
     <ListView fx:id="memberList" prefHeight="200.0" prefWidth="200.0"/>
 </fx:root>

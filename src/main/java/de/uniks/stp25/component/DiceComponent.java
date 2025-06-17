@@ -1,0 +1,180 @@
+package de.uniks.stp25.component;
+
+import de.uniks.stp25.api.PioneersApi;
+import de.uniks.stp25.api.dto.CreateBuildingDto;
+import de.uniks.stp25.api.dto.ExpectedMoveDto;
+import de.uniks.stp25.api.dto.MoveDto;
+import de.uniks.stp25.service.ResourceService;
+import de.uniks.stp25.service.TokenStorage;
+import de.uniks.stp25.ws.EventListener;
+import jakarta.websocket.OnClose;
+import javafx.animation.AnimationTimer;
+import javafx.fxml.FXML;
+import javafx.scene.control.Button;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.StackPane;
+import org.fulib.fx.annotation.controller.Component;
+import org.fulib.fx.annotation.event.OnDestroy;
+import org.fulib.fx.annotation.event.OnInit;
+import org.fulib.fx.annotation.event.OnRender;
+import org.fulib.fx.constructs.listview.ReusableItemComponent;
+import org.fulib.fx.controller.Subscriber;
+import org.jetbrains.annotations.NotNull;
+
+import javax.inject.Inject;
+import java.util.List;
+import java.util.Objects;
+
+@Component(view = "DiceComponent.fxml")
+public class DiceComponent extends StackPane implements ReusableItemComponent<String> {
+    @FXML
+    Button rollButton;
+    @FXML
+    ImageView rollButtonImageView;
+    @FXML
+    ImageView diceOneImageView;
+    @FXML
+    ImageView diceTwoImageView;
+    @Inject
+    PioneersApi pioneersApi;
+    @Inject
+    Subscriber subscriber;
+    @Inject
+    TokenStorage tokenStorage;
+    @Inject
+    public EventListener eventListener;
+    AnimationTimer animationTimer;
+    double x = 10;
+    double y = 80;
+    double counter1 = 30;
+    double counter2 = 15;
+    double counter3 = 20;
+
+
+    String gameId;
+    ExpectedMoveDto currentMove;
+    String currentPlayer;
+
+    @Inject
+    public DiceComponent() {
+    }
+
+    @OnInit
+    public void init() {
+    }
+
+    @OnRender
+    public void render() {
+        animationTimer = new AnimationTimer() {
+
+            @Override
+            public void handle(long l) {
+                counter1 -= Math.random() * 10 + 1;
+                counter2 = Math.max(counter2 - Math.random(), 0);
+                counter3 = Math.max(counter3 - Math.random(), 0);
+
+                diceOneImageView.setRotate(diceOneImageView.getRotate() + counter1);
+                diceTwoImageView.setRotate(diceTwoImageView.getRotate() + counter1 * 2);
+
+                diceOneImageView.setX(diceOneImageView.getX() - counter2);
+                diceTwoImageView.setX(diceTwoImageView.getX() - counter2);
+
+                diceOneImageView.setY(diceOneImageView.getY() - counter3);
+                diceTwoImageView.setY(diceTwoImageView.getY() - counter3);
+
+                if (diceTwoImageView.getX() <= x | diceTwoImageView.getY() <= y) {
+                    animationTimer.stop();
+                }
+            }
+        };
+
+    }
+
+    public void startAnimation() {
+        counter1 = 30;
+        counter2 = 15;
+        counter3 = 20;
+        diceOneImageView.setX(x + 200);
+        diceTwoImageView.setX(x + 270);
+        diceOneImageView.setY(y + 200);
+        diceTwoImageView.setY(y + 200);
+
+        animationTimer.start();
+    }
+
+    public void rollDice() {
+        updateState();
+
+        if (tokenStorage.getUserId().equals(this.currentPlayer)) {
+            CreateBuildingDto buildingDto = new CreateBuildingDto(0, 0, 0, 0, "settlement");
+            subscriber.subscribe(pioneersApi.postMove(this.gameId, currentMove.action(), buildingDto), response -> {
+                if (response.isSuccessful()) {
+                    setDiceImages(Objects.requireNonNull(response.body()).roll());
+                    startAnimation();
+                    updateState();
+                }
+            }, Throwable::printStackTrace);
+        }
+    }
+
+    //get the current move and the player in turn
+    private void updateState() {
+        subscriber.subscribe(pioneersApi.getState(this.gameId), response -> {
+            if (response.isSuccessful()) {
+                //if action is founding-roll the first player on the players list in expectedMove is the player in turn
+                //if action is roll then the players list in expectedMove only contains one player who is in turn
+                this.currentMove = Objects.requireNonNull(response.body()).expectedMoves().getFirst();
+                this.currentPlayer = currentMove.players().getFirst();
+
+                if (tokenStorage.getUserId().equals(this.currentPlayer) && (currentMove.action().equals("founding-roll") | currentMove.action().equals("roll"))) {
+                    rollButton.setDisable(false);
+                    rollButtonImageView.setStyle("-fx-opacity: 1");
+                } else {
+                    rollButton.setDisable(true);
+                    rollButtonImageView.setStyle("-fx-opacity: 0.5");
+                }
+            }
+        }, Throwable::printStackTrace);
+    }
+
+    @Override
+    public void setItem(@NotNull String gameId) {
+        this.gameId = gameId;
+
+        //connect webSocket
+        //when a new move is created with actiontype of founding-roll or roll than start the animation with the correct
+        //dice images
+        subscriber.subscribe(eventListener.listen("games." + this.gameId + ".moves.*.created", MoveDto.class), event -> {
+            if (!event.data().userId().equals(tokenStorage.getUserId())
+                    && (event.data().action().equals("founding-roll") | event.data().action().equals("roll"))) {
+                updateState();
+                setDiceImages(event.data().roll());
+                startAnimation();
+            }
+
+        });
+
+        updateState();
+    }
+
+
+    private void setDiceImages(int roll) {
+        List<Image> images = ResourceService.loadDice(roll);
+
+        if (images != null && images.size() == 2) {
+            diceOneImageView.setImage(images.get(0));
+            diceTwoImageView.setImage(images.get(1));
+        }
+    }
+
+    @OnDestroy
+    public void onDestroy() {
+        subscriber.dispose();
+    }
+
+    @OnClose
+    public void onClose() {
+    }
+
+}

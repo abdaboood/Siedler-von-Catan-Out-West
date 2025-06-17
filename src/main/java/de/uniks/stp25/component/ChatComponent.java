@@ -8,7 +8,6 @@ import de.uniks.stp25.api.dto.Message;
 import de.uniks.stp25.api.dto.User;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.util.Constants;
-import de.uniks.stp25.util.MediaProvider;
 import de.uniks.stp25.ws.EventListener;
 import jakarta.websocket.OnClose;
 import javafx.animation.PauseTransition;
