@@ -1,5 +1,7 @@
 package de.uniks.stp25.component;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.service.TokenStorage;
@@ -16,6 +18,7 @@ import org.fulib.fx.constructs.listview.ReusableItemComponent;
 import org.jetbrains.annotations.NotNull;
 
 import javax.inject.Inject;
+import java.util.Objects;
 
 @Component(view = "GameListEntry.fxml")
 public class GameListEntryComponent extends HBox implements ReusableItemComponent<GameDto> {
@@ -62,17 +65,14 @@ public class GameListEntryComponent extends HBox implements ReusableItemComponen
         usersApi.getUser(accessToken, gameDto.owner()).subscribe(userResponse -> {
             if (userResponse.isSuccessful()) {
                 Platform.runLater(() -> {
-                    assert userResponse.body() != null;
-                    hostLabel.setText(userResponse.body().name());
+                    hostLabel.setText(Objects.requireNonNull(userResponse.body()).name());
                 });
+            } else {
+                String errorMessage = Objects.requireNonNull(userResponse.errorBody()).string();
+                JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
+                String message = error.get("message").getAsString();
+                System.err.println(message);
             }
-            //if the error-message is needed
-            //else {
-            //    assert userResponse.errorBody() != null;
-            //    String errorMessage = userResponse.errorBody().string();
-            //    JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
-            //    String message = error.get("message").getAsString();
-            //}
         }, Throwable::printStackTrace);
 
         lobbyNameLabel.setText(gameDto.name());

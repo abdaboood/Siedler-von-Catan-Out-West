@@ -43,10 +43,11 @@
 }
 
 .groupChat-list {
-    -fx-background-color: rgba(255, 255, 255, 0.7);
+    -fx-background-color: rgba(255, 255, 255, 0.5);
 }
 
 .vBox-Chat {
+    -fx-background-color: rgba(255, 255, 255, 0.5);
     -fx-border-color: transparent transparent black transparent;
     -fx-border-width: 0 0 2 0;
 }

@@ -3,6 +3,9 @@ package de.uniks.stp25.controller;
 
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.PioneersApi;
+import de.uniks.stp25.api.dto.GameDto;
+import de.uniks.stp25.component.DiceComponent;
+import de.uniks.stp25.component.GroupChatComponent;
 import de.uniks.stp25.component.MusicSettingComponent;
 import de.uniks.stp25.component.OwnResourcesComponent;
 import de.uniks.stp25.service.TokenStorage;
@@ -67,6 +70,9 @@ public class InGameScreenController {
     @SubComponent
     @Inject
     public MusicSettingComponent musicSettingComponent;
+    @SubComponent
+    @Inject
+    GroupChatComponent groupChatComponent;
 
     @SubComponent
     @Inject
@@ -82,9 +88,14 @@ public class InGameScreenController {
     Subscriber subscriber;
     @Inject
     InGameImageRepository inGameImageRepository;
+    @SubComponent
+    @Inject
+    public DiceComponent diceComponent;
 
     @Param("gameId")
     public String currentGameId;
+    @Param("gameDto")
+    public GameDto gameDto;
 
     @Param("style")
     public String style;
@@ -121,13 +132,31 @@ public class InGameScreenController {
     }
 
     @OnRender
+    public void addGroupChatComponent() {
+        rightPopupContainer.getChildren().add(groupChatComponent);
+        groupChatComponent.setItem(this.gameDto);
+        groupChatComponent.chatButton = this.chatButton;
+        groupChatComponent.rootPane.setVisible(false);
+        groupChatComponent.rootPane.setDisable(true);
+    }
+
+    public void onChatButtonClicked() {
+        groupChatComponent.rootPane.setVisible(true);
+        groupChatComponent.rootPane.setDisable(false);
+
+        chatButton.setDisable(true);
+        chatButton.setVisible(false);
+    }
+
+    @OnRender
     public void renderMapComponent() {
         // TODO add MapComponent in the mapComponentContainer
     }
 
     @OnRender
     public void renderDiceComponent() {
-        // TODO add DiceComponent in the diceComponentContainer
+        diceComponentContainer.getChildren().add(diceComponent);
+        diceComponent.setItem(this.currentGameId);
     }
 
     @OnRender

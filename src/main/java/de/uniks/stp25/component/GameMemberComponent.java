@@ -1,6 +1,8 @@
 package de.uniks.stp25.component;
 
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.GameMembersApi;
 import de.uniks.stp25.api.UsersApi;
@@ -15,7 +17,6 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.constructs.listview.ReusableItemComponent;
 import org.jetbrains.annotations.NotNull;
@@ -29,7 +30,6 @@ import static de.uniks.stp25.util.Constants.QUESTION_PATH;
 public class GameMemberComponent extends HBox implements ReusableItemComponent<Member> {
 
     public StackPane rootPane;
-    public VBox lobbyBox;
     public StackPane container;
     public String userId;
     public String gameId;
@@ -62,13 +62,12 @@ public class GameMemberComponent extends HBox implements ReusableItemComponent<M
         if (userId != null) {
             gameMembersApi.deleteMember(gameId, userId).subscribe(
                     response -> {
-                        //if the error-message is needed
-                        //if (!response.isSuccessful()) {
-                        //    assert response.errorBody() != null;
-                        //    String errorMessage = response.errorBody().string();
-                        //    JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
-                        //    String message = error.get("message").getAsString();
-                        //}
+                        if (!response.isSuccessful()) {
+                            String errorMessage = Objects.requireNonNull(response.errorBody()).string();
+                            JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
+                            String message = error.get("message").getAsString();
+                            System.err.println(message);
+                        }
                     }, Throwable::printStackTrace
             );
         }
