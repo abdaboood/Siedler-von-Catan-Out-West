@@ -7,11 +7,16 @@ import de.uniks.stp25.api.dto.TileDto;
 import de.uniks.stp25.hex.Hex;
 import de.uniks.stp25.hex.Layout;
 import de.uniks.stp25.hex.Point;
+import de.uniks.stp25.hex.record.BoundingBox;
+import de.uniks.stp25.hex.record.Dimension;
+import de.uniks.stp25.hex.record.HexSidePair;
+import de.uniks.stp25.hex.record.LayoutParameters;
 import de.uniks.stp25.model.GameBoardModel;
 import de.uniks.stp25.service.GameBoardService;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.util.ComponentState;
 import de.uniks.stp25.util.InGameImageRepository;
+import de.uniks.stp25.util.TileConfig;
 import javafx.application.Platform;
 import javafx.beans.InvalidationListener;
 import javafx.scene.effect.DropShadow;
@@ -79,21 +84,6 @@ public class GameBoardComponent extends Pane {
     // ============================================================================
 // 🔧 SCHRITT 2: Ghost-Nachbar-Berechnung hinzufügen
 // ============================================================================
-    private Hex calculateNeighbor(Hex hex, int direction) {
-        // Standard Hex-Grid Nachbar-Mathematik
-        int[][] directions = {
-                {+1, 0, -1},  // 0: EAST
-                {+1, -1, 0},  // 1: SOUTHEAST
-                {0, -1, +1},  // 2: SOUTHWEST
-                {-1, 0, +1},  // 3: WEST
-                {-1, +1, 0},  // 4: NORTHWEST
-                {0, +1, -1}   // 5: NORTHEAST
-        };
-
-        int[] dir = directions[direction];
-        return new Hex(hex.q + dir[0], hex.r + dir[1], hex.s + dir[2]);
-    }
-
     private void setupSizeListeners() {
         InvalidationListener sizeListener = obs -> {
             if (getWidth() > 0 && getHeight() > 0 && state == ComponentState.READY) {
@@ -104,19 +94,6 @@ public class GameBoardComponent extends Pane {
         heightProperty().addListener(sizeListener);
     }
 
-    private int serverSideToDirection(double serverSide) {
-        switch ((int) serverSide) {
-            case 3:  // 3 Uhr
-                return 0; // EAST ✅
-            case 7:  // 7 Uhr
-                return 2; // SOUTHWEST ✅ (KORRIGIERT: war 3)
-            case 11: // 11 Uhr
-                return 4; // NORTHWEST ✅
-            default:
-                System.err.println("⚠️ UNBEKANNTE SERVER-SEITE: " + serverSide);
-                return 0;
-        }
-    }
 
     public void init() {
         if (state != ComponentState.UNINITIALIZED) return;
@@ -174,12 +151,12 @@ public class GameBoardComponent extends Pane {
         Dimension paneSize = getPaneSize();
         BoundingBox boardBounds = calculateBoardBounds(model);
         LayoutParameters layoutParams = calculateLayoutParameters(boardBounds, paneSize);
-        double logicalHexRadius = TileConfig.BASE_HEX_RADIUS_PX * layoutParams.scale;
-        hexLayout = new Layout(Layout.pointy, new Point(logicalHexRadius, logicalHexRadius), new Point(layoutParams.offsetX, layoutParams.offsetY));
+        double logicalHexRadius = TileConfig.BASE_HEX_RADIUS_PX * layoutParams.scale();
+        hexLayout = new Layout(Layout.pointy, new Point(logicalHexRadius, logicalHexRadius), new Point(layoutParams.offsetX(), layoutParams.offsetY()));
 
-        renderTiles(model, layoutParams.scale);
-        renderBuildings(model, layoutParams.scale);
-        renderRobber(model.getRobberPosition(), layoutParams.scale);
+        renderTiles(model, layoutParams.scale());
+        renderBuildings(model, layoutParams.scale());
+        renderRobber(model.getRobberPosition(), layoutParams.scale());
     }
 
     private void renderTiles(GameBoardModel model, double scale) {
@@ -209,139 +186,55 @@ public class GameBoardComponent extends Pane {
     }
 
     private void renderBuildings(GameBoardModel model, double scale) {
-        // 🛣️ ERST STRASSEN RENDERN (sind im Hintergrund)
         renderRoads(model, scale);
-
-        // 🏠 DANN GEBÄUDE RENDERN (sind im Vordergrund)
         renderSettlements(model, scale);
-
         renderHoverAreas(model, scale);
     }
 
-    // Diese Methode ersetzt renderSingleVertexHoverAtPosition() mit Set<Hex> Parameter:
-    private void renderSingleVertexHover(Point position, double scale, int debugId, Set<Hex> vertexId) {
-        // Hover-Circle erstellen (basierend auf bestehender Logik)
-        Circle hoverCircle = new Circle();
-        hoverCircle.setCenterX(position.getX());
-        hoverCircle.setCenterY(position.getY());
+    /// ////////////////////////////// //////////////////////////323//////////////
 
-        // Größe wie Settlement
-        double hoverRadius = TileConfig.BASE_HEX_RADIUS_PX * 0.3 * scale;
-        hoverCircle.setRadius(hoverRadius);
 
-        // ⭐ STYLING: Komplett transparent aber da für Mouse-Events
-        hoverCircle.setFill(Color.TRANSPARENT);
-        hoverCircle.setStroke(Color.TRANSPARENT);
-        hoverCircle.setStrokeWidth(0);
-        hoverCircle.setVisible(true);
+    private Hex calculateNeighbor(Hex hex, int direction) {
+        // Standard Hex-Grid Nachbar-Mathematik
+        int[][] directions = {
+                {+1, 0, -1},  // 0: EAST
+                {+1, -1, 0},  // 1: SOUTHEAST
+                {0, -1, +1},  // 2: SOUTHWEST
+                {-1, 0, +1},  // 3: WEST
+                {-1, +1, 0},  // 4: NORTHWEST
+                {0, +1, -1}   // 5: NORTHEAST
+        };
 
-        // Mouse-Events mit vertexId Information
-        hoverCircle.setOnMouseEntered(e -> {
-            System.out.println("🏠 MOUSE ENTERED Vertex #" + debugId + " " + vertexId + " at " + position);
-            hoverCircle.setFill(Color.LIGHTBLUE.deriveColor(0, 1, 1, 0.6));
-            hoverCircle.setStroke(Color.BLUE);
-            hoverCircle.setStrokeWidth(2);
-        });
-
-        hoverCircle.setOnMouseExited(e -> {
-            hoverCircle.setFill(Color.TRANSPARENT);
-            hoverCircle.setStroke(Color.TRANSPARENT);
-            hoverCircle.setStrokeWidth(0);
-        });
-
-        hoverCircle.setOnMouseClicked(e -> {
-            System.out.println("🏠 MOUSE CLICKED Vertex " + vertexId + " - Settlement hier bauen!");
-            // Hier könnte man später die Server-Kommunikation einbauen
-        });
-
-        this.getChildren().add(hoverCircle);
-
-        System.out.println("  ✓ Vertex #" + debugId + " " + vertexId + " hover at (" +
-                String.format("%.1f", position.getX()) + "," +
-                String.format("%.1f", position.getY()) + ")");
+        int[] dir = directions[direction];
+        return new Hex(hex.q + dir[0], hex.r + dir[1], hex.s + dir[2]);
     }
 
-    private void renderSingleEdgeHover(Point position, double rotation, double scale, int debugId, Set<Hex> edgeId) {
-        // Hover-Rectangle erstellen (basierend auf bestehender Logik)
-        javafx.scene.shape.Rectangle hoverRect = new javafx.scene.shape.Rectangle();
-        double roadLength = TileConfig.BASE_HEX_RADIUS_PX * 0.6 * scale;
-        double roadWidth = TileConfig.BASE_HEX_RADIUS_PX * 0.2 * scale;
-
-        hoverRect.setWidth(roadLength);
-        hoverRect.setHeight(roadWidth);
-        hoverRect.setLayoutX(position.getX() - roadLength / 2);
-        hoverRect.setLayoutY(position.getY() - roadWidth / 2);
-        hoverRect.setFill(Color.TRANSPARENT);
-        hoverRect.setStroke(Color.TRANSPARENT);
-        hoverRect.setStrokeWidth(0);
-
-        // Rotation anwenden
-        if (rotation != 0.0) {
-            javafx.scene.transform.Rotate rotate = new javafx.scene.transform.Rotate();
-            rotate.setAngle(rotation);
-            rotate.setPivotX(roadLength / 2);
-            rotate.setPivotY(roadWidth / 2);
-            hoverRect.getTransforms().add(rotate);
+    private int sideToVertexIndex(int side) {
+        switch (side) {
+            case 0:
+                return 0;   // Server-Side 0 → Vertex-Index 0
+            case 6:
+                return 3;   // Server-Side 6 → Vertex-Index 3
+            default:
+                return 0;
         }
-
-        // Mouse-Events mit edgeId Information
-        hoverRect.setOnMouseEntered(e -> {
-            System.out.println("🛣️ MOUSE ENTERED Edge #" + debugId + " " + edgeId + " rot=" + rotation + "°");
-            hoverRect.setFill(Color.LIGHTGREEN.deriveColor(0, 1, 1, 0.6));
-            hoverRect.setStroke(Color.GREEN);
-            hoverRect.setStrokeWidth(2);
-        });
-
-        hoverRect.setOnMouseExited(e -> {
-            hoverRect.setFill(Color.TRANSPARENT);
-            hoverRect.setStroke(Color.TRANSPARENT);
-            hoverRect.setStrokeWidth(0);
-        });
-
-        hoverRect.setOnMouseClicked(e -> {
-            System.out.println("🛣️ MOUSE CLICKED Edge " + edgeId + " - Road hier bauen!");
-            // Hier könnte man später die Server-Kommunikation einbauen
-        });
-
-        this.getChildren().add(hoverRect);
-
-        System.out.println("  ✓ Edge #" + debugId + " " + edgeId + " hover at (" +
-                String.format("%.1f", position.getX()) + "," +
-                String.format("%.1f", position.getY()) + ") rot=" + rotation + "°");
     }
 
-    private double calculateEdgeRotationFromEdgeId(Set<Hex> edgeId) {
-        if (edgeId.size() != 2) return 0.0;
-
-        List<Hex> hexList = new ArrayList<>(edgeId);
-        Hex hex1 = hexList.get(0);
-        Hex hex2 = hexList.get(1);
-
-        // Berechne Richtung zwischen den beiden Hexes
-        Point p1 = hexLayout.hexToPixel(hex1);
-        Point p2 = hexLayout.hexToPixel(hex2);
-
-        double deltaX = p2.getX() - p1.getX();
-        double deltaY = p2.getY() - p1.getY();
-
-        // Berechne Winkel und konvertiere zu Grad
-        double angleRadians = Math.atan2(deltaY, deltaX);
-        double angleDegrees = Math.toDegrees(angleRadians);
-
-        // Normalisiere auf 0-360 Grad und runde
-        if (angleDegrees < 0) angleDegrees += 360;
-
-        // Vereinfache auf Standard-Hex-Winkel (0°, 60°, 120°)
-        if (angleDegrees >= 345 || angleDegrees < 15) return 90.0;      // ~0° → vertikal
-        else if (angleDegrees >= 15 && angleDegrees < 75) return 150.0;  // ~60° → schräg
-        else if (angleDegrees >= 75 && angleDegrees < 105) return 90.0;  // ~90° → vertikal
-        else if (angleDegrees >= 105 && angleDegrees < 165) return 30.0; // ~120° → schräg
-        else if (angleDegrees >= 165 && angleDegrees < 195) return 90.0; // ~180° → vertikal
-        else if (angleDegrees >= 195 && angleDegrees < 255) return 150.0;// ~240° → schräg
-        else if (angleDegrees >= 255 && angleDegrees < 285) return 90.0; // ~270° → vertikal
-        else return 30.0; // ~300° → schräg
+    private int serverSideToDirection(double serverSide) {
+        switch ((int) serverSide) {
+            case 3:  // 3 Uhr
+                return 0; // EAST ✅
+            case 7:  // 7 Uhr
+                return 2; // SOUTHWEST ✅ (KORRIGIERT: war 3)
+            case 11: // 11 Uhr
+                return 4; // NORTHWEST ✅
+            default:
+                System.err.println("⚠️ UNBEKANNTE SERVER-SEITE: " + serverSide);
+                return 0;
+        }
     }
 
+    /// HOVER HOVER HOVER ///
     private void renderSingleVertexHoverWithSide(Point position, double scale, Hex baseHex, int side, Set<Hex> vertexId) {
         // Hover-Circle erstellen (gleiche Logik wie vorher)
         Circle hoverCircle = new Circle();
@@ -378,9 +271,6 @@ public class GameBoardComponent extends Pane {
         this.getChildren().add(hoverCircle);
     }
 
-    // ============================================================================
-// 🔧 NEUE Edge-Hover-Methode mit Side-Info
-// ============================================================================
     private void renderSingleEdgeHoverWithSide(Point position, double rotation, double scale, Hex baseHex, int side, Set<Hex> edgeId) {
         // Hover-Rectangle erstellen (gleiche Logik wie vorher)
         javafx.scene.shape.Rectangle hoverRect = new javafx.scene.shape.Rectangle();
@@ -439,17 +329,6 @@ public class GameBoardComponent extends Pane {
         System.out.println("✅ HOVER-AREAS RENDERING FERTIG");
     }
 
-    private int sideToVertexIndex(int side) {
-        switch (side) {
-            case 0:
-                return 0;   // Server-Side 0 → Vertex-Index 0
-            case 6:
-                return 3;   // Server-Side 6 → Vertex-Index 3
-            default:
-                return 0;
-        }
-    }
-
     private void renderEdgeHovers(GameBoardModel model, double scale) {
         Set<Set<Hex>> allEdges = new HashSet<>(); // Duplikat-Kontrolle
 
@@ -477,68 +356,46 @@ public class GameBoardComponent extends Pane {
                 edgeCount++;
                 Point position = calculateEdgeCenter(edgeId);
                 double rotation = calculateEdgeRotationFromEdgeId(edgeId);
-                renderSingleEdgeHoverWithSide(position, rotation, scale, serverHexSide.hex, serverHexSide.side, edgeId);
+                renderSingleEdgeHoverWithSide(position, rotation, scale, serverHexSide.hex(), serverHexSide.side(), edgeId);
             }
         }
 
         System.out.println("✅ " + edgeCount + " Edge-Hovers gerendert");
     }
 
-    private Point calculateEdgePositionFromTileCenter(Point tileCenter, int edge, double scale) {
-        // 🔥 WEITER RAUSSCHIEBEN: Distanz vom Tile-Center zur Kante vergrößert
-        double distanceToEdge = TileConfig.BASE_HEX_RADIUS_PX * 0.88 * scale;  // 🔥 0.8 → 1.1 (37% weiter raus!)
+    /// HOVER HOVER HOVER ///
 
-        // Winkel für jede Kante (in Grad)
-        double angleInDegrees = edge * 60.0; // 0°, 60°, 120°, 180°, 240°, 300°
-        double angleInRadians = Math.toRadians(angleInDegrees);
 
-        // Position berechnen
-        double edgeX = tileCenter.getX() + Math.cos(angleInRadians) * distanceToEdge;
-        double edgeY = tileCenter.getY() + Math.sin(angleInRadians) * distanceToEdge;
+    private double calculateEdgeRotationFromEdgeId(Set<Hex> edgeId) {
+        if (edgeId.size() != 2) return 0.0;
 
-        return new Point(edgeX, edgeY);
-    }
+        List<Hex> hexList = new ArrayList<>(edgeId);
+        Hex hex1 = hexList.get(0);
+        Hex hex2 = hexList.get(1);
 
-    // Komplett neue Hilfsmethode hinzufügen:
-    private double calculateEdgeRotation(int edge) {
-        // Rotation für jede Kante (in Grad)
-        switch (edge) {
-            case 0:
-                return 90.0;   // Ost (3 Uhr) - vertikal
-            case 1:
-                return 150.0;   // Südost (5 Uhr) - schräg
-            case 2:
-                return 30;  // Südwest (7 Uhr) - schräg
-            case 3:
-                return 90.0;   // West (9 Uhr) - vertikal
-            case 4:
-                return 150.0;  // Nordwest (11 Uhr) - schräg
-            case 5:
-                return 30.0;   // Nordost (1 Uhr) - schräg
-            default:
-                return 0.0;
-        }
-    }
+        // Berechne Richtung zwischen den beiden Hexes
+        Point p1 = hexLayout.hexToPixel(hex1);
+        Point p2 = hexLayout.hexToPixel(hex2);
 
-    // Neue Hilfsmethode hinzufügen:
-    private int edgeToSide(int edge) {
-        // Mapping von unseren internen Edge-Indizes (0-5) zu Catan-Sides
-        switch (edge) {
-            case 0:
-                return 3;   // Ost (3 Uhr)
-            case 1:
-                return 5;   // Südost (5 Uhr)
-            case 2:
-                return 7;   // Südwest (7 Uhr)
-            case 3:
-                return 9;   // West (9 Uhr)
-            case 4:
-                return 11;  // Nordwest (11 Uhr)
-            case 5:
-                return 1;   // Nordost (1 Uhr)
-            default:
-                return 0;
-        }
+        double deltaX = p2.getX() - p1.getX();
+        double deltaY = p2.getY() - p1.getY();
+
+        // Berechne Winkel und konvertiere zu Grad
+        double angleRadians = Math.atan2(deltaY, deltaX);
+        double angleDegrees = Math.toDegrees(angleRadians);
+
+        // Normalisiere auf 0-360 Grad und runde
+        if (angleDegrees < 0) angleDegrees += 360;
+
+        // Vereinfache auf Standard-Hex-Winkel (0°, 60°, 120°)
+        if (angleDegrees >= 345 || angleDegrees < 15) return 90.0;      // ~0° → vertikal
+        else if (angleDegrees >= 15 && angleDegrees < 75) return 150.0;  // ~60° → schräg
+        else if (angleDegrees >= 75 && angleDegrees < 105) return 90.0;  // ~90° → vertikal
+        else if (angleDegrees >= 105 && angleDegrees < 165) return 30.0; // ~120° → schräg
+        else if (angleDegrees >= 165 && angleDegrees < 195) return 90.0; // ~180° → vertikal
+        else if (angleDegrees >= 195 && angleDegrees < 255) return 150.0;// ~240° → schräg
+        else if (angleDegrees >= 255 && angleDegrees < 285) return 90.0; // ~270° → vertikal
+        else return 30.0; // ~300° → schräg
     }
 
     private Set<Hex> calculateVertexWithGhosts(Hex baseHex, int vertexIndex) {
@@ -562,9 +419,6 @@ public class GameBoardComponent extends Pane {
         return Set.of(baseHex, neighbor);
     }
 
-    // ============================================================================
-// 🔧 SCHRITT 6: Utility-Methoden hinzufügen
-// ============================================================================
     private int sideToDirection(int side) {
         switch (side) {
             case 3:
@@ -606,60 +460,6 @@ public class GameBoardComponent extends Pane {
         }
     }
 
-    // ############################################################################
-// ABSCHNITT 4: EINZELNE EDGE-HOVER RENDERN
-// ############################################################################
-    private void renderSingleEdgeHoverAtPosition(Point position, double rotation, double scale, int debugId, String debugName, Hex tileHex, int edge) {
-        // ... bestehender Code für Rectangle-Erstellung ...
-
-        javafx.scene.shape.Rectangle hoverRect = new javafx.scene.shape.Rectangle();
-        double roadLength = TileConfig.BASE_HEX_RADIUS_PX * 0.6 * scale;
-        double roadWidth = TileConfig.BASE_HEX_RADIUS_PX * 0.2 * scale;
-
-        hoverRect.setWidth(roadLength);
-        hoverRect.setHeight(roadWidth);
-        hoverRect.setLayoutX(position.getX() - roadLength / 2);
-        hoverRect.setLayoutY(position.getY() - roadWidth / 2);
-        hoverRect.setFill(Color.TRANSPARENT);
-        hoverRect.setStroke(Color.TRANSPARENT);
-        hoverRect.setStrokeWidth(0);
-
-        if (rotation != 0.0) {
-            javafx.scene.transform.Rotate rotate = new javafx.scene.transform.Rotate();
-            rotate.setAngle(rotation);
-            rotate.setPivotX(roadLength / 2);
-            rotate.setPivotY(roadWidth / 2);
-            hoverRect.getTransforms().add(rotate);
-        }
-
-        // ⭐ ERWEITERTE SIDE-INFORMATION
-        int catanSide = edgeToSide(edge);
-
-        hoverRect.setOnMouseEntered(e -> {
-            System.out.println("🛣️ MOUSE ENTERED Edge #" + debugId + " Tile=" + tileHex + " SIDE=" + catanSide + " (Edge=" + edge + ") rot=" + rotation + "°");
-            hoverRect.setFill(Color.LIGHTGREEN.deriveColor(0, 1, 1, 0.6));
-            hoverRect.setStroke(Color.GREEN);
-            hoverRect.setStrokeWidth(2);
-        });
-
-        hoverRect.setOnMouseExited(e -> {
-            hoverRect.setFill(Color.TRANSPARENT);
-            hoverRect.setStroke(Color.TRANSPARENT);
-            hoverRect.setStrokeWidth(0);
-        });
-
-        hoverRect.setOnMouseClicked(e -> {
-            System.out.println("🛣️ MOUSE CLICKED Tile=" + tileHex + " SIDE=" + catanSide + " - Road hier bauen!");
-        });
-
-        this.getChildren().add(hoverRect);
-
-        // ⭐ ERWEITERTE DEBUG-AUSGABE
-        System.out.println("  ✓ Edge #" + debugId + " Tile=" + tileHex + " SIDE=" + catanSide + " (" + edge + ") at (" +
-                String.format("%.1f", position.getX()) + "," +
-                String.format("%.1f", position.getY()) + ") rot=" + rotation + "°");
-    }
-
     private void renderVertexHovers(GameBoardModel model, double scale) {
         Set<Set<Hex>> allVertices = new HashSet<>(); // Duplikat-Kontrolle
 
@@ -686,71 +486,19 @@ public class GameBoardComponent extends Pane {
             if (serverHexSide != null) { // Sollte immer true sein
                 vertexCount++;
                 Point position = calculateVertexCenter(vertexId);
-                renderSingleVertexHoverWithSide(position, scale, serverHexSide.hex, serverHexSide.side, vertexId);
+                renderSingleVertexHoverWithSide(position, scale, serverHexSide.hex(), serverHexSide.side(), vertexId);
             }
         }
 
         System.out.println("✅ " + vertexCount + " Vertex-Hovers gerendert");
     }
 
-// ############################################################################
-// ABSCHNITT 2: NEUE POSITIONSBASIERTE RENDER-METHODE
-// ############################################################################
-
-    private void renderSingleVertexHoverAtPosition(Point position, double scale, int debugId, String debugName) {
-        // Hover-Circle erstellen
-        Circle hoverCircle = new Circle();
-        hoverCircle.setCenterX(position.getX());
-        hoverCircle.setCenterY(position.getY());
-
-        // Größe wie Settlement
-        double hoverRadius = TileConfig.BASE_HEX_RADIUS_PX * 0.3 * scale;
-        hoverCircle.setRadius(hoverRadius);
-
-        // ⭐ STYLING: Komplett transparent aber da für Mouse-Events
-        hoverCircle.setFill(Color.TRANSPARENT);        // 🔥 Transparent statt unsichtbar
-        hoverCircle.setStroke(Color.TRANSPARENT);      // 🔥 Auch Rahmen transparent
-        hoverCircle.setStrokeWidth(0);                 // Kein Rahmen
-
-        // 🔥 WICHTIG: Bleibt sichtbar (aber transparent) für Mouse-Events
-        hoverCircle.setVisible(true);
-
-        // Mouse-Events hinzufügen - jetzt mit Farb-Toggle statt Visibility
-        hoverCircle.setOnMouseEntered(e -> {
-            System.out.println("🏠 MOUSE ENTERED Vertex #" + debugId + " (" + debugName + ") at " + position);
-            // ⭐ Sichtbar machen durch Farbe (nicht Visibility)
-            hoverCircle.setFill(Color.LIGHTBLUE.deriveColor(0, 1, 1, 0.6));
-            hoverCircle.setStroke(Color.BLUE);
-            hoverCircle.setStrokeWidth(2);
-        });
-
-        hoverCircle.setOnMouseExited(e -> {
-            // ⭐ Wieder transparent machen
-            hoverCircle.setFill(Color.TRANSPARENT);
-            hoverCircle.setStroke(Color.TRANSPARENT);
-            hoverCircle.setStrokeWidth(0);
-        });
-
-        hoverCircle.setOnMouseClicked(e -> {
-            System.out.println("🏠 MOUSE CLICKED Vertex #" + debugId + " (" + debugName + ") - Hier könnte Settlement gebaut werden!");
-        });
-
-        // Hover-Circle zum Board hinzufügen
-        this.getChildren().add(hoverCircle);
-
-        System.out.println("  ✓ Vertex #" + debugId + " (" + debugName + ") hover-circle at (" +
-                String.format("%.1f", position.getX()) + "," +
-                String.format("%.1f", position.getY()) + ") [TRANSPARENT]");
-    }
-
-    // Separate Methode für Straßen:
     private void renderRoads(GameBoardModel model, double scale) {
         for (Map.Entry<Set<Hex>, BuildingDto> entry : model.getRoadsByEdgeId().entrySet()) {
             renderRoadImage(entry.getValue(), entry.getKey(), scale);
         }
     }
 
-    // Separate Methode für Settlements/Cities:
     private void renderSettlements(GameBoardModel model, double scale) {
         for (Map.Entry<Set<Hex>, BuildingDto> entry : model.getSettlementsByVertexId().entrySet()) {
             renderBuildingImage(entry.getValue(), calculateVertexCenter(entry.getKey()), scale);
@@ -806,11 +554,6 @@ public class GameBoardComponent extends Pane {
         }
     }
 
-// ############################################################################
-// ABSCHNITT 2: RENDERFALLBACKROAD METHODE VERBESSERN
-// ############################################################################
-
-    // Die aktuelle renderFallbackRoad Methode ist schon vorhanden, aber wir können sie verbessern:
     private void renderFallbackRoad(Set<Hex> edgeId, double scale) {
         Point center = calculateEdgeCenter(edgeId);
 
@@ -860,13 +603,6 @@ public class GameBoardComponent extends Pane {
                 return 0.0;
         }
     }
-
-
-// ############################################################################
-// ABSCHNITT 3: ALTERNATIVE - NOCH EINFACHER MIT DIREKTER BERECHNUNG
-// ############################################################################
-
-// Falls du es noch einfacher magst, hier die Ultra-Simple Version:
 
     private void renderBuildingImage(BuildingDto building, Point center, double scale) {
         try {
@@ -989,36 +725,6 @@ public class GameBoardComponent extends Pane {
         return new Point(totalX / 3.0, totalY / 3.0);
     }
 
-    public void testDummyBuildings() {
-        System.out.println("\n🧪 TESTE DUMMY-GEBÄUDE");
-        System.out.println("======================");
-
-        if (gameBoardService != null) {
-            // Aktiviere Dummy-Modus
-            gameBoardService.enableDummyMode();
-
-            // Warte kurz und prüfe Ergebnis
-            Platform.runLater(() -> {
-                GameBoardModel model = gameBoardService.getGameBoardModel();
-                if (model != null) {
-                    System.out.println("\n📊 TEST-ERGEBNIS:");
-                    System.out.println("  Settlements: " + model.getSettlementsByVertexId().size());
-                    System.out.println("  Roads: " + model.getRoadsByEdgeId().size());
-
-                    if (model.getSettlementsByVertexId().size() > 0 || model.getRoadsByEdgeId().size() > 0) {
-                        System.out.println("✅ ERFOLG: Dummy-Gebäude wurden erstellt!");
-
-                        // Trigger re-render
-                        redrawBoard();
-                    } else {
-                        System.out.println("❌ FEHLER: Keine Dummy-Gebäude erstellt");
-                    }
-                }
-            });
-        } else {
-            System.err.println("❌ GameBoardService ist null!");
-        }
-    }
 
     private Point calculateEdgeCenter(Set<Hex> edgeHexes) {
         if (edgeHexes == null || edgeHexes.size() != 2) return new Point(0, 0);
@@ -1046,11 +752,11 @@ public class GameBoardComponent extends Pane {
     }
 
     private LayoutParameters calculateLayoutParameters(BoundingBox bounds, Dimension paneSize) {
-        double scaleX = paneSize.width / bounds.width;
-        double scaleY = paneSize.height / bounds.height;
+        double scaleX = paneSize.width() / bounds.width();
+        double scaleY = paneSize.height() / bounds.height();
         double scale = Math.min(scaleX, scaleY) * TileConfig.BOARD_PADDING_FACTOR;
-        double offsetX = (paneSize.width - (bounds.width * scale)) / 2.0 - (bounds.minX * scale);
-        double offsetY = (paneSize.height - (bounds.height * scale)) / 2.0 - (bounds.minY * scale);
+        double offsetX = (paneSize.width() - (bounds.width() * scale)) / 2.0 - (bounds.minX() * scale);
+        double offsetY = (paneSize.height() - (bounds.height() * scale)) / 2.0 - (bounds.minY() * scale);
         return new LayoutParameters(scale, offsetX, offsetY);
     }
 
@@ -1086,7 +792,6 @@ public class GameBoardComponent extends Pane {
     private Dimension getPaneSize() {
         return new Dimension(this.getWidth() > 0 ? this.getWidth() : 800, this.getHeight() > 0 ? this.getHeight() : 600);
     }
-
     @OnDestroy
     public void destroy() {
         subscriber.dispose();
@@ -1094,7 +799,6 @@ public class GameBoardComponent extends Pane {
         state = ComponentState.UNINITIALIZED;
     }
 
-    // Neue Hilfsmethode um die richtigen Offsets zu berechnen:
     private Point calculateBuildingOffset(String buildingType, String style, double scale) {
         double offsetX = 0.0;
         double offsetY = 0.0;
@@ -1131,7 +835,6 @@ public class GameBoardComponent extends Pane {
 
         return new Point(offsetX, offsetY);
     }
-
 
     public void updateBoardVisualStyle(String style) {
         System.out.println("🎨 GameBoardComponent: Wechsle Visual Style von " + this.currentStyle + " zu " + style);
@@ -1195,53 +898,5 @@ public class GameBoardComponent extends Pane {
             }
         }
         return null; // Sollte nie passieren
-    }
-
-    private static final class TileConfig {
-        public static final double ROAD_LENGTH_FACTOR = 1.0;
-        public static final double ROAD_WIDTH_FACTOR = 0.9;  // Dein angepasster Wert
-        static final double BASE_HEX_RADIUS_PX = 40.0;
-        static final double BOARD_PADDING_FACTOR = 0.9;
-        static final double VISUAL_TILE_SCALE_FACTOR = 1.45;
-        static final double TOKEN_SIZE_FACTOR = 0.2;
-        static final double TOKEN_FONT_SIZE_BASE = 12.0;
-        static final String TOKEN_BACKGROUND_COLOR = "#F5DEB3";
-        static final double TOKEN_BORDER_WIDTH = 2.0;
-
-        // ⭐ NEUE OFFSET-WERTE FÜR 3D-GEBÄUDE ⭐
-        // X-Offset (negativ = nach links, positiv = nach rechts)
-        static final double SETTLEMENT_3D_OFFSET_X = -0.37;    // Settlement leicht nach links
-        static final double CITY_3D_OFFSET_X = -0.15;         // City etwas mehr nach links
-        static final double ROAD_3D_OFFSET_X = 0.0;           // Roads zentriert lassen
-
-        // Y-Offset (negativ = nach oben, positiv = nach unten) - falls später benötigt
-        static final double SETTLEMENT_3D_OFFSET_Y = -0.1;
-        static final double CITY_3D_OFFSET_Y = 0.0;
-        static final double ROAD_3D_OFFSET_Y = 0.0;
-
-        // 2D-Offsets (normalerweise 0, falls 2D auch Korrekturen braucht)
-        static final double SETTLEMENT_2D_OFFSET_X = 0.0;
-        static final double CITY_2D_OFFSET_X = 0.0;
-        static final double SETTLEMENT_2D_OFFSET_Y = 0.0;
-        static final double CITY_2D_OFFSET_Y = 0.0;
-    }
-
-    private record Dimension(double width, double height) {
-    }
-
-    private record BoundingBox(double minX, double minY, double width, double height) {
-    }
-
-    private record LayoutParameters(double scale, double offsetX, double offsetY) {
-    }
-
-    private static class HexSidePair {
-        public final Hex hex;
-        public final int side;
-
-        public HexSidePair(Hex hex, int side) {
-            this.hex = hex;
-            this.side = side;
-        }
     }
 }
