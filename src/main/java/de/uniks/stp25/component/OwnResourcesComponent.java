@@ -70,11 +70,11 @@ public class OwnResourcesComponent extends GridPane {
 
     @FXML
     public void initialize() {
-        bricksLabel.setText("0");
-        lumbersLabel.setText("0");
-        oresLabel.setText("0");
-        grainLabel.setText("0");
-        woolLabel.setText("0");
+        bricksLabel.setText("1");
+        lumbersLabel.setText("2");
+        oresLabel.setText("3");
+        grainLabel.setText("4");
+        woolLabel.setText("5");
     }
 
     public void setImages(String style) {
