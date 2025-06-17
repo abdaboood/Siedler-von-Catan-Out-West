@@ -228,6 +228,7 @@ public class InGameScreenController {
 
     public void reloadView() {
         backgroundView.setImage(inGameImageRepository.getBackground(style));
+        gameBoardComponent.updateBoardVisualStyle(style);
         ownResourcesComponent.setImages(style);
 
         // TODO reload all images changed by 2D/3D
