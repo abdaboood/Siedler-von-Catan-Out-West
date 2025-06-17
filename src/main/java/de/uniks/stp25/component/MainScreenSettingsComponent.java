@@ -14,7 +14,6 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
 import javafx.util.Pair;
 import org.controlsfx.control.PopOver;
 import org.fulib.fx.annotation.controller.Component;
@@ -25,8 +24,6 @@ import org.fulib.fx.controller.Subscriber;
 import javax.inject.Inject;
 import java.util.Map;
 import java.util.function.Consumer;
-
-import static de.uniks.stp25.util.Constants.*;
 
 @Component(view = "MainScreenSettings.fxml")
 public class  MainScreenSettingsComponent extends StackPane {

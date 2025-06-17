@@ -35,45 +35,45 @@ public class InGameImageRepository {
     public static final String SETTLEMENT_BUILDING = "settlement";
 
     // default
-    private final Image DEFAULT = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/question.png")).toString());
+    public final Image DEFAULT = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/question.png")).toString());
 
     // background
-    private final Image TWO_D_BACKGROUND = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/twoD/boardBackground.png")).toString());
-    private final Image THREE_D_BACKGROUND = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/threeD/boardBackground.png")).toString());
+    public final Image TWO_D_BACKGROUND = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/twoD/boardBackground.png")).toString());
+    public final Image THREE_D_BACKGROUND = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/threeD/boardBackground.png")).toString());
 
     // tile images
-    private final Image TWO_D_DESERT = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/twoD/tiles/desert.png")).toString());
-    private final Image THREE_D_DESERT = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/threeD/tiles/desert.png")).toString());
-    private final Image TWO_D_FIELDS = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/twoD/tiles/fields.png")).toString());
-    private final Image THREE_D_FIELDS = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/threeD/tiles/fields.png")).toString());
-    private final Image TWO_D_FOREST = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/twoD/tiles/forest.png")).toString());
-    private final Image THREE_D_FOREST = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/threeD/tiles/forest.png")).toString());
-    private final Image TWO_D_HILLS = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/twoD/tiles/hills.png")).toString());
-    private final Image THREE_D_HILLS = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/threeD/tiles/hills.png")).toString());
-    private final Image TWO_D_MOUNTAINS = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/twoD/tiles/mountains.png")).toString());
-    private final Image THREE_D_MOUNTAINS = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/threeD/tiles/mountains.png")).toString());
-    private final Image TWO_D_PASTURE = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/twoD/tiles/pasture.png")).toString());
-    private final Image THREE_D_PASTURE = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/threeD/tiles/pasture.png")).toString());
+    public final Image TWO_D_DESERT = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/twoD/tiles/desert.png")).toString());
+    public final Image THREE_D_DESERT = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/threeD/tiles/desert.png")).toString());
+    public final Image TWO_D_FIELDS = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/twoD/tiles/fields.png")).toString());
+    public final Image THREE_D_FIELDS = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/threeD/tiles/fields.png")).toString());
+    public final Image TWO_D_FOREST = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/twoD/tiles/forest.png")).toString());
+    public final Image THREE_D_FOREST = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/threeD/tiles/forest.png")).toString());
+    public final Image TWO_D_HILLS = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/twoD/tiles/hills.png")).toString());
+    public final Image THREE_D_HILLS = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/threeD/tiles/hills.png")).toString());
+    public final Image TWO_D_MOUNTAINS = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/twoD/tiles/mountains.png")).toString());
+    public final Image THREE_D_MOUNTAINS = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/threeD/tiles/mountains.png")).toString());
+    public final Image TWO_D_PASTURE = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/twoD/tiles/pasture.png")).toString());
+    public final Image THREE_D_PASTURE = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/threeD/tiles/pasture.png")).toString());
 
     // resource images
-    private final Image TWO_D_BRICK = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/twoD/resources/brick.png")).toString());
-    private final Image THREE_D_BRICK = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/threeD/resources/brick.png")).toString());
-    private final Image TWO_D_GRAIN = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/twoD/resources/grain.png")).toString());
-    private final Image THREE_D_GRAIN = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/threeD/resources/grain.png")).toString());
-    private final Image TWO_D_LUMBER = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/twoD/resources/lumber.png")).toString());
-    private final Image THREE_D_LUMBER = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/threeD/resources/lumber.png")).toString());
-    private final Image TWO_D_ORE = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/twoD/resources/ore.png")).toString());
-    private final Image THREE_D_ORE = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/threeD/resources/ore.png")).toString());
-    private final Image TWO_D_WOOL = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/twoD/resources/wool.png")).toString());
-    private final Image THREE_D_WOOL = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/threeD/resources/wool.png")).toString());
+    public final Image TWO_D_BRICK = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/twoD/resources/brick.png")).toString());
+    public final Image THREE_D_BRICK = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/threeD/resources/brick.png")).toString());
+    public final Image TWO_D_GRAIN = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/twoD/resources/grain.png")).toString());
+    public final Image THREE_D_GRAIN = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/threeD/resources/grain.png")).toString());
+    public final Image TWO_D_LUMBER = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/twoD/resources/lumber.png")).toString());
+    public final Image THREE_D_LUMBER = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/threeD/resources/lumber.png")).toString());
+    public final Image TWO_D_ORE = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/twoD/resources/ore.png")).toString());
+    public final Image THREE_D_ORE = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/threeD/resources/ore.png")).toString());
+    public final Image TWO_D_WOOL = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/twoD/resources/wool.png")).toString());
+    public final Image THREE_D_WOOL = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/threeD/resources/wool.png")).toString());
 
     // building images
-    private final Image TWO_D_CITY = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/twoD/buildings/city.png")).toString());
-    private final Image THREE_D_CITY = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/threeD/buildings/city.png")).toString());
-    private final Image TWO_D_ROAD = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/twoD/buildings/road.png")).toString());
-    private final Image THREE_D_ROAD = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/threeD/buildings/road.png")).toString());
-    private final Image TWO_D_SETTLEMENT = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/twoD/buildings/settlement.png")).toString());
-    private final Image THREE_D_SETTLEMENT = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/threeD/buildings/settlement.png")).toString());
+    public final Image TWO_D_CITY = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/twoD/buildings/city.png")).toString());
+    public final Image THREE_D_CITY = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/threeD/buildings/city.png")).toString());
+    public final Image TWO_D_ROAD = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/twoD/buildings/road.png")).toString());
+    public final Image THREE_D_ROAD = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/threeD/buildings/road.png")).toString());
+    public final Image TWO_D_SETTLEMENT = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/twoD/buildings/settlement.png")).toString());
+    public final Image THREE_D_SETTLEMENT = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/threeD/buildings/settlement.png")).toString());
 
     @Inject
     public InGameImageRepository() {}

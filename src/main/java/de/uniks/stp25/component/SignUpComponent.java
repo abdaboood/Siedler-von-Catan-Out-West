@@ -22,7 +22,6 @@ import javafx.scene.layout.VBox;
 import javafx.util.Pair;
 import org.controlsfx.control.PopOver;
 import org.fulib.fx.annotation.controller.Component;
-import org.fulib.fx.annotation.controller.SubComponent;
 import org.fulib.fx.annotation.event.OnDestroy;
 import org.fulib.fx.annotation.event.OnRender;
 import org.fulib.fx.controller.Subscriber;
