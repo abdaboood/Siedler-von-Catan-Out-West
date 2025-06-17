@@ -298,8 +298,9 @@ public class LobbyScreenController {
     }
 
     private void startPioneers() {
-        app.show("/inGameScreen", Map.of("gameId", currentGameId, "style", InGameImageRepository.TWO_D_STYLE));
+        app.show("/inGameScreen", Map.of("gameId", currentGameId, "gameDto", gameDto, "style", InGameImageRepository.TWO_D_STYLE));
     }
+
     @FXML
     public void onLeaveClicked() {
         mainContent.setDisable(true);

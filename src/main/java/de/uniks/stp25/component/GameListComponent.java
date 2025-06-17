@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.GamesApi;
+import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.util.Constants;
@@ -11,11 +12,15 @@ import de.uniks.stp25.ws.EventListener;
 import jakarta.websocket.OnClose;
 import javafx.animation.PauseTransition;
 import javafx.application.Platform;
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.ProgressIndicator;
+import javafx.scene.control.TextField;
 import javafx.scene.effect.BoxBlur;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
@@ -30,12 +35,27 @@ import org.fulib.fx.controller.Subscriber;
 
 import javax.inject.Inject;
 import javax.inject.Provider;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 @Component(view = "GameList.fxml")
 public class GameListComponent extends StackPane {
     /// / Observable lists
     public final ObservableList<GameDto> games = FXCollections.observableArrayList();
+    public final ObservableList<GameDto> searchedGames = FXCollections.observableArrayList();
+    public final ObservableList<String> searchOwners = FXCollections.observableArrayList();
+
+    Map<String, String> gameMemberNames = new HashMap<>();
     /// / FXML fields
+    @FXML
+    public TextField searchLobbyTextField;
+    @FXML
+    public TextField searchHostTextField;
+    @FXML
+    public Label noResultsFoundLabel;
     @FXML
     public VBox gameBox;
     @FXML
@@ -53,6 +73,8 @@ public class GameListComponent extends StackPane {
     public Subscriber subscriber;
     @Inject
     public TokenStorage token;
+    @Inject
+    public UsersApi usersApi;
     /// / SubComponent
     @SubComponent
     @Inject
@@ -87,8 +109,9 @@ public class GameListComponent extends StackPane {
         gamesApi.getAllGames(accessToken).subscribe(response -> {
             if (response.isSuccessful()) {
                 this.games.setAll(response.body());
+                saveHostName();
 
-                if(!Constants.isRunningInCI()){
+                if (!Constants.isRunningInCI()) {
                     // Complete the loading animation
                     Platform.runLater(() -> {
                         loadingIndicator.setProgress(1);
@@ -100,11 +123,10 @@ public class GameListComponent extends StackPane {
                 }
 
             } else {
-                assert response.errorBody() != null;
-                String errorMessage = response.errorBody().string();
+                String errorMessage = Objects.requireNonNull(response.errorBody()).string();
                 JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
                 String message = error.get("message").getAsString();
-                System.out.println(message);
+                System.err.println(message);
             }
         }, Throwable::printStackTrace);
 
@@ -116,6 +138,7 @@ public class GameListComponent extends StackPane {
                 case "updated" -> games.replaceAll(g -> g._id().equals(event.data()._id()) ? event.data() : g);
                 case "deleted" -> games.removeIf(g -> g._id().equals(event.data()._id()));
             }
+            saveHostName();
         });
 
     }
@@ -123,9 +146,9 @@ public class GameListComponent extends StackPane {
     @SuppressWarnings("BusyWait")
     @OnRender
     public void render() {
-            loadingIndicator.setVisible(true);
-            loadingIndicator.setProgress(0);
-        if(!Constants.isRunningInCI()) {
+        loadingIndicator.setVisible(true);
+        loadingIndicator.setProgress(0);
+        if (!Constants.isRunningInCI()) {
 
             // Create a thread for the loading animation
             new Thread(() -> {
@@ -142,6 +165,13 @@ public class GameListComponent extends StackPane {
                 }
             }).start();
         }
+
+        //--------------------------------Search Listener------------------------------//
+        if (Objects.nonNull(searchLobbyTextField) && Objects.nonNull(searchHostTextField)) {
+            searchLobbyTextField.textProperty().addListener(searchLobbyListener);
+            searchHostTextField.textProperty().addListener(searchHostListener);
+        }
+
         // Set the items of the gameList
         gameList.setItems(games);
         gameList.setCellFactory(list -> new ComponentListCell<>(app, () -> {
@@ -153,9 +183,73 @@ public class GameListComponent extends StackPane {
         }));
     }
 
+
+    //--------------------------------Search Listener------------------------------//
+    private final ChangeListener<String> searchLobbyListener = new ChangeListener<>() {
+        @Override
+        public void changed(ObservableValue<? extends String> observableValue, String oldValue, String newValue) {
+            noResultsFoundLabel.setVisible(false);
+            if (newValue.isBlank()) {
+                gameList.setItems(games);
+            } else {
+                searchLobby(newValue, searchHostTextField.getText());
+            }
+        }
+    };
+
+    private final ChangeListener<String> searchHostListener = new ChangeListener<>() {
+        @Override
+        public void changed(ObservableValue<? extends String> observableValue, String oldValue, String newValue) {
+            noResultsFoundLabel.setVisible(false);
+            if (newValue.isBlank()) {
+                gameList.setItems(games);
+            } else {
+                searchLobby(searchLobbyTextField.getText(), newValue);
+            }
+        }
+    };
+
+    //--------------------------------Search Host and Lobby------------------------------//
+    private void saveHostName() {
+        for (GameDto g : games) {
+            usersApi.getUser(token.getAccessToken(), g.owner()).subscribe(response -> {
+                if (response.isSuccessful()) {
+                    gameMemberNames.put(Objects.requireNonNull(response.body()).name(), g.owner());
+                }
+            }, Throwable::printStackTrace);
+        }
+    }
+
+
+    private void searchLobby(String keyword, String host) {
+        searchedGames.clear();
+        searchOwners.clear();
+
+        for (String key : gameMemberNames.keySet()) {
+            if (key.toLowerCase().contains(host.toLowerCase().trim())) {
+                searchOwners.add(gameMemberNames.get(key));
+            }
+        }
+
+        searchedGames.setAll(games.stream().filter(game -> {
+                    boolean lobby = game.name().toLowerCase().replaceAll(" ", "").contains(keyword.toLowerCase().replaceAll(" ", ""));
+                    boolean searchHost = host.isBlank() | searchOwners.contains(game.owner());
+                    return lobby && searchHost;
+                }).sorted(Comparator.comparing(u -> u.name().startsWith(keyword) ? 0 : 1))
+                .sorted(Comparator.comparing(u -> !u.started() ? 0 : 1))
+                .collect(Collectors.toList()));
+
+        if (searchedGames.isEmpty()) {
+            noResultsFoundLabel.setVisible(true);
+        }
+
+        gameList.setItems(searchedGames);
+    }
+
+
     @OnDestroy
     public void destroy() {
-        if(subscriber != null) {
+        if (subscriber != null) {
             subscriber.dispose();
             subscriber = null;
         }
@@ -164,10 +258,15 @@ public class GameListComponent extends StackPane {
         }
         games.clear();
 
-        if(gameList != null) {
+        if (gameList != null) {
             gameList.setItems(null);
             gameList.setCellFactory(null);
             gameList = null;
+        }
+
+        if (Objects.nonNull(searchLobbyTextField) && Objects.nonNull(searchHostTextField)) {
+            searchLobbyTextField.textProperty().removeListener(searchLobbyListener);
+            searchHostTextField.textProperty().removeListener(searchHostListener);
         }
     }
 

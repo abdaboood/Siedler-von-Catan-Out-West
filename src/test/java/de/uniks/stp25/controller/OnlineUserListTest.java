@@ -12,6 +12,7 @@ import io.reactivex.rxjava3.subjects.Subject;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.ListView;
+import javafx.scene.control.TextField;
 import org.fulib.fx.controller.Subscriber;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -41,6 +42,8 @@ class OnlineUserListTest {
     Subscriber subscriber;
     @FXML
     ListView<User> onlineUsersList = new ListView<>();
+    @FXML
+    TextField searchTextField = new TextField();
 
     User user1 = new User("2025-01-01T00:00:00Z", "2025-01-01T01:00:00Z", "user1", "Alice", "online", "avatar1");
     User user2 = new User("2025-01-01T00:00:00Z", "2025-01-01T01:00:00Z", "user2", "Bob", "online", "avatar2");
@@ -73,8 +76,9 @@ class OnlineUserListTest {
         c.tokenStorage = tokenStorage;
         c.eventListener = eventListener;
         c.subscriber = subscriber;
-        c.onlineUsersList = onlineUsersList;
+        c.usersList = onlineUsersList;
         c.usersApi = usersApi;
+        c.searchTextField = searchTextField;
 
 
         c.init();
@@ -85,9 +89,9 @@ class OnlineUserListTest {
         }
 
 
-        assertEquals(2, c.onlineUsersList.getItems().size());
-        assertTrue(c.onlineUsersList.getItems().containsAll(List.of(user1, user2)));
-        assertFalse(c.onlineUsersList.getItems().contains(userOffline));
+        assertEquals(2, c.usersList.getItems().size());
+        assertTrue(c.usersList.getItems().containsAll(List.of(user1, user2)));
+        assertFalse(c.usersList.getItems().contains(userOffline));
     }
 
     @Test
@@ -96,14 +100,15 @@ class OnlineUserListTest {
         c.tokenStorage = tokenStorage;
         c.eventListener = eventListener;
         c.subscriber = subscriber;
-        c.onlineUsersList = onlineUsersList;
+        c.usersList = onlineUsersList;
         c.usersApi = usersApi;
+        c.searchTextField = searchTextField;
 
 
         c.init();
         c.render();
 
-        int oldSize = c.onlineUsersList.getItems().size();
+        int oldSize = c.usersList.getItems().size();
 
         User newUser = new User("2024-01-04", "2024-05-04", "user4", "Charlie", "online", "avatar4.png");
         subject.onNext(new Event<>("users.4.created", newUser));
@@ -114,8 +119,8 @@ class OnlineUserListTest {
         }
 
 
-        // assertEquals(oldSize + 1, c.onlineUsersList.getItems().size());
-        assertTrue(c.onlineUsersList.getItems().contains(newUser));
+        // assertEquals(oldSize + 1, c.usersList.getItems().size());
+        assertTrue(c.usersList.getItems().contains(newUser));
     }
 
     @Test
@@ -124,8 +129,9 @@ class OnlineUserListTest {
         c.tokenStorage = tokenStorage;
         c.eventListener = eventListener;
         c.subscriber = subscriber;
-        c.onlineUsersList = onlineUsersList;
+        c.usersList = onlineUsersList;
         c.usersApi = usersApi;
+        c.searchTextField = searchTextField;
 
         c.init();
         c.render();
@@ -140,7 +146,7 @@ class OnlineUserListTest {
         }
 
         // Bob must no longer be in the list
-        assertFalse(c.onlineUsersList.getItems().stream()
+        assertFalse(c.usersList.getItems().stream()
                 .anyMatch(u -> u._id().equals(user2._id())));
     }
 
@@ -150,8 +156,9 @@ class OnlineUserListTest {
         c.tokenStorage = tokenStorage;
         c.eventListener = eventListener;
         c.subscriber = subscriber;
-        c.onlineUsersList = onlineUsersList;
+        c.usersList = onlineUsersList;
         c.usersApi = usersApi;
+        c.searchTextField = searchTextField;
 
         c.init();
         c.render();
@@ -164,7 +171,7 @@ class OnlineUserListTest {
         } catch (InterruptedException e) {
         }
 
-        assertTrue(c.onlineUsersList.getItems().stream()
+        assertTrue(c.usersList.getItems().stream()
                 .anyMatch(u -> u._id().equals(user2._id()) && u.name().equals("Bobby")));
     }
 
@@ -174,11 +181,13 @@ class OnlineUserListTest {
         c.tokenStorage = tokenStorage;
         c.eventListener = eventListener;
         c.subscriber = subscriber;
-        c.onlineUsersList = onlineUsersList;
+        c.usersList = onlineUsersList;
         c.usersApi = usersApi;
+        c.searchTextField = searchTextField;
+
         c.init();
         c.render();
-        int oldSize = c.onlineUsersList.getItems().size();
+        int oldSize = c.usersList.getItems().size();
 
 
         subject.onNext(new Event<>("users.1.deleted", user1));
@@ -188,7 +197,7 @@ class OnlineUserListTest {
         } catch (InterruptedException e) {
         }
 
-        //assertEquals(oldSize - 1, c.onlineUsersList.getItems().size());
-        assertFalse(c.onlineUsersList.getItems().contains(user1));
+        //assertEquals(oldSize - 1, c.usersList.getItems().size());
+        assertFalse(c.usersList.getItems().contains(user1));
     }
 }

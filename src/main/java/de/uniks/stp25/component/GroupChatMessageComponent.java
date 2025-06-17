@@ -61,18 +61,17 @@ public class GroupChatMessageComponent extends HBox implements ReusableItemCompo
         messageTextFlow.getChildren().clear();
 
         Text text = new Text(message.body());
-//        text.setFill(Color.DARKGRAY);
         text.wrappingWidthProperty().bind(messageTextFlow.widthProperty());
         messageTextFlow.getChildren().add(text);
 
         subscriber.subscribe(usersApi.getUser(tokenStorage.getAccessToken(), message.sender()), sender -> Platform.runLater(() -> {
             assert sender.body() != null;
             senderName.onNext(sender.body().name());
-        }), throwable -> System.out.println("GroupChatMessageComp/getUser : " + throwable.getMessage()));
+        }), throwable -> System.err.println("GroupChatMessageComp/getUser : " + throwable.getMessage()));
 
         senderLabel.setTextFill(Color.DARKGOLDENROD);
         if (message.sender().equals(tokenStorage.getUserId())) {
-            senderLabel.setText("");
+            senderLabel.setText("ME");
             deleteMsgButton.setVisible(true);
             messageContainer.setAlignment(Pos.CENTER_RIGHT);
             messageTextFlow.setTextAlignment(TextAlignment.RIGHT);
@@ -83,7 +82,11 @@ public class GroupChatMessageComponent extends HBox implements ReusableItemCompo
             messageTextFlow.setTextAlignment(TextAlignment.LEFT);
         }
 
-        senderName.subscribe(result -> senderLabel.setText(result), throwable -> System.out.println("GroupChatMessageComp/getUser : " + throwable.getMessage()));
+        senderName.subscribe(result -> {
+            if (!tokenStorage.getUserId().equals(message.sender())) {
+                senderLabel.setText(result);
+            }
+        }, throwable -> System.err.println("GroupChatMessageComp/getUser : " + throwable.getMessage()));
 
     }
 

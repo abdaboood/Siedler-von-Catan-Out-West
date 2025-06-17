@@ -112,8 +112,7 @@ public class GameListCreateGameComponent extends StackPane {
                         app.show("/lobbyScreen", Map.of("activeGame", Objects.requireNonNull(response.body())));
                     });
                 } else {
-                    assert response.errorBody() != null;
-                    String errorMessage = response.errorBody().string();
+                    String errorMessage = Objects.requireNonNull(response.errorBody()).string();
                     JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
                     String message = error.get("message").getAsString();
                     gameService.getCreateGamePasswordErrorObserver().onNext(message);

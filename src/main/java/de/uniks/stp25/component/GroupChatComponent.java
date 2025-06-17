@@ -115,12 +115,12 @@ public class GroupChatComponent extends StackPane implements ReusableItemCompone
         subscriber.subscribe(messagesApi.getChatMessagesGames(this.gameDto._id()), messages -> Platform.runLater(() -> {
             this.messages.setAll(messages);
             chatList.scrollTo(messages.size() - 1);
-        }), throwable -> System.out.println("GroupChatComponent/getChatMessages: " + throwable.getMessage()));
+        }), throwable -> System.err.println("GroupChatComponent/getChatMessages: " + throwable.getMessage()));
     }
 
 
     public void sendMessage() {
-        subscriber.subscribe(messagesApi.createMessageGames(this.gameDto._id(), messageField.getText()), message -> Platform.runLater(() -> chatList.scrollTo(messages.size() - 1)), throwable -> System.out.println("GroupChatComponent/createMessage: " + throwable.getMessage()));
+        subscriber.subscribe(messagesApi.createMessageGames(this.gameDto._id(), messageField.getText()), message -> Platform.runLater(() -> chatList.scrollTo(messages.size() - 1)), throwable -> System.err.println("GroupChatComponent/createMessage: " + throwable.getMessage()));
         messageField.clear();
     }
 

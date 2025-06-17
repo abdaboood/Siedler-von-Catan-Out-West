@@ -5,8 +5,6 @@ import com.google.gson.JsonParser;
 import de.uniks.stp25.api.AuthenticationApi;
 import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.util.Constants;
-import io.reactivex.rxjava3.annotations.NonNull;
-import io.reactivex.rxjava3.core.Observable;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.functions.Consumer;
 import io.reactivex.rxjava3.subjects.PublishSubject;
@@ -112,7 +110,7 @@ public class AuthService {
     //----------------------------------------Sign-Up----------------------------------------//
     public void signUp(String username, String password1, String password2, String avatar) {
         if (isValid(username, password1, password2)) {
-             Disposable Observable = authenticationApi.signUp(username, avatar, password1).subscribe(response -> {
+            Disposable Observable = authenticationApi.signUp(username, avatar, password1).subscribe(response -> {
                 if (response.isSuccessful()) {
                     //fixing potential conflict between new user and former "remember-me" feature
                     if (Objects.nonNull(tokenStorage.loadRefreshToken())) tokenStorage.removeRefreshToken();
@@ -121,13 +119,11 @@ public class AuthService {
                     login(username, password1, false, avatar);
 
                     //save accessToken
-                    assert response.body() != null;
-                    tokenStorage.setAccessToken(response.body().accessToken());
+                    tokenStorage.setAccessToken(Objects.requireNonNull(response.body()).accessToken());
                     tokenStorage.setUserId(response.body()._id());
                 } else {
                     //in case of a failed sign-up broadcast the server error-message
-                    assert response.errorBody() != null;
-                    String errorMessage = response.errorBody().string();
+                    String errorMessage = Objects.requireNonNull(response.errorBody()).string();
                     JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
                     String message = error.get("message").getAsString();
                     passwordErrorObserver.onNext(message);
@@ -146,8 +142,7 @@ public class AuthService {
             authenticationApi.login(username, avatar, password).subscribe(response -> {
                 if (response.isSuccessful()) {
                     //save accessToken
-                    assert response.body() != null;
-                    tokenStorage.setAccessToken(response.body().accessToken());
+                    tokenStorage.setAccessToken(Objects.requireNonNull(response.body()).accessToken());
                     tokenStorage.setUserId(response.body()._id());
 
                     if (response.body().avatar() != null) {
@@ -168,8 +163,7 @@ public class AuthService {
                     }
                 } else {
                     //in case of a failed login broadcast the server error-message
-                    assert response.errorBody() != null;
-                    String errorMessage = response.errorBody().string();
+                    String errorMessage = Objects.requireNonNull(response.errorBody()).string();
                     JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
                     String message = error.get("message").getAsString();
                     passwordErrorObserver.onNext(message);

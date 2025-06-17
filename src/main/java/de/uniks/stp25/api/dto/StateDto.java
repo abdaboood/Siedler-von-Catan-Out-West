@@ -1,6 +1,8 @@
 package de.uniks.stp25.api.dto;
 
+import java.util.List;
+
 public record StateDto(String updatedAt,
                        String gameId,
-                       ExpectedMoveDto expectedMoves) {
+                       List<ExpectedMoveDto> expectedMoves) {
 }
