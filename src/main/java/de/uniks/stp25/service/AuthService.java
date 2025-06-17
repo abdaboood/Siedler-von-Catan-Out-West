@@ -48,11 +48,6 @@ public class AuthService {
         String errorMessage = "";
         //criteria for the password
         boolean emptyUsername = true;
-        boolean uppercase = false;
-        boolean lowercase = false;
-        boolean digits = false;
-        boolean special = false;
-        boolean minSize = true;
         boolean repeatPassword = true;
 
         //check if username is empty
@@ -65,13 +60,35 @@ public class AuthService {
             repeatPassword = false;
             repeatPasswordErrorObserver.onNext("Password not repeated correctly\n");
         }
+
+        errorMessage += passwordIsValid(password1);
+        if (errorMessage.isEmpty() && repeatPassword && emptyUsername) {
+            return true;
+        }
+
+        if (!errorMessage.isEmpty()) {
+            //broadcast the errorMessage for the controller
+            passwordErrorObserver.onNext(errorMessage);
+        }
+        return false;
+    }
+    public String passwordIsValid(String password) {
+        String errorMessage = "";
+        //criteria for the password
+        boolean uppercase = false;
+        boolean lowercase = false;
+        boolean digits = false;
+        boolean special = false;
+        boolean minSize = true;
+
         //check for minimum size of password
-        if (password1.length() < minSizePassword) {
+        if (password.length() < minSizePassword) {
             minSize = false;
             errorMessage += "Password should be at least " + minSizePassword + " characters\n";
         }
+
         //check for uppercase,lowercase, digits and special characters
-        for (char c : password1.toCharArray()) {
+        for (char c : password.toCharArray()) {
             if (Character.isUpperCase(c)) {
                 uppercase = true;
             }
@@ -85,8 +102,8 @@ public class AuthService {
                 special = true;
             }
         }
-        if (uppercase && lowercase && digits && special && minSize && repeatPassword && emptyUsername) {
-            return true;
+        if (uppercase && lowercase && digits && special && minSize) {
+            return "";
         } else {
             if (!uppercase) {
                 errorMessage += "Password should contain one letter in Uppercase\n";
@@ -101,12 +118,7 @@ public class AuthService {
                 errorMessage += "Password should contain one special character\n";
             }
         }
-
-        if (!errorMessage.isEmpty()) {
-            //broadcast the errorMessage for the controller
-            passwordErrorObserver.onNext(errorMessage);
-        }
-        return false;
+        return errorMessage;
     }
 
     //----------------------------------------Sign-Up----------------------------------------//
@@ -230,6 +242,4 @@ public class AuthService {
             tokenStorage.removeRefreshToken();
         }
     }
-
-
 }

@@ -5,6 +5,8 @@ import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.controller.MainScreenController;
 import de.uniks.stp25.service.AuthService;
 import de.uniks.stp25.service.TokenStorage;
+import io.reactivex.rxjava3.disposables.CompositeDisposable;
+import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
@@ -14,7 +16,9 @@ import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.util.Pair;
+import org.controlsfx.control.PopOver;
 import org.fulib.fx.annotation.controller.Component;
+import org.fulib.fx.annotation.event.OnDestroy;
 import org.fulib.fx.annotation.event.OnRender;
 import org.fulib.fx.controller.Subscriber;
 
@@ -60,6 +64,7 @@ public class  MainScreenSettingsComponent extends StackPane {
     public MainScreenController mainController;
     public StackPane parentPane;
     private String avatar;
+    private final CompositeDisposable disposables = new CompositeDisposable();
 
     @Inject
     public MainScreenSettingsComponent() {
@@ -105,27 +110,77 @@ public class  MainScreenSettingsComponent extends StackPane {
     private void handleSelectAvatar(Pair<String, Image> avatar) {
         this.avatar = avatar.getKey();
         avatarPreview.setImage(avatar.getValue());
+        tokenStorage.setAvatar(avatar.getKey());
     }
 
     public void applyChanges(ActionEvent actionEvent) {
         String username = usernameField.getText();
         String firstPassword = firstPasswordField.getText();
         String secondPassword = secondPasswordField.getText();
-        // Check if the password fields are not empty and match
-        boolean validEntry = authService.isValid(username, firstPassword, secondPassword);
-        if (avatar != null && validEntry) {
+        String errorMessage = "";
+
+        // validate password
+        if (firstPassword.equals(secondPassword)) {
+            if (!firstPassword.isEmpty()) {
+                errorMessage += authService.passwordIsValid(firstPassword);
+            }
+        } else {
+            errorMessage += "Password not repeated correctly\n";
+        }
+
+        // values of empty fields will not be changed
+        if(username.isEmpty()) {
+            username = null;
+        }
+        if(firstPassword.isEmpty()) {
+            firstPassword = null;
+        }
+        System.out.println(errorMessage);
+
+        if (errorMessage.isEmpty()) {
             System.out.println("Valid entries");
-            usersApi.patchUser(tokenStorage.getUserId(), username, null, avatar, firstPassword);
-        }
+            disposables.add(usersApi.patchUser(tokenStorage.getUserId(), username, null, avatar, firstPassword).subscribe(response -> {
 
+            }, throwable -> {
+                createLabel(throwable.getMessage(), applyButton);
+                throwable.printStackTrace();
+            }));
 
-        // disable mainBox and add blur effect
-        if (mainController != null) {
-            mainController.applyGlobalBlur(false);
+            // disable mainBox and add blur effect
+            if (mainController != null) {
+                mainController.applyGlobalBlur(false);
+            }
+            if (parentPane  != null) {
+                parentPane .getChildren().remove(this);
+            }
+        } else {
+            createLabel(errorMessage, applyButton);
         }
-        if (parentPane  != null) {
-            parentPane .getChildren().remove(this);
-        }
+    }
+
+    private void createLabel(String result, Button button) {
+        Label label = new Label(result);
+        label.getStylesheets().add("de/uniks/stp25/fonts/style.css");
+        label.getStyleClass().add("errorMessage");
+        PopOver pop = new PopOver(label);
+        pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
+        pop.setTitle("Sign Up Failed");
+        safeShowPopOver(pop, button);
+    }
+
+    public void safeShowPopOver(PopOver pop, Button button) {
+        Platform.runLater(() -> {
+            if (button.getScene() != null && button.localToScreen(button.getBoundsInLocal()) != null) {
+                pop.show(button);
+            } else {
+                // Noch etwas später versuchen
+                Platform.runLater(() -> {
+                    if (button.getScene() != null && button.localToScreen(button.getBoundsInLocal()) != null) {
+                        pop.show(button);
+                    }
+                });
+            }
+        });
     }
 
     public void discardChanges(ActionEvent actionEvent) {
@@ -162,6 +217,8 @@ public class  MainScreenSettingsComponent extends StackPane {
             secondPasswordField.setText(ndVisiblePasswordField.getText());
         }
     }
+
+    @OnDestroy
     public void destroy() {
         // Clear all field values
         if( usernameField != null) {
@@ -216,6 +273,8 @@ public class  MainScreenSettingsComponent extends StackPane {
         // Optional: Reset avatar preview
         avatarPreview.setImage(null);
         }
+
+        disposables.dispose();
     }
 
 }
