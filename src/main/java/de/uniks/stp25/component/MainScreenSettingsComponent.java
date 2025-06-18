@@ -3,6 +3,7 @@ package de.uniks.stp25.component;
 import de.uniks.stp25.controller.MainScreenController;
 import de.uniks.stp25.service.AuthService;
 import de.uniks.stp25.service.TokenStorage;
+import de.uniks.stp25.util.Constants;
 import javafx.fxml.FXML;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
@@ -13,6 +14,7 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import org.fulib.fx.annotation.controller.Component;
+import org.fulib.fx.annotation.event.OnDestroy;
 import org.fulib.fx.annotation.event.OnRender;
 
 import javax.inject.Inject;
@@ -67,8 +69,11 @@ public class MainScreenSettingsComponent extends StackPane {
 
         String currentAvatarPath = tokenStorage.getAvatar();
 
-        avatarPreview.setImage(new Image(currentAvatarPath));
-
+        if (Constants.isRunningInCI()) {
+            avatarPreview.setImage(null);
+        } else {
+            avatarPreview.setImage(new Image(currentAvatarPath));
+        }
         if (currentAvatarPath != null) {
             for (Map.Entry<String, String> entry : avatarMap.entrySet()) {
                 if (entry.getValue().equals(currentAvatarPath)) {
@@ -77,7 +82,11 @@ public class MainScreenSettingsComponent extends StackPane {
                 }
             }
         } else {
-            avatarPreview.setImage(new Image(QUESTION_PATH));
+            if (Constants.isRunningInCI()) {
+                avatarPreview.setImage(null);
+            } else {
+                avatarPreview.setImage(new Image(QUESTION_PATH));
+            }
         }
         // Set the default selected item
 //        avatarComboBox.getSelectionModel().selectFirst();
@@ -120,8 +129,8 @@ public class MainScreenSettingsComponent extends StackPane {
         if (mainController != null) {
             mainController.applyGlobalBlur(false);
         }
-        if (parentPane  != null) {
-            parentPane .getChildren().remove(this);
+        if (parentPane != null) {
+            parentPane.getChildren().remove(this);
         }
     }
 
@@ -129,8 +138,8 @@ public class MainScreenSettingsComponent extends StackPane {
         if (mainController != null) {
             mainController.applyGlobalBlur(false);
         }
-        if (parentPane  != null) {
-            parentPane .getChildren().remove(this);
+        if (parentPane != null) {
+            parentPane.getChildren().remove(this);
         }
     }
 
@@ -159,64 +168,66 @@ public class MainScreenSettingsComponent extends StackPane {
             secondPasswordField.setText(ndVisiblePasswordField.getText());
         }
     }
+
+    @OnDestroy
     public void destroy() {
         // Clear all field values
-        if( usernameField != null) {
+        if (usernameField != null) {
             usernameField.setText("");
             usernameField.setManaged(false);
             usernameField.setVisible(false);
             usernameField.clear();
         }
-        if( firstPasswordField != null) {
+        if (firstPasswordField != null) {
             firstPasswordField.setText("");
             firstPasswordField.setManaged(false);
             firstPasswordField.setVisible(false);
             firstPasswordField.clear();
         }
-        if( secondPasswordField != null) {
+        if (secondPasswordField != null) {
             secondPasswordField.setText("");
             secondPasswordField.setManaged(false);
             secondPasswordField.setVisible(false);
             secondPasswordField.clear();
         }
-        if( stVisiblePasswordField != null) {
+        if (stVisiblePasswordField != null) {
             stVisiblePasswordField.setText("");
             stVisiblePasswordField.setManaged(false);
             stVisiblePasswordField.setVisible(false);
             stVisiblePasswordField.clear();
         }
-        if( ndVisiblePasswordField != null) {
+        if (ndVisiblePasswordField != null) {
             ndVisiblePasswordField.setText("");
             ndVisiblePasswordField.setManaged(false);
             ndVisiblePasswordField.setVisible(false);
             ndVisiblePasswordField.clear();
         }
-        if( avatarComboBox != null) {
+        if (avatarComboBox != null) {
             avatarComboBox.getSelectionModel().clearSelection();
             avatarComboBox.setManaged(false);
             avatarComboBox.setVisible(false);
         }
-        if( avatarPreview != null) {
+        if (avatarPreview != null) {
             avatarPreview.setImage(null);
             avatarPreview.setManaged(false);
             avatarPreview.setVisible(false);
         }
-        if( showPasswordCheckBox != null) {
+        if (showPasswordCheckBox != null) {
             showPasswordCheckBox.setSelected(false);
             showPasswordCheckBox.setManaged(false);
             showPasswordCheckBox.setVisible(false);
         }
 
-        if(mainController != null) {
+        if (mainController != null) {
             // Remove references
             mainController = null;
         }
-        if(parentPane != null) {
+        if (parentPane != null) {
             parentPane = null;
         }
-        if(avatarPreview != null) {
-        // Optional: Reset avatar preview
-        avatarPreview.setImage(null);
+        if (avatarPreview != null) {
+            // Optional: Reset avatar preview
+            avatarPreview.setImage(null);
         }
     }
 

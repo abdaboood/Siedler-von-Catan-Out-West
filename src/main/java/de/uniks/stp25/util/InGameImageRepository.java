@@ -5,6 +5,7 @@ import javafx.scene.image.Image;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import java.util.Map; // CHANGED: Added Map import
 import java.util.Objects;
 
 @Singleton
@@ -33,6 +34,22 @@ public class InGameImageRepository {
     public static final String CITY_BUILDING = "city";
     public static final String ROAD_BUILDING = "road";
     public static final String SETTLEMENT_BUILDING = "settlement";
+
+    // robber and number tokens
+    public static final String ROBBER = "robber";
+    public static final String TOKEN = "token";
+
+    // number tokens
+    public static final String TOKEN_2 = "2";
+    public static final String TOKEN_3 = "3";
+    public static final String TOKEN_4 = "4";
+    public static final String TOKEN_5 = "5";
+    public static final String TOKEN_6 = "6";
+    public static final String TOKEN_8 = "8";
+    public static final String TOKEN_9 = "9";
+    public static final String TOKEN_10 = "10";
+    public static final String TOKEN_11 = "11";
+    public static final String TOKEN_12 = "12";
 
     // default
     private final Image DEFAULT = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/question.png")).toString());
@@ -75,13 +92,45 @@ public class InGameImageRepository {
     private final Image TWO_D_SETTLEMENT = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/twoD/buildings/settlement.png")).toString());
     private final Image THREE_D_SETTLEMENT = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/threeD/buildings/settlement.png")).toString());
 
+    // ########## CHANGED SECTION START ##########
+
+    // REMOVED: Old 2D/3D differentiated number token images.
+    /*
+    private final Image TWO_D_TOKEN_2 = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/twoD/numberTokens/2.png")).toString());
+    private final Image THREE_D_TOKEN_2 = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/threeD/numberTokens/2.png")).toString());
+    // ... and so on for all other numbers
+    */
+
+    // ADDED: A single map to hold all number tokens. It's declared here and initialized in the constructor.
+    private final Map<String, Image> numberTokenMap;
+
+    // ########## CHANGED SECTION END ##########
+
     @Inject
-    public InGameImageRepository() {}
+    public InGameImageRepository() {
+        // ########## CHANGED SECTION START ##########
+        // ADDED: Initialization of the numberTokenMap.
+        // This is done once when the Singleton is created.
+        // The "threeD" part of the path has been removed as requested.
+        numberTokenMap = Map.ofEntries(
+                Map.entry(TOKEN_2, new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/numberTokens/2.png")).toString())),
+                Map.entry(TOKEN_3, new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/numberTokens/3.png")).toString())),
+                Map.entry(TOKEN_4, new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/numberTokens/4.png")).toString())),
+                Map.entry(TOKEN_5, new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/numberTokens/5.png")).toString())),
+                Map.entry(TOKEN_6, new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/numberTokens/6.png")).toString())),
+                Map.entry(TOKEN_8, new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/numberTokens/8.png")).toString())),
+                Map.entry(TOKEN_9, new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/numberTokens/9.png")).toString())),
+                Map.entry(TOKEN_10, new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/numberTokens/10.png")).toString())),
+                Map.entry(TOKEN_11, new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/numberTokens/11.png")).toString())),
+                Map.entry(TOKEN_12, new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/numberTokens/12.png")).toString()))
+        );
+        // ########## CHANGED SECTION END ##########
+    }
 
     /**
      * Returns the tile image of the selected type in the selected style
      *
-     * @param type the type of tile, that is requested. Supported inputs are found as static constants in this class.
+     * @param type  the type of tile, that is requested. Supported inputs are found as static constants in this class.
      * @param style the style the image is supposed to be in. Supported inputs are found as static constants in this class.
      * @return the requested image
      */
@@ -154,7 +203,7 @@ public class InGameImageRepository {
     /**
      * Returns the building image of the selected type in the selected style
      *
-     * @param type the type of building, that is requested. Supported inputs are found as static constants in this class.
+     * @param type  the type of building, that is requested. Supported inputs are found as static constants in this class.
      * @param style the style the image is supposed to be in. Supported inputs are found as static constants in this class.
      * @return the requested image
      */
@@ -197,7 +246,7 @@ public class InGameImageRepository {
     /**
      * Returns the resource image of the selected type in the selected style
      *
-     * @param type the type of resource, that is requested. Supported inputs are found as static constants in this class.
+     * @param type  the type of resource, that is requested. Supported inputs are found as static constants in this class.
      * @param style the style the image is supposed to be in. Supported inputs are found as static constants in this class.
      * @return the requested image
      */
@@ -255,6 +304,29 @@ public class InGameImageRepository {
             }
         }
         return DEFAULT;
+    }
+
+    /**
+     * Returns the number token image of the selected number.
+     *
+     * @param tokenNumber the number on the token, that is requested. Supported inputs are found as static constants in this class.
+     * @return the requested image
+     */
+    public Image getNumberToken(String tokenNumber) {
+        // ########## CHANGED SECTION START ##########
+        // REPLACED: The old switch statement is replaced by a much cleaner and more efficient map lookup.
+        return numberTokenMap.getOrDefault(tokenNumber, DEFAULT);
+        // ########## CHANGED SECTION END ##########
+    }
+
+    public Image getMiscImage(String type, String style) {
+        String path = "/de/uniks/stp25/icons/inGame/" + style + "/" + type + ".png";
+        try {
+            return new Image(Objects.requireNonNull(Main.class.getResource(path)).toString());
+        } catch (Exception e) {
+            System.err.println("Could not load misc image: " + path);
+            return DEFAULT;
+        }
     }
 
     /**
