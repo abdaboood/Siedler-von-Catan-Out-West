@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+
+<?import javafx.scene.image.Image?>
+<fx:root type="HBox" prefHeight="90" xmlns:fx="http://javafx.com/fxml" fx:controller="de.uniks.stp25.component.InGamePlayerComponent"
+         spacing="10" alignment="CENTER_LEFT" style="-fx-padding: 10; -fx-border-color: #000000;">
+
+    <!-- Avatar -->
+    <ImageView fx:id="avatarImageView" fitWidth="40" fitHeight="40" preserveRatio="true" />
+
+    <!-- Name und Nummer -->
+    <VBox spacing="3">
+        <Label fx:id="playerNameLabel" style="-fx-font-size: 14px; -fx-font-weight: bold;" />
+        <Label fx:id="playerNumberLabel" style="-fx-font-size: 12px;" />
+    </VBox>
+
+    <!-- Ressourcen-Kiste rechts -->
+    <Region HBox.hgrow="ALWAYS"/>
+    <ImageView fx:id="chestIcon"  fitWidth="24" fitHeight="24" pickOnBounds="true" preserveRatio="true"
+               style="-fx-cursor: hand;" >
+        <image>
+            <Image url="@/de/uniks/stp25/icons/inGame/MemberListResourcesIcon.png"/>
+        </image>
+    </ImageView>
+</fx:root>
