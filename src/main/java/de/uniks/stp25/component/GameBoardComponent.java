@@ -67,23 +67,7 @@ public class GameBoardComponent extends Pane {
         setupSizeListeners();
     }
 
-    private boolean isEdgeTile(Hex hex, GameBoardModel model) {
-        // Berechne Distanz vom Zentrum: (|q| + |r| + |s|) / 2
-        int tileDistance = (Math.abs(hex.q) + Math.abs(hex.r) + Math.abs(hex.s)) / 2;
 
-        // Finde maximale Distanz im Board
-        int maxDistance = model.getTilesByHexCoords().keySet().stream()
-                .mapToInt(h -> (Math.abs(h.q) + Math.abs(h.r) + Math.abs(h.s)) / 2)
-                .max().orElse(0);
-
-        // Rand-Tile = Tile mit maximaler Distanz
-        return tileDistance == maxDistance;
-    }
-// In GameBoardComponent.java - Ersetze serverSideToDirection()
-
-    // ============================================================================
-// 🔧 SCHRITT 2: Ghost-Nachbar-Berechnung hinzufügen
-// ============================================================================
     private void setupSizeListeners() {
         InvalidationListener sizeListener = obs -> {
             if (getWidth() > 0 && getHeight() > 0 && state == ComponentState.READY) {
@@ -105,9 +89,8 @@ public class GameBoardComponent extends Pane {
 
         state = ComponentState.LOADING;
         gameBoardService.setGameId(gameId);
-        gameBoardService.enableDummyMode();
+//        gameBoardService.enableDummyMode();
 
-        // KORREKTUR: Rufe loadAllGameBoardData auf, um die Daten inkl. Logging zu laden
         subscriber.subscribe(
                 gameBoardService.loadAllGameBoardData(),
                 success -> {
@@ -191,48 +174,6 @@ public class GameBoardComponent extends Pane {
         renderHoverAreas(model, scale);
     }
 
-    /// ////////////////////////////// //////////////////////////323//////////////
-
-
-    private Hex calculateNeighbor(Hex hex, int direction) {
-        // Standard Hex-Grid Nachbar-Mathematik
-        int[][] directions = {
-                {+1, 0, -1},  // 0: EAST
-                {+1, -1, 0},  // 1: SOUTHEAST
-                {0, -1, +1},  // 2: SOUTHWEST
-                {-1, 0, +1},  // 3: WEST
-                {-1, +1, 0},  // 4: NORTHWEST
-                {0, +1, -1}   // 5: NORTHEAST
-        };
-
-        int[] dir = directions[direction];
-        return new Hex(hex.q + dir[0], hex.r + dir[1], hex.s + dir[2]);
-    }
-
-    private int sideToVertexIndex(int side) {
-        switch (side) {
-            case 0:
-                return 0;   // Server-Side 0 → Vertex-Index 0
-            case 6:
-                return 3;   // Server-Side 6 → Vertex-Index 3
-            default:
-                return 0;
-        }
-    }
-
-    private int serverSideToDirection(double serverSide) {
-        switch ((int) serverSide) {
-            case 3:  // 3 Uhr
-                return 0; // EAST ✅
-            case 7:  // 7 Uhr
-                return 2; // SOUTHWEST ✅ (KORRIGIERT: war 3)
-            case 11: // 11 Uhr
-                return 4; // NORTHWEST ✅
-            default:
-                System.err.println("⚠️ UNBEKANNTE SERVER-SEITE: " + serverSide);
-                return 0;
-        }
-    }
 
     /// HOVER HOVER HOVER ///
     private void renderSingleVertexHoverWithSide(Point position, double scale, Hex baseHex, int side, Set<Hex> vertexId) {
@@ -333,16 +274,16 @@ public class GameBoardComponent extends Pane {
         Set<Set<Hex>> allEdges = new HashSet<>(); // Duplikat-Kontrolle
 
         for (Hex hex : model.getTilesByHexCoords().keySet()) {
-            if (isEdgeTile(hex, model)) {
+            if (gameBoardService.isEdgeTile(hex)) {
                 // RAND-TILE: Alle 6 Edges berechnen (mit Ghost-Nachbarn)
                 for (int edgeIndex = 0; edgeIndex < 6; edgeIndex++) {
-                    Set<Hex> edgeId = calculateEdgeWithGhosts(hex, edgeIndex);
+                    Set<Hex> edgeId = gameBoardService.calculateEdgeWithGhosts(hex, edgeIndex);
                     allEdges.add(edgeId);
                 }
             } else {
                 // INNEN-TILE: Nur Server-akzeptierte Edges (Sides 3, 7, 11)
                 for (int side : new int[]{3, 7, 11}) {
-                    Set<Hex> edgeId = calculateEdgeWithGhosts(hex, sideToDirection(side));
+                    Set<Hex> edgeId = gameBoardService.calculateEdgeWithGhosts(hex, gameBoardService.sideToDirection(side));
                     allEdges.add(edgeId);
                 }
             }
@@ -351,7 +292,7 @@ public class GameBoardComponent extends Pane {
         // Render alle einzigartigen Edges mit Server-Hex-Mapping
         int edgeCount = 0;
         for (Set<Hex> edgeId : allEdges) {
-            HexSidePair serverHexSide = findServerHexForEdge(edgeId);
+            HexSidePair serverHexSide = gameBoardService.findServerHexForEdge(edgeId);
             if (serverHexSide != null) { // Sollte immer true sein
                 edgeCount++;
                 Point position = calculateEdgeCenter(edgeId);
@@ -398,40 +339,6 @@ public class GameBoardComponent extends Pane {
         else return 30.0; // ~300° → schräg
     }
 
-    private Set<Hex> calculateVertexWithGhosts(Hex baseHex, int vertexIndex) {
-        // Berechne die 3 Hexes für einen Vertex (auch Ghost-Hexes)
-        Set<Hex> vertexHexes = new HashSet<>();
-        vertexHexes.add(baseHex);
-
-        // Vertex-Nachbarn basierend auf Vertex-Index (0-5)
-        int[] neighborDirections = getVertexNeighborDirections(vertexIndex);
-        for (int direction : neighborDirections) {
-            Hex neighbor = calculateNeighbor(baseHex, direction);
-            vertexHexes.add(neighbor);
-        }
-
-        return vertexHexes;
-    }
-
-    private Set<Hex> calculateEdgeWithGhosts(Hex baseHex, int edgeIndex) {
-        // Edge = 2 Hexes (baseHex + Nachbar in entsprechender Richtung)
-        Hex neighbor = calculateNeighbor(baseHex, edgeIndex);
-        return Set.of(baseHex, neighbor);
-    }
-
-    private int sideToDirection(int side) {
-        switch (side) {
-            case 3:
-                return 0;   // EAST
-            case 7:
-                return 4;   // SOUTHWEST
-            case 11:
-                return 2;  // NORTHWEST
-            default:
-                return 0;
-        }
-    }
-
     public Hex getLastClickedHex() {
         return lastClickedHex;
     }
@@ -440,34 +347,15 @@ public class GameBoardComponent extends Pane {
         return lastClickedSide;
     }
 
-    private int[] getVertexNeighborDirections(int vertexIndex) {
-        // Jeder Vertex hat 2 Nachbar-Richtungen
-        switch (vertexIndex) {
-            case 0:
-                return new int[]{4, 5}; // NORTHWEST, NORTHEAST
-            case 1:
-                return new int[]{5, 0}; // NORTHEAST, EAST
-            case 2:
-                return new int[]{0, 1}; // EAST, SOUTHEAST
-            case 3:
-                return new int[]{1, 2}; // SOUTHEAST, SOUTHWEST
-            case 4:
-                return new int[]{2, 3}; // SOUTHWEST, WEST
-            case 5:
-                return new int[]{3, 4}; // WEST, NORTHWEST
-            default:
-                return new int[]{};
-        }
-    }
 
     private void renderVertexHovers(GameBoardModel model, double scale) {
         Set<Set<Hex>> allVertices = new HashSet<>(); // Duplikat-Kontrolle
 
         for (Hex hex : model.getTilesByHexCoords().keySet()) {
-            if (isEdgeTile(hex, model)) {
+            if (gameBoardService.isEdgeTile(hex)) {
                 // RAND-TILE: Alle 6 Vertices berechnen (mit Ghost-Nachbarn)
                 for (int vertexIndex = 0; vertexIndex < 6; vertexIndex++) {
-                    Set<Hex> vertexId = calculateVertexWithGhosts(hex, vertexIndex);
+                    Set<Hex> vertexId = gameBoardService.calculateVertexWithGhosts(hex, vertexIndex);
                     allVertices.add(vertexId);
                 }
             } else {
@@ -482,7 +370,7 @@ public class GameBoardComponent extends Pane {
         // Render alle einzigartigen Vertices mit Server-Hex-Mapping
         int vertexCount = 0;
         for (Set<Hex> vertexId : allVertices) {
-            HexSidePair serverHexSide = findServerHexForVertex(vertexId);
+            HexSidePair serverHexSide = gameBoardService.findServerHexForVertex(vertexId);
             if (serverHexSide != null) { // Sollte immer true sein
                 vertexCount++;
                 Point position = calculateVertexCenter(vertexId);
@@ -527,7 +415,7 @@ public class GameBoardComponent extends Pane {
             roadImageView.setLayoutY(center.getY() - roadWidth / 2);
 
             // Berechne und setze Rotation basierend auf der Straßenrichtung
-            int internalDirection = serverSideToDirection(road.side());
+            int internalDirection = gameBoardService.serverSideToDirection(road.side());
             double rotationAngle = calculateRoadRotation(internalDirection);
 
             if (rotationAngle != 0.0) {
@@ -589,19 +477,12 @@ public class GameBoardComponent extends Pane {
     }
 
     private double calculateRoadRotation(double direction) {
-        switch ((int) direction) {
-            case 0:
-            case 3:
-                return 90.0;
-            case 1:
-            case 4:
-                return 150.0;
-            case 2:
-            case 5:
-                return 30.0;
-            default:
-                return 0.0;
-        }
+        return switch ((int) direction) {
+            case 0, 3 -> 90.0;
+            case 1, 4 -> 150.0;
+            case 2, 5 -> 30.0;
+            default -> 0.0;
+        };
     }
 
     private void renderBuildingImage(BuildingDto building, Point center, double scale) {
@@ -857,46 +738,4 @@ public class GameBoardComponent extends Pane {
         System.out.println("✅ Style-Update abgeschlossen!");
     }
 
-    private HexSidePair findServerHexForVertex(Set<Hex> vertexId) {
-        // Für jedes Hex im Vertex (sollten 3 sein)
-        for (Hex hex : vertexId) {
-            // Prüfe alle gültigen Vertex-Server-Sides (0, 6)
-            for (int serverSide : new int[]{0, 6}) {
-                // Berechne welchen Vertex diese Hex-Side-Kombination repräsentiert
-                Set<Hex> calculatedVertexId;
-                if (gameBoardService.getGameBoardModel().getTilesByHexCoords().containsKey(hex)) {
-                    // Für existierende Hexes: Nutze Model-Methode
-                    calculatedVertexId = gameBoardService.getGameBoardModel().getVertexIdFromBaseHexAndSide(hex, serverSide);
-                } else {
-                    // Für Ghost-Hexes: Nutze eigene Berechnung
-                    int vertexIndex = sideToVertexIndex(serverSide);
-                    calculatedVertexId = calculateVertexWithGhosts(hex, vertexIndex);
-                }
-
-                // Wenn dieser berechnete Vertex mit dem aktuellen übereinstimmt
-                if (calculatedVertexId.equals(vertexId)) {
-                    return new HexSidePair(hex, serverSide);
-                }
-            }
-        }
-        return null; // Sollte nie passieren
-    }
-
-    private HexSidePair findServerHexForEdge(Set<Hex> edgeId) {
-        // Für jedes Hex in der Edge (sollten 2 sein)
-        for (Hex hex : edgeId) {
-            // Prüfe alle gültigen Edge-Server-Sides (3, 7, 11)
-            for (int serverSide : new int[]{3, 7, 11}) {
-                // Berechne welche Edge diese Hex-Side-Kombination repräsentiert
-                int direction = sideToDirection(serverSide);
-                Set<Hex> calculatedEdgeId = calculateEdgeWithGhosts(hex, direction);
-
-                // Wenn diese berechnete Edge mit der aktuellen übereinstimmt
-                if (calculatedEdgeId.equals(edgeId)) {
-                    return new HexSidePair(hex, serverSide);
-                }
-            }
-        }
-        return null; // Sollte nie passieren
-    }
 }

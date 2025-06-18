@@ -25,7 +25,6 @@ public class GameBoardModel {
     }
 
     public boolean isSettlementPlacementAllowed(Set<Hex> targetVertexId) {
-        // 1. Prüfen, ob der Vertex selbst schon besetzt ist.
         if (isVertexOccupied(targetVertexId)) {
             return false;
         }
@@ -42,14 +41,7 @@ public class GameBoardModel {
 
         return true; // Platzierung ist erlaubt.
     }
-// In GameBoardModel.java - Ersetze addDummyBuildings() mit Debug-Version
 
-    // In GameBoardModel.java - Ersetze addDummyBuildings() mit funktionierender Version
-// ===== COPY & PASTE: Komplette Methoden für GameBoardModel.java =====
-
-    // ===== KORRIGIERTE & ERWEITERTE VERSION =====
-
-    // Hauptmethode: addDummyBuildings() - jetzt mit 3 Roads
     public void addDummyBuildings() {
         System.out.println("\n🏘️ Füge 3 Settlements + 3 Roads hinzu...");
 
@@ -165,7 +157,6 @@ public class GameBoardModel {
         System.out.println("🎯 Dummy-Gebäude fertig: " + settlementsByVertexId.size() + " Settlements, " + roadsByEdgeId.size() + " Roads");
     }
 
-    // Hilfsmethode: findTileByCoordinates() (unverändert)
     private Hex findTileByCoordinates(int q, int r, int s) {
         for (Map.Entry<Hex, TileDto> entry : tilesByHexCoords.entrySet()) {
             Hex hex = entry.getKey();
@@ -176,27 +167,20 @@ public class GameBoardModel {
         return null;
     }
 
-    // KORRIGIERTE Methode: getEdgeIdFromSide()
     public Set<Hex> getEdgeIdFromSide(Hex baseHex, int side) {
-        int direction;
-        switch (side) {
-            case 3:  // 3 Uhr
-                direction = 0; // EAST ✅
-                break;
-            case 7:  // 9 Uhr
-                direction = 2; // WEST ✅
-                break;
-            case 11: // 11 Uhr
-                direction = 4; // NORTHWEST ✅ (KORRIGIERT: war 5)
-                break;
-            default:
-                throw new IllegalArgumentException("Ungültiger Road-side: " + side + ". Erlaubt: 3, 7, 11");
-        }
+        int direction = switch (side) {
+            case 3 ->  // 3 Uhr
+                    0; // EAST ✅
+            case 7 ->  // 9 Uhr
+                    2; // WEST ✅
+            case 11 -> // 11 Uhr
+                    4; // NORTHWEST ✅ (KORRIGIERT: war 5)
+            default -> throw new IllegalArgumentException("Ungültiger Road-side: " + side + ". Erlaubt: 3, 7, 11");
+        };
 
         System.out.println("   🗺️ Side " + side + " -> Direction " + direction + " (KORRIGIERT)");
         return getEdgeIdFromDirection(baseHex, direction);
     }
-
 
     public void initializeBoard(MapDto mapDto, List<BuildingDto> buildingsDto) {
         tilesByHexCoords.clear();
@@ -224,78 +208,6 @@ public class GameBoardModel {
         //        }
     }
 
-    // Ersetze die komplette initializeWithDummyData Methode in GameBoardModel.java
-    public void initializeWithDummyData(MapDto mapDto) {
-        initializeBoard(mapDto, new ArrayList<>());
-        String dummyPlayer1 = "player1";
-        this.robberPosition = findDesertHex();
-
-        System.out.println("\n===== DEBUG: Initialisiere 6-STRASSEN-PFAD =====");
-
-        // Startpunkt des Pfades - weit links
-        Hex startHex = new Hex(0, 0, 0);
-
-        if (tilesByHexCoords.containsKey(startHex)) {
-            // Start-Gebäude
-            BuildingDto startBuilding = new BuildingDto(startHex.q, startHex.r, startHex.s, "building1", 6, "settlement", "game1", dummyPlayer1);
-            Set<Hex> startVertex = getVertexIdFromBaseHexAndSide(startHex, 6);
-            settlementsByVertexId.put(startVertex, startBuilding);
-            System.out.println("PLATZIERT: Start-Siedlung an " + startHex + " (Ecke 0).");
-        }
-        // === TEST: NUR EINE STRASSE (Server-Seite 7 Version) ===
-        int serverSide = 7; // Direction 3 (West) = Server-Seite 7
-        BuildingDto road1 = new BuildingDto(0, 0, 0, "r1", serverSide, "road", "game1", dummyPlayer1);
-        roadsByEdgeId.put(getEdgeIdFromDirection(startHex, 2), road1); // Edge bleibt gleich
-
-        // Ziel: Straße von Hex(-2, 1, 1) zu Hex(-1, 1, 0)
-        //
-        // WUNSCH: Adressierung als Server-Seite 7 (von der anderen Kachel aus)
-
-
-        System.out.println("======== TEST: Eine Straße mit Server-konformer Seite ========");
-    }
-
-    // ZUSÄTZLICH: Hilfsmethode um Duplikate zu finden
-    public void findDuplicateTokens() {
-        Map<Integer, List<Hex>> tokenToHexes = new HashMap<>();
-
-        for (Map.Entry<Hex, TileDto> entry : tilesByHexCoords.entrySet()) {
-            int token = entry.getValue().numberToken();
-            tokenToHexes.computeIfAbsent(token, k -> new ArrayList<>()).add(entry.getKey());
-        }
-
-        System.out.println("\nDuplizierte Tokens:");
-        for (Map.Entry<Integer, List<Hex>> entry : tokenToHexes.entrySet()) {
-            if (entry.getValue().size() > 1) {
-                System.out.printf("Token %d kommt %d mal vor: %s\n",
-                        entry.getKey(), entry.getValue().size(), entry.getValue());
-            }
-        }
-    }
-
-
-    public void analyzeBoard() {
-        System.out.println("\n=== BOARD-ANALYSE ===");
-
-        // Sortiere alle Kacheln nach Token-Nummer
-        tilesByHexCoords.entrySet().stream()
-                .sorted((a, b) -> Integer.compare(a.getValue().numberToken(), b.getValue().numberToken()))
-                .forEach(entry -> {
-                    Hex hex = entry.getKey();
-                    TileDto tile = entry.getValue();
-                    System.out.printf("Token %2d: Hex(%2d,%2d,%2d) -> %s\n",
-                            tile.numberToken(), hex.q, hex.r, hex.s, tile.type());
-                });
-
-        // Finde Kachel mit Token 10
-        System.out.println("\n10er Kacheln:");
-        tilesByHexCoords.entrySet().stream()
-                .filter(e -> e.getValue().numberToken() == 10)
-                .forEach(e -> {
-                    System.out.printf("  %s bei %s\n", e.getValue().type(), e.getKey());
-                });
-    }
-
     private Hex findDesertHex() {
         return tilesByHexCoords.entrySet().stream()
                 .filter(entry -> "desert".equalsIgnoreCase(entry.getValue().type())).map(Map.Entry::getKey)
@@ -318,13 +230,6 @@ public class GameBoardModel {
         return robberPosition;
     }
 
-    /**
-     * Berechnet die Vertex-ID (Set von 3 Hexagonen) für eine Eckenposition.
-     * <p>
-     * KORRIGIERT: Die Nachbar-Zuordnungen waren vertauscht!
-     * - Position 0 (12 Uhr): Obere Ecke → teilt sich mit nördlichen Nachbarn
-     * - Position 6 (6 Uhr): Untere Ecke → teilt sich mit südlichen Nachbarn
-     */
     public Set<Hex> getVertexIdFromBaseHexAndSide(Hex baseHex, int side) {
         Set<Hex> vertexHexes = new HashSet<>(Set.of(baseHex));
         if (side == 0) { // 12-Uhr-Ecke
@@ -339,8 +244,6 @@ public class GameBoardModel {
         return createSortedHexSet(vertexHexes);
     }
 
-
-    // Hilfsmethode, um alle Nachbarn eines Vertex zu finden.
     public Set<Set<Hex>> getNeighborVertices(Set<Hex> vertexId) {
         Set<Set<Hex>> neighbors = new HashSet<>();
         // Jeder Vertex besteht aus 3 Hexagons. Finde für jedes dieser Hexagons
@@ -367,15 +270,9 @@ public class GameBoardModel {
         return createSortedHexSet(edgeHexes);
     }
 
-
     private Set<Hex> createSortedHexSet(Set<Hex> hexes) {
         return hexes.stream().sorted(Comparator.comparingInt((Hex h) -> h.q).thenComparingInt(h -> h.r))
                 .collect(Collectors.toCollection(LinkedHashSet::new));
-    }
-
-    // Hilfsmethoden für Tests und Debugging
-    public TileDto getTile(Hex hex) {
-        return tilesByHexCoords.get(hex);
     }
 
     public boolean isVertexOccupied(Set<Hex> vertexId) {
