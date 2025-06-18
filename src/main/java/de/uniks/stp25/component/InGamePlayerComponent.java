@@ -68,8 +68,8 @@ public class InGamePlayerComponent extends HBox implements ReusableItemComponent
     @Inject
     Provider<ResourcePopupComponent> popupProvider;
     private boolean popupVisible = false;
-    @Inject
-    ResourcePopupComponent popup;
+
+    private ResourcePopupComponent popup;
 
     public void setOverlayPane(Pane bubblePlaceholder) {
         this.bubblePlaceholder = bubblePlaceholder;
@@ -158,6 +158,7 @@ public class InGamePlayerComponent extends HBox implements ReusableItemComponent
         }
 
         popup = popupProvider.get();
+        app.initAndRender(popup);
 
 
         // Übergib resourceStyle und ressourcen

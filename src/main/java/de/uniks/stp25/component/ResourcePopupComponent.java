@@ -8,6 +8,7 @@ import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import org.fulib.fx.annotation.controller.Component;
 import de.uniks.stp25.util.InGameImageRepository;
@@ -17,7 +18,7 @@ import javax.inject.Inject;
 
 
 @Component(view = "ResourcePopup.fxml")
-public class ResourcePopupComponent extends VBox {
+public class ResourcePopupComponent extends StackPane {
     @FXML
     Label woolLabel;
     @FXML
@@ -65,10 +66,14 @@ public class ResourcePopupComponent extends VBox {
         lumberLabel.setText("0");
         oreLabel.setText("0");
         System.out.println("[DEBUG] Labels initialisiert.");
+        if (currentStyle != null) {
+            updateImages();
+        }
 
     }
     public void setImages(String style) {
         this.currentStyle = style;
+        updateImages();
 
     }
 
