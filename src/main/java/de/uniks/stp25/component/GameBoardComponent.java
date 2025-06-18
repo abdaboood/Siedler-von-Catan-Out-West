@@ -61,6 +61,7 @@ public class GameBoardComponent extends Pane {
     private Layout hexLayout;
     private Hex lastClickedHex = null;
     private int lastClickedSide = -1;
+    private HexSidePair lastClickedLocation = null;
 
     @Inject
     public GameBoardComponent() {
@@ -89,7 +90,6 @@ public class GameBoardComponent extends Pane {
 
         state = ComponentState.LOADING;
         gameBoardService.setGameId(gameId);
-//        gameBoardService.enableDummyMode();
 
         subscriber.subscribe(
                 gameBoardService.loadAllGameBoardData(),
@@ -191,7 +191,7 @@ public class GameBoardComponent extends Pane {
 
         // 🔥 SAUBERE DEBUG-NACHRICHTEN mit Side-Info
         hoverCircle.setOnMouseEntered(e -> {
-            System.out.println("🏠 MOUSE ENTERED Vertex: " + baseHex + " Side:" + side);
+//            System.out.println("🏠 MOUSE ENTERED Vertex: " + baseHex + " Side:" + side);
             hoverCircle.setFill(Color.LIGHTBLUE.deriveColor(0, 1, 1, 0.6));
             hoverCircle.setStroke(Color.BLUE);
             hoverCircle.setStrokeWidth(2);
@@ -204,9 +204,8 @@ public class GameBoardComponent extends Pane {
         });
 
         hoverCircle.setOnMouseClicked(e -> {
-            lastClickedHex = baseHex;
-            lastClickedSide = side;
-            System.out.println("🛣️ CLICKED Edge: " + baseHex + " Side:" + side);
+            lastClickedLocation = new HexSidePair(baseHex, side);
+//            System.out.println("🛣️ CLICKED Edge: " + baseHex + " Side:" + side);
         });
 
         this.getChildren().add(hoverCircle);
@@ -237,7 +236,7 @@ public class GameBoardComponent extends Pane {
 
         // 🔥 SAUBERE DEBUG-NACHRICHTEN mit Side-Info
         hoverRect.setOnMouseEntered(e -> {
-            System.out.println("🛣️ MOUSE ENTERED Edge: " + baseHex + " Side:" + side);
+//            System.out.println("🛣️ MOUSE ENTERED Edge: " + baseHex + " Side:" + side);
             hoverRect.setFill(Color.LIGHTGREEN.deriveColor(0, 1, 1, 0.6));
             hoverRect.setStroke(Color.GREEN);
             hoverRect.setStrokeWidth(2);
@@ -250,24 +249,16 @@ public class GameBoardComponent extends Pane {
         });
 
         hoverRect.setOnMouseClicked(e -> {
-            lastClickedHex = baseHex;
-            lastClickedSide = side;
-            System.out.println("🛣️ CLICKED Edge: " + baseHex + " Side:" + side);
+            lastClickedLocation = new HexSidePair(baseHex, side);
+//            System.out.println("🛣️ CLICKED Edge: " + baseHex + " Side:" + side);
         });
 
         this.getChildren().add(hoverRect);
     }
 
     private void renderHoverAreas(GameBoardModel model, double scale) {
-        System.out.println("🔍 STARTE HOVER-AREAS RENDERING");
-
-        // Settlement-Hovers (Vertices)
         renderVertexHovers(model, scale);
-
-        // ⭐ ROAD-HOVERS (Edges)
         renderEdgeHovers(model, scale);
-
-        System.out.println("✅ HOVER-AREAS RENDERING FERTIG");
     }
 
     private void renderEdgeHovers(GameBoardModel model, double scale) {
@@ -301,7 +292,11 @@ public class GameBoardComponent extends Pane {
             }
         }
 
-        System.out.println("✅ " + edgeCount + " Edge-Hovers gerendert");
+//        System.out.println("✅ " + edgeCount + " Edge-Hovers gerendert");
+    }
+
+    public HexSidePair getLastClickedLocation() {
+        return lastClickedLocation;
     }
 
     /// HOVER HOVER HOVER ///
@@ -378,7 +373,7 @@ public class GameBoardComponent extends Pane {
             }
         }
 
-        System.out.println("✅ " + vertexCount + " Vertex-Hovers gerendert");
+//        System.out.println("✅ " + vertexCount + " Vertex-Hovers gerendert");
     }
 
     private void renderRoads(GameBoardModel model, double scale) {
@@ -433,7 +428,7 @@ public class GameBoardComponent extends Pane {
             this.getChildren().add(roadImageView);
 
             // Debug-Ausgabe (optional, kann entfernt werden)
-            System.out.println("🛣️ Road gerendert - Rotation: " + rotationAngle + "°, Position: " + center);
+//            System.out.println("🛣️ Road gerendert - Rotation: " + rotationAngle + "°, Position: " + center);
 
         } catch (Exception e) {
             // Fallback auf die alte Rectangle-Darstellung bei Problemen
@@ -572,7 +567,7 @@ public class GameBoardComponent extends Pane {
         // 🖱️ MOUSE-EVENTS
         hoverHexagon.setOnMouseEntered(e -> {
             hoverHexagon.toFront();  // Layer-Fix
-            System.out.println("🔷 MOUSE ENTERED Tile: " + tile.type() + " Token:" + tile.numberToken() + " at " + hex);
+//            System.out.println("🔷 MOUSE ENTERED Tile: " + tile.type() + " Token:" + tile.numberToken() + " at " + hex);
             // 💜 LILA SATT UND HELL
             hoverHexagon.setFill(Color.PURPLE.deriveColor(0, 0.7, 1.2, 0.3));
             hoverHexagon.setStroke(Color.PURPLE.deriveColor(0, 1.0, 0.8, 0.9));
@@ -586,9 +581,8 @@ public class GameBoardComponent extends Pane {
         });
 
         hoverHexagon.setOnMouseClicked(e -> {
-            lastClickedHex = hex;
-            lastClickedSide = -1; // Tiles haben keine Side
-            System.out.println("🔷 CLICKED Tile: " + hex);
+            lastClickedLocation = new HexSidePair(hex, -1);
+//            System.out.println("🔷 CLICKED Tile: " + hex);
         });
 
         // ➕ Verkleinertes Hexagon zum Board hinzufügen
@@ -719,24 +713,24 @@ public class GameBoardComponent extends Pane {
     }
 
     public void updateBoardVisualStyle(String style) {
-        System.out.println("🎨 GameBoardComponent: Wechsle Visual Style von " + this.currentStyle + " zu " + style);
+//        System.out.println("🎨 GameBoardComponent: Wechsle Visual Style von " + this.currentStyle + " zu " + style);
 
         // 1. Style ändern
         this.currentStyle = style;
 
         // 2. WICHTIG: Image-Cache leeren damit neue Style-Images geladen werden
         imageCache.clear();
-        System.out.println("🗑️ Image-Cache geleert für Style-Wechsel");
+//        System.out.println("🗑️ Image-Cache geleert für Style-Wechsel");
 
         // 3. Board neu rendern mit neuem Style
         if (state == ComponentState.READY) {
-            System.out.println("🔄 Rendere Board neu mit Style: " + style);
+//            System.out.println("🔄 Rendere Board neu mit Style: " + style);
             redrawBoard();
         } else {
             System.out.println("⏳ Board nicht bereit, Style wird bei nächstem Render angewendet");
         }
 
-        System.out.println("✅ Style-Update abgeschlossen!");
+//        System.out.println("✅ Style-Update abgeschlossen!");
     }
 
 }

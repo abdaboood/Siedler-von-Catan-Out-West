@@ -13,6 +13,7 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import org.fulib.fx.annotation.controller.Component;
+import org.fulib.fx.annotation.event.OnDestroy;
 
 import javax.inject.Inject;
 
@@ -69,6 +70,7 @@ public class LogoutComponent extends StackPane {
             mainController.applyGlobalBlur(false);
         }
     }
+    @OnDestroy
     public void destroy() {
         if (logoutButtonPopup != null) {
             logoutButtonPopup.setOnAction(null);

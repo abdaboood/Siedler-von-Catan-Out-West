@@ -78,10 +78,10 @@ public class GameBoardService {
 
         return Observable.zip(mapObservable, buildingsObservable, (map, buildings) -> {
             // Die Rohdaten werden direkt in die Konsole ausgegeben.
-            System.out.println("Rohdaten von der API empfangen.");
-            System.out.println("Map-Daten: " + map);
+//            System.out.println("Rohdaten von der API empfangen.");
+//            System.out.println("Map-Daten: " + map);
             if (!dummyMode) {
-                System.out.println("Buildings-Daten: " + buildings);
+//                System.out.println("Buildings-Daten: " + buildings);
             }
 
             if (map != null) {
@@ -93,7 +93,7 @@ public class GameBoardService {
                 } else {
                     // Normal-Modus: wie bisher
                     gameBoardModel.initializeBoard(map, buildings);
-                    System.out.println("Spielbrett erfolgreich initialisiert.");
+//                    System.out.println("Spielbrett erfolgreich initialisiert.");
                 }
                 this.roadsByEdgeId = gameBoardModel.getRoadsByEdgeId();
                 this.settlementsByVertexId = gameBoardModel.getSettlementsByVertexId();
@@ -408,7 +408,7 @@ public class GameBoardService {
             default -> throw new IllegalArgumentException("Ungültiger Road-side: " + side + ". Erlaubt: 3, 7, 11");
         };
 
-        System.out.println("   🗺️ Side " + side + " -> Direction " + direction + " (KORRIGIERT)");
+//        System.out.println("   🗺️ Side " + side + " -> Direction " + direction + " (KORRIGIERT)");
         return getEdgeIdFromDirection(baseHex, direction);
     }
 

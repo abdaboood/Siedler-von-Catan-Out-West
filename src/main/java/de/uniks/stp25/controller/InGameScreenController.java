@@ -154,16 +154,12 @@ public class InGameScreenController {
 
     @OnRender
     public void renderMapComponent() {
-        System.out.println("InGameScreenController: renderMapComponent() aufgerufen.");
+//        System.out.println("InGameScreenController: renderMapComponent() aufgerufen.");
         mapComponentContainer.getChildren().clear();
 
         gameBoardComponent.gameId = this.currentGameId;
-        System.out.println("InGameScreenController: gameBoardComponent.gameId gesetzt auf: " + gameBoardComponent.gameId);
+//        System.out.println("InGameScreenController: gameBoardComponent.gameId gesetzt auf: " + gameBoardComponent.gameId);
 
-        // Call initializeBoardData here explicitly, if it's not already called in @OnInit of GameBoardComponent
-        // or ensure it's triggered by the parameter being set if your GameBoardComponent has an @Param handler for gameId
-        // If initializeBoardData is heavy, ensure it's only called once or when gameId actually changes.
-        // The conditional check in GameBoardComponent.initializeBoardData() helps with this.
         gameBoardComponent.init(); // Ensure this is called when gameId is set
 
         mapComponentContainer.getChildren().add(gameBoardComponent);
@@ -175,10 +171,10 @@ public class InGameScreenController {
         gameBoardComponent.prefWidthProperty().bind(mapComponentContainer.widthProperty());
         gameBoardComponent.prefHeightProperty().bind(mapComponentContainer.heightProperty());
 
-        Platform.runLater(() -> {
-            System.out.println("InGameScreenController: Laufzeit-Größe mapComponentContainer (Parent von GameBoardComponent): w=" + mapComponentContainer.getWidth() + ", h=" + mapComponentContainer.getHeight());
-            System.out.println("InGameScreenController: Laufzeit-Größe GameBoardComponent (nach Bindings): w=" + gameBoardComponent.getWidth() + ", h=" + gameBoardComponent.getHeight());
-        });
+//        Platform.runLater(() -> {
+//            System.out.println("InGameScreenController: Laufzeit-Größe mapComponentContainer (Parent von GameBoardComponent): w=" + mapComponentContainer.getWidth() + ", h=" + mapComponentContainer.getHeight());
+//            System.out.println("InGameScreenController: Laufzeit-Größe GameBoardComponent (nach Bindings): w=" + gameBoardComponent.getWidth() + ", h=" + gameBoardComponent.getHeight());
+//        });
     }
 
     @OnRender
