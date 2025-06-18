@@ -4,10 +4,7 @@ package de.uniks.stp25.controller;
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.PioneersApi;
 import de.uniks.stp25.api.dto.GameDto;
-import de.uniks.stp25.component.DiceComponent;
-import de.uniks.stp25.component.GroupChatComponent;
-import de.uniks.stp25.component.MusicSettingComponent;
-import de.uniks.stp25.component.OwnResourcesComponent;
+import de.uniks.stp25.component.*;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.util.InGameImageRepository;
@@ -77,6 +74,10 @@ public class InGameScreenController {
     @SubComponent
     @Inject
     public OwnResourcesComponent ownResourcesComponent;
+
+    @SubComponent
+    @Inject
+    public BuildingComponent buildingComponent;
 
     @Inject
     App app;
@@ -175,6 +176,12 @@ public class InGameScreenController {
 
     @OnRender
     public void renderBuildingComponent() {
+        rightPopupContainer.getChildren().add(buildingComponent);
+        buildingComponent.setItem(this.currentGameId);
+        buildingComponent.root.setVisible(false);
+        buildButton.setOnMouseClicked(event -> {
+            buildingComponent.root.setVisible(!buildingComponent.root.isVisible());
+        });
         // TODO add BuildingComponent, to show the Popup you can use the rightPopupContainer or root (the button is already available)
         // NOTE: rightPopupContainer has a maximum size of 300. This should not be changed, as it concerns the layout
     }
