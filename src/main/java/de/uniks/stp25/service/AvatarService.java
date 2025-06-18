@@ -21,6 +21,11 @@ public class AvatarService {
     @Inject
     public AvatarService() {}
 
+    /**
+     * loads all files from the AVATAR_FOLDER_PATH in the avatarContainers list as a pair of image and base64 String of the loaded image.
+     * To add an image put it in the folder under AVATAR_FOLDER_PATH.
+     * Make sure it is a jpg not bigger than 12KB, to have the Server accept it
+     */
     private void loadLocalAvatars() {
         avatarContainers = new ArrayList<>();
         try (var scanResult = new ClassGraph()
@@ -43,6 +48,12 @@ public class AvatarService {
         }
     }
 
+    /**
+     * Converts the image of the given path to a base64 string, that is accepted by the server.
+     *
+     * @param path The resource path of the image that needs to be converted.
+     * @return Returns the base64 string of the image
+     */
     private static String imageToDataUri(String path) throws IOException {
         final String mimeType = "image/jpeg";
         try (InputStream in = Main.class.getClassLoader().getResourceAsStream(path.substring(1))) {
@@ -53,6 +64,11 @@ public class AvatarService {
         }
     }
 
+    /**
+     * Returns a list of all avatar images as a pair of image and base64 String of the loaded image.
+     *
+     * @return Returns a list of all avatar images
+     */
     public List<Pair<String, Image>> getAvatarURLs() {
         // returns the local avatar images and the string needed to patch the user
         // the local avatars get only loaded once

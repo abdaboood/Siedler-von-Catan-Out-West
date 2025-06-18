@@ -498,21 +498,6 @@ public class AppFullTest extends ApplicationTest {
 //        popOverLabel = lookup(".popover .label").query();
 //        assertEquals("Password not repeated correctly\n", popOverLabel.getText());
 
-        /*
-// count = 5 → click right → count = 1 (sonst-Zweig)
-        Label rightLabel = lookup("#rightLabel").query();
-        assertEquals(">", rightLabel.getText());
-        Assertions.assertTrue(rightLabel.isVisible());
-        for (int i = 0; i < 6; i++) clickOn("#rightLabel");
-
-// count = 1 → click left → count = 5 (sonst-Zweig)
-        Label leftLabel = lookup("#leftLabel").query();
-        assertEquals("<", leftLabel.getText());
-        Assertions.assertTrue(leftLabel.isVisible());
-        for (int i = 0; i < 2; i++) clickOn("#leftLabel");
-
-         */
-
         // Test AvatarSelector
         ImageView imageView = lookup("#avatarImageView").query();
         Image oldImage = imageView.getImage();
