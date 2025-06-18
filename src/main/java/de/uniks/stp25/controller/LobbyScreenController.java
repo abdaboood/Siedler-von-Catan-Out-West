@@ -235,9 +235,9 @@ public class LobbyScreenController {
 //                    boolean allHavePickedColor = listResponse.body().stream().allMatch(member -> member.color() != null && !member.color().isEmpty());
 //                    boolean hasUniqueColors = listResponse.body().stream().map(Member::color).distinct().count() == listResponse.body().size();
 //                    boolean noStart = !hasUniqueColors || readyMemberNumber != memberNumber || !allHavePickedColor;
-                    startButton.setDisable(canStart);
+                    startButton.setDisable(!canStart);
 
-                    if (canStart) {
+                    if (!canStart) {
                         popOver.setContentNode(new Text("Please make sure all members have picked a unique color and are ready to start the game."));
                         popOver.setHideOnEscape(true);
                         popOver.setArrowLocation(PopOver.ArrowLocation.TOP_CENTER);
