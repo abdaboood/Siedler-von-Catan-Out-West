@@ -27,4 +27,11 @@ public class TileConfig {
     public static final double CITY_2D_OFFSET_X = 0.0;
     public static final double SETTLEMENT_2D_OFFSET_Y = 0.0;
     public static final double CITY_2D_OFFSET_Y = 0.0;
+
+    public static final int EAST = 0;
+    public static final int SOUTHEAST = 1;
+    public static final int SOUTHWEST = 2;
+    public static final int WEST = 3;
+    public static final int NORTHWEST = 4;
+    public static final int NORTHEAST = 5;
 }

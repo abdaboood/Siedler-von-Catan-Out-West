@@ -361,7 +361,7 @@ public class GameBoardComponent extends Pane {
             } else {
                 // INNEN-TILE: Nur Server-akzeptierte Vertices (Sides 0, 6)
                 for (int side : new int[]{0, 6}) {
-                    Set<Hex> vertexId = model.getVertexIdFromBaseHexAndSide(hex, side);
+                    Set<Hex> vertexId = gameBoardService.getVertexIdFromBaseHexAndSide(hex, side);
                     allVertices.add(vertexId);
                 }
             }
@@ -673,6 +673,7 @@ public class GameBoardComponent extends Pane {
     private Dimension getPaneSize() {
         return new Dimension(this.getWidth() > 0 ? this.getWidth() : 800, this.getHeight() > 0 ? this.getHeight() : 600);
     }
+
     @OnDestroy
     public void destroy() {
         subscriber.dispose();
