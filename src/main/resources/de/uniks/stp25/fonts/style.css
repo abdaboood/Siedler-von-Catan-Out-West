@@ -47,6 +47,11 @@
     -fx-font-size: 14;
 }
 
+.search-TextField{
+    -fx-font-family: "Ravie";
+    -fx-font-size: 14;
+    -fx-background-color: beige ;
+}
 
 .button {
     -fx-font-family: "Ravie";

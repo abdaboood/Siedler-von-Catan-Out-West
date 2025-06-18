@@ -3,7 +3,11 @@ package de.uniks.stp25.controller;
 
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.PioneersApi;
+import de.uniks.stp25.api.dto.GameDto;
+import de.uniks.stp25.component.DiceComponent;
+import de.uniks.stp25.component.GroupChatComponent;
 import de.uniks.stp25.component.MusicSettingComponent;
+import de.uniks.stp25.component.OwnResourcesComponent;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.util.InGameImageRepository;
@@ -66,6 +70,13 @@ public class InGameScreenController {
     @SubComponent
     @Inject
     public MusicSettingComponent musicSettingComponent;
+    @SubComponent
+    @Inject
+    GroupChatComponent groupChatComponent;
+
+    @SubComponent
+    @Inject
+    public OwnResourcesComponent ownResourcesComponent;
 
     @Inject
     App app;
@@ -77,14 +88,21 @@ public class InGameScreenController {
     Subscriber subscriber;
     @Inject
     InGameImageRepository inGameImageRepository;
+    @SubComponent
+    @Inject
+    public DiceComponent diceComponent;
 
     @Param("gameId")
     public String currentGameId;
+    @Param("gameDto")
+    public GameDto gameDto;
 
-    private String style = InGameImageRepository.TWO_D_STYLE;
+    @Param("style")
+    public String style;
 
     @Inject
     public InGameScreenController() {
+        // Default constructor for dependency injection
     }
 
 
@@ -101,8 +119,34 @@ public class InGameScreenController {
         // add group logo
         logoView.setImage(Constants.LOGO_ICON);
 
+        // disable the buttons based on the current style
+        setDisabledProperty();
+
         twoDButton.setOnAction(this::onTwoDButtonClicked);
         threeDButton.setOnAction(this::onThreeDButtonClicked);
+
+    }
+
+    private void setDisabledProperty() {
+        twoDButton.setDisable(style.equals(InGameImageRepository.TWO_D_STYLE));
+        threeDButton.setDisable(style.equals(InGameImageRepository.THREE_D_STYLE));
+    }
+
+    @OnRender
+    public void addGroupChatComponent() {
+        rightPopupContainer.getChildren().add(groupChatComponent);
+        groupChatComponent.setItem(this.gameDto);
+        groupChatComponent.chatButton = this.chatButton;
+        groupChatComponent.rootPane.setVisible(false);
+        groupChatComponent.rootPane.setDisable(true);
+    }
+
+    public void onChatButtonClicked() {
+        groupChatComponent.rootPane.setVisible(true);
+        groupChatComponent.rootPane.setDisable(false);
+
+        chatButton.setDisable(true);
+        chatButton.setVisible(false);
     }
 
     @OnRender
@@ -112,12 +156,15 @@ public class InGameScreenController {
 
     @OnRender
     public void renderDiceComponent() {
-        // TODO add DiceComponent in the diceComponentContainer
+        diceComponentContainer.getChildren().add(diceComponent);
+        diceComponent.setItem(this.currentGameId);
     }
 
     @OnRender
     public void renderOwnRessourceComponent() {
-        // TODO add OwnResourceComponent ownRessourceComponentContainer
+        ownResourcesComponent.setImages(style);
+        ownResourcesComponent.initOwnResourceListener(currentGameId, tokenStorage.getUserId());
+        this.ownRessourceComponentContainer.getChildren().add(ownResourcesComponent);
     }
 
     @OnRender
@@ -138,20 +185,25 @@ public class InGameScreenController {
     }
 
     private void onTwoDButtonClicked(ActionEvent actionEvent) {
+
         style = InGameImageRepository.TWO_D_STYLE;
         reloadView();
+        setDisabledProperty();
         // TODO change Button look
     }
 
     private void onThreeDButtonClicked(ActionEvent actionEvent) {
         style = InGameImageRepository.THREE_D_STYLE;
         reloadView();
+        setDisabledProperty();
+
         // TODO change Button look
     }
 
 
     public void reloadView() {
         backgroundView.setImage(inGameImageRepository.getBackground(style));
+        ownResourcesComponent.setImages(style);
 
         // TODO reload all images changed by 2D/3D
     }

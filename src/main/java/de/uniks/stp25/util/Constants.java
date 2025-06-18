@@ -19,6 +19,17 @@ public class Constants {
     public static final String U_ICON = "https://i.ibb.co/spSLFXzH/ugly-guy.jpg";
     public static final String QUESTION_PATH = "https://i.ibb.co/PZnSZpXN/question.png";
 
+    public static final String BRICK_2D_PATH = "/de/uniks/stp25/icons/inGame/twoD/resources/brick.png";
+    public static final String BRICK_3D_PATH = "/de/uniks/stp25/icons/inGame/threeD/resources/brick.png";
+    public static final String LUMBER_2D_PATH = "/de/uniks/stp25/icons/inGame/twoD/resources/lumber.png";
+    public static final String LUMBER_3D_PATH = "/de/uniks/stp25/icons/inGame/threeD/resources/lumber.png";
+    public static final String ORE_2D_PATH = "/de/uniks/stp25/icons/inGame/twoD/resources/ore.png";
+    public static final String ORE_3D_PATH = "/de/uniks/stp25/icons/inGame/threeD/resources/ore.png";
+    public static final String GRAIN_2D_PATH = "/de/uniks/stp25/icons/inGame/twoD/resources/grain.png";
+    public static final String GRAIN_3D_PATH = "/de/uniks/stp25/icons/inGame/threeD/resources/grain.png";
+    public static final String WOOL_2D_PATH = "/de/uniks/stp25/icons/inGame/twoD/resources/wool.png";
+    public static final String WOOL_3D_PATH = "/de/uniks/stp25/icons/inGame/threeD/resources/wool.png";
+
     public static final String USER_PATH = "https://i.ibb.co/Pv3tY3cy/User.png";
     public static final String READY_PATH = "https://i.ibb.co/JjCBrLRL/Ready.png";
     /// API -> RETROFIT & WEBSOCKET

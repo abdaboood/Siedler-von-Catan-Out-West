@@ -45,7 +45,7 @@
                   <ListView fx:id="chatList" prefHeight="379.0" prefWidth="383.0" styleClass="groupChat-list" stylesheets="@../styles/styles.css" StackPane.alignment="CENTER" />
                </children>
             </StackPane>
-            <HBox alignment="CENTER" prefHeight="77.0" prefWidth="383.0" spacing="20.0">
+            <HBox alignment="CENTER" prefHeight="77.0" prefWidth="383.0" spacing="20.0" styleClass="vBox-Chat">
                <children>
                   <TextField fx:id="messageField" prefHeight="35.0" prefWidth="314.0" promptText="shoot a message" style="-fx-border-color: #000000; -fx-border-width: 2;" styleClass="groupChat-Text" stylesheets="@../fonts/style.css" />
                   <Button fx:id="sendButton" defaultButton="true" mnemonicParsing="false" onAction="#sendMessage" prefHeight="61.0" prefWidth="67.0" style="-fx-background-color: transparent;">

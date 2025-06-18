@@ -69,8 +69,7 @@ public class JoinGameComponent extends StackPane {
                 Platform.runLater(this::showGameScreen);
             } else {
                 //in case of a failure broadcast the servers error message
-                assert response.errorBody() != null;
-                String errorMessage = response.errorBody().string();
+                String errorMessage = Objects.requireNonNull(response.errorBody()).string();
                 JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
                 String message = error.get("message").getAsString();
 

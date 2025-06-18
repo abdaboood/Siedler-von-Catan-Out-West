@@ -1,5 +1,8 @@
 package de.uniks.stp25;
 
+import de.uniks.stp25.api.dto.GameDto;
+import de.uniks.stp25.api.dto.Message;
+import de.uniks.stp25.api.dto.User;
 import de.uniks.stp25.dagger.DaggerTestMainComponent;
 import de.uniks.stp25.dagger.TestMainComponent;
 import io.reactivex.rxjava3.plugins.RxJavaPlugins;
@@ -12,7 +15,6 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -23,7 +25,6 @@ import org.testfx.util.WaitForAsyncUtils;
 import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.testfx.util.WaitForAsyncUtils.waitFor;
 import static org.testfx.util.WaitForAsyncUtils.waitForFxEvents;
 
 @ExtendWith(ApplicationExtension.class)
@@ -57,6 +58,19 @@ public class AppFullTest extends ApplicationTest {
 //        System.setProperty("headless.geometry", "1600x1200-32");
 //    }
 
+    @Override
+    public void stop() throws Exception {
+        super.stop();
+        RxJavaPlugins.reset();
+        if (app != null) {
+            app.stop();
+            app = null;
+        }
+        if (stage != null) {
+            stage.close();
+            stage = null;
+        }
+    }
 
     @BeforeEach
     public void setUp() {
@@ -107,6 +121,8 @@ public class AppFullTest extends ApplicationTest {
         testLogoutPopup_returnKeepsMainScreen();
         musicPlayerTest();
 
+        //Search-function Test
+        testSearchFunction();
         //Test Setting
         mainSetting();
         //Test Chat
@@ -123,7 +139,7 @@ public class AppFullTest extends ApplicationTest {
 //        //Test Member List
 //        memberList();
 //        //Test Lobby Chat
-//        lobbbyChat();
+//          lobbbyChat();
 //        //Test Own User
 //        ownUser();
 //        //Test Leave Lobby
@@ -143,6 +159,49 @@ public class AppFullTest extends ApplicationTest {
 //        ownUser();
 //        //Test Leave Lobby
 //        leaveLobby();
+    }
+
+    private void testSearchFunction() {
+        WaitForAsyncUtils.waitForFxEvents();
+        ListView<GameDto> listView = lookup("#gameList").queryAs(ListView.class);
+
+        clickOn("#searchLobbyTextField").write("Game1");
+
+        assertEquals(1, listView.getItems().size());
+        assertEquals("Game1", listView.getItems().getFirst().name());
+
+        clickOn("#searchLobbyTextField").eraseText(6);
+        clickOn("#searchLobbyTextField").write("Game");
+        assertEquals(3, listView.getItems().size());
+
+        clickOn("#searchHostTextField").write("User2");
+        assertEquals(1, listView.getItems().size());
+        assertEquals("Game2", listView.getItems().getFirst().name());
+
+        clickOn("#searchLobbyTextField").eraseText(6);
+        clickOn("#searchHostTextField").eraseText(6);
+        clickOn("#searchHostTextField").write("User");
+        assertEquals(3, listView.getItems().size());
+
+        clickOn("#searchHostTextField").write("3");
+        assertEquals(1, listView.getItems().size());
+        assertEquals("Game3", listView.getItems().getFirst().name());
+
+        clickOn("#searchHostTextField").write("4");
+        assertEquals(0, listView.getItems().size());
+
+
+        ListView<User> list = lookup("#usersList").queryAs(ListView.class);
+
+        clickOn("#searchTextField").write("User");
+        assertEquals(3, list.getItems().size());
+
+        clickOn("#searchTextField").write("1");
+        assertEquals(1, list.getItems().size());
+
+        clickOn("#searchTextField").write("12313");
+        assertEquals(0, list.getItems().size());
+
     }
 
     public void welcomeScreen() {
@@ -172,8 +231,7 @@ public class AppFullTest extends ApplicationTest {
         clickOn(loginButton);
         WaitForAsyncUtils.waitForFxEvents();
 
-        if(count == 1 )
-        {        //**************** AuthScreen - LoginScreen ***************************
+        if (count == 1) {        //**************** AuthScreen - LoginScreen ***************************
             clickOn("#returnButton");
             WaitForAsyncUtils.waitForFxEvents();
             clickOn("#loginButton");
@@ -273,8 +331,7 @@ public class AppFullTest extends ApplicationTest {
         Button signUpButton = lookup("#signUpButton").queryButton();
         Assertions.assertTrue(signUpButton.isVisible());
         clickOn(signUpButton);
-        if(count == 0 )
-        {        //**************** AuthScreen - LoginScreen ***************************
+        if (count == 0) {        //**************** AuthScreen - LoginScreen ***************************
             clickOn("#returnButton");
             WaitForAsyncUtils.waitForFxEvents();
             clickOn("#signUpButton");
@@ -454,7 +511,7 @@ public class AppFullTest extends ApplicationTest {
         //TODO Login successful Notification testen
     }
 
-    private void ownUser(){
+    private void ownUser() {
         // Own-User Test
         clickOn("#ownUserButton");
         TextField ownUsernameField = lookup("#ownUsernameField").query();
@@ -482,13 +539,22 @@ public class AppFullTest extends ApplicationTest {
         clickOn("#confirmLeaveButton");
     }
 
-    private void lobbbyChat(){
+    private void lobbbyChat() {
         // In-Game Chat Test
-        clickOn("#inGameChatButton");
-        TextField inGameMessageField = lookup("#inGameMessageField").query();
+        clickOn("#chatButton");
+        TextField inGameMessageField = lookup("#messageField").query();
         clickOn(inGameMessageField).write("In-Game Test message");
         assertEquals("In-Game Test message", inGameMessageField.getText());
-        clickOn("#sendInGameMessageButton");
+        clickOn("#sendButton");
+        ListView<Message> listView = lookup("#chatList").queryAs(ListView.class);
+        assertEquals(1, listView.getItems().size());
+        Button delButton = lookup("#deleteMsgButton").queryAs(Button.class);
+        assertTrue(delButton.isVisible());
+        assertFalse(delButton.isDisabled());
+
+        clickOn(delButton);
+        assertEquals(0, listView.getItems().size());
+
         clickOn("#closeInGameChatButton");
     }
 
@@ -500,19 +566,19 @@ public class AppFullTest extends ApplicationTest {
         clickOn("#closeMembersButton");
     }
 
-    private void onlineUser(){
+    private void onlineUser() {
 
     }
 
     private void joinGame() {
-        // Join-Game Test
-//        clickOn("#joinGameButton");
-//        TextField gameNameField = lookup("#gameNameField").query();
-//        clickOn(gameNameField).write("TestGame");
-//        assertEquals("TestGame", gameNameField.getText());
-//        clickOn("#passwordField").write("TestPassword");
-//        assertEquals("TestPassword", lookup("#passwordField").query());
-//        clickOn("#joinButton");
+    //     Join-Game Test
+        clickOn("#joinGameButton");
+        TextField gameNameField = lookup("#gameNameField").query();
+        clickOn(gameNameField).write("TestGame");
+        assertEquals("TestGame", gameNameField.getText());
+        clickOn("#passwordField").write("TestPassword");
+        assertEquals("TestPassword", lookup("#passwordField").query());
+        clickOn("#joinButton");
     }
 
     private void chat() {
