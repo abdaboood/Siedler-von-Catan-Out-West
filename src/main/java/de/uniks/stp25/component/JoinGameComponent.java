@@ -63,7 +63,7 @@ public class JoinGameComponent extends StackPane {
         //TODO: implement join game button logic
 
         String password = lobbyPasswordField.getText();
-        joinGameSubscription = gameMembersApi.joinGame(gameDto._id(), password, "#e0e0e0").subscribe(response -> {
+        joinGameSubscription = gameMembersApi.joinGame(gameDto._id(), password, "null").subscribe(response -> {
             if (response.isSuccessful()) {
                 //switch to lobby
                 Platform.runLater(this::showGameScreen);

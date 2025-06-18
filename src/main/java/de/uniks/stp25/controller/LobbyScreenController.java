@@ -227,14 +227,6 @@ public class LobbyScreenController {
                             .count() == members.size();
                     boolean canStart = allReady && allHavePickedColor && hasUniqueColors;
 
-
-//                    memberNumber = Objects.requireNonNull(listResponse.body()).size();
-//                    readyMemberNumber = (int) listResponse.body().stream().filter(Member::ready).count();
-//                    readyMemberText.setText(readyMemberNumber + "/" + memberNumber + "members are ready");
-//
-//                    boolean allHavePickedColor = listResponse.body().stream().allMatch(member -> member.color() != null && !member.color().isEmpty());
-//                    boolean hasUniqueColors = listResponse.body().stream().map(Member::color).distinct().count() == listResponse.body().size();
-//                    boolean noStart = !hasUniqueColors || readyMemberNumber != memberNumber || !allHavePickedColor;
                     startButton.setDisable(!canStart);
 
                     if (!canStart) {
