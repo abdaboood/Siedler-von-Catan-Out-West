@@ -513,6 +513,7 @@ public class AppFullTest extends ApplicationTest {
 
          */
 
+        // Test AvatarSelector
         ImageView imageView = lookup("#avatarImageView").query();
         Image oldImage = imageView.getImage();
         clickOn(imageView);
@@ -624,6 +625,18 @@ public class AppFullTest extends ApplicationTest {
         Assertions.assertFalse(lookup("#secondPasswordField").query().isVisible());
         Assertions.assertTrue(lookup("#stVisiblePasswordField").query().isVisible());
         Assertions.assertTrue(lookup("#ndVisiblePasswordField").query().isVisible());
+
+        // Test AvatarSelector
+        ImageView imageView = lookup("#avatarPreview").query();
+        Image oldImage = imageView.getImage();
+        clickOn(imageView);
+        AvatarCardComponent component = (AvatarCardComponent) lookup("#avatarDisplayField").queryAs(FlowPane.class).getChildren().getLast();
+        clickOn(component);
+        assertNotEquals(oldImage, imageView.getImage());
+        oldImage = imageView.getImage();
+        clickOn(imageView);
+        clickOn("#cancelButton");
+        assertEquals(oldImage, imageView.getImage());
 
         clickOn("#discardButton");
     }
