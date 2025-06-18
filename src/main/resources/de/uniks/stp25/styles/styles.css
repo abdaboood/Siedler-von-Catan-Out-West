@@ -4,6 +4,7 @@
 
 .brown-button {
     -fx-background-color: #875b36;
+    -fx-font-family: "Ravie";
     -fx-background-radius: 10;
     -fx-border-radius: 10;
     -fx-border-color: #3e250f;
@@ -167,5 +168,5 @@
 .labels {
     -fx-text-fill: #543514;
     -fx-font-family: "Ravie";
-    -fx-font-size: 17px;
+    -fx-font-size: 13px;
 }

@@ -10,6 +10,7 @@ import javafx.scene.effect.BoxBlur;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import org.fulib.fx.annotation.controller.Component;
+import org.fulib.fx.annotation.event.OnDestroy;
 import org.fulib.fx.annotation.event.OnRender;
 
 import javax.inject.Inject;
@@ -65,6 +66,7 @@ public class MusicSettingComponent extends HBox {
         musicPopUp.setVisible(false);
     }
 
+    @OnDestroy
     public void destroy() {
         if (volumeListener != null) {
             volumeSlider.valueProperty().removeListener(volumeListener);
