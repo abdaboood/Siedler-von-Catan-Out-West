@@ -60,7 +60,8 @@ public class OwnResourcesComponent extends GridPane {
     @Inject
     EventListener listener;
     @Inject
-    public Subscriber subscriber;
+    Subscriber subscriber;
+
     private final CompositeDisposable disposables = new CompositeDisposable();
 
     @Inject
