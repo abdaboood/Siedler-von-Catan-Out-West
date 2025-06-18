@@ -61,6 +61,7 @@ public class GameBoardComponent extends Pane {
     private Layout hexLayout;
     private Hex lastClickedHex = null;
     private int lastClickedSide = -1;
+    private HexSidePair lastClickedLocation = null;
 
     @Inject
     public GameBoardComponent() {
@@ -204,8 +205,7 @@ public class GameBoardComponent extends Pane {
         });
 
         hoverCircle.setOnMouseClicked(e -> {
-            lastClickedHex = baseHex;
-            lastClickedSide = side;
+            lastClickedLocation = new HexSidePair(baseHex, side);
             System.out.println("🛣️ CLICKED Edge: " + baseHex + " Side:" + side);
         });
 
@@ -250,8 +250,7 @@ public class GameBoardComponent extends Pane {
         });
 
         hoverRect.setOnMouseClicked(e -> {
-            lastClickedHex = baseHex;
-            lastClickedSide = side;
+            lastClickedLocation = new HexSidePair(baseHex, side);
             System.out.println("🛣️ CLICKED Edge: " + baseHex + " Side:" + side);
         });
 
@@ -302,6 +301,10 @@ public class GameBoardComponent extends Pane {
         }
 
         System.out.println("✅ " + edgeCount + " Edge-Hovers gerendert");
+    }
+
+    public HexSidePair getLastClickedLocation() {
+        return lastClickedLocation;
     }
 
     /// HOVER HOVER HOVER ///
@@ -586,8 +589,7 @@ public class GameBoardComponent extends Pane {
         });
 
         hoverHexagon.setOnMouseClicked(e -> {
-            lastClickedHex = hex;
-            lastClickedSide = -1; // Tiles haben keine Side
+            lastClickedLocation = new HexSidePair(hex, -1);
             System.out.println("🔷 CLICKED Tile: " + hex);
         });
 
