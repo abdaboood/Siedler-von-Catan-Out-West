@@ -218,7 +218,6 @@ public class InGameScreenController {
     }
 
     public void onLeaveButtonClicked(MouseEvent mouseEvent) {
-        leaveGamePopUpComponent.setGameDto(this.gameDto);
         leaveGamePopUpComponent.setOnClose(() -> {
             root.getChildren().remove(leaveGamePopUpComponent);
             mainContent.setDisable(false);
