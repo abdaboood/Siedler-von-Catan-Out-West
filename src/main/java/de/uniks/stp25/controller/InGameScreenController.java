@@ -8,11 +8,14 @@ import de.uniks.stp25.component.*;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.util.InGameImageRepository;
+import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.image.ImageView;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Text;
@@ -63,6 +66,12 @@ public class InGameScreenController {
     public Button chatButton;
     @FXML
     public ImageView logoView;
+    @FXML
+    VBox mainContent;
+
+    @SubComponent
+    @Inject
+    GameBoardComponent gameBoardComponent;
 
     @SubComponent
     @Inject
@@ -100,6 +109,10 @@ public class InGameScreenController {
 
     @Param("style")
     public String style;
+
+    @SubComponent
+    @Inject
+    LeaveGamePopUpComponent leaveGamePopUpComponent;
 
     @Inject
     public InGameScreenController() {
@@ -152,7 +165,27 @@ public class InGameScreenController {
 
     @OnRender
     public void renderMapComponent() {
-        // TODO add MapComponent in the mapComponentContainer
+//        System.out.println("InGameScreenController: renderMapComponent() aufgerufen.");
+        mapComponentContainer.getChildren().clear();
+
+        gameBoardComponent.gameId = this.currentGameId;
+//        System.out.println("InGameScreenController: gameBoardComponent.gameId gesetzt auf: " + gameBoardComponent.gameId);
+
+        gameBoardComponent.init(); // Ensure this is called when gameId is set
+
+        mapComponentContainer.getChildren().add(gameBoardComponent);
+
+        VBox.setVgrow(gameBoardComponent, Priority.ALWAYS);
+        gameBoardComponent.setMaxWidth(Double.MAX_VALUE);
+        gameBoardComponent.setMaxHeight(Double.MAX_VALUE);
+
+        gameBoardComponent.prefWidthProperty().bind(mapComponentContainer.widthProperty());
+        gameBoardComponent.prefHeightProperty().bind(mapComponentContainer.heightProperty());
+
+//        Platform.runLater(() -> {
+//            System.out.println("InGameScreenController: Laufzeit-Größe mapComponentContainer (Parent von GameBoardComponent): w=" + mapComponentContainer.getWidth() + ", h=" + mapComponentContainer.getHeight());
+//            System.out.println("InGameScreenController: Laufzeit-Größe GameBoardComponent (nach Bindings): w=" + gameBoardComponent.getWidth() + ", h=" + gameBoardComponent.getHeight());
+//        });
     }
 
     @OnRender
@@ -210,6 +243,7 @@ public class InGameScreenController {
 
     public void reloadView() {
         backgroundView.setImage(inGameImageRepository.getBackground(style));
+        gameBoardComponent.updateBoardVisualStyle(style);
         ownResourcesComponent.setImages(style);
 
         // TODO reload all images changed by 2D/3D
@@ -218,5 +252,18 @@ public class InGameScreenController {
     @OnDestroy
     public void cleanup() {
         subscriber.dispose();
+    }
+
+    public void onLeaveButtonClicked(MouseEvent mouseEvent) {
+        leaveGamePopUpComponent.setOnClose(() -> {
+            root.getChildren().remove(leaveGamePopUpComponent);
+            mainContent.setDisable(false);
+            mainContent.setEffect(null);
+        });
+        if (!root.getChildren().contains(leaveGamePopUpComponent)) {
+            root.getChildren().add(leaveGamePopUpComponent);
+        }
+        leaveGamePopUpComponent.toFront();
+        mainContent.setDisable(true);
     }
 }
