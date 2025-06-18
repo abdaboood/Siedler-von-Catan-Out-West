@@ -1,14 +1,14 @@
 package de.uniks.stp25.util;
 
 import de.uniks.stp25.App;
-import de.uniks.stp25.controller.ControllerTest;
 import de.uniks.stp25.dagger.DaggerTestMainComponent;
 import de.uniks.stp25.dagger.TestMainComponent;
 import de.uniks.stp25.service.TokenStorage;
 import io.reactivex.rxjava3.plugins.RxJavaPlugins;
 import javafx.stage.Stage;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.TestInstance;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.testfx.framework.junit5.ApplicationExtension;
 import org.testfx.framework.junit5.ApplicationTest;
 
 import javax.inject.Inject;
@@ -16,6 +16,7 @@ import javax.inject.Inject;
 import static org.junit.jupiter.api.Assertions.*;
 import static de.uniks.stp25.util.InGameImageRepository.*;
 
+@ExtendWith(ApplicationExtension.class)
 public class InGameImageRepositoryTest extends ApplicationTest {
     InGameImageRepository repo;
     String style = "";
