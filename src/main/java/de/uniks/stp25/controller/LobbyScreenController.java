@@ -2,12 +2,12 @@ package de.uniks.stp25.controller;
 
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.GameMembersApi;
+import de.uniks.stp25.api.GamesApi;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.Member;
 import de.uniks.stp25.component.*;
 import de.uniks.stp25.service.GameService;
 import de.uniks.stp25.service.TokenStorage;
-import de.uniks.stp25.api.GamesApi;
 import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.util.InGameImageRepository;
 import de.uniks.stp25.ws.EventListener;
@@ -36,6 +36,7 @@ import org.fulib.fx.annotation.param.Param;
 import org.fulib.fx.controller.Subscriber;
 
 import javax.inject.Inject;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
@@ -128,8 +129,6 @@ public class LobbyScreenController {
 
     private String currentGameId;
 
-    private int memberNumber;
-    private int readyMemberNumber;
 
     @OnRender
     public void render() {
@@ -218,16 +217,27 @@ public class LobbyScreenController {
                     }
 
                     // update member and readyMember number and text
-                    memberNumber = Objects.requireNonNull(listResponse.body()).size();
-                    readyMemberNumber = (int) listResponse.body().stream().filter(Member::ready).count();
-                    readyMemberText.setText(readyMemberNumber + "/" + memberNumber + "members are ready");
+                    List<Member> members = Objects.requireNonNull(listResponse.body());
+                    boolean allReady = members.stream().allMatch(Member::ready);
+                    boolean allHavePickedColor = members.stream().allMatch(member -> member.color() != null && !member.color().isEmpty());
+                    boolean hasUniqueColors = members.stream()
+                            .map(Member::color)
+                            .filter(c -> c != null && !c.isEmpty())
+                            .distinct()
+                            .count() == members.size();
+                    boolean canStart = allReady && allHavePickedColor && hasUniqueColors;
 
-                    boolean allHavePickedColor = listResponse.body().stream().allMatch(member -> member.color() != null && !member.color().isEmpty());
-                    boolean hasUniqueColors = listResponse.body().stream().map(Member::color).distinct().count() == listResponse.body().size();
-                    boolean noStart = !hasUniqueColors || readyMemberNumber != memberNumber || !allHavePickedColor;
-                    startButton.setDisable(noStart);
 
-                    if (noStart) {
+//                    memberNumber = Objects.requireNonNull(listResponse.body()).size();
+//                    readyMemberNumber = (int) listResponse.body().stream().filter(Member::ready).count();
+//                    readyMemberText.setText(readyMemberNumber + "/" + memberNumber + "members are ready");
+//
+//                    boolean allHavePickedColor = listResponse.body().stream().allMatch(member -> member.color() != null && !member.color().isEmpty());
+//                    boolean hasUniqueColors = listResponse.body().stream().map(Member::color).distinct().count() == listResponse.body().size();
+//                    boolean noStart = !hasUniqueColors || readyMemberNumber != memberNumber || !allHavePickedColor;
+                    startButton.setDisable(canStart);
+
+                    if (canStart) {
                         popOver.setContentNode(new Text("Please make sure all members have picked a unique color and are ready to start the game."));
                         popOver.setHideOnEscape(true);
                         popOver.setArrowLocation(PopOver.ArrowLocation.TOP_CENTER);
@@ -290,7 +300,7 @@ public class LobbyScreenController {
     }
 
     private void createPioneers() {
-          gamesApi.patchGame(currentGameId, null, null, null, true).subscribe(response -> {
+        gamesApi.patchGame(currentGameId, null, null, null, true).subscribe(response -> {
             if (response.isSuccessful()) {
                 Platform.runLater(this::startPioneers);
             }
