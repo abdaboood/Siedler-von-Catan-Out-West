@@ -8,7 +8,6 @@ import org.testfx.framework.junit5.ApplicationTest;
 import static org.junit.jupiter.api.Assertions.*;
 import static de.uniks.stp25.util.InGameImageRepository.*;
 
-@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 public class InGameImageRepositoryTest extends ControllerTest {
     InGameImageRepository repo;
     String style = "";
