@@ -4,10 +4,7 @@ package de.uniks.stp25.controller;
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.PioneersApi;
 import de.uniks.stp25.api.dto.GameDto;
-import de.uniks.stp25.component.DiceComponent;
-import de.uniks.stp25.component.GroupChatComponent;
-import de.uniks.stp25.component.MusicSettingComponent;
-import de.uniks.stp25.component.OwnResourcesComponent;
+import de.uniks.stp25.component.*;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.util.InGameImageRepository;
@@ -15,6 +12,7 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.image.ImageView;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
@@ -66,6 +64,8 @@ public class InGameScreenController {
     public Button chatButton;
     @FXML
     public ImageView logoView;
+    @FXML
+    VBox mainContent;
 
     @SubComponent
     @Inject
@@ -99,6 +99,10 @@ public class InGameScreenController {
 
     @Param("style")
     public String style;
+
+    @SubComponent
+    @Inject
+    LeaveGamePopUpComponent leaveGamePopUpComponent;
 
     @Inject
     public InGameScreenController() {
@@ -211,5 +215,18 @@ public class InGameScreenController {
     @OnDestroy
     public void cleanup() {
         subscriber.dispose();
+    }
+
+    public void onLeaveButtonClicked(MouseEvent mouseEvent) {
+        leaveGamePopUpComponent.setOnClose(() -> {
+            root.getChildren().remove(leaveGamePopUpComponent);
+            mainContent.setDisable(false);
+            mainContent.setEffect(null);
+        });
+        if (!root.getChildren().contains(leaveGamePopUpComponent)) {
+            root.getChildren().add(leaveGamePopUpComponent);
+        }
+        leaveGamePopUpComponent.toFront();
+        mainContent.setDisable(true);
     }
 }
