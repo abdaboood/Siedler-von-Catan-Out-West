@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+
+<fx:root maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="496.0" prefWidth="428.0" style="-fx-border-color: black; -fx-border-width: 3;" styleClass="building-list" stylesheets="@../styles/styles.css" type="VBox" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.BuildingComponent">
+   <AnchorPane fx:id="anchor" prefHeight="437.0" prefWidth="316.0">
+      <VBox fx:id="bankColor" layoutX="14.0" layoutY="14.0" prefHeight="92.0" prefWidth="84.0">
+         <ImageView fitHeight="92.0" fitWidth="99.0">
+            <Image url="@../icons/inGame/twoD/buildings/city.png" />
+         </ImageView>
+      </VBox>
+      <VBox fx:id="barColor" layoutX="26.0" layoutY="172.0" prefHeight="63.0" prefWidth="44.0">
+         <ImageView fitHeight="92.0" fitWidth="76.0">
+            <Image url="@../icons/inGame/twoD/buildings/settlement.png" />
+         </ImageView>
+      </VBox>
+      <VBox fx:id="trackColor" layoutX="18.0" layoutY="334.0" prefHeight="54.0" prefWidth="54.0">
+         <ImageView fitHeight="82.0" fitWidth="92.0">
+            <Image url="@../icons/inGame/twoD/buildings/road.png" />
+         </ImageView>
+      </VBox>
+      <ImageView fitHeight="40.0" fitWidth="40.0" layoutX="327.0" layoutY="106.0">
+         <Image url="@../icons/inGame/twoD/resources/brick.png" />
+      </ImageView>
+      <ImageView fitHeight="40.0" fitWidth="40.0" layoutX="179.0" layoutY="272.0">
+         <Image url="@../icons/inGame/twoD/resources/lumber.png" />
+      </ImageView>
+      <ImageView fitHeight="40.0" fitWidth="40.0" layoutX="125.0" layoutY="106.0">
+         <Image url="@../icons/inGame/twoD/resources/grain.png" />
+      </ImageView>
+      <ImageView fitHeight="40.0" fitWidth="40.0" layoutX="231.4" layoutY="272.0" AnchorPane.bottomAnchor="175.2" AnchorPane.leftAnchor="231.4" AnchorPane.rightAnchor="148.60000000000002" AnchorPane.topAnchor="272.0">
+         <Image url="@../icons/inGame/twoD/resources/wool.png" />
+      </ImageView>
+      <ImageView fitHeight="40.0" fitWidth="40.0" layoutX="247.0" layoutY="106.0">
+         <Image url="@../icons/inGame/twoD/resources/ore.png" />
+      </ImageView>
+      <ImageView fitHeight="40.0" fitWidth="40.0" layoutX="163.0" layoutY="106.0">
+         <Image url="@../icons/inGame/twoD/resources/grain.png" />
+      </ImageView>
+      <ImageView fitHeight="40.0" fitWidth="40.0" layoutX="217.0" layoutY="106.0">
+          <Image url="@../icons/inGame/twoD/resources/ore.png" />
+      </ImageView>
+      <ImageView fitHeight="40.0" fitWidth="40.0" layoutX="277.0" layoutY="106.0">
+         <Image url="@../icons/inGame/twoD/resources/ore.png" />
+      </ImageView>
+      <ImageView fitHeight="40.0" fitWidth="40.0" layoutX="366.0" layoutY="106.0">
+         <Image url="@../icons/inGame/twoD/resources/brick.png" />
+      </ImageView>
+      <ImageView fitHeight="40.0" fitWidth="40.0" layoutX="124.0" layoutY="272.0">
+         <Image url="@../icons/inGame/twoD/resources/brick.png" />
+      </ImageView>
+      <ImageView fitHeight="40.0" fitWidth="40.0" layoutX="297.0" layoutY="272.0">
+         <Image url="@../icons/inGame/twoD/resources/grain.png" />
+      </ImageView>
+      <ImageView fitHeight="40.0" fitWidth="40.0" layoutX="113.0" layoutY="425.0">
+         <Image url="@../icons/inGame/twoD/resources/ore.png" />
+      </ImageView>
+      <ImageView fitHeight="40.0" fitWidth="40.0" layoutX="169.0" layoutY="425.0">
+         <Image url="@../icons/inGame/twoD/resources/lumber.png" />
+      </ImageView>
+      <Label layoutX="232.0" layoutY="53.0" styleClass="building" stylesheets="@../fonts/style.css" text=" Left" />
+      <Label fx:id="bankLeftLabel" layoutX="205.0" layoutY="51.0" styleClass="building" stylesheets="@../fonts/style.css" text="x" />
+      <Label layoutX="125.0" layoutY="51.0" styleClass="building" stylesheets="@../fonts/style.css" text="Bank: " />
+      <Label layoutX="227.0" layoutY="201.0" styleClass="building" stylesheets="@../fonts/style.css" text=" Left" />
+      <Label fx:id="barLeftLabel" layoutX="199.0" layoutY="198.0" styleClass="building" stylesheets="@../fonts/style.css" text="x" />
+      <Label layoutX="128.0" layoutY="198.0" styleClass="building" stylesheets="@../fonts/style.css" text="Bar: " />
+      <Label layoutX="249.0" layoutY="362.0" styleClass="building" stylesheets="@../fonts/style.css" text=" Left" />
+      <Label fx:id="trackLeftLabel" layoutX="226.0" layoutY="362.0" styleClass="building" stylesheets="@../fonts/style.css" text="x" />
+      <Label layoutX="127.0" layoutY="362.0" styleClass="building" stylesheets="@../fonts/style.css" text="Track: " />
+      <Label layoutX="126.0" layoutY="390.0" styleClass="building" stylesheets="@../fonts/style.css" text="Cost:" />
+      <Label layoutX="128.0" layoutY="224.0" styleClass="building" stylesheets="@../fonts/style.css" text="Cost:" />
+      <Label layoutX="126.0" layoutY="75.0" styleClass="building" stylesheets="@../fonts/style.css" text="Cost:" />
+   </AnchorPane>
+</fx:root>
