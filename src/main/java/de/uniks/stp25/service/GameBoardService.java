@@ -254,6 +254,7 @@ public class GameBoardService {
     }
 
     public boolean isSettlementPlacementAllowed(Set<Hex> targetVertexId) {
+        //TODO derweil wird nicht ueberprueft, ob der Spieler in Reichweite ist - nur ob das Feld an sich legitim ist
         if (gameBoardModel.isVertexOccupied(targetVertexId)) {
             return false;
         }
