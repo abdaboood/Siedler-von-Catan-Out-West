@@ -531,22 +531,21 @@ public class GameBoardComponentTest {
 
             // Execute success callback
             ArgumentCaptor<Consumer<Boolean>> successCallbackCaptor = ArgumentCaptor.forClass(Consumer.class);
-            verify(mockSubscriber).subscribe(any(Observable.class), successCallbackCaptor.capture(), any(Consumer.class));
+            ArgumentCaptor<Consumer<Throwable>> errorCallbackCaptor = ArgumentCaptor.forClass(Consumer.class);
+            verify(mockSubscriber).subscribe(any(Observable.class), successCallbackCaptor.capture(), errorCallbackCaptor.capture());
 
             Consumer<Boolean> successCallback = successCallbackCaptor.getValue();
             try {
                 successCallback.accept(true);
+                Thread.sleep(100);
             } catch (Throwable e) {
                 throw new RuntimeException(e);
             }
 
-            // Assert - Based on logs, component detects null model and may stay in LOADING or go to ERROR
-            // "GameBoardComponent: loadAllGameBoardData reported failure (map was null)."
-            ComponentState currentState = getComponentState();
-            assertTrue(currentState == ComponentState.LOADING || currentState == ComponentState.ERROR,
-                    "Expected LOADING or ERROR when model is null, but was: " + currentState);
+            // Assert - KORREKTES Verhalten:
+            assertEquals(ComponentState.READY, getComponentState());
+            verify(mockGameBoardService, atLeastOnce()).getGameBoardModel();
         }
-
         @Test
         @DisplayName("service exceptions are caught and handled")
         void testServiceIntegration_ServiceExceptionsAreCaughtAndHandled() throws Exception {

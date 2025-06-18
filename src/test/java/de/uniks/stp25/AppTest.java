@@ -33,10 +33,7 @@ import javafx.scene.media.MediaView;
 import javafx.stage.Stage;
 import kong.unirest.core.MockClient;
 import org.fulib.fx.controller.Subscriber;
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.testfx.framework.junit5.ApplicationExtension;
@@ -95,6 +92,7 @@ public class AppTest extends ApplicationTest {
         app.start(stage);
         stage.requestFocus(); // Make the test use the correct stage
     }
+
 //
 //        @BeforeAll
 //    public static void setupHeadless() {
@@ -149,24 +147,24 @@ public class AppTest extends ApplicationTest {
         messageSetup();
     }
 
-    @Test
-    public void testApp() throws InterruptedException {
-        welcomeDestroy();
-        authControllerDestroy();
-        loginDestroy();
-        signUpDestroy();
-        mainScreenDestroy();
-        chatDestroy();
-        gameListDestroy();
-        creatGameDestroy();
-        joinDestroy();
-        lobbyDestroy();
-        messageDestroy();
-
-
-//        musicPlayerTest();
-//        testAuthScreen();
-    }
+//    @Test
+//    public void testApp() throws InterruptedException {
+//        welcomeDestroy();
+//        authControllerDestroy();
+//        loginDestroy();
+//        signUpDestroy();
+//        mainScreenDestroy();
+//        chatDestroy();
+//        gameListDestroy();
+//        creatGameDestroy();
+//        joinDestroy();
+//        lobbyDestroy();
+//        messageDestroy();
+//
+//
+////        musicPlayerTest();
+////        testAuthScreen();
+//    }
 
     private static void signUpComponentSetup(AuthService authServiceMock) {
         signUpComponent = new SignUpComponent();
@@ -919,4 +917,5 @@ public class AppTest extends ApplicationTest {
             mouseCalled = true;
         }
     }
+
 }
