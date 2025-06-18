@@ -83,6 +83,20 @@ public class BuildingComponent extends VBox implements ReusableItemComponent<Str
 
         });
 
+        subscriber.subscribe(pioneersApi.getPlayer(gameId, ), response -> {
+            if (response.isSuccessful()) {
+                currentPlayer = Objects.requireNonNull(response.body()).userId();
+                bankColor.setStyle("-fx-background-color: " + response.body().color());
+                barColor.setStyle("-fx-background-color: " + response.body().color());
+                trackColor.setStyle("-fx-background-color: " + response.body().color());
+
+                updateState();
+            }
+        }, Throwable::printStackTrace);
+
+
+
+
         updateState();
     }
 
