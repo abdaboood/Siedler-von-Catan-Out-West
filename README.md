@@ -37,13 +37,14 @@ __ Hier kommt eine kurze Beschreibung der Architektur und Technologien, die wir 
 
 | Name         | Rolle         |
 |--------------|---------------|
-| Karim        | Project Owner |
-| Nima         | Scrum Master  |
-| Haneen       | Developer     |
+| Haneen       | Project Owner |
+| Rames        | Scrum Master  |
+| Karim        | Developer     |
 | Aziza        | Developer     |
 | Amir Hussein | Developer     |
-| Rames        | Developer     |
+| Nima         | Developer     |
 | Abdullah     | Developer     |
+| Lars         | Developer     |
 
 ## Testing
 

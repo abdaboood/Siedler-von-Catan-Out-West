@@ -65,7 +65,7 @@ public class LobbyScreenController {
     @FXML
     public VBox userContainer;
     @FXML
-    public ImageView chatButton;
+    public Button chatButton;
     @FXML
     public HBox hb;
     @FXML
@@ -270,6 +270,7 @@ public class LobbyScreenController {
     @OnRender
     public void addGroupChatComponent() {
         rootPaneChat.getChildren().add(groupChatComponent);
+        StackPane.setAlignment(groupChatComponent, Pos.TOP_RIGHT);
         groupChatComponent.setItem(gameDto);
         groupChatComponent.chatButton = this.chatButton;
         groupChatComponent.box = this.hb;

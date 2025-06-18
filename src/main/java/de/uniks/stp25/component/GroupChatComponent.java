@@ -54,7 +54,7 @@ public class GroupChatComponent extends StackPane implements ReusableItemCompone
     @Inject
     public EventListener eventListener;
 
-    public ImageView chatButton;
+    public Button chatButton;
     public HBox box;
 
     @Inject
