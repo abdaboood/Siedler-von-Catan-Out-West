@@ -3,8 +3,7 @@ package de.uniks.stp25.component;
 import de.uniks.stp25.api.PioneersApi;
 import de.uniks.stp25.api.dto.CreateBuildingDto;
 import de.uniks.stp25.api.dto.ExpectedMoveDto;
-import de.uniks.stp25.api.dto.PlayerDto;
-import de.uniks.stp25.api.dto.StateDto;
+import de.uniks.stp25.api.dto.MoveDto;
 import de.uniks.stp25.service.ResourceService;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.EventListener;
@@ -105,12 +104,11 @@ public class DiceComponent extends StackPane implements ReusableItemComponent<St
     }
 
     public void rollDice() {
-
-        getCurrentPlayer();
+        updateState();
 
         if (tokenStorage.getUserId().equals(this.currentPlayer)) {
             CreateBuildingDto buildingDto = new CreateBuildingDto(0, 0, 0, 0, "settlement");
-            subscriber.subscribe(pioneersApi.postMove(this.gameId, "founding-roll", buildingDto), response -> {
+            subscriber.subscribe(pioneersApi.postMove(this.gameId, currentMove.action(), buildingDto), response -> {
                 if (response.isSuccessful()) {
                     setDiceImages(Objects.requireNonNull(response.body()).roll());
                     startAnimation();
@@ -120,27 +118,22 @@ public class DiceComponent extends StackPane implements ReusableItemComponent<St
         }
     }
 
+    //get the current move and the player in turn
     private void updateState() {
         subscriber.subscribe(pioneersApi.getState(this.gameId), response -> {
             if (response.isSuccessful()) {
+                //if action is founding-roll the first player on the players list in expectedMove is the player in turn
+                //if action is roll then the players list in expectedMove only contains one player who is in turn
                 this.currentMove = Objects.requireNonNull(response.body()).expectedMoves().getFirst();
                 this.currentPlayer = currentMove.players().getFirst();
 
-                if (!tokenStorage.getUserId().equals(this.currentPlayer) | !currentMove.action().equals("founding-roll")) {
-                    rollButton.setDisable(true);
-                    rollButtonImageView.setStyle("-fx-opacity: 0.5");
-                } else {
+                if (tokenStorage.getUserId().equals(this.currentPlayer) && (currentMove.action().equals("founding-roll") | currentMove.action().equals("roll"))) {
                     rollButton.setDisable(false);
                     rollButtonImageView.setStyle("-fx-opacity: 1");
+                } else {
+                    rollButton.setDisable(true);
+                    rollButtonImageView.setStyle("-fx-opacity: 0.5");
                 }
-            }
-        }, Throwable::printStackTrace);
-    }
-
-    public void getCurrentPlayer() {
-        subscriber.subscribe(pioneersApi.getState(this.gameId), response -> {
-            if (response.isSuccessful()) {
-                this.currentPlayer = Objects.requireNonNull(response.body()).expectedMoves().getFirst().players().getFirst();
             }
         }, Throwable::printStackTrace);
     }
@@ -150,22 +143,21 @@ public class DiceComponent extends StackPane implements ReusableItemComponent<St
         this.gameId = gameId;
 
         //connect webSocket
-        subscriber.subscribe(eventListener.listen("games." + this.gameId + ".state.*", StateDto.class), event -> {
-            this.currentPlayer = event.data().expectedMoves().getFirst().players().getFirst();
-            updateState();
-        });
-
-        subscriber.subscribe(eventListener.listen("games." + this.gameId + ".players.*.*", PlayerDto.class), event -> {
-            if (event.suffix().equals("updated")) {
-                if (!event.data().userId().equals(tokenStorage.getUserId())) {
-                    setDiceImages(event.data().foundingRoll());
-                    startAnimation();
-                }
+        //when a new move is created with actiontype of founding-roll or roll than start the animation with the correct
+        //dice images
+        subscriber.subscribe(eventListener.listen("games." + this.gameId + ".moves.*.created", MoveDto.class), event -> {
+            if (!event.data().userId().equals(tokenStorage.getUserId())
+                    && (event.data().action().equals("founding-roll") | event.data().action().equals("roll"))) {
+                updateState();
+                setDiceImages(event.data().roll());
+                startAnimation();
             }
+
         });
 
         updateState();
     }
+
 
     private void setDiceImages(int roll) {
         List<Image> images = ResourceService.loadDice(roll);
