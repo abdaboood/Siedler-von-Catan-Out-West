@@ -205,7 +205,7 @@ public class GameBoardComponent extends Pane {
 
         hoverCircle.setOnMouseClicked(e -> {
             lastClickedLocation = new HexSidePair(baseHex, side);
-//            System.out.println("🛣️ CLICKED Edge: " + baseHex + " Side:" + side);
+            System.out.println("🛣️ CLICKED Edge: " + baseHex + " Side:" + side);
         });
 
         this.getChildren().add(hoverCircle);
@@ -296,6 +296,7 @@ public class GameBoardComponent extends Pane {
     }
 
     public HexSidePair getLastClickedLocation() {
+        tokenStorage.setLastClickedLocation(lastClickedLocation);
         return lastClickedLocation;
     }
 
@@ -582,7 +583,6 @@ public class GameBoardComponent extends Pane {
 
         hoverHexagon.setOnMouseClicked(e -> {
             lastClickedLocation = new HexSidePair(hex, -1);
-//            System.out.println("🔷 CLICKED Tile: " + hex);
         });
 
         // ➕ Verkleinertes Hexagon zum Board hinzufügen

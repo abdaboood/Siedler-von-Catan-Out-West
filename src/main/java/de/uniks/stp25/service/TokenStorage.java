@@ -2,6 +2,7 @@ package de.uniks.stp25.service;
 
 import de.uniks.stp25.Main;
 import de.uniks.stp25.component.GroupMemberList;
+import de.uniks.stp25.hex.record.HexSidePair;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -15,6 +16,7 @@ public class TokenStorage {
     private String avatar;
     private String color;
     private GroupMemberList groupMemberList;
+    private HexSidePair lastClickedLocation;
 
     @Inject
     public TokenStorage() {
@@ -72,6 +74,13 @@ public class TokenStorage {
 
     public void setColor(String color) {
         this.color = color;
+    }
+
+    public void setLastClickedLocation(HexSidePair lastClickedLocation) {
+        this.lastClickedLocation = lastClickedLocation;
+    }
+    public HexSidePair getLastClickedLocation() {
+        return lastClickedLocation;
     }
 
 }
