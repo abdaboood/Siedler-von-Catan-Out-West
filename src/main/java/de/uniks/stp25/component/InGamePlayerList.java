@@ -3,6 +3,7 @@ package de.uniks.stp25.component;
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.PioneersApi;
 import de.uniks.stp25.api.dto.PlayerDto;
+import de.uniks.stp25.service.TokenStorage;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -26,6 +27,8 @@ public class InGamePlayerList extends ListView<PlayerDto> {
     App app;
     @Inject
     PioneersApi pioneersApi;
+    @Inject
+    TokenStorage tokenStorage;
     private String gameId;
     private String style;
     private Pane bubblePlaceholder;
@@ -73,7 +76,12 @@ public class InGamePlayerList extends ListView<PlayerDto> {
     }
 
     public void setPlayers(List<PlayerDto> playerDtoList) {
-        players.setAll(playerDtoList);
+        String currentUserId = tokenStorage.getUserId();
+        List<PlayerDto> filteredList = playerDtoList.stream()
+                .filter(player -> !player.userId().equals(currentUserId))
+                .toList();
+
+        players.setAll(filteredList);
     }
 
     @OnRender

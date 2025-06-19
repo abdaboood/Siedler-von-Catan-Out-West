@@ -11,13 +11,12 @@ import de.uniks.stp25.util.InGameImageRepository;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.geometry.Pos;
+import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseEvent;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
-import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
+import javafx.scene.layout.*;
 import javafx.scene.text.Text;
 import org.fulib.fx.annotation.controller.Controller;
 import org.fulib.fx.annotation.controller.SubComponent;
@@ -46,6 +45,10 @@ public class InGameScreenController {
     public StackPane leftPopupContainer;
     @FXML
     public Button playerButton;
+    @FXML
+    public VBox playerListWrapper;
+    @FXML
+    public Pane bubblePlaceholder;
     @FXML
     public VBox mapComponentContainer;
     @FXML
@@ -105,6 +108,10 @@ public class InGameScreenController {
 
     @Param("style")
     public String style;
+    @SubComponent
+    @Inject
+    public InGamePlayerList inGamePlayerList;
+    private boolean playerListVisible = false;
 
     @SubComponent
     @Inject
@@ -134,6 +141,11 @@ public class InGameScreenController {
 
         twoDButton.setOnAction(this::onTwoDButtonClicked);
         threeDButton.setOnAction(this::onThreeDButtonClicked);
+
+        playerListWrapper.setVisible(false);
+        playerListWrapper.setManaged(false);
+        playerButton.setVisible(true);
+        playerButton.setManaged(true);
 
     }
 
@@ -197,10 +209,37 @@ public class InGameScreenController {
         this.ownRessourceComponentContainer.getChildren().add(ownResourcesComponent);
     }
 
-    @OnRender
+
     public void renderInGameMemberComponent() {
-        // TODO add InGameMemberComponent, to show the Popup you can use the leftPopupContainer or root (the button is already available)
-        // NOTE: leftPopupContainer has a maximum size of 300. This should not be changed, as it concerns the layout
+        inGamePlayerList.setGameId(currentGameId);
+        inGamePlayerList.setResourceStyle(style);
+        inGamePlayerList.setOverlayPane(bubblePlaceholder);
+        inGamePlayerList.loadPlayers();
+
+        // give active player
+       /* moveSubscription = movesApi.getExpectedMoves(currentGameId).subscribe(expectedMove -> {
+            if (expectedMove.players() != null && !expectedMove.players().isEmpty()) {
+                String currentUserId = expectedMove.players().get(0);
+                Platform.runLater(() -> {
+                    inGamePlayerList.setActivePlayer(currentUserId);
+                });
+            }
+        });
+        */
+
+        Button closeButton = new Button("X");
+        closeButton.setOnAction(e -> closePlayerList());
+        StackPane.setAlignment(closeButton, Pos.TOP_RIGHT);
+        closeButton.getStylesheets().add("de/uniks/stp25/fonts/style.css");
+        closeButton.getStyleClass().add("rembutton");
+
+        Parent renderedList = inGamePlayerList.render();
+        StackPane playerListWithClose = new StackPane(renderedList, closeButton);
+        playerListWithClose.setMaxWidth(300);
+        playerListWrapper.getChildren().setAll(playerListWithClose);
+        playerListWrapper.setVisible(true);
+        playerListWrapper.setManaged(true);
+        playerListVisible = true;
     }
 
     @OnRender
@@ -255,5 +294,25 @@ public class InGameScreenController {
         }
         leaveGamePopUpComponent.toFront();
         mainContent.setDisable(true);
+    }
+    @FXML
+    public void onPlayerButtonClicked() {
+        if (!playerListVisible) {
+            playerButton.setVisible(false);
+            playerButton.setManaged(false);
+
+            renderInGameMemberComponent();
+        }
+    }
+    private void closePlayerList() {
+        playerListWrapper.setVisible(false);
+        playerListWrapper.setManaged(false);
+        playerListWrapper.getChildren().clear();
+
+        playerButton.setVisible(true);
+        playerButton.setManaged(true);
+        bubblePlaceholder.getChildren().clear();
+
+        playerListVisible = false;
     }
 }
