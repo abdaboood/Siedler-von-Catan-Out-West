@@ -70,7 +70,7 @@
                                        </children>
                                     </HBox>
                                     <HBox>
-                                       <VBox fx:id="playerListWrapper" visible="false" managed="false"
+                                       <VBox fx:id="playerListWrapper" styleClass="player-list-background"  visible="false" managed="false"
                                              spacing="5"
                                              maxWidth="200" prefWidth="200" minWidth="200">
                                        </VBox>

@@ -5,8 +5,8 @@
 <?import javafx.scene.control.*?>
 
 <?import javafx.scene.image.Image?>
-<fx:root type="HBox" prefHeight="90" xmlns:fx="http://javafx.com/fxml" fx:controller="de.uniks.stp25.component.InGamePlayerComponent"
-         spacing="10" alignment="CENTER_LEFT" style="-fx-border-color: black; -fx-border-width: 2; -fx-background-color: white; -fx-padding: 5;">
+<fx:root type="HBox"  prefHeight="90" xmlns:fx="http://javafx.com/fxml" fx:controller="de.uniks.stp25.component.InGamePlayerComponent"
+         spacing="10" alignment="CENTER_LEFT" >
     <ImageView fx:id="avatarImageView" fitWidth="60" fitHeight="60" preserveRatio="true" style="-fx-border-color: black; -fx-border-width: 2;" />
     <VBox spacing="3">
         <Label fx:id="playerNameLabel" styleClass="subtitle-black"
