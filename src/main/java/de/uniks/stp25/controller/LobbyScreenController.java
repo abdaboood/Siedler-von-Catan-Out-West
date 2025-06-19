@@ -36,7 +36,6 @@ import org.fulib.fx.annotation.param.Param;
 import org.fulib.fx.controller.Subscriber;
 
 import javax.inject.Inject;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
@@ -68,6 +67,8 @@ public class LobbyScreenController {
     @FXML
     public Button chatButton;
     @FXML
+    public HBox hb;
+    @FXML
     public Text readyMemberText;
     @FXML
     public Button startButton;
@@ -75,6 +76,10 @@ public class LobbyScreenController {
     public ImageView groupLogo;
     @FXML
     public StackPane rootPane;
+    @FXML
+    public ImageView sad;
+    @FXML
+    public ImageView happy;
 
     @Inject
     App app;
@@ -106,6 +111,9 @@ public class LobbyScreenController {
     @SubComponent
     @Inject
     GroupChatComponent groupChatComponent;
+    @SubComponent
+    @Inject
+    GroupMemberList groupMemberList;
 
 
     //_________________________________ ownUserContainer____________________________________
@@ -129,6 +137,8 @@ public class LobbyScreenController {
 
     private String currentGameId;
 
+    private int memberNumber;
+    private int readyMemberNumber;
 
     @OnRender
     public void render() {
@@ -173,7 +183,7 @@ public class LobbyScreenController {
         groupLogo.setImage(Constants.LOGO_ICON);
 
         // implement start button
-        startButton.setOnAction(event -> {
+        startButton.setOnMouseClicked(event -> {
             createPioneers();
         });
 
@@ -200,9 +210,8 @@ public class LobbyScreenController {
             boolean isNowHost = gameDto.owner().equals(tokenStorage.getUserId());
             settingsButton.setVisible(isNowHost);
 
-            GroupMemberList memberList = tokenStorage.getGroupMemberList();
-            memberList.setItem(gameDto);
-            memberList.refresh();
+            groupMemberList.setItem(gameDto);
+            groupMemberList.refresh();
         }));
     }
 
@@ -217,27 +226,26 @@ public class LobbyScreenController {
                     }
 
                     // update member and readyMember number and text
-                    int memberNumber = Objects.requireNonNull(listResponse.body()).size();
-                    int readyMemberNumber = (int) listResponse.body().stream().filter(Member::ready).count();
-                    readyMemberText.setText(readyMemberNumber + "/" + memberNumber + "members are ready");
+                    memberNumber = Objects.requireNonNull(listResponse.body()).size();
+                    readyMemberNumber = (int) listResponse.body().stream().filter(Member::ready).count();
+                    readyMemberText.setText(readyMemberNumber + "/" + memberNumber);
+                    startButton.setDisable(readyMemberNumber != memberNumber);
+                    sad.setVisible(readyMemberNumber != memberNumber);
+                    happy.setVisible(readyMemberNumber == memberNumber);
 
-                    List<Member> members = Objects.requireNonNull(listResponse.body());
-                    boolean allReady = members.stream().allMatch(Member::ready);
-                    boolean allHavePickedColor = members.stream().allMatch(member -> member.color() != null && !member.color().isEmpty());
-                    boolean hasUniqueColors = members.stream()
-                            .map(Member::color)
-                            .filter(c -> c != null && !c.isEmpty())
-                            .distinct()
-                            .count() == members.size();
-                    boolean canStart = allReady && allHavePickedColor && hasUniqueColors;
+                    boolean allHavePickedColor = listResponse.body().stream().allMatch(member -> member.color() != null && !member.color().isEmpty());
+                    boolean hasUniqueColors = listResponse.body().stream().map(Member::color).distinct().count() == listResponse.body().size();
+                    boolean noStart = !hasUniqueColors || readyMemberNumber != memberNumber || !allHavePickedColor;
+                    startButton.setDisable(noStart);
 
-                    startButton.setDisable(!canStart);
-
-                    if (!canStart) {
+                    if (noStart) {
                         popOver.setContentNode(new Text("Please make sure all members have picked a unique color and are ready to start the game."));
                         popOver.setHideOnEscape(true);
                         popOver.setArrowLocation(PopOver.ArrowLocation.TOP_CENTER);
-                        popOver.show(startButton);
+
+                        if (startButton.isVisible() && !startButton.isDisabled()) {
+                            popOver.show(startButton);
+                        }
 
                     } else {
                         popOver.hide();
@@ -267,8 +275,10 @@ public class LobbyScreenController {
     @OnRender
     public void addGroupChatComponent() {
         rootPaneChat.getChildren().add(groupChatComponent);
+        StackPane.setAlignment(groupChatComponent, Pos.TOP_RIGHT);
         groupChatComponent.setItem(gameDto);
         groupChatComponent.chatButton = this.chatButton;
+        groupChatComponent.box = this.hb;
         groupChatComponent.rootPane.setVisible(false);
         groupChatComponent.rootPane.setDisable(true);
     }
@@ -276,9 +286,8 @@ public class LobbyScreenController {
     @OnRender
     public void addGameMemberComponent() {
         userListContainer.getChildren().clear();
-        GroupMemberList memberlist = app.getGroupMemberList();
-        memberlist.setItem(gameDto);
-        userListContainer.getChildren().add(memberlist.render());
+        groupMemberList.setItem(gameDto);
+        userListContainer.getChildren().add(groupMemberList.render());
 
     }
 
@@ -328,6 +337,7 @@ public class LobbyScreenController {
 
         chatButton.setDisable(true);
         chatButton.setVisible(false);
+        hb.setVisible(false);
     }
 
     @FXML
