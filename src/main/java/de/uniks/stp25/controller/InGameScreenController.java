@@ -300,11 +300,9 @@ public class InGameScreenController {
         playerListWrapper.setVisible(false);
         playerListWrapper.setManaged(false);
         playerListWrapper.getChildren().clear();
-
         playerButton.setVisible(true);
         playerButton.setManaged(true);
         bubblePlaceholder.getChildren().clear();
-
         playerListVisible = false;
     }
 }

@@ -90,13 +90,10 @@ public class InGamePlayerComponent extends HBox implements ReusableItemComponent
     @Override
     public void setItem(@NotNull PlayerDto playerDto) {
         this.player = playerDto;
-
         // Set background color
         this.setStyle("-fx-background-color: " + playerDto.color() + "; -fx-border-color: black; -fx-padding: 10;");
-
-        // need to be set after sorted list
+        // need to be set after list is sorted
         playerNumberLabel.setText(" #0");
-
         // Get name + avatar
         usersApi.getUser(tokenStorage.getAccessToken(), playerDto.userId()).subscribe(res -> {
             if (res.isSuccessful()) {
@@ -108,7 +105,6 @@ public class InGamePlayerComponent extends HBox implements ReusableItemComponent
                 });
             }
         });
-
         chestIcon.setOnMouseClicked(event -> {
             showResourcePopup(playerDto.resources());
         });
