@@ -62,6 +62,8 @@ public class BuildingComponent extends VBox implements ReusableItemComponent<Str
     String currentBuildingName;
     String currentBuildingLeft;
 
+    String action;
+
     int locX;
     int locY;
     int locZ;
@@ -82,7 +84,6 @@ public class BuildingComponent extends VBox implements ReusableItemComponent<Str
         barColor.setOnMouseClicked(event -> {
             currentBuildingType = "settlement";
             setItem(this.gameId);
-
         });
         bankColor.setOnMouseClicked(event -> {
             currentBuildingType = "city";
@@ -103,12 +104,12 @@ public class BuildingComponent extends VBox implements ReusableItemComponent<Str
         locY = lastClickLocation.hex().r;
         locZ = lastClickLocation.hex().s;
         locSide = lastClickLocation.side();
-
     }
 
     @Override
     public void setItem(@NotNull String gameId) {
         this.gameId = gameId;
+        updateState();
 
         subscriber.subscribe(pioneersApi.getPlayer(gameId, tokenStorage.getUserId()), response -> {
             if (response.isSuccessful()) {
@@ -121,8 +122,29 @@ public class BuildingComponent extends VBox implements ReusableItemComponent<Str
 
         CreateBuildingDto createBuildingDto = new CreateBuildingDto(locX, locY, locZ, locSide, currentBuildingType);
 
-        subscriber.subscribe(pioneersApi.postMove(gameId, "founding-settlement-1", createBuildingDto), response -> {
+        switch (currentMove == null ? "" : currentMove.action()) {
+            case "founding-settlement-1":
+                setCurrentMoveId(gameId, "founding-settlement-1", createBuildingDto);
+                break;
+            case "founding-settlement-2":
+                setCurrentMoveId(gameId, "founding-settlement-2", createBuildingDto);
+                break;
+            case "founding-road-1":
+                setCurrentMoveId(gameId, "founding-road-1", createBuildingDto);
+                break;
+            case "founding-road-2":
+                setCurrentMoveId(gameId, "founding-road-2", createBuildingDto);
+                break;
+            case "build":
+                setCurrentMoveId(gameId, "build", createBuildingDto);
+            default:
+        }
+    }
+
+    private void setCurrentMoveId(@NotNull String gameId, String action, CreateBuildingDto createBuildingDto) {
+        subscriber.subscribe(pioneersApi.postMove(gameId, action, createBuildingDto), response -> {
             if (response.isSuccessful()) {
+                System.out.println("BuildingComponent: setCurrentMoveId: " + action);
                 currentBuilding = Objects.requireNonNull(response.body());
                 currentMoveId = currentBuilding._id();
             } else {
@@ -130,6 +152,8 @@ public class BuildingComponent extends VBox implements ReusableItemComponent<Str
                 String errorMessage = Objects.requireNonNull(response.errorBody()).string();
                 JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
                 String message = error.get("message").getAsString();
+
+                System.out.println(message);
 
                 Label label = new Label(message);
                 label.getStylesheets().add("de/uniks/stp25/fonts/style.css");
@@ -140,86 +164,17 @@ public class BuildingComponent extends VBox implements ReusableItemComponent<Str
                 Platform.runLater(() -> pop.show(bankColor));
             }
         }, Throwable::printStackTrace);
+    }
 
-        subscriber.subscribe(pioneersApi.postMove(gameId, "founding-settlement-2", createBuildingDto), response -> {
-            ;
+
+    //get the current move and the player in turn
+    private void updateState() {
+        subscriber.subscribe(pioneersApi.getState(this.gameId), response -> {
             if (response.isSuccessful()) {
-                ;
-                currentBuilding = Objects.requireNonNull(response.body());
-                currentMoveId = currentBuilding._id();
-            } else {
-                //in case of a failure broadcast the servers error message
-                String errorMessage = Objects.requireNonNull(response.errorBody()).string();
-                JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
-                String message = error.get("message").getAsString();
-
-                Label label = new Label(message);
-                label.getStylesheets().add("de/uniks/stp25/fonts/style.css");
-                label.getStyleClass().add("errorMessage");
-                PopOver pop = new PopOver(label);
-                pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
-                pop.setTitle("Join Game Failed");
-                Platform.runLater(() -> pop.show(bankColor));
-            }
-        }, Throwable::printStackTrace);
-
-        subscriber.subscribe(pioneersApi.postMove(gameId, "founding-road-1", createBuildingDto), response -> {
-            if (response.isSuccessful()) {
-                currentBuilding = Objects.requireNonNull(response.body());
-                currentMoveId = currentBuilding._id();
-            } else {
-                //in case of a failure broadcast the servers error message
-                String errorMessage = Objects.requireNonNull(response.errorBody()).string();
-                JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
-                String message = error.get("message").getAsString();
-
-                Label label = new Label(message);
-                label.getStylesheets().add("de/uniks/stp25/fonts/style.css");
-                label.getStyleClass().add("errorMessage");
-                PopOver pop = new PopOver(label);
-                pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
-                pop.setTitle("Join Game Failed");
-                Platform.runLater(() -> pop.show(bankColor));
-            }
-        }, Throwable::printStackTrace);
-
-        subscriber.subscribe(pioneersApi.postMove(gameId, "founding-road-2", createBuildingDto), response -> {
-            if (response.isSuccessful()) {
-                currentBuilding = Objects.requireNonNull(response.body());
-                currentMoveId = currentBuilding._id();
-            } else {
-                //in case of a failure broadcast the servers error message
-                String errorMessage = Objects.requireNonNull(response.errorBody()).string();
-                JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
-                String message = error.get("message").getAsString();
-
-                Label label = new Label(message);
-                label.getStylesheets().add("de/uniks/stp25/fonts/style.css");
-                label.getStyleClass().add("errorMessage");
-                PopOver pop = new PopOver(label);
-                pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
-                pop.setTitle("Join Game Failed");
-                Platform.runLater(() -> pop.show(bankColor));
-            }
-        }, Throwable::printStackTrace);
-
-        subscriber.subscribe(pioneersApi.postMove(gameId, "build", createBuildingDto), response -> {
-            if (response.isSuccessful()) {
-                currentBuilding = Objects.requireNonNull(response.body());
-                currentMoveId = currentBuilding._id();
-            } else {
-                //in case of a failure broadcast the servers error message
-                String errorMessage = Objects.requireNonNull(response.errorBody()).string();
-                JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
-                String message = error.get("message").getAsString();
-
-                Label label = new Label(message);
-                label.getStylesheets().add("de/uniks/stp25/fonts/style.css");
-                label.getStyleClass().add("errorMessage");
-                PopOver pop = new PopOver(label);
-                pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
-                pop.setTitle("Join Game Failed");
-                Platform.runLater(() -> pop.show(bankColor));
+                //if action is founding-roll the first player on the players list in expectedMove is the player in turn
+                //if action is roll then the players list in expectedMove only contains one player who is in turn
+                this.currentMove = Objects.requireNonNull(response.body()).expectedMoves().getFirst();
+                this.currentPlayer = currentMove.players().getFirst();
             }
         }, Throwable::printStackTrace);
     }

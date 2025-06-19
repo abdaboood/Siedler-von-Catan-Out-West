@@ -192,7 +192,6 @@ public class InGameScreenController {
     public void renderDiceComponent() {
         diceComponentContainer.getChildren().add(diceComponent);
         diceComponent.setItem(this.currentGameId);
-        System.out.println(tokenStorage.getLastClickedLocation());
 
     }
 
@@ -239,7 +238,9 @@ public class InGameScreenController {
         style = InGameImageRepository.THREE_D_STYLE;
         reloadView();
         setDisabledProperty();
-
+        System.out.println("gameId " + currentGameId);
+        System.out.println("token " + tokenStorage.getAccessToken());
+        System.out.println(gameBoardComponent.getLastClickedLocation() == null ? "lastClickedLocation is null" : "lastClickedLocation: " + gameBoardComponent.getLastClickedLocation().side());
         // TODO change Button look
     }
 
