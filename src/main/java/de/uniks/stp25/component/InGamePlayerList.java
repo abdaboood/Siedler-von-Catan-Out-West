@@ -41,6 +41,10 @@ public class InGamePlayerList extends ListView<PlayerDto> {
         this.activePlayerId = userId;
         this.refresh();
     }
+    public void setActivePlayer(String userId) {
+        this.activePlayerId = userId;
+        this.refresh();
+    }
 
 
 
