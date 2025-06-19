@@ -217,6 +217,8 @@ public class InGameScreenController {
         buildButton.setOnMouseClicked(event -> {
             buildingComponent.root.setVisible(!buildingComponent.root.isVisible());
         });
+        System.out.println(currentGameId + "\n");
+        System.out.println(tokenStorage.getAccessToken());
         // TODO add BuildingComponent, to show the Popup you can use the rightPopupContainer or root (the button is already available)
         // NOTE: rightPopupContainer has a maximum size of 300. This should not be changed, as it concerns the layout
     }

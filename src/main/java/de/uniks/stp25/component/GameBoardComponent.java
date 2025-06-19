@@ -267,6 +267,7 @@ public class GameBoardComponent extends Pane {
                 PopOver pop = new PopOver(tokenStorage.getErrorMessage());
                 pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
                 Platform.runLater(() -> pop.show(hoverRect));
+                tokenStorage.setErrorMessage(null);
             }
 //            System.out.println("🛣️ CLICKED Edge: " + baseHex + " Side:" + side);
         });
