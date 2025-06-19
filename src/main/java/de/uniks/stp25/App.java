@@ -156,4 +156,5 @@ public class App extends FulibFxApp {
     public void setGroupMemberList(GroupMemberList groupMemberList) {
         this.groupMemberList = groupMemberList;
     }
+
 }
