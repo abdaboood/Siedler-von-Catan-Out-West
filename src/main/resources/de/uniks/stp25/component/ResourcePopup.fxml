@@ -12,7 +12,6 @@
          maxWidth="500" maxHeight="350"
          minWidth="500" minHeight="350">
 
-    <!-- Hintergrund-Bubble -->
     <ImageView fx:id="backgroundImage"
                fitWidth="500" fitHeight="350"
                preserveRatio="false"
@@ -22,7 +21,6 @@
         </image>
     </ImageView>
 
-    <!-- Ressourcenanzeige -->
     <VBox alignment="CENTER"
           prefWidth="500" prefHeight="350"
           StackPane.alignment="CENTER">

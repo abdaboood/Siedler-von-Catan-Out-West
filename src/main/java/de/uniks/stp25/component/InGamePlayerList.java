@@ -55,7 +55,6 @@ public class InGamePlayerList extends ListView<PlayerDto> {
     }
     public void loadPlayers() {
         if (gameId == null) {
-            System.err.println("[ERROR] gameId ist null – kann Spieler nicht laden.");
             return;
         }
 
@@ -64,24 +63,21 @@ public class InGamePlayerList extends ListView<PlayerDto> {
                 List<PlayerDto> playerList = response.body();
                 Platform.runLater(() -> {
                     setPlayers(playerList);
-                    System.out.println("[DEBUG] Spieler erfolgreich geladen: " + playerList.size());
                 });
             } else {
-                System.err.println("[ERROR] Spieler konnten nicht geladen werden: " + response.code());
+                System.err.println(response.code());
             }
         }, error -> {
-            System.err.println("[ERROR] Fehler beim Laden der Spieler: " + error.getMessage());
+            System.err.println(error.getMessage());
         });
     }
 
     public void setPlayers(List<PlayerDto> playerDtoList) {
-        System.out.println("[DEBUG] setPlayers called with " + playerDtoList.size() + " players.");
         players.setAll(playerDtoList);
     }
 
     @OnRender
     public Parent render() {
-        System.out.println("[DEBUG] render() in InGamePlayerList aufgerufen");
         this.setItems(players);
         this.setCellFactory(list -> new ComponentListCell<>(app, () -> {
             InGamePlayerComponent component = playerComponentProvider.get();
