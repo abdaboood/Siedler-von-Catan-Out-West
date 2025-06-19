@@ -1,7 +1,11 @@
 package de.uniks.stp25.component;
 
 
+import de.uniks.stp25.api.dto.PlayerDto;
 import de.uniks.stp25.api.dto.ResourceDto;
+import de.uniks.stp25.ws.EventListener;
+import io.reactivex.rxjava3.disposables.CompositeDisposable;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
@@ -9,6 +13,9 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
 import org.fulib.fx.annotation.controller.Component;
 import de.uniks.stp25.util.InGameImageRepository;
+import org.fulib.fx.annotation.event.OnDestroy;
+import org.fulib.fx.controller.Subscriber;
+
 import static de.uniks.stp25.util.Constants.*;
 
 import javax.inject.Inject;
@@ -36,6 +43,15 @@ public class ResourcePopupComponent extends StackPane {
     ImageView lumberImageView;
     @FXML
     ImageView oreImageView;
+    @Inject
+    EventListener listener;
+    @Inject
+    Subscriber subscriber;
+
+    private final CompositeDisposable disposables = new CompositeDisposable();
+
+    private String gameId;
+    private String userId;
 
     Image brickImage;
     Image lumberImage;
@@ -63,6 +79,20 @@ public class ResourcePopupComponent extends StackPane {
             updateImages();
         }
 
+    }
+    public void initLiveResourceUpdates(String gameId, String userId) {
+        this.gameId = gameId;
+        this.userId = userId;
+
+        subscriber.subscribe(
+                listener.listen("games." + gameId + ".players." + userId + ".updated", PlayerDto.class),
+                evt -> {
+                    PlayerDto player = evt.data();
+                    if (player != null) {
+                        Platform.runLater(() -> setResources(player.resources()));
+                    }
+                }
+        );
     }
     public void setImages(String style) {
         this.currentStyle = style;
@@ -106,5 +136,11 @@ public class ResourcePopupComponent extends StackPane {
         lumberLabel.setText(String.valueOf(resources.lumber()));
         oreLabel.setText(String.valueOf(resources.ore()));
         woolLabel.setText(String.valueOf(resources.wool()));
+    }
+
+    @OnDestroy
+    public void destroy() {
+        disposables.dispose();
+        subscriber.dispose();
     }
 }

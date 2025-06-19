@@ -105,9 +105,9 @@ public class InGamePlayerComponent extends HBox implements ReusableItemComponent
                 });
             }
         });
-        chestIcon.setOnMouseClicked(event -> {
-            showResourcePopup(playerDto.resources());
-        });
+        //chestIcon.setOnMouseClicked(event -> {
+          //  showResourcePopup(playerDto.resources());
+        //});
         // active player highlighting
         if (player.userId().equals(activePlayerId)) {
             this.setStyle(this.getStyle() + "; -fx-effect: dropshadow(gaussian, yellow, 10, 0.5, 0, 0);");
@@ -147,6 +147,7 @@ public class InGamePlayerComponent extends HBox implements ReusableItemComponent
 
         popup.setImages(resourceStyle);
         popup.setResources(resources);
+        popup.initLiveResourceUpdates(gameId, player.userId());
         bubblePlaceholder.getChildren().clear();
         bubblePlaceholder.getChildren().add(popup);
         popupVisible = true;
