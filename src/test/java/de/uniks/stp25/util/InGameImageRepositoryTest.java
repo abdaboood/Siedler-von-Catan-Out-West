@@ -5,7 +5,10 @@ import de.uniks.stp25.dagger.DaggerTestMainComponent;
 import de.uniks.stp25.dagger.TestMainComponent;
 import de.uniks.stp25.service.TokenStorage;
 import io.reactivex.rxjava3.plugins.RxJavaPlugins;
+import io.reactivex.rxjava3.schedulers.Schedulers;
+import javafx.application.Platform;
 import javafx.stage.Stage;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.testfx.framework.junit5.ApplicationExtension;
@@ -17,46 +20,56 @@ import static org.junit.jupiter.api.Assertions.*;
 import static de.uniks.stp25.util.InGameImageRepository.*;
 
 @ExtendWith(ApplicationExtension.class)
-public class InGameImageRepositoryTest extends ApplicationTest {
-    InGameImageRepository repo;
+public class InGameImageRepositoryTest extends ApplicationTest{
     String style = "";
+    InGameImageRepository repo;
 
-    @Inject
-    protected TokenStorage tokenStorage;
-
-    TestMainComponent daggerTestMainComponent;
     protected App app = new App();
-    protected Stage stage;
-
-    @Inject
-    public InGameImageRepositoryTest() {
-        daggerTestMainComponent = DaggerTestMainComponent.builder().mainApp(app).build();
-        app.setComponent(daggerTestMainComponent);
-    }
+    private Stage stage;
 
     @Override
     public void start(Stage stage) throws Exception {
         super.start(stage);
         this.stage = stage;
+        TestMainComponent component = DaggerTestMainComponent.builder()
+                .mainApp(app)
+                .build();
+        app.setComponent(component);
+
         stage.setX(0); // This fixes potential issues in headless environments
         stage.setY(0);
-        //app.start(stage);
+        app.start(stage);
         stage.requestFocus(); // Make the test use the correct stage
+
+        repo = new InGameImageRepository();
     }
 
     @Override
     public void stop() throws Exception {
         super.stop();
         RxJavaPlugins.reset();
-        //app.stop();
-        app = null;
-        stage.close();
-        stage = null;
+        if (app != null) {
+            app.stop();
+            app = null;
+        }
+        if (stage != null) {
+            stage.close();
+            stage = null;
+        }
     }
+
+    @BeforeEach
+    public void setUp() {
+        RxJavaPlugins.setIoSchedulerHandler(scheduler -> Schedulers.trampoline());
+        RxJavaPlugins.setComputationSchedulerHandler(scheduler -> Schedulers.trampoline());
+        RxJavaPlugins.setNewThreadSchedulerHandler(scheduler -> Schedulers.trampoline());
+    }
+
+    @Inject
+    public InGameImageRepositoryTest() {}
 
     @Test
     public void getTileTest() {
-        repo = new InGameImageRepository();
         style = TWO_D_STYLE;
         assertEquals(repo.TWO_D_DESERT, repo.getTile(DESERT_TILE, style));
         assertEquals(repo.TWO_D_FIELDS, repo.getTile(FIELDS_TILE, style));
@@ -76,7 +89,6 @@ public class InGameImageRepositoryTest extends ApplicationTest {
 
     @Test
     public void getBuildingTest() {
-        repo = new InGameImageRepository();
         style = TWO_D_STYLE;
         assertEquals(repo.TWO_D_CITY, repo.getBuilding(CITY_BUILDING, style));
         assertEquals(repo.TWO_D_ROAD, repo.getBuilding(ROAD_BUILDING, style));
@@ -90,7 +102,6 @@ public class InGameImageRepositoryTest extends ApplicationTest {
 
     @Test
     public void getResourceTest() {
-        repo = new InGameImageRepository();
         style = TWO_D_STYLE;
         assertEquals(repo.TWO_D_BRICK, repo.getResource(BRICK_RESOURCE, style));
         assertEquals(repo.TWO_D_GRAIN, repo.getResource(GRAIN_RESOURCE, style));
@@ -108,7 +119,6 @@ public class InGameImageRepositoryTest extends ApplicationTest {
 
     @Test
     public void getBackgroundTest() {
-        repo = new InGameImageRepository();
         style = TWO_D_STYLE;
         assertEquals(repo.TWO_D_BACKGROUND, repo.getBackground(style));
 
