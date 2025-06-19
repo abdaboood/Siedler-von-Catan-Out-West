@@ -15,7 +15,26 @@
     -fx-font-size: 48;
     -fx-text-fill: #543614;
 }
+.label.lobby {
+    -fx-font-family: "Ravie";
+    -fx-font-size: 48;
+    -fx-text-fill: black;
+}
 
+.button.lobby{
+    -fx-font-family: "Ravie";
+    -fx-font-size: 24;
+    -fx-background-color: transparent;
+    -fx-text-fill: black;
+    -fx-background-radius: 25;
+    -fx-border-radius: 25;
+}
+
+.textL{
+    -fx-font-family: "Ravie";
+    -fx-font-size: 18;
+    -fx-text-fill: black;
+}
 .groupChat-Titel{
     -fx-font-family: "Ravie";
     -fx-font-size: 35;
@@ -200,8 +219,8 @@
     -fx-padding: 6 12 6 12;
 }
 
-.label.building{
-    -fx-font-family: "Ravie";
-    -fx-font-size: 20;
-    -fx-text-fill: dark black;
+.lobby-container {
+    -fx-background-color: rgba(226, 197, 107, 0.7);
+    -fx-border-color: black;
+    -fx-border-width: 3px;
 }

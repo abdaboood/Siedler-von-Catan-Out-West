@@ -2,12 +2,12 @@ package de.uniks.stp25.controller;
 
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.GameMembersApi;
+import de.uniks.stp25.api.GamesApi;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.Member;
 import de.uniks.stp25.component.*;
 import de.uniks.stp25.service.GameService;
 import de.uniks.stp25.service.TokenStorage;
-import de.uniks.stp25.api.GamesApi;
 import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.util.InGameImageRepository;
 import de.uniks.stp25.ws.EventListener;
@@ -67,6 +67,8 @@ public class LobbyScreenController {
     @FXML
     public Button chatButton;
     @FXML
+    public HBox hb;
+    @FXML
     public Text readyMemberText;
     @FXML
     public Button startButton;
@@ -74,6 +76,10 @@ public class LobbyScreenController {
     public ImageView groupLogo;
     @FXML
     public StackPane rootPane;
+    @FXML
+    public ImageView sad;
+    @FXML
+    public ImageView happy;
 
     @Inject
     App app;
@@ -105,6 +111,9 @@ public class LobbyScreenController {
     @SubComponent
     @Inject
     GroupChatComponent groupChatComponent;
+    @SubComponent
+    @Inject
+    GroupMemberList groupMemberList;
 
 
     //_________________________________ ownUserContainer____________________________________
@@ -174,7 +183,7 @@ public class LobbyScreenController {
         groupLogo.setImage(Constants.LOGO_ICON);
 
         // implement start button
-        startButton.setOnAction(event -> {
+        startButton.setOnMouseClicked(event -> {
             createPioneers();
         });
 
@@ -201,9 +210,8 @@ public class LobbyScreenController {
             boolean isNowHost = gameDto.owner().equals(tokenStorage.getUserId());
             settingsButton.setVisible(isNowHost);
 
-            GroupMemberList memberList = tokenStorage.getGroupMemberList();
-            memberList.setItem(gameDto);
-            memberList.refresh();
+            groupMemberList.setItem(gameDto);
+            groupMemberList.refresh();
         }));
     }
 
@@ -220,7 +228,10 @@ public class LobbyScreenController {
                     // update member and readyMember number and text
                     memberNumber = Objects.requireNonNull(listResponse.body()).size();
                     readyMemberNumber = (int) listResponse.body().stream().filter(Member::ready).count();
-                    readyMemberText.setText(readyMemberNumber + "/" + memberNumber + "members are ready");
+                    readyMemberText.setText(readyMemberNumber + "/" + memberNumber);
+                    startButton.setDisable(readyMemberNumber != memberNumber);
+                    sad.setVisible(readyMemberNumber != memberNumber);
+                    happy.setVisible(readyMemberNumber == memberNumber);
 
                     boolean allHavePickedColor = listResponse.body().stream().allMatch(member -> member.color() != null && !member.color().isEmpty());
                     boolean hasUniqueColors = listResponse.body().stream().map(Member::color).distinct().count() == listResponse.body().size();
@@ -231,7 +242,10 @@ public class LobbyScreenController {
                         popOver.setContentNode(new Text("Please make sure all members have picked a unique color and are ready to start the game."));
                         popOver.setHideOnEscape(true);
                         popOver.setArrowLocation(PopOver.ArrowLocation.TOP_CENTER);
-                        popOver.show(startButton);
+
+                        if (startButton.isVisible() && !startButton.isDisabled()) {
+                            popOver.show(startButton);
+                        }
 
                     } else {
                         popOver.hide();
@@ -261,8 +275,10 @@ public class LobbyScreenController {
     @OnRender
     public void addGroupChatComponent() {
         rootPaneChat.getChildren().add(groupChatComponent);
+        StackPane.setAlignment(groupChatComponent, Pos.TOP_RIGHT);
         groupChatComponent.setItem(gameDto);
         groupChatComponent.chatButton = this.chatButton;
+        groupChatComponent.box = this.hb;
         groupChatComponent.rootPane.setVisible(false);
         groupChatComponent.rootPane.setDisable(true);
     }
@@ -270,9 +286,8 @@ public class LobbyScreenController {
     @OnRender
     public void addGameMemberComponent() {
         userListContainer.getChildren().clear();
-        GroupMemberList memberlist = app.getGroupMemberList();
-        memberlist.setItem(gameDto);
-        userListContainer.getChildren().add(memberlist.render());
+        groupMemberList.setItem(gameDto);
+        userListContainer.getChildren().add(groupMemberList.render());
 
     }
 
@@ -290,7 +305,7 @@ public class LobbyScreenController {
     }
 
     private void createPioneers() {
-          gamesApi.patchGame(currentGameId, null, null, null, true).subscribe(response -> {
+        gamesApi.patchGame(currentGameId, null, null, null, true).subscribe(response -> {
             if (response.isSuccessful()) {
                 Platform.runLater(this::startPioneers);
             }
@@ -322,6 +337,7 @@ public class LobbyScreenController {
 
         chatButton.setDisable(true);
         chatButton.setVisible(false);
+        hb.setVisible(false);
     }
 
     @FXML

@@ -93,7 +93,7 @@
     -fx-font-family: "Ravie";
     -fx-font-size: 17px;
     -fx-background-color: transparent;
-    -fx-background-image: url("/de/uniks/stp25/icons/Leave_Settings_button.png");
+    -fx-background-image: url("/de/uniks/stp25/icons/Leave_Settings_button.png"); 
     -fx-background-size: cover;
     -fx-background-repeat: no-repeat;
     -fx-background-position: center;
@@ -107,6 +107,53 @@
     -fx-scale-y: 1.01;
     -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.6), 10, 0, 0, 4);
 }
+.settings-button {
+    -fx-background-color: transparent;
+    -fx-background-image: url("/de/uniks/stp25/icons/Lobby/settingsSign.png");
+    -fx-background-size: cover;
+    -fx-background-repeat: no-repeat;
+    -fx-background-position: center;
+    -fx-cursor: hand;
+    -fx-padding: 0;
+    -fx-border-color: transparent;
+}
+.settings-button:hover {
+    -fx-scale-x: 1.02;
+    -fx-scale-y: 1.01;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.6), 10, 0, 0, 4);
+}
+
+.leave-button {
+    -fx-background-color: transparent;
+    -fx-background-image: url("/de/uniks/stp25/icons/Lobby/leaveSign.png");
+    -fx-background-size: cover;
+    -fx-background-repeat: no-repeat;
+    -fx-background-position: center;
+    -fx-cursor: hand;
+    -fx-padding: 0;
+    -fx-border-color: transparent;
+}
+.leave-button:hover {
+    -fx-scale-x: 1.02;
+    -fx-scale-y: 1.01;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.6), 10, 0, 0, 4);
+}
+
+.chat-button {
+    -fx-background-color: transparent;
+    -fx-background-image: url("/de/uniks/stp25/icons/Lobby/comment.png");
+    -fx-background-size: cover;
+    -fx-background-repeat: no-repeat;
+    -fx-background-position: center;
+    -fx-cursor: hand;
+    -fx-padding: 0;
+    -fx-border-color: transparent;
+}
+.chat-button:hover {
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.6), 10, 0, 0, 4);
+}
+
+
 
 .saloon-button {
     -fx-background-image: url("/de/uniks/stp25/icons/joinClosedDoor.png");

@@ -91,7 +91,7 @@ public class GameMemberComponent extends HBox implements ReusableItemComponent<M
                     memberNameLabel.setText(response.body().name());
                     memberNameLabel.getStylesheets().add("de/uniks/stp25/fonts/style.css");
                     memberNameLabel.getStyleClass().add("labels");
-                    memberNameLabel.setStyle("-fx-font-size: 15px");
+                    memberNameLabel.setStyle("-fx-font-size: 10px");
 
                     if (member.ready()) {
                         memberReadyLabel.setText("✔");
@@ -109,12 +109,13 @@ public class GameMemberComponent extends HBox implements ReusableItemComponent<M
                 });
             }
             //if the error-message is needed
-            //else {
-            //    assert response.errorBody() != null;
-            //    String errorMessage = response.errorBody().string();
-            //    JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
-            //    String message = error.get("message").getAsString();
-            //}
+            else {
+                assert response.errorBody() != null;
+                String errorMessage = response.errorBody().string();
+                JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
+                String message = error.get("message").getAsString();
+                System.err.println(message);
+            }
         });
     }
 }
