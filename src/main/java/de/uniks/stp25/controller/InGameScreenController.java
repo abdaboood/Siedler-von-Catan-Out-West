@@ -3,21 +3,36 @@ package de.uniks.stp25.controller;
 
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.PioneersApi;
+import de.uniks.stp25.api.UsersApi;
+import de.uniks.stp25.api.dto.ExpectedMoveDto;
 import de.uniks.stp25.api.dto.GameDto;
-import de.uniks.stp25.component.*;
+import de.uniks.stp25.api.dto.StateDto;
+import de.uniks.stp25.component.DiceComponent;
+import de.uniks.stp25.component.GroupChatComponent;
+import de.uniks.stp25.component.MusicSettingComponent;
+import de.uniks.stp25.component.OwnResourcesComponent;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.util.InGameImageRepository;
+import de.uniks.stp25.ws.EventListener;
+import io.reactivex.rxjava3.disposables.CompositeDisposable;
+import de.uniks.stp25.component.*;
+import javafx.animation.*;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
+import javafx.event.EventHandler;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
+import javafx.scene.effect.BoxBlur;
+import javafx.scene.effect.GaussianBlur;
+import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.*;
 import javafx.scene.text.Text;
+import javafx.util.Duration;
 import org.fulib.fx.annotation.controller.Controller;
 import org.fulib.fx.annotation.controller.SubComponent;
 import org.fulib.fx.annotation.controller.Title;
@@ -27,6 +42,7 @@ import org.fulib.fx.annotation.param.Param;
 import org.fulib.fx.controller.Subscriber;
 
 import javax.inject.Inject;
+import java.util.Objects;
 
 @Controller(view = "InGameScreen.fxml")
 @Title("Out West - InGame")
@@ -75,17 +91,21 @@ public class InGameScreenController {
     @SubComponent
     @Inject
     GameBoardComponent gameBoardComponent;
-
     @SubComponent
     @Inject
     public MusicSettingComponent musicSettingComponent;
     @SubComponent
     @Inject
     GroupChatComponent groupChatComponent;
-
     @SubComponent
     @Inject
     public OwnResourcesComponent ownResourcesComponent;
+    @SubComponent
+    @Inject
+    public DiceComponent diceComponent;
+    @SubComponent
+    @Inject
+    LeaveGamePopUpComponent leaveGamePopUpComponent;
 
     @Inject
     App app;
@@ -94,15 +114,17 @@ public class InGameScreenController {
     @Inject
     PioneersApi pioneersApi;
     @Inject
+    UsersApi usersApi;
+    @Inject
     Subscriber subscriber;
     @Inject
-    InGameImageRepository inGameImageRepository;
-    @SubComponent
+    EventListener eventListener;
     @Inject
-    public DiceComponent diceComponent;
+    InGameImageRepository inGameImageRepository;
 
     @Param("gameId")
     public String currentGameId;
+
     @Param("gameDto")
     public GameDto gameDto;
 
@@ -113,9 +135,11 @@ public class InGameScreenController {
     public InGamePlayerList inGamePlayerList;
     private boolean playerListVisible = false;
 
-    @SubComponent
-    @Inject
-    LeaveGamePopUpComponent leaveGamePopUpComponent;
+    private final CompositeDisposable disposables = new CompositeDisposable();
+    public PauseTransition delay;
+
+    boolean turnOrderSet = false;
+    boolean foundingPhaseOver = false;
 
     @Inject
     public InGameScreenController() {
@@ -245,6 +269,189 @@ public class InGameScreenController {
         // TODO handle founding phase logic
     }
 
+    @OnRender
+    public void renderGameStatusDisplay() {
+        showBanner(inGameImageRepository.FOUNDING_PHASE_BEGINS_BANNER);
+
+        disposables.add(pioneersApi.getState(currentGameId).subscribe(response -> {
+            if (response.isSuccessful() && response.body() != null) {
+                ExpectedMoveDto nextMove = response.body().expectedMoves().getFirst();
+                updateGameMessage(nextMove);
+            }
+        }));
+
+        subscriber.subscribe(eventListener.listen("games." + currentGameId + ".state.updated", StateDto.class), event -> {
+            ExpectedMoveDto nextMove = event.data().expectedMoves().getFirst();
+            updateGameMessage(nextMove);
+        });
+    }
+
+    private void updateGameMessage (ExpectedMoveDto nextMove) {
+        switch (nextMove.action()) {
+            case "founding-roll" -> {
+                if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
+                    messageText.setText("make your founding roll");
+                } else {
+                    disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst()).subscribe(response -> {
+                        if (response.isSuccessful()) {
+                            String userName = Objects.requireNonNull(response.body()).name();
+                            messageText.setText(userName + " is making their founding roll");
+                        }
+                    }));
+                }
+            }
+            case "founding-settlement-1" -> {
+                if (!turnOrderSet) {
+                    turnOrderSet = true;
+                    Platform.runLater(() -> {
+                        showBanner(inGameImageRepository.TURN_ORDER_SET_BANNER);
+                    });
+                }
+                if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
+                    messageText.setText("place a bar on the board");
+                } else {
+                    disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst()).subscribe(response -> {
+                        if (response.isSuccessful()) {
+                            String userName = Objects.requireNonNull(response.body()).name();
+                            messageText.setText(userName + " is placing their first settlement");
+                        }
+                    }));
+                }
+            }
+            case "founding-road-1" -> {
+                if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
+                    messageText.setText("Place a road on the board");
+                } else {
+                    disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst()).subscribe(response -> {
+                        if (response.isSuccessful()) {
+                            String userName = Objects.requireNonNull(response.body()).name();
+                            messageText.setText(userName + " is placing their first road");
+                        }
+                    }));
+                }
+            }
+            case "founding-road-2" -> {
+                if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
+                    messageText.setText("Place a road on the board");
+                } else {
+                    disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst()).subscribe(response -> {
+                        if (response.isSuccessful()) {
+                            String userName = Objects.requireNonNull(response.body()).name();
+                            messageText.setText(userName + " is placing their second road");
+                        }
+                    }));
+                }
+            }
+            case "founding-settlement-2" -> {
+                if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
+                    messageText.setText("Place a bar on the board");
+                } else {
+                    disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst()).subscribe(response -> {
+                        if (response.isSuccessful()) {
+                            String userName = Objects.requireNonNull(response.body()).name();
+                            messageText.setText(userName + " is placing their second settlement");
+                        }
+                    }));
+                }
+            }
+            case "roll" -> {
+                if (!foundingPhaseOver) {
+                    foundingPhaseOver = true;
+                    Platform.runLater(() -> {
+                        showBanner(inGameImageRepository.FOUNDING_PHASE_OVER_BANNER);
+                    });
+                }
+                if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
+                    messageText.setText("Roll your dice");
+                } else {
+                    disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst()).subscribe(response -> {
+                        if (response.isSuccessful()) {
+                            String userName = Objects.requireNonNull(response.body()).name();
+                            messageText.setText(userName + " is rolling their dice");
+                        }
+                    }));
+                }
+            }
+            case "build " -> {
+                if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
+                    messageText.setText("You may place a building or end your turn");
+                } else {
+                    disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst()).subscribe(response -> {
+                        if (response.isSuccessful()) {
+                            String userName = Objects.requireNonNull(response.body()).name();
+                            messageText.setText(userName + " is placing a building");
+                        }
+                    }));
+                }
+            }
+        }
+    }
+
+    void showBanner(Image image) {
+        double duration = 3;
+        double fadingDuration = 1;
+
+        applyGlobalFadingBlur(duration, fadingDuration);
+
+        ImageView banner = new ImageView(image);
+        root.getChildren().add(banner);
+        banner.fitWidthProperty().bind(root.widthProperty().multiply(0.6));
+        banner.fitHeightProperty().bind(root.heightProperty().multiply(0.6));
+
+        FadeTransition fadeIn = new FadeTransition(Duration.seconds(fadingDuration), banner);
+        fadeIn.setFromValue(0);
+        fadeIn.setToValue(2);
+        fadeIn.setInterpolator(Interpolator.EASE_IN);
+
+        delay = new PauseTransition(Duration.seconds(duration));
+        delay.setOnFinished(event -> {
+            FadeTransition fadeOut = new FadeTransition(Duration.seconds(fadingDuration), banner);
+            fadeOut.setFromValue(1);
+            fadeOut.setToValue(0);
+            fadeOut.setInterpolator(Interpolator.EASE_OUT);
+            fadeOut.setOnFinished(e -> {
+                root.getChildren().remove(banner);
+            });
+            fadeOut.play();
+        });
+
+        fadeIn.setOnFinished(event -> delay.play());
+        fadeIn.play();
+    }
+
+    public void applyGlobalBlur(boolean enable) {
+        GaussianBlur blur = enable ? new GaussianBlur(10) : null;
+        backgroundView.setEffect(blur);
+        mainContent.setEffect(blur);
+        mainContent.setDisable(enable);
+    }
+
+    public void applyGlobalFadingBlur(double blurDuration, double fadingDuration) {
+        int minBlur = 0;
+        int maxBlur = 10;
+
+        GaussianBlur blur = new GaussianBlur();
+        backgroundView.setEffect(blur);
+        mainContent.setEffect(blur);
+        mainContent.setDisable(true);
+
+        Timeline timeline = new Timeline(
+                new KeyFrame(Duration.ZERO, new KeyValue(blur.radiusProperty(), minBlur)),
+                new KeyFrame(Duration.seconds(fadingDuration), new KeyValue(blur.radiusProperty(), maxBlur)),
+                new KeyFrame(Duration.seconds(fadingDuration + blurDuration), new KeyValue(blur.radiusProperty(), maxBlur)),
+                new KeyFrame(Duration.seconds(fadingDuration * 2 + blurDuration), new KeyValue(blur.radiusProperty(), minBlur))
+        );
+        timeline.play();
+        timeline.setOnFinished(new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent event) {
+                backgroundView.setEffect(null);
+                mainContent.setEffect(null);
+                mainContent.setDisable(false);
+            }
+        });
+    }
+
     private void onTwoDButtonClicked(ActionEvent actionEvent) {
 
         style = InGameImageRepository.TWO_D_STYLE;
@@ -273,6 +480,7 @@ public class InGameScreenController {
     @OnDestroy
     public void cleanup() {
         subscriber.dispose();
+        disposables.dispose();
     }
 
     public void onLeaveButtonClicked(MouseEvent mouseEvent) {
