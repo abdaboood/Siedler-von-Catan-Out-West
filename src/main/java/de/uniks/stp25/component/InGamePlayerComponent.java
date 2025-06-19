@@ -17,10 +17,7 @@ import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.HBox;
 
 import javafx.scene.layout.Pane;
-import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
 import org.fulib.fx.annotation.controller.Component;
-import org.fulib.fx.annotation.controller.SubComponent;
 import org.fulib.fx.constructs.listview.ReusableItemComponent;
 import org.jetbrains.annotations.NotNull;
 
@@ -70,6 +67,11 @@ public class InGamePlayerComponent extends HBox implements ReusableItemComponent
     private boolean popupVisible = false;
 
     private ResourcePopupComponent popup;
+    private String activePlayerId;
+
+    public void setActivePlayerId(String activePlayerId) {
+        this.activePlayerId = activePlayerId;
+    }
 
     public void setOverlayPane(Pane bubblePlaceholder) {
         this.bubblePlaceholder = bubblePlaceholder;
@@ -120,6 +122,13 @@ public class InGamePlayerComponent extends HBox implements ReusableItemComponent
         chestIcon.setOnMouseClicked(event -> {
             showResourcePopup(playerDto.resources());
         });
+        // active player highlighting
+        if (player.userId().equals(activePlayerId)) {
+            this.setStyle(this.getStyle() + "; -fx-effect: dropshadow(gaussian, yellow, 20, 0.5, 0, 0);");
+        } else {
+            this.setStyle("-fx-background-color: " + player.color() + "; -fx-border-color: black; -fx-padding: 10;");
+        }
+
     }
     private void fetchResourcesFromServer() {
         if (gameId == null || player == null) {
@@ -145,15 +154,11 @@ public class InGamePlayerComponent extends HBox implements ReusableItemComponent
     }
 
     private void showResourcePopup(ResourceDto resources) {
-        // Prüfe, ob bubblePlaceholder vorhanden ist → sonst abbrechen
-        if (bubblePlaceholder == null) {
-            System.err.println("[ERROR] bubblePlaceholder is null, cannot show resource popup.");
-            return;}
-        //Prüfe, ob ein Popup bereits sichtbar ist → dann schließen (Toggle-Logik)
-        if (popupVisible) {
-            System.out.println("[DEBUG] Hiding resource popup");
-            bubblePlaceholder.getChildren().clear();
-            popupVisible = false;
+        if (bubblePlaceholder == null) return;
+
+        if (bubblePlaceholder.getChildren().contains(popup)) {
+            bubblePlaceholder.getChildren().remove(popup);
+            popup = null;
             return;
         }
 
@@ -170,14 +175,29 @@ public class InGamePlayerComponent extends HBox implements ReusableItemComponent
         popupVisible = true;
         System.out.println("[DEBUG] Resource popup shown with resources: " + resources);
         // Positioniere das Popup relativ zum Avatar-Icon
-        Bounds bounds = chestIcon.localToScene(chestIcon.getBoundsInLocal());
-        Point2D position = new Point2D(bounds.getMinX(), bounds.getMaxY() + 10); // 10px unter dem Icon
-        popup.setLayoutX(position.getX());
-        popup.setLayoutY(position.getY());
-        // Optional: Setze die Größe des Popups
-        popup.setPrefWidth(100);
-        popup.setPrefHeight(90);
-        popup.setMinSize(100, 90);
+
+        // 1. Berechne die Bounds des chestIcon in der Szene
+        Bounds sceneBounds = chestIcon.localToScene(chestIcon.getBoundsInLocal());
+        System.out.println("[DEBUG] chestIcon sceneBounds: " + sceneBounds);
+
+// 2. Wandle die Szene-Koordinaten um in Koordinaten relativ zum bubblePlaceholder
+        Point2D localToBubble = bubblePlaceholder.sceneToLocal(sceneBounds.getMinX(), sceneBounds.getMinY());
+        System.out.println("[DEBUG] Converted to bubblePlaceholder local: " + localToBubble);
+
+// 3. Berechne mittlere Y-Position
+        double chestCenterY = localToBubble.getY() + sceneBounds.getHeight() / 2 + 24;
+        double popupHeight = popup.getPrefHeight();
+        double layoutY = chestCenterY - popupHeight / 2;
+
+// 4. Berechne X-Position (rechts neben Icon)
+        double layoutX = localToBubble.getX() + sceneBounds.getWidth() -200;
+
+        System.out.println("[DEBUG] Final popup layoutX: " + layoutX + ", layoutY: " + layoutY);
+        System.out.println("[DEBUG] popupWidth: " + popup.getPrefWidth() + ", popupHeight: " + popup.getPrefHeight());
+
+// 5. Setze Position
+        popup.setLayoutX(layoutX);
+        popup.setLayoutY(layoutY);
 
 
     }

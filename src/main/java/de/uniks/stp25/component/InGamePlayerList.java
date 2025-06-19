@@ -29,9 +29,14 @@ public class InGamePlayerList extends ListView<PlayerDto> {
     private String gameId;
     private String style;
     private Pane bubblePlaceholder;
+    private String activePlayerId;
     public void setOverlayPane(Pane bubblePlaceholder) {
         this.bubblePlaceholder = bubblePlaceholder;
         System.out.println("[DEBUG] bubblePlaceholder gesetzt im PlayerList");
+    }
+    public void setActivePlayer(String userId) {
+        this.activePlayerId = userId;
+        this.refresh();
     }
 
 
@@ -82,7 +87,8 @@ public class InGamePlayerList extends ListView<PlayerDto> {
             InGamePlayerComponent component = playerComponentProvider.get();
             component.setGameId(gameId);
             component.setResourceStyle(style);
-            component.setOverlayPane(bubblePlaceholder); // << wichtig
+            component.setOverlayPane(bubblePlaceholder);
+            component.setActivePlayerId(activePlayerId);
             return component;
         }));
         return this;
