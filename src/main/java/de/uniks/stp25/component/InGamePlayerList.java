@@ -41,10 +41,6 @@ public class InGamePlayerList extends ListView<PlayerDto> {
         this.activePlayerId = userId;
         this.refresh();
     }
-    public void setActivePlayer(String userId) {
-        this.activePlayerId = userId;
-        this.refresh();
-    }
 
 
 
@@ -80,12 +76,7 @@ public class InGamePlayerList extends ListView<PlayerDto> {
     }
 
     public void setPlayers(List<PlayerDto> playerDtoList) {
-        String currentUserId = tokenStorage.getUserId();
-        List<PlayerDto> filteredList = playerDtoList.stream()
-                .filter(player -> !player.userId().equals(currentUserId))
-                .toList();
-
-        players.setAll(filteredList);
+        players.setAll(playerDtoList);
     }
 
     @OnRender
