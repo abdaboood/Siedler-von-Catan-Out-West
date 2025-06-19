@@ -29,6 +29,12 @@ public class Constants {
     public static final String GRAIN_3D_PATH = "/de/uniks/stp25/icons/inGame/threeD/resources/grain.png";
     public static final String WOOL_2D_PATH = "/de/uniks/stp25/icons/inGame/twoD/resources/wool.png";
     public static final String WOOL_3D_PATH = "/de/uniks/stp25/icons/inGame/threeD/resources/wool.png";
+    public static final String BANK_2D_PATH = "/de/uniks/stp25/icons/inGame/twoD/buildings/city.png";
+    public static final String BANK_3D_PATH = "/de/uniks/stp25/icons/inGame/threeD/buildings/city.png";
+    public static final String BAR_2D_PATH = "/de/uniks/stp25/icons/inGame/twoD/buildings/settlement.png";
+    public static final String BAR_3D_PATH = "/de/uniks/stp25/icons/inGame/threeD/buildings/settlement.png";
+    public static final String TRACK_2D_PATH = "/de/uniks/stp25/icons/inGame/twoD/buildings/road.png";
+    public static final String TRACK_3D_PATH = "/de/uniks/stp25/icons/inGame/threeD/buildings/road.png";
 
     public static final String USER_PATH = "https://i.ibb.co/Pv3tY3cy/User.png";
     public static final String READY_PATH = "https://i.ibb.co/JjCBrLRL/Ready.png";

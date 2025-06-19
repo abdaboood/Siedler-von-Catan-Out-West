@@ -6,19 +6,17 @@ import de.uniks.stp25.api.PioneersApi;
 import de.uniks.stp25.api.dto.CreateBuildingDto;
 import de.uniks.stp25.api.dto.ExpectedMoveDto;
 import de.uniks.stp25.api.dto.MoveDto;
-import de.uniks.stp25.hex.Hex;
 import de.uniks.stp25.hex.record.HexSidePair;
 import de.uniks.stp25.service.TokenStorage;
+import de.uniks.stp25.util.InGameImageRepository;
 import de.uniks.stp25.ws.EventListener;
-import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.VBox;
-import org.controlsfx.control.PopOver;
 import org.fulib.fx.annotation.controller.Component;
-import org.fulib.fx.annotation.controller.SubComponent;
-import org.fulib.fx.annotation.event.OnInit;
 import org.fulib.fx.annotation.event.OnRender;
 import org.fulib.fx.constructs.listview.ReusableItemComponent;
 import org.fulib.fx.controller.Subscriber;
@@ -26,6 +24,8 @@ import org.jetbrains.annotations.NotNull;
 
 import javax.inject.Inject;
 import java.util.Objects;
+
+import static de.uniks.stp25.util.Constants.*;
 
 @Component(view = "Building.fxml")
 public class BuildingComponent extends VBox implements ReusableItemComponent<String> {
@@ -43,6 +43,38 @@ public class BuildingComponent extends VBox implements ReusableItemComponent<Str
     public Label barLeftLabel;
     @FXML
     public Label trackLeftLabel;
+    @FXML
+    public ImageView grain;
+    @FXML
+    public ImageView grain1;
+    @FXML
+    public ImageView grain2;
+    @FXML
+    public ImageView lumber;
+    @FXML
+    public ImageView lumber1;
+    @FXML
+    public ImageView ore;
+    @FXML
+    public ImageView ore1;
+    @FXML
+    public ImageView ore2;
+    @FXML
+    public ImageView ore3;
+    @FXML
+    public ImageView brick;
+    @FXML
+    public ImageView brick1;
+    @FXML
+    public ImageView brick2;
+    @FXML
+    public ImageView wool;
+    @FXML
+    public ImageView bank;
+    @FXML
+    public ImageView bar;
+    @FXML
+    public ImageView track;
 
 
     @Inject
@@ -58,13 +90,15 @@ public class BuildingComponent extends VBox implements ReusableItemComponent<Str
     String gameId;
     String currentPlayer;
     String currentMoveId;
-    String currentBuildingId;
-    String currentBuildingType;
-    String currentBuildingColor;
-    String currentBuildingName;
-    String currentBuildingLeft;
 
-    String action;
+    Image brickImage;
+    Image lumberImage;
+    Image grainImage;
+    Image woolImage;
+    Image oreImage;
+    Image bankImage;
+    Image barImage;
+    Image trackImage;
 
     HexSidePair lastClickedLocation;
 
@@ -102,7 +136,7 @@ public class BuildingComponent extends VBox implements ReusableItemComponent<Str
         }
     }
 
-    public void setup(HexSidePair lastClickedLocation){
+    public void setup(HexSidePair lastClickedLocation) {
         this.lastClickedLocation = lastClickedLocation;
         setItem(this.gameId);
     }
@@ -178,5 +212,44 @@ public class BuildingComponent extends VBox implements ReusableItemComponent<Str
                 this.currentPlayer = currentMove.players().getFirst();
             }
         }, Throwable::printStackTrace);
+    }
+
+    public void setImages(String style) {
+        if (style.equals(InGameImageRepository.TWO_D_STYLE)) {
+            brickImage = new Image(BRICK_2D_PATH);
+            lumberImage = new Image(LUMBER_2D_PATH);
+            grainImage = new Image(GRAIN_2D_PATH);
+            woolImage = new Image(WOOL_2D_PATH);
+            oreImage = new Image(ORE_2D_PATH);
+            bankImage = new Image(BANK_2D_PATH);
+            barImage = new Image(BAR_2D_PATH);
+            trackImage = new Image(TRACK_2D_PATH);
+
+        } else {
+            brickImage = new Image(BRICK_3D_PATH);
+            lumberImage = new Image(LUMBER_3D_PATH);
+            grainImage = new Image(GRAIN_3D_PATH);
+            woolImage = new Image(WOOL_3D_PATH);
+            oreImage = new Image(ORE_3D_PATH);
+            bankImage = new Image(BANK_3D_PATH);
+            barImage = new Image(BAR_3D_PATH);
+            trackImage = new Image(TRACK_3D_PATH);
+        }
+        bank.setImage(bankImage);
+        bar.setImage(barImage);
+        track.setImage(trackImage);
+        grain.setImage(grainImage);
+        grain1.setImage(grainImage);
+        grain2.setImage(grainImage);
+        lumber.setImage(lumberImage);
+        lumber1.setImage(lumberImage);
+        ore.setImage(oreImage);
+        ore1.setImage(oreImage);
+        ore2.setImage(oreImage);
+        ore3.setImage(oreImage);
+        brick.setImage(brickImage);
+        brick1.setImage(brickImage);
+        brick2.setImage(brickImage);
+        wool.setImage(woolImage);
     }
 }

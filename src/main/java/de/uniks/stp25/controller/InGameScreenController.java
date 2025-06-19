@@ -240,9 +240,6 @@ public class InGameScreenController {
         style = InGameImageRepository.THREE_D_STYLE;
         reloadView();
         setDisabledProperty();
-        System.out.println("gameId " + currentGameId);
-        System.out.println("token " + tokenStorage.getAccessToken());
-        System.out.println(gameBoardComponent.getLastClickedLocation() == null ? "lastClickedLocation is null" : "lastClickedLocation: " + gameBoardComponent.getLastClickedLocation().side());
         // TODO change Button look
     }
 
@@ -251,6 +248,7 @@ public class InGameScreenController {
         backgroundView.setImage(inGameImageRepository.getBackground(style));
         gameBoardComponent.updateBoardVisualStyle(style);
         ownResourcesComponent.setImages(style);
+        buildingComponent.setImages(style);
 
         // TODO reload all images changed by 2D/3D
     }
