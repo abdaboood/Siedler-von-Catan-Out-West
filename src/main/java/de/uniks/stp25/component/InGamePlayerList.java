@@ -80,7 +80,12 @@ public class InGamePlayerList extends ListView<PlayerDto> {
     }
 
     public void setPlayers(List<PlayerDto> playerDtoList) {
-        players.setAll(playerDtoList);
+        String currentUserId = tokenStorage.getUserId();
+        List<PlayerDto> filteredList = playerDtoList.stream()
+                .filter(player -> !player.userId().equals(currentUserId))
+                .toList();
+
+        players.setAll(filteredList);
     }
 
     @OnRender
