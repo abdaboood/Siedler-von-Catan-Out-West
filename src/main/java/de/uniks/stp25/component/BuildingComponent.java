@@ -17,6 +17,8 @@ import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.VBox;
 import org.controlsfx.control.PopOver;
 import org.fulib.fx.annotation.controller.Component;
+import org.fulib.fx.annotation.controller.SubComponent;
+import org.fulib.fx.annotation.event.OnInit;
 import org.fulib.fx.annotation.event.OnRender;
 import org.fulib.fx.constructs.listview.ReusableItemComponent;
 import org.fulib.fx.controller.Subscriber;
@@ -64,6 +66,8 @@ public class BuildingComponent extends VBox implements ReusableItemComponent<Str
 
     String action;
 
+    HexSidePair lastClickedLocation;
+
     int locX;
     int locY;
     int locZ;
@@ -73,45 +77,43 @@ public class BuildingComponent extends VBox implements ReusableItemComponent<Str
     MoveDto currentBuilding;
 
     @Inject
-    GameBoardComponent gameBoardComponent;
-
-    @Inject
-    BuildingComponent() {
+    public BuildingComponent() {
     }
 
     @OnRender
     public void onRender() {
         barColor.setOnMouseClicked(event -> {
-            currentBuildingType = "settlement";
-            setItem(this.gameId);
+            tokenStorage.setBuildingType("settlement");
         });
         bankColor.setOnMouseClicked(event -> {
-            currentBuildingType = "city";
-            setItem(this.gameId);
+            tokenStorage.setBuildingType("city");
         });
         trackColor.setOnMouseClicked(event -> {
-            currentBuildingType = "road";
-            setItem(this.gameId);
+            tokenStorage.setBuildingType("road");
         });
+    }
 
-        HexSidePair lastClickLocation = gameBoardComponent.getLastClickedLocation();
-
-        if (lastClickLocation == null) {
-            lastClickLocation = new HexSidePair(new Hex(0, 0, 0), 0);
+    private void updateLocation() {
+        if (lastClickedLocation != null) {
+            locX = lastClickedLocation.hex().q;
+            locY = lastClickedLocation.hex().r;
+            locZ = lastClickedLocation.hex().s;
+            locSide = lastClickedLocation.side();
         }
+    }
 
-        locX = lastClickLocation.hex().q;
-        locY = lastClickLocation.hex().r;
-        locZ = lastClickLocation.hex().s;
-        locSide = lastClickLocation.side();
+    public void setup(HexSidePair lastClickedLocation){
+        this.lastClickedLocation = lastClickedLocation;
+        setItem(this.gameId);
     }
 
     @Override
     public void setItem(@NotNull String gameId) {
-        this.gameId = gameId;
+        this.gameId = tokenStorage.getGameId();
+        updateLocation();
         updateState();
 
-        subscriber.subscribe(pioneersApi.getPlayer(gameId, tokenStorage.getUserId()), response -> {
+        subscriber.subscribe(pioneersApi.getPlayer(tokenStorage.getGameId(), tokenStorage.getUserId()), response -> {
             if (response.isSuccessful()) {
                 currentPlayer = Objects.requireNonNull(response.body()).userId();
                 bankColor.setStyle("-fx-background-color: " + response.body().color());
@@ -120,7 +122,7 @@ public class BuildingComponent extends VBox implements ReusableItemComponent<Str
             }
         }, Throwable::printStackTrace);
 
-        CreateBuildingDto createBuildingDto = new CreateBuildingDto(locX, locY, locZ, locSide, currentBuildingType);
+        CreateBuildingDto createBuildingDto = new CreateBuildingDto(locX, locY, locZ, locSide, tokenStorage.getBuildingType());
 
         switch (currentMove == null ? "" : currentMove.action()) {
             case "founding-settlement-1":
@@ -142,11 +144,13 @@ public class BuildingComponent extends VBox implements ReusableItemComponent<Str
     }
 
     private void setCurrentMoveId(@NotNull String gameId, String action, CreateBuildingDto createBuildingDto) {
-        subscriber.subscribe(pioneersApi.postMove(gameId, action, createBuildingDto), response -> {
+        subscriber.subscribe(pioneersApi.postMove(tokenStorage.getGameId(), action, createBuildingDto), response -> {
             if (response.isSuccessful()) {
-                System.out.println("BuildingComponent: setCurrentMoveId: " + action);
+                System.out.println("asdas: " + lastClickedLocation);
+                System.out.println("BuildingComponent: setCurrentMoveId: " + createBuildingDto.x() + ", " + createBuildingDto.y() + ", " + createBuildingDto.z() + ", " + createBuildingDto.side() + ", " + createBuildingDto.type());
                 currentBuilding = Objects.requireNonNull(response.body());
                 currentMoveId = currentBuilding._id();
+                tokenStorage.setErrorMessage(new Label(""));
             } else {
                 //in case of a failure broadcast the servers error message
                 String errorMessage = Objects.requireNonNull(response.errorBody()).string();
@@ -158,10 +162,7 @@ public class BuildingComponent extends VBox implements ReusableItemComponent<Str
                 Label label = new Label(message);
                 label.getStylesheets().add("de/uniks/stp25/fonts/style.css");
                 label.getStyleClass().add("errorMessage");
-                PopOver pop = new PopOver(label);
-                pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
-                pop.setTitle("Join Game Failed");
-                Platform.runLater(() -> pop.show(bankColor));
+                tokenStorage.setErrorMessage(label);
             }
         }, Throwable::printStackTrace);
     }

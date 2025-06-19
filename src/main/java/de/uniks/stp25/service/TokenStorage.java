@@ -3,6 +3,7 @@ package de.uniks.stp25.service;
 import de.uniks.stp25.Main;
 import de.uniks.stp25.component.GroupMemberList;
 import de.uniks.stp25.hex.record.HexSidePair;
+import javafx.scene.control.Label;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -17,10 +18,35 @@ public class TokenStorage {
     private String color;
     private GroupMemberList groupMemberList;
     private HexSidePair lastClickedLocation;
+    private String gameId;
+    private String buildingType;
+    private Label errorMessage;
 
     @Inject
     public TokenStorage() {
     }
+
+    public String getGameId() {
+        return gameId;
+    }
+    public void setGameId(String gameId) {
+        this.gameId = gameId;
+    }
+
+    public void setBuildingType(String buildingType) {
+        this.buildingType = buildingType;
+    }
+    public String getBuildingType() {
+        return buildingType;
+    }
+
+    public  void setErrorMessage(Label errorMessage) {
+        this.errorMessage = errorMessage;
+    }
+    public Label getErrorMessage() {
+        return errorMessage;
+    }
+
 
     //------------------RefreshToken------------------//
     public String loadRefreshToken() {

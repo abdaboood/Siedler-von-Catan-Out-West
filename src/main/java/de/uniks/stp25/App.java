@@ -4,6 +4,7 @@ import de.uniks.stp25.api.AuthenticationApi;
 import de.uniks.stp25.component.GroupMemberList;
 import de.uniks.stp25.dagger.DaggerMainComponent;
 import de.uniks.stp25.dagger.MainComponent;
+import de.uniks.stp25.hex.record.HexSidePair;
 import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.service.AuthService;
 import de.uniks.stp25.service.TokenStorage;
@@ -38,6 +39,7 @@ public class App extends FulibFxApp {
     private MainComponent mainComp;
     private ClientEndpoint endpoint;
     private GroupMemberList groupMemberList;
+    private HexSidePair lastClickedLocation;
 
     @Inject
     public App() {
@@ -150,5 +152,12 @@ public class App extends FulibFxApp {
 
     public void setGroupMemberList(GroupMemberList groupMemberList) {
         this.groupMemberList = groupMemberList;
+    }
+
+    public HexSidePair getLastClickedLocation() {
+        return lastClickedLocation;
+    }
+    public void setLastClickedLocation(HexSidePair lastClickedLocation) {
+        this.lastClickedLocation = lastClickedLocation;
     }
 }
