@@ -14,6 +14,7 @@ import javafx.collections.ObservableList;
 import javafx.scene.Parent;
 import javafx.scene.control.ListView;
 import javafx.scene.layout.StackPane;
+import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.controller.SubComponent;
 import org.fulib.fx.annotation.event.OnDestroy;
 import org.fulib.fx.annotation.event.OnInit;
@@ -26,6 +27,7 @@ import org.jetbrains.annotations.NotNull;
 import javax.inject.Inject;
 import javax.inject.Provider;
 
+@Component
 public class GroupMemberList extends ListView<Member> implements ReusableItemComponent<GameDto> {
     @Inject
     public Subscriber subscriber;

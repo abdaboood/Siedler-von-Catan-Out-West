@@ -109,12 +109,13 @@ public class GameMemberComponent extends HBox implements ReusableItemComponent<M
                 });
             }
             //if the error-message is needed
-            //else {
-            //    assert response.errorBody() != null;
-            //    String errorMessage = response.errorBody().string();
-            //    JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
-            //    String message = error.get("message").getAsString();
-            //}
+            else {
+                assert response.errorBody() != null;
+                String errorMessage = response.errorBody().string();
+                JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
+                String message = error.get("message").getAsString();
+                System.err.println(message);
+            }
         });
     }
 }
