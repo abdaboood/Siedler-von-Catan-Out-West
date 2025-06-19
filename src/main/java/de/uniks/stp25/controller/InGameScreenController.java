@@ -17,6 +17,7 @@ import de.uniks.stp25.util.InGameImageRepository;
 import de.uniks.stp25.ws.EventListener;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import de.uniks.stp25.component.*;
+import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -114,6 +115,7 @@ public class InGameScreenController {
 
     @Param("gameId")
     public String currentGameId;
+
     @Param("gameDto")
     public GameDto gameDto;
 
@@ -228,97 +230,106 @@ public class InGameScreenController {
 
     @OnRender
     public void renderGameStatusDisplay() {
-        subscriber.subscribe(eventListener.listen("games." + currentGameId + ".state", StateDto.class), event -> {
-            if (event.suffix().equals("updated")) {
-                ExpectedMoveDto nextMove = event.data().expectedMoves().getFirst();
-                switch (nextMove.action()) {
-                    case "founding-roll" -> {
-                        if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
-                            messageText.setText("make your founding roll");
-                        } else {
-                            disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst()).subscribe(response -> {
-                                if (response.isSuccessful()) {
-                                    String userName = Objects.requireNonNull(response.body()).name();
-                                    messageText.setText(userName + " is making their founding roll");
-                                }
-                            }));
+        disposables.add(pioneersApi.getState(currentGameId).subscribe(response -> {
+            if (response.isSuccessful() && response.body() != null) {
+                ExpectedMoveDto nextMove = response.body().expectedMoves().getFirst();
+                updateGameMessage(nextMove);
+            }
+        }));
+
+        subscriber.subscribe(eventListener.listen("games." + currentGameId + ".state.updated", StateDto.class), event -> {
+            ExpectedMoveDto nextMove = event.data().expectedMoves().getFirst();
+            updateGameMessage(nextMove);
+        });
+    }
+
+    private void updateGameMessage (ExpectedMoveDto nextMove) {
+        switch (nextMove.action()) {
+            case "founding-roll" -> {
+                if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
+                    messageText.setText("make your founding roll");
+                } else {
+                    disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst()).subscribe(response -> {
+                        if (response.isSuccessful()) {
+                            String userName = Objects.requireNonNull(response.body()).name();
+                            messageText.setText(userName + " is making their founding roll");
                         }
-                    }
-                    case "founding-settlement-1" -> {
-                        if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
-                            messageText.setText("place a bar on the board");
-                        } else {
-                            disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst()).subscribe(response -> {
-                                if (response.isSuccessful()) {
-                                    String userName = Objects.requireNonNull(response.body()).name();
-                                    messageText.setText(userName + " is placing their first settlement");
-                                }
-                            }));
-                        }
-                    }
-                    case "founding-road-1" -> {
-                        if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
-                            messageText.setText("Place a road on the board");
-                        } else {
-                            disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst()).subscribe(response -> {
-                                if (response.isSuccessful()) {
-                                    String userName = Objects.requireNonNull(response.body()).name();
-                                    messageText.setText(userName + " is placing their first road");
-                                }
-                            }));
-                        }
-                    }
-                    case "founding-road-2" -> {
-                        if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
-                            messageText.setText("Place a road on the board");
-                        } else {
-                            disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst()).subscribe(response -> {
-                                if (response.isSuccessful()) {
-                                    String userName = Objects.requireNonNull(response.body()).name();
-                                    messageText.setText(userName + " is placing their second road");
-                                }
-                            }));
-                        }
-                    }
-                    case "founding-settlement-2" -> {
-                        if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
-                            messageText.setText("Place a bar on the board");
-                        } else {
-                            disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst()).subscribe(response -> {
-                                if (response.isSuccessful()) {
-                                    String userName = Objects.requireNonNull(response.body()).name();
-                                    messageText.setText(userName + " is placing their second settlement");
-                                }
-                            }));
-                        }
-                    }
-                    case "roll" -> {
-                        if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
-                            messageText.setText("Roll your dice");
-                        } else {
-                            disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst()).subscribe(response -> {
-                                if (response.isSuccessful()) {
-                                    String userName = Objects.requireNonNull(response.body()).name();
-                                    messageText.setText(userName + " is rolling their dice");
-                                }
-                            }));
-                        }
-                    }
-                    case "build " -> {
-                        if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
-                            messageText.setText("You may place a building or end your turn");
-                        } else {
-                            disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst()).subscribe(response -> {
-                                if (response.isSuccessful()) {
-                                    String userName = Objects.requireNonNull(response.body()).name();
-                                    messageText.setText(userName + " is placing a building");
-                                }
-                            }));
-                        }
-                    }
+                    }));
                 }
             }
-        });
+            case "founding-settlement-1" -> {
+                if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
+                    messageText.setText("place a bar on the board");
+                } else {
+                    disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst()).subscribe(response -> {
+                        if (response.isSuccessful()) {
+                            String userName = Objects.requireNonNull(response.body()).name();
+                            messageText.setText(userName + " is placing their first settlement");
+                        }
+                    }));
+                }
+            }
+            case "founding-road-1" -> {
+                if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
+                    messageText.setText("Place a road on the board");
+                } else {
+                    disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst()).subscribe(response -> {
+                        if (response.isSuccessful()) {
+                            String userName = Objects.requireNonNull(response.body()).name();
+                            messageText.setText(userName + " is placing their first road");
+                        }
+                    }));
+                }
+            }
+            case "founding-road-2" -> {
+                if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
+                    messageText.setText("Place a road on the board");
+                } else {
+                    disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst()).subscribe(response -> {
+                        if (response.isSuccessful()) {
+                            String userName = Objects.requireNonNull(response.body()).name();
+                            messageText.setText(userName + " is placing their second road");
+                        }
+                    }));
+                }
+            }
+            case "founding-settlement-2" -> {
+                if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
+                    messageText.setText("Place a bar on the board");
+                } else {
+                    disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst()).subscribe(response -> {
+                        if (response.isSuccessful()) {
+                            String userName = Objects.requireNonNull(response.body()).name();
+                            messageText.setText(userName + " is placing their second settlement");
+                        }
+                    }));
+                }
+            }
+            case "roll" -> {
+                if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
+                    messageText.setText("Roll your dice");
+                } else {
+                    disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst()).subscribe(response -> {
+                        if (response.isSuccessful()) {
+                            String userName = Objects.requireNonNull(response.body()).name();
+                            messageText.setText(userName + " is rolling their dice");
+                        }
+                    }));
+                }
+            }
+            case "build " -> {
+                if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
+                    messageText.setText("You may place a building or end your turn");
+                } else {
+                    disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst()).subscribe(response -> {
+                        if (response.isSuccessful()) {
+                            String userName = Objects.requireNonNull(response.body()).name();
+                            messageText.setText(userName + " is placing a building");
+                        }
+                    }));
+                }
+            }
+        }
     }
 
     private void onTwoDButtonClicked(ActionEvent actionEvent) {

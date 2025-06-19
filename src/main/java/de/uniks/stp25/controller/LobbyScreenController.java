@@ -207,7 +207,7 @@ public class LobbyScreenController {
     }
 
     private void updateMemberView() {
-        gameMembersApi.getMembers(currentGameId).subscribe(listResponse -> {
+        disposables.add(gameMembersApi.getMembers(currentGameId).subscribe(listResponse -> {
             if (listResponse.isSuccessful()) {
                 Platform.runLater(() -> {
                     // check if user is host and display features
@@ -217,6 +217,10 @@ public class LobbyScreenController {
                     }
 
                     // update member and readyMember number and text
+                    int memberNumber = Objects.requireNonNull(listResponse.body()).size();
+                    int readyMemberNumber = (int) listResponse.body().stream().filter(Member::ready).count();
+                    readyMemberText.setText(readyMemberNumber + "/" + memberNumber + "members are ready");
+
                     List<Member> members = Objects.requireNonNull(listResponse.body());
                     boolean allReady = members.stream().allMatch(Member::ready);
                     boolean allHavePickedColor = members.stream().allMatch(member -> member.color() != null && !member.color().isEmpty());
@@ -240,7 +244,7 @@ public class LobbyScreenController {
                     }
                 });
             }
-        });
+        }));
     }
 
     private void updateGameView(GameDto game) {
