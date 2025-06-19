@@ -9,6 +9,7 @@ import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.EventListener;
 import jakarta.websocket.OnClose;
 import javafx.animation.AnimationTimer;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.image.Image;
@@ -55,6 +56,9 @@ public class DiceComponent extends StackPane implements ReusableItemComponent<St
     String gameId;
     ExpectedMoveDto currentMove;
     String currentPlayer;
+    private InGamePlayerList inGamePlayerList;
+
+
 
     @Inject
     public DiceComponent() {
@@ -62,6 +66,9 @@ public class DiceComponent extends StackPane implements ReusableItemComponent<St
 
     @OnInit
     public void init() {
+    }
+    public void setInGamePlayerList(InGamePlayerList list) {
+        this.inGamePlayerList = list;
     }
 
     @OnRender
@@ -126,6 +133,10 @@ public class DiceComponent extends StackPane implements ReusableItemComponent<St
                 //if action is roll then the players list in expectedMove only contains one player who is in turn
                 this.currentMove = Objects.requireNonNull(response.body()).expectedMoves().getFirst();
                 this.currentPlayer = currentMove.players().getFirst();
+                //highlight activeplayer
+                if (this.inGamePlayerList != null) {
+                    Platform.runLater(() -> this.inGamePlayerList.setActivePlayer(this.currentPlayer));
+                }
 
                 if (tokenStorage.getUserId().equals(this.currentPlayer) && (currentMove.action().equals("founding-roll") | currentMove.action().equals("roll"))) {
                     rollButton.setDisable(false);

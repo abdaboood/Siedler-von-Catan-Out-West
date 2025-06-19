@@ -22,16 +22,15 @@ import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.fxml.FXML;
+import javafx.geometry.Pos;
+import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.effect.BoxBlur;
 import javafx.scene.effect.GaussianBlur;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseEvent;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
-import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
+import javafx.scene.layout.*;
 import javafx.scene.text.Text;
 import javafx.util.Duration;
 import org.fulib.fx.annotation.controller.Controller;
@@ -62,6 +61,10 @@ public class InGameScreenController {
     public StackPane leftPopupContainer;
     @FXML
     public Button playerButton;
+    @FXML
+    public VBox playerListWrapper;
+    @FXML
+    public Pane bubblePlaceholder;
     @FXML
     public VBox mapComponentContainer;
     @FXML
@@ -127,6 +130,10 @@ public class InGameScreenController {
 
     @Param("style")
     public String style;
+    @SubComponent
+    @Inject
+    public InGamePlayerList inGamePlayerList;
+    private boolean playerListVisible = false;
 
     private final CompositeDisposable disposables = new CompositeDisposable();
     public PauseTransition delay;
@@ -158,6 +165,11 @@ public class InGameScreenController {
 
         twoDButton.setOnAction(this::onTwoDButtonClicked);
         threeDButton.setOnAction(this::onThreeDButtonClicked);
+
+        playerListWrapper.setVisible(false);
+        playerListWrapper.setManaged(false);
+        playerButton.setVisible(true);
+        playerButton.setManaged(true);
 
     }
 
@@ -210,6 +222,7 @@ public class InGameScreenController {
 
     @OnRender
     public void renderDiceComponent() {
+        diceComponent.setInGamePlayerList(inGamePlayerList);
         diceComponentContainer.getChildren().add(diceComponent);
         diceComponent.setItem(this.currentGameId);
     }
@@ -221,10 +234,28 @@ public class InGameScreenController {
         this.ownRessourceComponentContainer.getChildren().add(ownResourcesComponent);
     }
 
-    @OnRender
+
     public void renderInGameMemberComponent() {
-        // TODO add InGameMemberComponent, to show the Popup you can use the leftPopupContainer or root (the button is already available)
-        // NOTE: leftPopupContainer has a maximum size of 300. This should not be changed, as it concerns the layout
+        inGamePlayerList.setGameId(currentGameId);
+        inGamePlayerList.setResourceStyle(style);
+        inGamePlayerList.setOverlayPane(bubblePlaceholder);
+        inGamePlayerList.loadPlayers();
+
+
+        Button closeButton = new Button("X");
+        closeButton.setOnAction(e -> closePlayerList());
+        StackPane.setAlignment(closeButton, Pos.TOP_RIGHT);
+        closeButton.getStylesheets().add("de/uniks/stp25/fonts/style.css");
+        closeButton.getStyleClass().add("rembutton");
+
+        Parent renderedList = inGamePlayerList.render();
+        StackPane playerListWithClose = new StackPane(renderedList, closeButton);
+        playerListWithClose.setMaxWidth(200);
+        playerListWrapper.setMaxWidth(200);
+        playerListWrapper.getChildren().setAll(playerListWithClose);
+        playerListWrapper.setVisible(true);
+        playerListWrapper.setManaged(true);
+        playerListVisible = true;
     }
 
     @OnRender
@@ -434,6 +465,8 @@ public class InGameScreenController {
         reloadView();
         setDisabledProperty();
 
+        System.out.println(gameDto._id());
+        System.out.println(tokenStorage.getAccessToken());
         // TODO change Button look
     }
 
@@ -463,5 +496,23 @@ public class InGameScreenController {
         }
         leaveGamePopUpComponent.toFront();
         mainContent.setDisable(true);
+    }
+    @FXML
+    public void onPlayerButtonClicked() {
+        if (!playerListVisible) {
+            playerButton.setVisible(false);
+            playerButton.setManaged(false);
+
+            renderInGameMemberComponent();
+        }
+    }
+    private void closePlayerList() {
+        playerListWrapper.setVisible(false);
+        playerListWrapper.setManaged(false);
+        playerListWrapper.getChildren().clear();
+        playerButton.setVisible(true);
+        playerButton.setManaged(true);
+        bubblePlaceholder.getChildren().clear();
+        playerListVisible = false;
     }
 }
