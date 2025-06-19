@@ -14,6 +14,7 @@ import javafx.collections.ObservableList;
 import javafx.scene.Parent;
 import javafx.scene.control.ListView;
 import javafx.scene.layout.StackPane;
+import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.controller.SubComponent;
 import org.fulib.fx.annotation.event.OnDestroy;
 import org.fulib.fx.annotation.event.OnInit;
@@ -26,6 +27,7 @@ import org.jetbrains.annotations.NotNull;
 import javax.inject.Inject;
 import javax.inject.Provider;
 
+@Component
 public class GroupMemberList extends ListView<Member> implements ReusableItemComponent<GameDto> {
     @Inject
     public Subscriber subscriber;
@@ -80,6 +82,11 @@ public class GroupMemberList extends ListView<Member> implements ReusableItemCom
             //show KickButton if the current-user is the host
             component.owner = tokenStorage.getUserId().equals(this.gameDto.owner());
             component.meUser = tokenStorage.getUserId();
+            this.setStyle("-fx-background-color: transparent;\n" +
+                    "    -fx-control-inner-background: transparent;\n" +
+                    "    -fx-background-insets: 0;\n" +
+                    "    -fx-padding: 0;\n" +
+                    "    -fx-border-color: transparent;");
             return component;
         }));
 

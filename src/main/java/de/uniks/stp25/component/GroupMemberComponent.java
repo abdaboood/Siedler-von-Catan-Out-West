@@ -13,6 +13,7 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
@@ -21,6 +22,10 @@ import org.fulib.fx.constructs.listview.ReusableItemComponent;
 import org.jetbrains.annotations.NotNull;
 
 import javax.inject.Inject;
+import java.net.MalformedURLException;
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.net.URL;
 import java.util.Objects;
 
 import static de.uniks.stp25.util.Constants.QUESTION_PATH;
@@ -50,6 +55,10 @@ public class GroupMemberComponent extends HBox implements ReusableItemComponent<
     public ImageView avatarImageView;
     @FXML
     public ImageView kickBoot;
+    @FXML
+    public AnchorPane memberContainer;
+    @FXML
+    public Label kickLabel;
 
     @Inject
     App app;
@@ -81,6 +90,7 @@ public class GroupMemberComponent extends HBox implements ReusableItemComponent<
         //show Kick-Button if the current-user is the host,
         //only members beside the host can be kicked out
         kickBoot.setVisible(!userId.equals(ownerId) & owner);
+        kickLabel.setVisible(!userId.equals(ownerId) & owner);
 
         // Get user information from the server
         usersApi.getUser(tokenStorage.getAccessToken(), member.userId()).subscribe(response -> {
@@ -104,14 +114,24 @@ public class GroupMemberComponent extends HBox implements ReusableItemComponent<
                                 memberReadyLabel.setText("Ready");
                                 memberReadyLabel.getStylesheets().add("de/uniks/stp25/fonts/style.css");
                                 memberReadyLabel.getStyleClass().add("ready");
+                                memberReadyLabel.getStyleClass().remove("notReady");
                             } else {
                                 memberReadyLabel.setText("Not Ready");
                                 memberReadyLabel.getStylesheets().add("de/uniks/stp25/fonts/style.css");
                                 memberReadyLabel.getStyleClass().add("notReady");
+                                memberReadyLabel.getStyleClass().remove("ready");
 
                             }
 
-                            if (Objects.nonNull(response.body().avatar())) {
+
+                            boolean isValid; // Validate URL
+                            try {
+                                new URL(response.body().avatar()).toURI();
+                                isValid = true;
+                            } catch (Exception e) {
+                                isValid = false;
+                            }
+                            if (Objects.nonNull(response.body().avatar()) && isValid) {
                                 avatarImageView.setImage(new Image(response.body().avatar()));
                             } else {
                                 avatarImageView.setImage(new Image(QUESTION_PATH, true));
@@ -120,9 +140,7 @@ public class GroupMemberComponent extends HBox implements ReusableItemComponent<
                             // Get color from the server response
                             assert memberResponse.body() != null;
                             if (memberResponse.body().color() != null && !memberResponse.body().color().isBlank()) {
-                                this.setStyle("-fx-background-color: " + memberResponse.body().color() + "; -fx-border-color: black;");
-                            } else {
-                                this.setStyle("-fx-background-color: #e0e0e0; -fx-border-color: black;");
+                                memberContainer.setStyle("-fx-background-color: " + memberResponse.body().color() + "; -fx-border-color: black; -fx-border-width: 3px;");
                             }
 
                         });
