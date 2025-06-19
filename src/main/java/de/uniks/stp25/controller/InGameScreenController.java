@@ -17,10 +17,14 @@ import de.uniks.stp25.util.InGameImageRepository;
 import de.uniks.stp25.ws.EventListener;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import de.uniks.stp25.component.*;
+import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
+import javafx.scene.effect.BoxBlur;
+import javafx.scene.effect.GaussianBlur;
+import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.HBox;
@@ -28,6 +32,7 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Text;
+import javafx.util.Duration;
 import org.fulib.fx.annotation.controller.Controller;
 import org.fulib.fx.annotation.controller.SubComponent;
 import org.fulib.fx.annotation.controller.Title;
@@ -123,6 +128,10 @@ public class InGameScreenController {
     public String style;
 
     private final CompositeDisposable disposables = new CompositeDisposable();
+    public PauseTransition delay;
+
+    boolean turnOrderSet = false;
+    boolean foundingPhaseOver = false;
 
     @Inject
     public InGameScreenController() {
@@ -230,6 +239,8 @@ public class InGameScreenController {
 
     @OnRender
     public void renderGameStatusDisplay() {
+        showBanner(inGameImageRepository.FOUNDING_PHASE_BEGINS_BANNER);
+
         disposables.add(pioneersApi.getState(currentGameId).subscribe(response -> {
             if (response.isSuccessful() && response.body() != null) {
                 ExpectedMoveDto nextMove = response.body().expectedMoves().getFirst();
@@ -258,6 +269,12 @@ public class InGameScreenController {
                 }
             }
             case "founding-settlement-1" -> {
+                if (!turnOrderSet) {
+                    turnOrderSet = true;
+                    Platform.runLater(() -> {
+                        showBanner(inGameImageRepository.TURN_ORDER_SET_BANNER);
+                    });
+                }
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
                     messageText.setText("place a bar on the board");
                 } else {
@@ -306,6 +323,12 @@ public class InGameScreenController {
                 }
             }
             case "roll" -> {
+                if (!foundingPhaseOver) {
+                    foundingPhaseOver = true;
+                    Platform.runLater(() -> {
+                        showBanner(inGameImageRepository.FOUNDING_PHASE_OVER_BANNER);
+                    });
+                }
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
                     messageText.setText("Roll your dice");
                 } else {
@@ -330,6 +353,29 @@ public class InGameScreenController {
                 }
             }
         }
+    }
+
+    private void showBanner(Image image) {
+        applyGlobalBlur(true);
+
+        ImageView banner = new ImageView(image);
+        root.getChildren().add(banner);
+        banner.fitWidthProperty().bind(root.widthProperty().multiply(0.6));
+        banner.fitHeightProperty().bind(root.heightProperty().multiply(0.6));
+
+        delay = new PauseTransition(Duration.seconds(3));
+        delay.setOnFinished(event -> {
+            root.getChildren().remove(banner);
+            applyGlobalBlur(false);
+        });
+        delay.play();
+    }
+
+    public void applyGlobalBlur(boolean enable) {
+        GaussianBlur blur = enable ? new GaussianBlur(10) : null;
+        backgroundView.setEffect(blur);
+        mainContent.setEffect(blur);
+        mainContent.setDisable(enable);
     }
 
     private void onTwoDButtonClicked(ActionEvent actionEvent) {
