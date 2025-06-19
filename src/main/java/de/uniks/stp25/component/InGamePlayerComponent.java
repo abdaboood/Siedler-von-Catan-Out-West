@@ -10,7 +10,6 @@ import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
-
 import javafx.scene.layout.Pane;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.constructs.listview.ReusableItemComponent;
@@ -23,6 +22,8 @@ import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.api.dto.PlayerDto;
 import de.uniks.stp25.api.dto.ResourceDto;
 import de.uniks.stp25.service.TokenStorage;
+
+import static de.uniks.stp25.util.Constants.QUESTION_PATH;
 
 @Component(view = "InGamePlayer.fxml")
 public class InGamePlayerComponent extends HBox implements ReusableItemComponent<PlayerDto> {
@@ -44,21 +45,16 @@ public class InGamePlayerComponent extends HBox implements ReusableItemComponent
     UsersApi usersApi;
     @Inject
     TokenStorage tokenStorage;
-
-    @Inject App app;
-
-
+    @Inject
+    App app;
 
     private PlayerDto player;
-
     private String resourceStyle;
     private Pane bubblePlaceholder;
-
 
     @Inject
     Provider<ResourcePopupComponent> popupProvider;
     private boolean popupVisible = false;
-
     private ResourcePopupComponent popup;
     private String activePlayerId;
 
@@ -70,52 +66,54 @@ public class InGamePlayerComponent extends HBox implements ReusableItemComponent
         this.bubblePlaceholder = bubblePlaceholder;
     }
 
-
     public void setGameId(String gameId) {
         this.gameId = gameId;
     }
+
     public void setResourceStyle(String style) {
         this.resourceStyle = style;
     }
 
     @Inject
-    public InGamePlayerComponent(){}
+    public InGamePlayerComponent() {}
 
     @FXML
     public void initialize() {
-        chestIcon.setOnMouseClicked(event -> {
+        chestIcon.setOnMouseEntered(event -> {
             fetchResourcesFromServer();
         });
+
+        chestIcon.setOnMouseExited(event -> {
+            hideResourcePopup();
+        });
     }
+
     @Override
     public void setItem(@NotNull PlayerDto playerDto) {
         this.player = playerDto;
-        // Set background color
         this.setStyle("-fx-background-color: " + playerDto.color() + "; -fx-border-color: black; -fx-padding: 10;");
-        // need to be set after list is sorted
         playerNumberLabel.setText(" #0");
-        // Get name + avatar
+
         usersApi.getUser(tokenStorage.getAccessToken(), playerDto.userId()).subscribe(res -> {
             if (res.isSuccessful()) {
                 Platform.runLater(() -> {
                     playerNameLabel.setText(res.body().name());
-                    avatarImageView.setImage(new Image(
-                            res.body().avatar() != null ? res.body().avatar() : "default.png"
-                    ));
+                        if (res.body().avatar() != null) {
+                            avatarImageView.setImage(new Image(res.body().avatar()));
+                        } else {
+                            avatarImageView.setImage(new Image(QUESTION_PATH));
+                        }
                 });
             }
         });
-        //chestIcon.setOnMouseClicked(event -> {
-          //  showResourcePopup(playerDto.resources());
-        //});
-        // active player highlighting
+
         if (player.userId().equals(activePlayerId)) {
             this.setStyle(this.getStyle() + "; -fx-effect: dropshadow(gaussian, yellow, 10, 0.5, 0, 0);");
         } else {
             this.setStyle("-fx-background-color: " + player.color() + "; -fx-border-color: black; -fx-padding: 10;");
         }
-
     }
+
     private void fetchResourcesFromServer() {
         if (gameId == null || player == null) {
             return;
@@ -136,14 +134,11 @@ public class InGamePlayerComponent extends HBox implements ReusableItemComponent
         if (bubblePlaceholder == null) return;
 
         if (bubblePlaceholder.getChildren().contains(popup)) {
-            bubblePlaceholder.getChildren().remove(popup);
-            popup = null;
-            return;
+            return; // Nicht erneut anzeigen, wenn schon offen
         }
 
         popup = popupProvider.get();
         app.initAndRender(popup);
-
 
         popup.setImages(resourceStyle);
         popup.setResources(resources);
@@ -151,16 +146,29 @@ public class InGamePlayerComponent extends HBox implements ReusableItemComponent
         bubblePlaceholder.getChildren().clear();
         bubblePlaceholder.getChildren().add(popup);
         popupVisible = true;
-        //setting popup next to players
-        Bounds sceneBounds = chestIcon.localToScene(chestIcon.getBoundsInLocal());
 
+        Bounds sceneBounds = chestIcon.localToScene(chestIcon.getBoundsInLocal());
         Point2D localToBubble = bubblePlaceholder.sceneToLocal(sceneBounds.getMinX(), sceneBounds.getMinY());
+
         double chestCenterY = localToBubble.getY() + sceneBounds.getHeight() / 2 + 24;
         double popupHeight = popup.getPrefHeight();
         double layoutY = chestCenterY - popupHeight / 2;
-        double layoutX = localToBubble.getX() + sceneBounds.getWidth() -200;
+        double layoutX = localToBubble.getX() + sceneBounds.getWidth() - 200;
 
         popup.setLayoutX(layoutX);
         popup.setLayoutY(layoutY);
+
+        popup.setOnMouseEntered(e -> popupVisible = true);
+        popup.setOnMouseExited(e -> {
+            hideResourcePopup();
+        });
+    }
+
+    private void hideResourcePopup() {
+        if (bubblePlaceholder != null && popup != null && bubblePlaceholder.getChildren().contains(popup)) {
+            bubblePlaceholder.getChildren().remove(popup);
+            popup = null;
+            popupVisible = false;
+        }
     }
 }

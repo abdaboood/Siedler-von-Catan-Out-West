@@ -465,6 +465,8 @@ public class InGameScreenController {
         reloadView();
         setDisabledProperty();
 
+        System.out.println(gameDto._id());
+        System.out.println(tokenStorage.getAccessToken());
         // TODO change Button look
     }
 

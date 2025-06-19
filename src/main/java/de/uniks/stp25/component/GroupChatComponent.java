@@ -134,7 +134,9 @@ public class GroupChatComponent extends StackPane implements ReusableItemCompone
         if (Objects.nonNull(chatButton)) {
             chatButton.setDisable(false);
             chatButton.setVisible(true);
-            box.setVisible(true);
+            if (box != null) {
+                box.setVisible(true);
+            }
         }
     }
 
