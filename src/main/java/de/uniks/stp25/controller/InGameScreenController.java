@@ -17,9 +17,10 @@ import de.uniks.stp25.util.InGameImageRepository;
 import de.uniks.stp25.ws.EventListener;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import de.uniks.stp25.component.*;
-import javafx.animation.PauseTransition;
+import javafx.animation.*;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
+import javafx.event.EventHandler;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.effect.BoxBlur;
@@ -355,20 +356,36 @@ public class InGameScreenController {
         }
     }
 
-    private void showBanner(Image image) {
-        applyGlobalBlur(true);
+    void showBanner(Image image) {
+        double duration = 3;
+        double fadingDuration = 1;
+
+        applyGlobalFadingBlur(duration, fadingDuration);
 
         ImageView banner = new ImageView(image);
         root.getChildren().add(banner);
         banner.fitWidthProperty().bind(root.widthProperty().multiply(0.6));
         banner.fitHeightProperty().bind(root.heightProperty().multiply(0.6));
 
-        delay = new PauseTransition(Duration.seconds(3));
+        FadeTransition fadeIn = new FadeTransition(Duration.seconds(fadingDuration), banner);
+        fadeIn.setFromValue(0);
+        fadeIn.setToValue(2);
+        fadeIn.setInterpolator(Interpolator.EASE_IN);
+
+        delay = new PauseTransition(Duration.seconds(duration));
         delay.setOnFinished(event -> {
-            root.getChildren().remove(banner);
-            applyGlobalBlur(false);
+            FadeTransition fadeOut = new FadeTransition(Duration.seconds(fadingDuration), banner);
+            fadeOut.setFromValue(1);
+            fadeOut.setToValue(0);
+            fadeOut.setInterpolator(Interpolator.EASE_OUT);
+            fadeOut.setOnFinished(e -> {
+                root.getChildren().remove(banner);
+            });
+            fadeOut.play();
         });
-        delay.play();
+
+        fadeIn.setOnFinished(event -> delay.play());
+        fadeIn.play();
     }
 
     public void applyGlobalBlur(boolean enable) {
@@ -376,6 +393,32 @@ public class InGameScreenController {
         backgroundView.setEffect(blur);
         mainContent.setEffect(blur);
         mainContent.setDisable(enable);
+    }
+
+    public void applyGlobalFadingBlur(double blurDuration, double fadingDuration) {
+        int minBlur = 0;
+        int maxBlur = 10;
+
+        GaussianBlur blur = new GaussianBlur();
+        backgroundView.setEffect(blur);
+        mainContent.setEffect(blur);
+        mainContent.setDisable(true);
+
+        Timeline timeline = new Timeline(
+                new KeyFrame(Duration.ZERO, new KeyValue(blur.radiusProperty(), minBlur)),
+                new KeyFrame(Duration.seconds(fadingDuration), new KeyValue(blur.radiusProperty(), maxBlur)),
+                new KeyFrame(Duration.seconds(fadingDuration + blurDuration), new KeyValue(blur.radiusProperty(), maxBlur)),
+                new KeyFrame(Duration.seconds(fadingDuration * 2 + blurDuration), new KeyValue(blur.radiusProperty(), minBlur))
+        );
+        timeline.play();
+        timeline.setOnFinished(new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent event) {
+                backgroundView.setEffect(null);
+                mainContent.setEffect(null);
+                mainContent.setDisable(false);
+            }
+        });
     }
 
     private void onTwoDButtonClicked(ActionEvent actionEvent) {
