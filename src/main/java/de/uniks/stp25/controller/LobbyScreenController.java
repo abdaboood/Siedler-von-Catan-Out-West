@@ -216,7 +216,7 @@ public class LobbyScreenController {
     }
 
     private void updateMemberView() {
-        gameMembersApi.getMembers(currentGameId).subscribe(listResponse -> {
+        disposables.add(gameMembersApi.getMembers(currentGameId).subscribe(listResponse -> {
             if (listResponse.isSuccessful()) {
                 Platform.runLater(() -> {
                     // check if user is host and display features
@@ -252,7 +252,7 @@ public class LobbyScreenController {
                     }
                 });
             }
-        });
+        }));
     }
 
     private void updateGameView(GameDto game) {
