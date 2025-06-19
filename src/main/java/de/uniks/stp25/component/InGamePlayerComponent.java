@@ -114,7 +114,7 @@ public class InGamePlayerComponent extends HBox implements ReusableItemComponent
         });
         // active player highlighting
         if (player.userId().equals(activePlayerId)) {
-            this.setStyle(this.getStyle() + "; -fx-effect: dropshadow(gaussian, yellow, 20, 0.5, 0, 0);");
+            this.setStyle(this.getStyle() + "; -fx-effect: dropshadow(gaussian, yellow, 10, 0.5, 0, 0);");
         } else {
             this.setStyle("-fx-background-color: " + player.color() + "; -fx-border-color: black; -fx-padding: 10;");
         }
@@ -156,7 +156,6 @@ public class InGamePlayerComponent extends HBox implements ReusableItemComponent
         popupVisible = true;
         //setting popup next to players
         Bounds sceneBounds = chestIcon.localToScene(chestIcon.getBoundsInLocal());
-        System.out.println("[DEBUG] chestIcon sceneBounds: " + sceneBounds);
 
         Point2D localToBubble = bubblePlaceholder.sceneToLocal(sceneBounds.getMinX(), sceneBounds.getMinY());
         double chestCenterY = localToBubble.getY() + sceneBounds.getHeight() / 2 + 24;

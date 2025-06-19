@@ -35,7 +35,7 @@ public class InGamePlayerList extends ListView<PlayerDto> {
     private String activePlayerId;
     public void setOverlayPane(Pane bubblePlaceholder) {
         this.bubblePlaceholder = bubblePlaceholder;
-        System.out.println("[DEBUG] bubblePlaceholder gesetzt im PlayerList");
+
     }
     public void setActivePlayer(String userId) {
         this.activePlayerId = userId;
@@ -76,16 +76,17 @@ public class InGamePlayerList extends ListView<PlayerDto> {
     }
 
     public void setPlayers(List<PlayerDto> playerDtoList) {
-        String currentUserId = tokenStorage.getUserId();
-        List<PlayerDto> filteredList = playerDtoList.stream()
-                .filter(player -> !player.userId().equals(currentUserId))
-                .toList();
-
-        players.setAll(filteredList);
+        players.setAll(playerDtoList);
     }
 
     @OnRender
     public Parent render() {
+        this.setFixedCellSize(90);
+        this.setPrefWidth(190);
+        this.setMaxWidth(190);
+        this.setMinWidth(190);
+        this.setStyle("-fx-padding: 0;");
+
         this.setItems(players);
         this.setCellFactory(list -> new ComponentListCell<>(app, () -> {
             InGamePlayerComponent component = playerComponentProvider.get();

@@ -198,6 +198,7 @@ public class InGameScreenController {
 
     @OnRender
     public void renderDiceComponent() {
+        diceComponent.setInGamePlayerList(inGamePlayerList);
         diceComponentContainer.getChildren().add(diceComponent);
         diceComponent.setItem(this.currentGameId);
     }
@@ -216,16 +217,6 @@ public class InGameScreenController {
         inGamePlayerList.setOverlayPane(bubblePlaceholder);
         inGamePlayerList.loadPlayers();
 
-        // give active player
-       /* moveSubscription = movesApi.getExpectedMoves(currentGameId).subscribe(expectedMove -> {
-            if (expectedMove.players() != null && !expectedMove.players().isEmpty()) {
-                String currentUserId = expectedMove.players().get(0);
-                Platform.runLater(() -> {
-                    inGamePlayerList.setActivePlayer(currentUserId);
-                });
-            }
-        });
-        */
 
         Button closeButton = new Button("X");
         closeButton.setOnAction(e -> closePlayerList());
@@ -235,7 +226,8 @@ public class InGameScreenController {
 
         Parent renderedList = inGamePlayerList.render();
         StackPane playerListWithClose = new StackPane(renderedList, closeButton);
-        playerListWithClose.setMaxWidth(300);
+        playerListWithClose.setMaxWidth(200);
+        playerListWrapper.setMaxWidth(200);
         playerListWrapper.getChildren().setAll(playerListWithClose);
         playerListWrapper.setVisible(true);
         playerListWrapper.setManaged(true);
