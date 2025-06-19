@@ -11,7 +11,7 @@
 <?import javafx.scene.text.Font?>
 <?import org.controlsfx.control.ToggleSwitch?>
 
-<fx:root alignment="TOP_CENTER" fillWidth="true" spacing="10.0" type="javafx.scene.layout.VBox" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.OwnUserComponent">
+<fx:root alignment="TOP_CENTER" fillWidth="true" spacing="10.0" type="javafx.scene.layout.VBox" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.OwnUserComponent">
    <StackPane fx:id="avatarBackGround" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="123.0" prefWidth="127.0" style="-fx-border-color: black; -fx-background-color: white; -fx-border-width: 3;">
       <children>
          <StackPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="104.0" prefWidth="103.0" style="-fx-border-color: black; -fx-background-color: transparent; -fx-border-width: 3; -fx-background-color: white;">

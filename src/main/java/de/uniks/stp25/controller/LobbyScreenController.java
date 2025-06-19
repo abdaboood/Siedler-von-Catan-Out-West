@@ -2,7 +2,6 @@ package de.uniks.stp25.controller;
 
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.GameMembersApi;
-import de.uniks.stp25.api.GamesApi;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.Member;
 import de.uniks.stp25.component.*;
@@ -37,7 +36,6 @@ import org.fulib.fx.annotation.param.Param;
 import org.fulib.fx.controller.Subscriber;
 
 import javax.inject.Inject;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
@@ -210,8 +208,10 @@ public class LobbyScreenController {
             settingsButton.setVisible(isNowHost);
 
             GroupMemberList memberList = tokenStorage.getGroupMemberList();
-            memberList.setItem(gameDto);
-            memberList.refresh();
+            if (memberList != null) {
+                memberList.setItem(gameDto);
+                memberList.refresh();
+            }
         }));
     }
 
@@ -242,7 +242,10 @@ public class LobbyScreenController {
                         popOver.setContentNode(new Text("Please make sure all members have picked a unique color and are ready to start the game."));
                         popOver.setHideOnEscape(true);
                         popOver.setArrowLocation(PopOver.ArrowLocation.TOP_CENTER);
-                        popOver.show(startButton);
+
+                        if(startButton.isVisible() && !startButton.isDisabled()){
+                            popOver.show(startButton);
+                        }
 
                     } else {
                         popOver.hide();
@@ -303,7 +306,7 @@ public class LobbyScreenController {
     }
 
     private void createPioneers() {
-          gamesApi.patchGame(currentGameId, null, null, null, true).subscribe(response -> {
+        gamesApi.patchGame(currentGameId, null, null, null, true).subscribe(response -> {
             if (response.isSuccessful()) {
                 Platform.runLater(this::startPioneers);
             }
@@ -360,4 +363,3 @@ public class LobbyScreenController {
         subscriber.dispose();
     }
 }
-
