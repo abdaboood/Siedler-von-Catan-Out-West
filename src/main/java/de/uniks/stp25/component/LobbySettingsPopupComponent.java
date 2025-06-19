@@ -1,5 +1,5 @@
 package de.uniks.stp25.component;
-
+//TODO Destroy Methode einarbeiten oder erklaeren wieso nicht noetig
 import de.uniks.stp25.api.GamesApi;
 import de.uniks.stp25.api.dto.GameDto;
 import javafx.application.Platform;

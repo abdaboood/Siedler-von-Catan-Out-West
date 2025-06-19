@@ -8,6 +8,7 @@ import de.uniks.stp25.service.TokenStorage;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
+import de.uniks.stp25.util.Constants;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
@@ -69,25 +70,12 @@ public class  MainScreenSettingsComponent extends StackPane {
 
     @OnRender
     public void render() {
-
         String currentAvatarPath = tokenStorage.getAvatar();
 
         avatarPreview.setImage(new Image(currentAvatarPath));
 
         applyButton.setOnAction(this::applyChanges);
         discardButton.setOnAction(this::discardChanges);
-
-        // Set the default selected item
-//        avatarComboBox.getSelectionModel().selectFirst();
-//        // Set the initial avatar preview
-//        String defaultPath = avatarMap.get(avatarComboBox.
-//                getSelectionModel().
-//                getSelectedItem());
-//        if (defaultPath != null) {
-//            avatarPreview.setImage(new Image(Objects.
-//                    requireNonNull(getClass().
-//                            getResourceAsStream(defaultPath))));
-//        }
     }
 
     @OnRender
@@ -184,8 +172,8 @@ public class  MainScreenSettingsComponent extends StackPane {
         if (mainController != null) {
             mainController.applyGlobalBlur(false);
         }
-        if (parentPane  != null) {
-            parentPane .getChildren().remove(this);
+        if (parentPane != null) {
+            parentPane.getChildren().remove(this);
         }
     }
 
@@ -218,57 +206,57 @@ public class  MainScreenSettingsComponent extends StackPane {
     @OnDestroy
     public void destroy() {
         // Clear all field values
-        if( usernameField != null) {
+        if (usernameField != null) {
             usernameField.setText("");
             usernameField.setManaged(false);
             usernameField.setVisible(false);
             usernameField.clear();
         }
-        if( firstPasswordField != null) {
+        if (firstPasswordField != null) {
             firstPasswordField.setText("");
             firstPasswordField.setManaged(false);
             firstPasswordField.setVisible(false);
             firstPasswordField.clear();
         }
-        if( secondPasswordField != null) {
+        if (secondPasswordField != null) {
             secondPasswordField.setText("");
             secondPasswordField.setManaged(false);
             secondPasswordField.setVisible(false);
             secondPasswordField.clear();
         }
-        if( stVisiblePasswordField != null) {
+        if (stVisiblePasswordField != null) {
             stVisiblePasswordField.setText("");
             stVisiblePasswordField.setManaged(false);
             stVisiblePasswordField.setVisible(false);
             stVisiblePasswordField.clear();
         }
-        if( ndVisiblePasswordField != null) {
+        if (ndVisiblePasswordField != null) {
             ndVisiblePasswordField.setText("");
             ndVisiblePasswordField.setManaged(false);
             ndVisiblePasswordField.setVisible(false);
             ndVisiblePasswordField.clear();
         }
-        if( avatarPreview != null) {
+        if (avatarPreview != null) {
             avatarPreview.setImage(null);
             avatarPreview.setManaged(false);
             avatarPreview.setVisible(false);
         }
-        if( showPasswordCheckBox != null) {
+        if (showPasswordCheckBox != null) {
             showPasswordCheckBox.setSelected(false);
             showPasswordCheckBox.setManaged(false);
             showPasswordCheckBox.setVisible(false);
         }
 
-        if(mainController != null) {
+        if (mainController != null) {
             // Remove references
             mainController = null;
         }
-        if(parentPane != null) {
+        if (parentPane != null) {
             parentPane = null;
         }
-        if(avatarPreview != null) {
-        // Optional: Reset avatar preview
-        avatarPreview.setImage(null);
+        if (avatarPreview != null) {
+            // Optional: Reset avatar preview
+            avatarPreview.setImage(null);
         }
 
         disposables.dispose();

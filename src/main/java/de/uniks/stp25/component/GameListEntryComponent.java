@@ -1,4 +1,5 @@
 package de.uniks.stp25.component;
+//TODO Destroy Methode einarbeiten oder erklaeren wieso nicht noetig
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
