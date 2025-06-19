@@ -92,6 +92,11 @@ public class InGameImageRepository {
     private final Image TWO_D_SETTLEMENT = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/twoD/buildings/settlement.png")).toString());
     private final Image THREE_D_SETTLEMENT = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/threeD/buildings/settlement.png")).toString());
 
+    // banner images
+    public final Image FOUNDING_PHASE_BEGINS_BANNER = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/foundingPhaseBeginsBanner.png")).toString());
+    public final Image FOUNDING_PHASE_OVER_BANNER = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/foundingPhaseOverBanner.png")).toString());
+    public final Image TURN_ORDER_SET_BANNER = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/turnOrderSetBanner.png")).toString());
+
     // ########## CHANGED SECTION START ##########
 
     // REMOVED: Old 2D/3D differentiated number token images.
