@@ -54,7 +54,7 @@ public class JoinComponentTest {
     void setup() {
         lenient().when(tokenStorage.getAccessToken()).thenReturn("token");
 
-        lenient().when(gameMembersApi.joinGame(game._id(), "password", "#e0e0e0")).thenReturn(Observable.just(mockResponse));
+        lenient().when(gameMembersApi.joinGame(game._id(), "password", "null")).thenReturn(Observable.just(mockResponse));
 
         //insert mocks
         joinGameComponent.gameMembersApi = this.gameMembersApi;
@@ -77,7 +77,7 @@ public class JoinComponentTest {
         AtomicReference<Throwable> error = new AtomicReference<>();
 
         joinGameComponent.joinGame();
-        gameMembersApi.joinGame(game._id(), "password", "e0e0e0");
+        gameMembersApi.joinGame(game._id(), "password", "null");
 
         Platform.runLater(() -> {
             try {
