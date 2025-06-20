@@ -18,7 +18,7 @@
 
 ## Über das Projekt
 
-Wir sind ein 7 köpfiges Team von Studentinnen und Studenten der Universität Kassel.
+Wir sind ein 8 köpfiges Team von Studentinnen und Studenten der Universität Kassel.
 Wir befinden uns im Somersemester 24/25 und belegen die Veranstalltung **Software-Technik-Praktikum**.
 In diesem Praktikum haben wir die Aufgabe ein Spiel zu entwickeln. Dabei sollten wir uns an den
 Prinzipien der Softwaretechnik orientieren und diese in unserem Projekt umsetzen.
@@ -64,5 +64,6 @@ __ Hier kommt eine kurze Beschreibung der Architektur und Technologien, die wir 
 | Amir Hussein | uk089529@student.uni-kassel.de |
 | Rames        | uk090995@student.uni-kassel.de |
 | Abdullah     | uk097965@student.uni-kassel.de |
+|Lars		|uk091334@student.uni-kassel.de |
 
 # **Developed by Blackfoot Studio**
