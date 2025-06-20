@@ -7,8 +7,11 @@ import de.uniks.stp25.api.dto.TileDto;
 import de.uniks.stp25.hex.Hex;
 import de.uniks.stp25.hex.record.HexSidePair;
 import de.uniks.stp25.model.GameBoardModel;
+import de.uniks.stp25.ws.Event;
+import de.uniks.stp25.ws.EventListener;
 import io.reactivex.rxjava3.core.Observable;
 import io.reactivex.rxjava3.schedulers.Schedulers;
+import io.reactivex.rxjava3.subjects.PublishSubject;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -22,20 +25,25 @@ public class GameBoardService {
 
     private final PioneersApi pioneersApi;
     private final GameBoardModel gameBoardModel;
+    private final EventListener eventListener;
+    private final PublishSubject<Boolean> boardUpdateSubject = PublishSubject.create();
     private String gameId;
     private boolean isLoading = false;
-
+    private boolean dummyMode = false;
+    // TODO tests anpassen
     private Map<Hex, TileDto> tilesByHexCoords;
     private Map<Set<Hex>, BuildingDto> settlementsByVertexId;
     private Map<Set<Hex>, BuildingDto> roadsByEdgeId;
 
-    // NEU: Dummy-Modus Flag
-    private boolean dummyMode = false;
-
     @Inject
-    public GameBoardService(PioneersApi pioneersApi) {
+    public GameBoardService(PioneersApi pioneersApi, EventListener eventListener) {
+        this.eventListener = eventListener;
         this.pioneersApi = pioneersApi;
         this.gameBoardModel = new GameBoardModel();
+    }
+
+    public Observable<Boolean> getBoardUpdateObservable() {
+        return boardUpdateSubject;
     }
 
     public String getGameId() {
@@ -62,42 +70,28 @@ public class GameBoardService {
                 .subscribeOn(Schedulers.io())
                 .map(response -> response.isSuccessful() ? response.body() : null);
 
-        // ERWEITERT: Buildings Observable je nach Modus
         Observable<List<BuildingDto>> buildingsObservable;
 
         if (dummyMode) {
             System.out.println("🎯 GameBoardService: Lade Dummy-Daten statt Server-Buildings");
-            // Dummy-Modus: Erstelle leere Liste, Dummy-Gebäude werden später hinzugefügt
             buildingsObservable = Observable.just(Collections.emptyList());
         } else {
-            // Normal-Modus: Lade echte Buildings vom Server
             buildingsObservable = pioneersApi.getBuildings(gameId)
                     .subscribeOn(Schedulers.io())
                     .map(response -> response.isSuccessful() ? response.body() : Collections.emptyList());
         }
 
         return Observable.zip(mapObservable, buildingsObservable, (map, buildings) -> {
-            // Die Rohdaten werden direkt in die Konsole ausgegeben.
-//            System.out.println("Rohdaten von der API empfangen.");
-//            System.out.println("Map-Daten: " + map);
-            if (!dummyMode) {
-//                System.out.println("Buildings-Daten: " + buildings);
-            }
-
             if (map != null) {
                 if (dummyMode) {
-                    // ERWEITERT: Dummy-Modus - initialisiere mit leeren Buildings und füge dann Dummy-Daten hinzu
                     gameBoardModel.initializeBoard(map, Collections.emptyList());
-                    addDummyBuildings();
                     System.out.println("🎯 Spielbrett mit Dummy-Gebäuden initialisiert.");
                 } else {
-                    // Normal-Modus: wie bisher
                     gameBoardModel.initializeBoard(map, buildings);
-//                    System.out.println("Spielbrett erfolgreich initialisiert.");
                 }
-                this.roadsByEdgeId = gameBoardModel.getRoadsByEdgeId();
-                this.settlementsByVertexId = gameBoardModel.getSettlementsByVertexId();
-                this.tilesByHexCoords = gameBoardModel.getTilesByHexCoords();
+
+                // ⚡ NEU: WebSocket nach erfolgreichem Laden starten
+                startWebSocketAfterLoad();
 
                 return true;
             }
@@ -105,6 +99,82 @@ public class GameBoardService {
             return false;
         }).doFinally(() -> isLoading = false);
     }
+
+    private void startWebSocketAfterLoad() {
+        try {
+            String pattern = "games." + gameId + ".buildings.*.*";
+
+            // Direkt auf EventListener subscriben
+            eventListener.listen(pattern, BuildingDto.class)
+                    .subscribe(
+                            this::handleBuildingEvent,
+                            error -> System.err.println("❌ WebSocket-Fehler: " + error.getMessage())
+                    );
+
+            System.out.println("✅ Building-WebSocket gestartet: " + pattern);
+        } catch (Exception e) {
+            System.err.println("❌ WebSocket-Start fehlgeschlagen: " + e.getMessage());
+        }
+    }
+
+    private void handleBuildingEvent(Event<BuildingDto> event) {
+        try {
+            BuildingDto building = event.data();
+            String eventType = event.suffix();
+
+            System.out.println("🔔 Building-Event: " + eventType + " - " + building._id());
+
+            boolean updated = false;
+
+            switch (eventType) {
+                case "created", "updated" -> updated = addOrUpdateBuilding(building);
+                case "deleted" -> System.out.println("Deletion not implemented");
+                default -> System.out.println("⚠️ Unbekannter Event-Type: " + eventType);
+            }
+
+            // Component benachrichtigen wenn sich was geändert hat
+            if (updated) {
+                boardUpdateSubject.onNext(true);
+                System.out.println("✅ Board-Update Signal gesendet");
+            }
+
+        } catch (Exception e) {
+            System.err.println("❌ Fehler beim Building-Event: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    private boolean addOrUpdateBuilding(BuildingDto building) {
+        if (building == null) {
+            System.err.println("❌ Building ist null");
+            return false;
+        }
+
+        try {
+            // Hex-Transformation (das müssen wir machen)
+            Hex baseHex = new Hex((int) building.x(), (int) building.y(), (int) building.z());
+
+            if ("settlement".equals(building.type()) || "city".equals(building.type())) {
+                Set<Hex> vertexId = getVertexIdFromBaseHexAndSide(baseHex, (int) building.side());
+                gameBoardModel.addSettlement(vertexId, building);
+                System.out.println("✅ " + building.type() + " vom Server: " + building._id());
+            } else if ("road".equals(building.type())) {
+                Set<Hex> edgeId = getEdgeIdFromSide(baseHex, (int) building.side());
+                gameBoardModel.addRoad(edgeId, building);
+                System.out.println("✅ Road vom Server: " + building._id());
+            } else {
+                System.err.println("⚠️ Unbekannter Building-Type vom Server: " + building.type());
+                return false;
+            }
+
+            return true;
+
+        } catch (Exception e) {
+            System.err.println("❌ Fehler beim Server-Building: " + e.getMessage());
+            return false;
+        }
+    }
+
 
 
     // 🧮 HEX MATHEMATIK
@@ -288,8 +358,8 @@ public class GameBoardService {
             );
             try {
                 Set<Hex> vertexId1 = getVertexIdFromBaseHexAndSide(tile1, 0);
-                settlementsByVertexId.put(vertexId1, settlement1);
-                System.out.println("✅ Settlement 1 platziert: (0,-2,2) [" + tilesByHexCoords.get(tile1).type() + "] side 0");
+                gameBoardModel.getSettlementsByVertexId().put(vertexId1, settlement1);
+                System.out.println("✅ Settlement 1 platziert: (0,-2,2) [" + gameBoardModel.getTilesByHexCoords().get(tile1).type() + "] side 0");
             } catch (Exception e) {
                 System.err.println("❌ Fehler bei Settlement 1: " + e.getMessage());
             }
@@ -305,8 +375,8 @@ public class GameBoardService {
             );
             try {
                 Set<Hex> vertexId2 = getVertexIdFromBaseHexAndSide(tile2, 6);
-                settlementsByVertexId.put(vertexId2, settlement2);
-                System.out.println("✅ Settlement 2 platziert: (-1,-1,2) [" + tilesByHexCoords.get(tile2).type() + "] side 6");
+                gameBoardModel.getSettlementsByVertexId().put(vertexId2, settlement2);
+                System.out.println("✅ Settlement 2 platziert: (-1,-1,2) [" + gameBoardModel.getTilesByHexCoords().get(tile2).type() + "] side 6");
             } catch (Exception e) {
                 System.err.println("❌ Fehler bei Settlement 2: " + e.getMessage());
             }
@@ -322,8 +392,8 @@ public class GameBoardService {
             );
             try {
                 Set<Hex> vertexId3 = getVertexIdFromBaseHexAndSide(tile3, 0);
-                settlementsByVertexId.put(vertexId3, settlement3);
-                System.out.println("✅ Settlement 3 platziert: (1,0,-1) [" + tilesByHexCoords.get(tile3).type() + "] side 0");
+                gameBoardModel.getSettlementsByVertexId().put(vertexId3, settlement3);
+                System.out.println("✅ Settlement 3 platziert: (1,0,-1) [" + gameBoardModel.getTilesByHexCoords().get(tile3).type() + "] side 0");
             } catch (Exception e) {
                 System.err.println("❌ Fehler bei Settlement 3: " + e.getMessage());
             }
@@ -341,8 +411,8 @@ public class GameBoardService {
             );
             try {
                 Set<Hex> edgeId1 = getEdgeIdFromSide(roadTile1, 3);
-                roadsByEdgeId.put(edgeId1, road1);
-                System.out.println("✅ Road 1 platziert: (-2,0,2) [" + tilesByHexCoords.get(roadTile1).type() + "] side 3 (3 Uhr)");
+                gameBoardModel.getRoadsByEdgeId().put(edgeId1, road1);
+                System.out.println("✅ Road 1 platziert: (-2,0,2) [" + gameBoardModel.getTilesByHexCoords().get(roadTile1).type() + "] side 3 (3 Uhr)");
             } catch (Exception e) {
                 System.err.println("❌ Fehler bei Road 1: " + e.getMessage());
             }
@@ -358,8 +428,8 @@ public class GameBoardService {
             );
             try {
                 Set<Hex> edgeId2 = getEdgeIdFromSide(roadTile2, 11);
-                roadsByEdgeId.put(edgeId2, road2);
-                System.out.println("✅ Road 2 platziert: (1,0,-1) [" + tilesByHexCoords.get(roadTile2).type() + "] side 11 (11 Uhr) - KORRIGIERT");
+                gameBoardModel.getRoadsByEdgeId().put(edgeId2, road2);
+                System.out.println("✅ Road 2 platziert: (1,0,-1) [" + gameBoardModel.getTilesByHexCoords().get(roadTile2).type() + "] side 11 (11 Uhr) - KORRIGIERT");
             } catch (Exception e) {
                 System.err.println("❌ Fehler bei Road 2: " + e.getMessage());
             }
@@ -375,8 +445,8 @@ public class GameBoardService {
             );
             try {
                 Set<Hex> edgeId3 = getEdgeIdFromSide(roadTile3, 7);
-                roadsByEdgeId.put(edgeId3, road3);
-                System.out.println("✅ Road 3 platziert: (0,1,-1) [" + tilesByHexCoords.get(roadTile3).type() + "] side 7 (9 Uhr) - NEU");
+                gameBoardModel.getRoadsByEdgeId().put(edgeId3, road3);
+                System.out.println("✅ Road 3 platziert: (0,1,-1) [" + gameBoardModel.getTilesByHexCoords().get(roadTile3).type() + "] side 7 (9 Uhr) - NEU");
             } catch (Exception e) {
                 System.err.println("❌ Fehler bei Road 3: " + e.getMessage());
             }
@@ -384,11 +454,11 @@ public class GameBoardService {
             System.err.println("❌ Kachel (0,1,-1) für Road nicht gefunden!");
         }
 
-        System.out.println("🎯 Dummy-Gebäude fertig: " + settlementsByVertexId.size() + " Settlements, " + roadsByEdgeId.size() + " Roads");
+        System.out.println("🎯 Dummy-Gebäude fertig: " + gameBoardModel.getSettlementsByVertexId().size() + " Settlements, " + gameBoardModel.getRoadsByEdgeId().size() + " Roads");
     }
 
     private Hex findTileByCoordinates(int q, int r, int s) {
-        for (Map.Entry<Hex, TileDto> entry : tilesByHexCoords.entrySet()) {
+        for (Map.Entry<Hex, TileDto> entry : gameBoardModel.getTilesByHexCoords().entrySet()) {
             Hex hex = entry.getKey();
             if (hex.q == q && hex.r == r && hex.s == s) {
                 return hex;
@@ -457,5 +527,42 @@ public class GameBoardService {
         return hexes.stream().sorted(Comparator.comparingInt((Hex h) -> h.q).thenComparingInt(h -> h.r))
                 .collect(Collectors.toCollection(LinkedHashSet::new));
     }
+
+    public boolean addSettlementFromDto(BuildingDto building) {
+        // 1. Null-Check
+        if (building == null) {
+            System.err.println("❌ BuildingDto ist null");
+            return false;
+        }
+
+        // 2. Type-Check
+        if (!("settlement".equals(building.type()) || "city".equals(building.type()))) {
+            System.err.println("❌ Falscher Type für Settlement: " + building.type());
+            return false;
+        }
+
+        // 3. Hex-Mathematik (Service-Aufgabe!)
+        Hex baseHex = new Hex((int) building.x(), (int) building.y(), (int) building.z());
+        Set<Hex> vertexId;
+        try {
+            vertexId = getVertexIdFromBaseHexAndSide(baseHex, (int) building.side());
+        } catch (Exception e) {
+            System.err.println("❌ Hex-Berechnung fehlgeschlagen: " + e.getMessage());
+            return false;
+        }
+
+        // 4. Besetzt-Check (Service-Aufgabe!)
+        if (gameBoardModel.isVertexOccupied(vertexId)) {
+            System.err.println("❌ Vertex bereits besetzt: " + vertexId);
+            return false;
+        }
+
+        // 5. Model-Aufruf (Model ist "dumm")
+        gameBoardModel.addSettlement(vertexId, building);
+
+        System.out.println("✅ Settlement hinzugefügt: " + building._id());
+        return true;
+    }
+
 
 }
