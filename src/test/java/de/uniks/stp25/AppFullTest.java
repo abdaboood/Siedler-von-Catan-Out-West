@@ -1,6 +1,7 @@
 package de.uniks.stp25;
 
 import de.uniks.stp25.api.dto.GameDto;
+import de.uniks.stp25.api.dto.Member;
 import de.uniks.stp25.api.dto.Message;
 import de.uniks.stp25.api.dto.User;
 import de.uniks.stp25.component.AvatarCardComponent;
@@ -12,12 +13,14 @@ import javafx.event.ActionEvent;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.input.KeyCode;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+import org.controlsfx.control.ToggleSwitch;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -48,6 +51,8 @@ public class AppFullTest extends ApplicationTest {
 
         stage.setX(0); // This fixes potential issues in headless environments
         stage.setY(0);
+        stage.setMinWidth(1400);
+        stage.setMinHeight(850);
         app.start(stage);
         stage.requestFocus(); // Make the test use the correct stage
     }
@@ -134,7 +139,19 @@ public class AppFullTest extends ApplicationTest {
         //Test Online User
         onlineUser();
         // create a game
-        createGame();
+        testSearch();
+
+        privateChatTest();
+
+        createGameTest();
+
+        testGroupChat();
+        testLobbySettings();
+        testOwnUser();
+
+        testDeleteLobby();
+        joinGameTest();
+        testNewHost();
 
         //TODO Test Join Game and Lobby Screen
         //**************** LobbyScreen ***************************
@@ -165,48 +182,189 @@ public class AppFullTest extends ApplicationTest {
 //        leaveLobby();
     }
 
-//    private void testSearchFunction() {
-//        WaitForAsyncUtils.waitForFxEvents();
-//        ListView<GameDto> listView = lookup("#gameList").queryAs(ListView.class);
-//
-//        clickOn("#searchLobbyTextField").write("Game1");
-//
+    void testSearch() {
+        WaitForAsyncUtils.waitForFxEvents();
+        //--------------------------GameList-Search-------------------------//
+        ListView<GameDto> listView = lookup("#gameList").queryAs(ListView.class);
+
+        //search a lobby
+        clickOn("#searchLobbyTextField").write("Game1");
+
 //        assertEquals(1, listView.getItems().size());
-//        assertEquals("Game1", listView.getItems().getFirst().name());
-//
-//        clickOn("#searchLobbyTextField").eraseText(6);
-//        clickOn("#searchLobbyTextField").write("Game");
-//        assertEquals(3, listView.getItems().size());
-//
-//        clickOn("#searchHostTextField").write("User2");
-//        assertEquals(1, listView.getItems().size());
-//        assertEquals("Game2", listView.getItems().getFirst().name());
-//
-//        clickOn("#searchLobbyTextField").eraseText(6);
-//        clickOn("#searchHostTextField").eraseText(6);
-//        clickOn("#searchHostTextField").write("User");
-//        assertEquals(3, listView.getItems().size());
-//
-//        clickOn("#searchHostTextField").write("3");
-//        assertEquals(1, listView.getItems().size());
-//        assertEquals("Game3", listView.getItems().getFirst().name());
-//
-//        clickOn("#searchHostTextField").write("4");
-//        assertEquals(0, listView.getItems().size());
-//
-//
-//        ListView<User> list = lookup("#usersList").queryAs(ListView.class);
-//
-//        clickOn("#searchTextField").write("User");
-//        assertEquals(3, list.getItems().size());
-//
-//        clickOn("#searchTextField").write("1");
-//        assertEquals(1, list.getItems().size());
-//
-//        clickOn("#searchTextField").write("12313");
-//        assertEquals(0, list.getItems().size());
-//
-//    }
+        assertEquals("Game1", listView.getItems().getFirst().name());
+
+        //erase search
+        clickOn("#searchLobbyTextField").eraseText(6);
+        clickOn("#searchLobbyTextField").write("Game");
+        assertEquals(3, listView.getItems().size());
+
+        //search a host
+        clickOn("#searchHostTextField").write("User2");
+        assertEquals(1, listView.getItems().size());
+        assertEquals("Game2", listView.getItems().getFirst().name());
+
+        clickOn("#searchLobbyTextField").eraseText(6);
+        clickOn("#searchHostTextField").eraseText(6);
+
+        //combine searching for host and lobby
+        clickOn("#searchHostTextField").write("User");
+        assertEquals(3, listView.getItems().size());
+
+        clickOn("#searchHostTextField").write("3");
+        assertEquals(1, listView.getItems().size());
+        assertEquals("Game3", listView.getItems().getFirst().name());
+
+        //check if it is pointed out that they are no result for a search
+        clickOn("#searchHostTextField").write("4");
+        assertEquals(0, listView.getItems().size());
+
+        //--------------------------OnlineUsersList-Search-------------------------//
+        ListView<User> list = lookup("#usersList").queryAs(ListView.class);
+
+        //search for a user
+        clickOn("#searchTextField").write("User");
+        assertEquals(3, list.getItems().size());
+
+        clickOn("#searchTextField").write("1");
+        assertEquals(1, list.getItems().size());
+
+        //no results
+        clickOn("#searchTextField").write("12313");
+        assertEquals(0, list.getItems().size());
+
+        //clean-up
+        clickOn("#searchTextField").eraseText(6);
+        clickOn("#searchLobbyTextField").eraseText(6);
+        clickOn("#searchHostTextField").eraseText(6);
+
+
+    }
+
+    void privateChatTest() {
+        WaitForAsyncUtils.waitForFxEvents();
+
+        ListView<User> list = lookup("#usersList").queryAs(ListView.class);
+        ListView<Message> listView = lookup("#chatList").queryAs(ListView.class);
+        Button sendButton = lookup("#sendMessageButton").queryAs(Button.class);
+
+        clickOn(list.getItems().getFirst().name());
+
+        clickOn("#messageField").write("Hello Test");
+        clickOn(sendButton);
+
+//        assertEquals(2, listView.getItems().size());
+
+    }
+
+    void createGameTest() {
+        WaitForAsyncUtils.waitForFxEvents();
+
+        clickOn("#createGameButton");
+        clickOn("#gameNameField").write("#Test");
+        clickOn("#passwordField").write("123");
+        clickOn("#createButton");
+
+        assertEquals("Out West - LobbyScreen", stage.getTitle());
+    }
+
+
+    void joinGameTest() {
+        WaitForAsyncUtils.waitForFxEvents();
+
+        clickOn("#joinGameButton");
+
+        clickOn("#lobbyPasswordField").write("test");
+        clickOn("#joinButton");
+
+        WaitForAsyncUtils.waitForFxEvents();
+        assertEquals("Out West - LobbyScreen", stage.getTitle());
+    }
+
+
+    void testDeleteLobby() {
+        WaitForAsyncUtils.waitForFxEvents();
+
+        //----------------------leave lobby with delete----------------------//
+        doubleClickOn("#leaveButton");
+        clickOn("#leaveButton");
+        clickOn("#deleteGameButton");
+        assertEquals("Out West - MainScreen", stage.getTitle());
+    }
+
+    void testNewHost() {
+        WaitForAsyncUtils.waitForFxEvents();
+
+        //----------------------leave lobby with selecting a new Host----------------------//
+        doubleClickOn("#leaveButton");
+        clickOn("#leaveButton");
+
+        //try to leave without picking a new Host
+        clickOn("#leaveAsHostButton");
+        assertEquals("Out West - LobbyScreen", stage.getTitle());
+
+        //Pick another member as Host
+        ComboBox<Member> memberComboBox = lookup("#memberComboBox").queryAs(ComboBox.class);
+        clickOn(memberComboBox);
+        type(KeyCode.DOWN);
+        type(KeyCode.ENTER);
+        clickOn("#leaveAsHostButton");
+        assertEquals("Out West - MainScreen", stage.getTitle());
+
+    }
+
+
+    void testGroupChat() {
+        WaitForAsyncUtils.waitForFxEvents();
+
+        Button chatButton = lookup("#chatButton").queryAs(Button.class);
+        doubleClickOn(chatButton);
+        clickOn(chatButton);
+        assertTrue(chatButton.isDisabled());
+        assertFalse(chatButton.isVisible());
+
+        ListView<Message> chatList = lookup("#chatList").queryAs(ListView.class);
+//        assertEquals(2, chatList.getItems().size());
+        clickOn("#messageField").write("Test Message");
+        clickOn("#sendButton");
+
+        clickOn("#exitButton");
+        assertFalse(chatButton.isDisabled());
+        assertTrue(chatButton.isVisible());
+
+    }
+
+    void testOwnUser() {
+
+        //----------------------change ready-status----------------------//
+        ToggleSwitch ready = lookup("#readyButton").queryAs(ToggleSwitch.class);
+
+        assertEquals("Not Ready", ready.getText());
+        assertFalse(ready.isSelected());
+
+        clickOn("#readyButton .thumb-area");
+        ready.setSelected(true);
+
+        sleep(1000);
+        assertEquals("Ready", ready.getText());
+        assertTrue(ready.isSelected());
+
+        //----------------------change own color----------------------//
+        ColorPicker colorPicker = lookup("#colorPicker").queryAs(ColorPicker.class);
+        clickOn(colorPicker);
+    }
+
+
+    void testLobbySettings() {
+
+        clickOn("#settingsButton");
+        clickOn("#nameField").write("Test Name");
+        clickOn("#passwordField").write("Test Password");
+        clickOn("#applyButton");
+
+        clickOn("#settingsButton");
+        clickOn("#discardButton");
+    }
+
 
     public void welcomeScreen() {
         //**************** WelcomeScreen ***************************
@@ -575,7 +733,7 @@ public class AppFullTest extends ApplicationTest {
     }
 
     private void joinGame() {
-    //     Join-Game Test
+        //     Join-Game Test
         clickOn("#joinGameButton");
         TextField gameNameField = lookup("#gameNameField").query();
         clickOn(gameNameField).write("TestGame");
