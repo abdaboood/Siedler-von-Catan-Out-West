@@ -165,6 +165,8 @@
     -fx-border-color: transparent;
 }
 
+
+
 .saloon-button:hover {
     -fx-background-image: url("/de/uniks/stp25/icons/joinOpenDoor.png");
 }

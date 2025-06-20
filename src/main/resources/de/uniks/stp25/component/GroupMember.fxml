@@ -1,34 +1,36 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.control.*?>
-<?import javafx.scene.image.*?>
-<?import javafx.scene.layout.*?>
-<?import javafx.scene.text.*?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.text.Font?>
 
-<fx:root alignment="CENTER_LEFT" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="140.0" prefWidth="403.0" spacing="90.0" style="-fx-background-color: transparent;" type="HBox" xmlns="http://javafx.com/javafx/17.0.2-ea" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.GroupMemberComponent">
-    <AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="142.0" prefWidth="404.0" style="-fx-background-color: transparent;" HBox.hgrow="ALWAYS">
-      <AnchorPane fx:id="memberContainer" layoutY="-1.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="142.0" prefWidth="346.0" style="-fx-border-color: black; -fx-border-width: 2; -fx-background-color: white;">
+<fx:root alignment="CENTER_LEFT" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="110.0" prefWidth="310.0" spacing="90.0" style="-fx-background-color: transparent;" type="HBox" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.GroupMemberComponent">
+    <AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="110.0" prefWidth="310.0" style="-fx-background-color: transparent;" HBox.hgrow="ALWAYS">
+      <AnchorPane fx:id="memberContainer" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="110.0" prefWidth="270.0" style="-fx-border-color: black; -fx-border-width: 2; -fx-background-color: white;">
          <children>
-            <HBox alignment="CENTER" layoutX="28.799999999999997" layoutY="24.799999999999997" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="97.0" prefWidth="87.0" style="-fx-border-color: black; -fx-border-width: 3; -fx-background-color: white;" AnchorPane.bottomAnchor="34.0" AnchorPane.leftAnchor="26.0" AnchorPane.rightAnchor="228.0" AnchorPane.topAnchor="18.0">
+            <HBox alignment="CENTER" layoutX="28.799999999999997" layoutY="24.799999999999997" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="97.0" prefWidth="87.0" style="-fx-border-color: black; -fx-border-width: 3; -fx-background-color: white;" AnchorPane.bottomAnchor="6.0" AnchorPane.leftAnchor="3.0" AnchorPane.rightAnchor="170.0" AnchorPane.topAnchor="6.0">
                <children>
                     <ImageView fx:id="avatarImageView" fitHeight="82.0" fitWidth="85.0" pickOnBounds="true" preserveRatio="true" />
                </children>
             </HBox>
-              <Label fx:id="memberReadyLabel" alignment="CENTER" layoutX="127.0" layoutY="68.0" lineSpacing="9.0" prefHeight="46.0" prefWidth="164.0" text="Label">
+              <Label fx:id="memberReadyLabel" alignment="CENTER" layoutX="99.0" layoutY="57.0" lineSpacing="9.0" prefHeight="46.0" prefWidth="155.0" text="Label">
                   <font>
-                      <Font size="30.0" />
+                      <Font size="22.0" />
                   </font>
               </Label>
-              <Label fx:id="memberNameLabel" alignment="CENTER" layoutX="127.0" layoutY="14.0" prefHeight="54.0" prefWidth="170.0" text="Label">
+              <Label fx:id="memberNameLabel" alignment="CENTER" layoutX="99.0" layoutY="8.0" prefHeight="54.0" prefWidth="164.0" text="Label">
                   <font>
-                      <Font size="36.0" />
+                      <Font size="24.0" />
                   </font>
               </Label>
          </children>
       </AnchorPane>
-        <ImageView fx:id="kickBoot" fitHeight="54.0" fitWidth="51.0" layoutX="347.0" layoutY="20.0" onMouseClicked="#kickMember" rotate="15.6" AnchorPane.bottomAnchor="68.4" AnchorPane.leftAnchor="347.0" AnchorPane.rightAnchor="6.0" AnchorPane.topAnchor="20.0">
+        <ImageView fx:id="kickBoot" fitHeight="46.0" fitWidth="41.0" layoutX="270.0" layoutY="6.0" onMouseClicked="#kickMember" rotate="15.6" AnchorPane.bottomAnchor="58.0" AnchorPane.leftAnchor="270.0" AnchorPane.rightAnchor="9.0" AnchorPane.topAnchor="6.0">
             <Image url="@../icons/cowboy.png" />
         </ImageView>
-      <Label fx:id="kickLabel" alignment="CENTER" layoutX="352.0" layoutY="88.0" prefHeight="22.0" prefWidth="41.0" styleClass="errorMessage" stylesheets="@../fonts/style.css" text="kick" />
+      <Label fx:id="kickLabel" alignment="CENTER" layoutX="270.0" layoutY="73.0" prefHeight="22.0" prefWidth="41.0" styleClass="errorMessage" stylesheets="@../fonts/style.css" text="kick" />
     </AnchorPane>
 </fx:root>

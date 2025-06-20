@@ -14,233 +14,174 @@
 <?import javafx.scene.text.TextFlow?>
 
 <StackPane fx:id="root" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="800.0" prefWidth="1600.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.controller.LobbyScreenController">
-    <children>
-        <ImageView fx:id="background" fitHeight="1.0" fitWidth="1.0" pickOnBounds="true" preserveRatio="true" />
-        <MediaView fx:id="vid" fitHeight="200.0" fitWidth="200.0" />
+    <ImageView fx:id="background" fitHeight="1.0" fitWidth="1.0" pickOnBounds="true" preserveRatio="true" />
+    <MediaView fx:id="vid" fitHeight="200.0" fitWidth="200.0" />
 
-        <VBox fx:id="mainContent" prefHeight="843.0" prefWidth="1578.0">
-            <opaqueInsets>
-                <Insets />
-            </opaqueInsets>
-            <children>
-                <HBox prefHeight="200.0" prefWidth="1560.0">
-                    <children>
-                        <HBox fx:id="musicContainer" prefHeight="100.0" prefWidth="200.0" HBox.hgrow="ALWAYS" />
-                        <Label fx:id="lobbynameLabel" styleClass="lobby" stylesheets="@../fonts/style.css" text="LobbyName">
-                            <font>
-                                <Font name="System Bold" size="60.0" />
-                            </font>
-                        </Label>
-                        <Label styleClass="lobby" stylesheets="@../fonts/style.css" text="-Lobby">
-                            <font>
-                                <Font name="System Bold" size="60.0" />
-                            </font>
-                        </Label>
-                        <HBox alignment="TOP_RIGHT" prefHeight="150.0" prefWidth="200.0" HBox.hgrow="ALWAYS">
-                            <children>
-                        <StackPane prefHeight="150.0" prefWidth="180.0">
-                           <children>
-                              <Button fx:id="settingsButton" mnemonicParsing="false" onAction="#onSettingsClicked" prefHeight="150.0" prefWidth="180.0" styleClass="settings-button" stylesheets="@../styles/styles.css" textAlignment="CENTER" StackPane.alignment="TOP_RIGHT">
-                                 <StackPane.margin>
-                                    <Insets />
-                                 </StackPane.margin>
-                              </Button>
-                           </children>
-                        </StackPane>
-                        <StackPane>
-                           <children>
-                              <Button fx:id="leaveButton" mnemonicParsing="false" onAction="#onLeaveClicked" prefHeight="150.0" prefWidth="180.0" styleClass="leave-button" stylesheets="@../styles/styles.css" StackPane.alignment="TOP_RIGHT">
-                                 <StackPane.margin>
-                                    <Insets />
-                                 </StackPane.margin>
-                              </Button>
-                           </children>
-                        </StackPane>
-                            </children>
-                        </HBox>
-                    </children>
-                </HBox>
+    <VBox fx:id="mainContent" prefHeight="200.0" prefWidth="1683.0">
+        <opaqueInsets>
+            <Insets />
+        </opaqueInsets>
+        <padding>
+            <Insets bottom="20.0" left="20.0" right="20.0" />
+        </padding>
+        <HBox prefHeight="88.0" prefWidth="1560.0">
+            <HBox fx:id="musicContainer" prefHeight="100.0" prefWidth="200.0" HBox.hgrow="ALWAYS" />
+            <Label fx:id="lobbynameLabel" styleClass="lobby" stylesheets="@../fonts/style.css" text="LobbyName">
+                <font>
+                    <Font name="System Bold" size="60.0" />
+                </font>
+            </Label>
+            <Label styleClass="lobby" stylesheets="@../fonts/style.css" text="-Lobby">
+                <font>
+                    <Font name="System Bold" size="60.0" />
+                </font>
+            </Label>
+            <HBox alignment="TOP_RIGHT" prefHeight="100.0" prefWidth="200.0" HBox.hgrow="ALWAYS">
+                <StackPane>
+                    <Button fx:id="settingsButton" mnemonicParsing="false" onAction="#onSettingsClicked" prefHeight="103.0" prefWidth="162.0" styleClass="settings-button" stylesheets="@../styles/styles.css">
+                        <StackPane.margin>
+                            <Insets />
+                        </StackPane.margin>
+                    </Button>
+                </StackPane>
+                <StackPane>
+                    <Button fx:id="leaveButton" mnemonicParsing="false" onAction="#onLeaveClicked" prefHeight="128.0" prefWidth="142.0" styleClass="leave-button" stylesheets="@../styles/styles.css">
+                        <StackPane.margin>
+                            <Insets />
+                        </StackPane.margin>
+                    </Button>
+                </StackPane>
+            </HBox>
+        </HBox>
 
-                <HBox alignment="TOP_CENTER" prefHeight="766.0" prefWidth="1560.0" VBox.vgrow="ALWAYS">
-                    <children>
-                        <VBox alignment="BOTTOM_LEFT" prefHeight="200.0" prefWidth="100.0" />
-                        <HBox prefHeight="621.0" prefWidth="1332.0" style="-fx-border-color: black;" styleClass="lobby-container" stylesheets="@../fonts/style.css" HBox.hgrow="ALWAYS">
-                            <HBox.margin>
-                                <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
-                            </HBox.margin>
-                            <children>
-                                <VBox alignment="TOP_CENTER" prefHeight="745.0" prefWidth="460.0" HBox.hgrow="ALWAYS">
-                                    <HBox.margin>
-                                        <Insets bottom="10.0" left="10.0" right="10.0" />
-                                    </HBox.margin>
-                                    <children>
-                              <StackPane prefHeight="620.0" prefWidth="560.0">
-                                 <children>
-                                    <ImageView fitHeight="225.0" fitWidth="375.0" StackPane.alignment="TOP_CENTER">
-                                       <image>
-                                          <Image url="@../icons/Lobby/memberListBanner.png" />
-                                       </image>
-                                       <StackPane.margin>
-                                          <Insets right="100.0" />
-                                       </StackPane.margin>
-                                    </ImageView>
-                                                <Label prefHeight="131.0" prefWidth="294.0" styleClass="lobby" stylesheets="@../fonts/style.css" text="WANTED" StackPane.alignment="TOP_CENTER">
-                                                    <font>
-                                                        <Font name="System Bold" size="60.0" />
-                                                    </font>
-                                       <StackPane.margin>
-                                          <Insets right="70.0" top="40.0" />
-                                       </StackPane.margin>
-                                                </Label>
-                                    <StackPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="500.0">
-                                       <children>
-                                          <ImageView fitHeight="67.0" fitWidth="55.0" rotate="180.0" StackPane.alignment="TOP_CENTER">
-                                             <image>
-                                                <Image url="@../icons/Lobby/arrow.png" />
-                                             </image>
-                                             <StackPane.margin>
-                                                <Insets right="100.0" />
-                                             </StackPane.margin>
-                                          </ImageView>
-                                                    <VBox fx:id="userListContainer" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" pickOnBounds="false" prefHeight="255.0" prefWidth="450.0" StackPane.alignment="CENTER">
-                                             <StackPane.margin>
-                                                <Insets />
-                                             </StackPane.margin>
-                                          </VBox>
-                                          <ImageView fitHeight="67.0" fitWidth="55.0" StackPane.alignment="BOTTOM_CENTER">
-                                             <image>
-                                                <Image url="@../icons/Lobby/arrow.png" />
-                                             </image>
-                                             <StackPane.margin>
-                                                <Insets right="100.0" />
-                                             </StackPane.margin>
-                                          </ImageView>
-                                       </children>
-                                       <StackPane.margin>
-                                          <Insets top="200.0" />
-                                       </StackPane.margin>
-                                    </StackPane>
-                                 </children>
-                              </StackPane>
-                                    </children>
-                                </VBox>
-                        <VBox alignment="TOP_CENTER" prefHeight="610.0" prefWidth="191.0" HBox.hgrow="ALWAYS">
-                           <HBox.margin>
-                              <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
-                           </HBox.margin>
-                           <children>
-                              <StackPane prefHeight="680.0" prefWidth="542.0">
-                                 <children>
-                                    <ImageView fitHeight="291.0" fitWidth="360.0">
-                                       <image>
-                                          <Image url="@../icons/Lobby/userProfileBackground2.png" />
-                                       </image>
-                                       <StackPane.margin>
-                                          <Insets bottom="210.0" />
-                                       </StackPane.margin>
-                                    </ImageView>
-                                            <VBox fx:id="userContainer" alignment="TOP_CENTER" maxHeight="-Infinity" maxWidth="-Infinity" prefHeight="426.0" prefWidth="294.0" StackPane.alignment="CENTER">
-                                       <StackPane.margin>
-                                          <Insets />
-                                       </StackPane.margin>
-                                            </VBox>
-                                 </children>
-                              </StackPane>
-                              <HBox prefHeight="400.0" prefWidth="200.0" />
-                           </children>
-                        </VBox>
-                        <StackPane fx:id="rootPaneChat" prefHeight="292.0" prefWidth="351.0" HBox.hgrow="ALWAYS">
-                           <HBox.margin>
-                              <Insets left="10.0" right="5.0" top="5.0" />
-                           </HBox.margin>
-                           <children>
-                                      <VBox alignment="TOP_RIGHT" prefHeight="616.0" prefWidth="351.0" StackPane.alignment="BOTTOM_RIGHT">
-                                          <children>
-                                              <HBox alignment="TOP_RIGHT" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="85.0" prefWidth="350.0" VBox.vgrow="ALWAYS">
-                                                  <children>
-                                          <HBox fx:id="hb" alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" onMouseClicked="#onChatButtonClicked" prefHeight="80.0" prefWidth="81.0" style="-fx-background-color: white; -fx-background-radius: 10; -fx-border-color: black; -fx-border-width: 3; -fx-border-radius: 10;" HBox.hgrow="ALWAYS">
-                                             <children>
-                                                <Button fx:id="chatButton" mnemonicParsing="false" onMouseClicked="#onChatButtonClicked" prefHeight="74.0" prefWidth="72.0" styleClass="chat-button" stylesheets="@../styles/styles.css" />
-                                             </children>
-                                          </HBox>
-                                                  </children>
-                                                  <opaqueInsets>
-                                                      <Insets />
-                                                  </opaqueInsets>
-                                                  <padding>
-                                                      <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
-                                                  </padding>
-                                              </HBox>
-                                          </children>
-                                      </VBox>
-                              <StackPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="250.0" prefWidth="250.0" StackPane.alignment="BOTTOM_RIGHT">
-                                 <children>
-                                    <ImageView fitHeight="222.0" fitWidth="266.0" StackPane.alignment="BOTTOM_RIGHT">
-                                       <image>
-                                          <Image url="@../icons/Lobby/StartButton.png" />
-                                       </image>
-                                    </ImageView>
-                                    <Button fx:id="startButton" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" prefHeight="74.0" prefWidth="227.0" styleClass="lobby" stylesheets="@../fonts/style.css" text="START" StackPane.alignment="BOTTOM_CENTER">
-                                       <StackPane.margin>
-                                          <Insets bottom="35.0" right="30.0" />
-                                       </StackPane.margin>
-                                    </Button>
-                                    <ImageView fx:id="happy" fitHeight="41.0" fitWidth="42.0" visible="false" StackPane.alignment="CENTER">
-                                       <image>
-                                          <Image url="@../icons/Lobby/happyCowboy.png" />
-                                       </image>
-                                       <StackPane.margin>
-                                          <Insets bottom="100.0" left="150.0" />
-                                       </StackPane.margin>
-                                    </ImageView>
-                                    <ImageView fx:id="sad" fitHeight="41.0" fitWidth="42.0" StackPane.alignment="CENTER">
-                                       <image>
-                                          <Image url="@../icons/Lobby/sadCowboy.png" />
-                                       </image>
-                                       <StackPane.margin>
-                                          <Insets bottom="100.0" left="150.0" />
-                                       </StackPane.margin>
-                                    </ImageView>
-                                                <TextFlow maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="37.0" prefWidth="63.0" stylesheets="@../fonts/style.css" textAlignment="RIGHT" StackPane.alignment="BOTTOM_CENTER">
-                                                    <children>
-                                                        <Text fx:id="readyMemberText" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="textL" text="x/y" wrappingWidth="41.4931640625">
-                                                            <font>
-                                                                <Font name="System Bold" size="21.0" />
-                                                            </font>
-                                                        </Text>
-                                                    </children>
-                                                    <padding>
-                                                        <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
-                                                    </padding>
-                                       <StackPane.margin>
-                                          <Insets bottom="170.0" right="30.0" />
-                                       </StackPane.margin>
-                                                </TextFlow>
-                                    <Text fx:id="readyMemberText1" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="textL" text="members are ready" textAlignment="RIGHT" wrappingWidth="129.0357437133789">
-                                       <font>
-                                          <Font name="System Bold" size="21.0" />
-                                       </font>
-                                       <StackPane.margin>
-                                          <Insets bottom="60.0" right="20.0" />
-                                       </StackPane.margin>
-                                    </Text>
-                                 </children>
-                              </StackPane>
-                           </children>
-                        </StackPane>
-                            </children>
+        <HBox alignment="TOP_CENTER" prefHeight="100.0" prefWidth="200.0" VBox.vgrow="ALWAYS">
+            <VBox alignment="BOTTOM_LEFT" prefHeight="200.0" prefWidth="100.0" />
+            <HBox prefHeight="100.0" prefWidth="200.0" style="-fx-border-color: black;" styleClass="lobby-container" stylesheets="@../fonts/style.css" HBox.hgrow="ALWAYS">
+                <HBox.margin>
+                    <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+                </HBox.margin>
+                <VBox alignment="TOP_CENTER" prefHeight="636.0" prefWidth="601.0" HBox.hgrow="ALWAYS">
+                    <HBox.margin>
+                        <Insets bottom="10.0" left="10.0" right="10.0" />
+                    </HBox.margin>
+                    <StackPane prefHeight="100.0" prefWidth="578.0">
+                        <ImageView fitHeight="225.0" fitWidth="330.0" StackPane.alignment="TOP_LEFT">
+                            <StackPane.margin>
+                                <Insets bottom="33.0" />
+                            </StackPane.margin>
+                            <Image url="@../icons/Lobby/memberListBanner.png" />
+                        </ImageView>
+                        <ImageView fitHeight="67.0" fitWidth="55.0" rotate="180.0" StackPane.alignment="CENTER_LEFT">
+                            <StackPane.margin>
+                                <Insets left="150.0" top="190.0" />
+                            </StackPane.margin>
+                            <Image url="@../icons/Lobby/arrow.png" />
+                        </ImageView>
+                        <HBox prefHeight="205.0" prefWidth="578.0">
+                            <Label prefHeight="16.0" prefWidth="249.0" styleClass="lobby" stylesheets="@../fonts/style.css" text="Wanted">
+                                <font>
+                                    <Font name="System Bold" size="60.0" />
+                                </font>
+                                <HBox.margin>
+                                    <Insets left="40.0" top="75.0" />
+                                </HBox.margin>
+                            </Label>
                         </HBox>
-                        <VBox alignment="BOTTOM_RIGHT" prefHeight="200.0" prefWidth="100.0">
-                            <children>
-                                <ImageView fx:id="groupLogo" fitHeight="100.0" fitWidth="100.0" pickOnBounds="true" preserveRatio="true" />
-                            </children>
+                    </StackPane>
+                    <StackPane>
+                        <VBox fx:id="userListContainer" prefHeight="321.0" prefWidth="564.0">
+                            <StackPane.margin>
+                                <Insets />
+                            </StackPane.margin>
                         </VBox>
-                    </children>
-                </HBox>
-            </children>
-            <padding>
-                <Insets bottom="20.0" left="20.0" right="20.0" />
-            </padding>
-        </VBox>
-    </children>
+                    </StackPane>
+                    <StackPane alignment="CENTER_LEFT">
+                        <ImageView fitHeight="67.0" fitWidth="55.0">
+                            <StackPane.margin>
+                                <Insets left="150.0" />
+                            </StackPane.margin>
+                            <Image url="@../icons/Lobby/arrow.png" />
+                        </ImageView>
+                    </StackPane>
+                </VBox>
+                <VBox alignment="TOP_CENTER" prefHeight="610.0" prefWidth="191.0" HBox.hgrow="ALWAYS">
+                    <HBox.margin>
+                        <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+                    </HBox.margin>
+                    <StackPane prefHeight="680.0" prefWidth="542.0">
+                        <ImageView fitHeight="291.0" fitWidth="330.0">
+                            <StackPane.margin>
+                                <Insets bottom="210.0" />
+                            </StackPane.margin>
+                            <Image url="@../icons/Lobby/userProfileBackground2.png" />
+                        </ImageView>
+                        <VBox fx:id="userContainer" alignment="TOP_CENTER" maxHeight="-Infinity" maxWidth="-Infinity" prefHeight="426.0" prefWidth="283.0" StackPane.alignment="CENTER">
+                            <StackPane.margin>
+                                <Insets />
+                            </StackPane.margin>
+                        </VBox>
+                    </StackPane>
+                    <HBox prefHeight="400.0" prefWidth="200.0" />
+                </VBox>
+                <StackPane fx:id="rootPaneChat" minHeight="-Infinity" prefHeight="200.0" prefWidth="200.0" HBox.hgrow="ALWAYS">
+                    <HBox.margin>
+                        <Insets left="10.0" right="5.0" top="5.0" />
+                    </HBox.margin>
+                    <VBox alignment="BOTTOM_RIGHT" prefHeight="200.0" prefWidth="100.0" StackPane.alignment="BOTTOM_RIGHT">
+                        <StackPane prefHeight="454.0" prefWidth="343.0" VBox.vgrow="ALWAYS">
+                            <HBox fx:id="hb" alignment="TOP_RIGHT" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" onMouseClicked="#onChatButtonClicked" prefHeight="61.0" prefWidth="70.0" style="-fx-background-color: white; -fx-background-radius: 10; -fx-border-color: black; -fx-border-width: 3; -fx-border-radius: 10;" StackPane.alignment="TOP_RIGHT">
+                                <Button fx:id="chatButton" onMouseClicked="#onChatButtonClicked" prefHeight="70.0" prefWidth="74.0" styleClass="chat-button" stylesheets="@../styles/styles.css" HBox.hgrow="NEVER">
+
+                                </Button>
+                            </HBox>
+                            <ImageView fitHeight="222.0" fitWidth="266.0" StackPane.alignment="BOTTOM_RIGHT">
+                                <Image url="@../icons/Lobby/StartButton.png" />
+                            </ImageView>
+                            <TextFlow maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="37.0" prefWidth="63.0" stylesheets="@../fonts/style.css" textAlignment="RIGHT" StackPane.alignment="BOTTOM_RIGHT">
+                                <padding>
+                                    <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+                                </padding>
+                                <StackPane.margin>
+                                    <Insets bottom="168.0" left="40.0" right="115.0" />
+                                </StackPane.margin>
+                                <Text fx:id="readyMemberText" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="textL" text="x/y" wrappingWidth="41.4931640625">
+                                    <font>
+                                        <Font name="System Bold" size="21.0" />
+                                    </font>
+                                </Text>
+                            </TextFlow>
+                            <Text strokeType="OUTSIDE" strokeWidth="0.0" styleClass="textL" text="members are ready" textAlignment="RIGHT" wrappingWidth="129.0357437133789" StackPane.alignment="BOTTOM_RIGHT">
+                                <font>
+                                    <Font name="System Bold" size="21.0" />
+                                </font>
+                                <StackPane.margin>
+                                    <Insets bottom="133.0" left="50.0" right="80.0" />
+                                </StackPane.margin>
+                            </Text>
+                            <ImageView fx:id="sad" fitHeight="41.0" fitWidth="42.0" StackPane.alignment="BOTTOM_RIGHT">
+                                <StackPane.margin>
+                                    <Insets bottom="150.0" left="220.0" right="40.0" />
+                                </StackPane.margin>
+                                <Image url="@../icons/Lobby/sadCowboy.png" />
+                            </ImageView>
+                            <ImageView fx:id="happy" fitHeight="41.0" fitWidth="42.0" layoutX="287.0" layoutY="329.0" visible="false" StackPane.alignment="BOTTOM_RIGHT">
+                                <StackPane.margin>
+                                    <Insets bottom="150.0" left="220.0" right="40.0" />
+                                </StackPane.margin>
+                                <Image url="@../icons/Lobby/happyCowboy.png" />
+                            </ImageView>
+                            <Button fx:id="startButton" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" prefHeight="74.0" prefWidth="233.0" styleClass="lobby" stylesheets="@../fonts/style.css" text="Start" StackPane.alignment="BOTTOM_RIGHT">
+                                <StackPane.margin>
+                                    <Insets bottom="40.0" left="110.0" right="20.0" />
+                                </StackPane.margin>
+                            </Button>
+                        </StackPane>
+                    </VBox>
+                </StackPane>
+            </HBox>
+            <VBox alignment="BOTTOM_RIGHT" prefHeight="200.0" prefWidth="100.0">
+                <ImageView fx:id="groupLogo" fitHeight="100.0" fitWidth="100.0" pickOnBounds="true" preserveRatio="true" />
+            </VBox>
+        </HBox>
+    </VBox>
 </StackPane>
