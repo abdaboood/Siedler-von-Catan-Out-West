@@ -55,7 +55,7 @@ public class InGameScreenController {
     @FXML
     public StackPane leftPopupContainer;
     @FXML
-    public Button playerButton;
+    public ImageView playerButton;
     @FXML
     public VBox playerListWrapper;
     @FXML
@@ -67,13 +67,13 @@ public class InGameScreenController {
     @FXML
     public StackPane rightPopupContainer;
     @FXML
-    public Button twoDButton;
+    public ImageView twoDButton;
     @FXML
-    public Button threeDButton;
+    public ImageView threeDButton;
     @FXML
     public HBox diceComponentContainer;
     @FXML
-    public Button buildButton;
+    public ImageView buildButton;
     @FXML
     public Button skipButton;
     @FXML
@@ -82,6 +82,8 @@ public class InGameScreenController {
     public ImageView logoView;
     @FXML
     VBox mainContent;
+    @FXML
+    ImageView boardImage;
 
     @SubComponent
     @Inject
@@ -154,6 +156,8 @@ public class InGameScreenController {
         backgroundView.fitHeightProperty().bind(root.heightProperty());
         backgroundView.setImage(inGameImageRepository.getBackground(style));
 
+        boardImage.setImage(inGameImageRepository.getBoard(style));
+
         // add music player
         musicContainer.getChildren().add(musicSettingComponent);
 
@@ -163,8 +167,8 @@ public class InGameScreenController {
         // disable the buttons based on the current style
         setDisabledProperty();
 
-        twoDButton.setOnAction(this::onTwoDButtonClicked);
-        threeDButton.setOnAction(this::onThreeDButtonClicked);
+        twoDButton.setOnMouseClicked(this::onTwoDButtonClicked);
+        threeDButton.setOnMouseClicked(this::onThreeDButtonClicked);
 
         playerListWrapper.setVisible(false);
         playerListWrapper.setManaged(false);
@@ -174,8 +178,13 @@ public class InGameScreenController {
     }
 
     private void setDisabledProperty() {
-        twoDButton.setDisable(style.equals(InGameImageRepository.TWO_D_STYLE));
-        threeDButton.setDisable(style.equals(InGameImageRepository.THREE_D_STYLE));
+        if(style.equals(InGameImageRepository.TWO_D_STYLE)){
+            twoDButton.setImage(Constants._2D_ACTIVE_ICON);
+            threeDButton.setImage(Constants._3D_INACTIVE_ICON);
+        } else {
+            twoDButton.setImage(Constants._2D_INACTIVE_ICON);
+            threeDButton.setImage(Constants._3D_ACTIVE_ICON);
+        }
     }
 
     @OnRender
@@ -461,7 +470,7 @@ public class InGameScreenController {
         });
     }
 
-    private void onTwoDButtonClicked(ActionEvent actionEvent) {
+    private void onTwoDButtonClicked(MouseEvent mouseEvent) {
 
         style = InGameImageRepository.TWO_D_STYLE;
         reloadView();
@@ -469,7 +478,7 @@ public class InGameScreenController {
         // TODO change Button look
     }
 
-    private void onThreeDButtonClicked(ActionEvent actionEvent) {
+    private void onThreeDButtonClicked(MouseEvent mouseEvent) {
         style = InGameImageRepository.THREE_D_STYLE;
         reloadView();
         setDisabledProperty();

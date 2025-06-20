@@ -230,3 +230,11 @@
     -fx-font-size: 20;
     -fx-text-fill: dark black;
 }
+
+.button.skip{
+    -fx-font-family: "Ravie";
+    -fx-cursor: hand;
+    -fx-font-size: 14;
+    -fx-text-fill: dark black;
+
+}
