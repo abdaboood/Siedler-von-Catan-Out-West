@@ -55,11 +55,11 @@
                      <children>
                         <StackPane fx:id="leftPopupContainer" alignment="BOTTOM_LEFT" maxWidth="300.0" prefWidth="300.0" VBox.vgrow="ALWAYS">
                            <children>
-                              <VBox alignment="BOTTOM_LEFT">
+                              <VBox alignment="BOTTOM_LEFT" VBox.vgrow="ALWAYS">
                                  <children>
                                     <HBox prefHeight="72.0">
                                        <children>
-                                          <Button fx:id="playerButton" mnemonicParsing="false" prefHeight="72.0" prefWidth="72.0" text="Players">
+                                          <Button fx:id="playerButton" onAction="#onPlayerButtonClicked"  mnemonicParsing="false" prefHeight="72.0" prefWidth="72.0" text="Players">
                                              <font>
                                                 <Font size="15.0" />
                                              </font>
@@ -68,6 +68,12 @@
                                              </HBox.margin>
                                           </Button>
                                        </children>
+                                    </HBox>
+                                    <HBox>
+                                       <VBox fx:id="playerListWrapper" styleClass="player-list-background"  visible="false" managed="false"
+                                             spacing="5"
+                                             maxWidth="200" prefWidth="200" minWidth="200">
+                                       </VBox>
                                     </HBox>
                                  </children>
                               </VBox>
@@ -94,7 +100,7 @@
                   </VBox>
                   <VBox alignment="BOTTOM_RIGHT" maxWidth="300.0" prefWidth="300.0">
                      <children>
-                        <StackPane fx:id="rightPopupContainer" alignment="CENTER_RIGHT" maxWidth="300.0" prefWidth="300.0" VBox.vgrow="ALWAYS">
+                        <StackPane fx:id="rightPopupContainer" alignment="CENTER_RIGHT" maxWidth="300.0" prefHeight="636.0" prefWidth="300.0" VBox.vgrow="ALWAYS">
                            <children>
                               <VBox alignment="BOTTOM_RIGHT">
                                  <children>
@@ -172,6 +178,12 @@
                </children></HBox>
          </children>
       </VBox>
+      <Pane  fx:id="bubblePlaceholder"
+             pickOnBounds="false"
+             maxWidth="Infinity" maxHeight="Infinity"
+             style="-fx-background-color: transparent;"
+             mouseTransparent="true"
+             managed="false"/>
    </children>
    <padding>
       <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />

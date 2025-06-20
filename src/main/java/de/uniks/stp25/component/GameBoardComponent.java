@@ -31,7 +31,9 @@ import javafx.scene.shape.StrokeLineCap;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
+import org.controlsfx.control.PopOver;
 import org.fulib.fx.annotation.controller.Component;
+import org.fulib.fx.annotation.controller.SubComponent;
 import org.fulib.fx.annotation.event.OnDestroy;
 import org.fulib.fx.annotation.event.OnRender;
 import org.fulib.fx.controller.Subscriber;
@@ -62,6 +64,10 @@ public class GameBoardComponent extends Pane {
     private Hex lastClickedHex = null;
     private int lastClickedSide = -1;
     private HexSidePair lastClickedLocation = null;
+
+    @SubComponent
+    @Inject
+    BuildingComponent buildingComponent;
 
     @Inject
     public GameBoardComponent() {
@@ -205,6 +211,12 @@ public class GameBoardComponent extends Pane {
 
         hoverCircle.setOnMouseClicked(e -> {
             lastClickedLocation = new HexSidePair(baseHex, side);
+            buildingComponent.setup(lastClickedLocation);
+            if ( tokenStorage.getErrorMessage() != null && !tokenStorage.getErrorMessage().getText().isEmpty()) {
+                PopOver pop = new PopOver(tokenStorage.getErrorMessage());
+                pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
+                Platform.runLater(() -> pop.show(hoverCircle));
+            }
 //            System.out.println("🛣️ CLICKED Edge: " + baseHex + " Side:" + side);
         });
 
@@ -250,6 +262,13 @@ public class GameBoardComponent extends Pane {
 
         hoverRect.setOnMouseClicked(e -> {
             lastClickedLocation = new HexSidePair(baseHex, side);
+            buildingComponent.setup(lastClickedLocation);
+            if ( tokenStorage.getErrorMessage() != null && !tokenStorage.getErrorMessage().getText().isEmpty()) {
+                PopOver pop = new PopOver(tokenStorage.getErrorMessage());
+                pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
+                Platform.runLater(() -> pop.show(hoverRect));
+                tokenStorage.setErrorMessage(null);
+            }
 //            System.out.println("🛣️ CLICKED Edge: " + baseHex + " Side:" + side);
         });
 
@@ -428,7 +447,7 @@ public class GameBoardComponent extends Pane {
             this.getChildren().add(roadImageView);
 
             // Debug-Ausgabe (optional, kann entfernt werden)
-//            System.out.println("🛣️ Road gerendert - Rotation: " + rotationAngle + "°, Position: " + center);
+            System.out.println("🛣️ Road gerendert - Rotation: " + rotationAngle + "°, Position: " + center);
 
         } catch (Exception e) {
             // Fallback auf die alte Rectangle-Darstellung bei Problemen
@@ -582,7 +601,6 @@ public class GameBoardComponent extends Pane {
 
         hoverHexagon.setOnMouseClicked(e -> {
             lastClickedLocation = new HexSidePair(hex, -1);
-//            System.out.println("🔷 CLICKED Tile: " + hex);
         });
 
         // ➕ Verkleinertes Hexagon zum Board hinzufügen

@@ -17,6 +17,7 @@ import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.event.OnDestroy;
@@ -54,6 +55,7 @@ public class GroupChatComponent extends StackPane implements ReusableItemCompone
     public EventListener eventListener;
 
     public Button chatButton;
+    public HBox box;
 
     @Inject
     public Provider<GroupChatMessageComponent> groupChatMessageComponentProvider;
@@ -132,6 +134,9 @@ public class GroupChatComponent extends StackPane implements ReusableItemCompone
         if (Objects.nonNull(chatButton)) {
             chatButton.setDisable(false);
             chatButton.setVisible(true);
+            if (box != null) {
+                box.setVisible(true);
+            }
         }
     }
 

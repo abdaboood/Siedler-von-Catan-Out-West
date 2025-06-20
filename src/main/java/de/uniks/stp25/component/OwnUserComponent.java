@@ -73,7 +73,8 @@ public class OwnUserComponent extends VBox implements ReusableItemComponent<Memb
         userName.setText("me");
         userName.getStylesheets().add("de/uniks/stp25/fonts/style.css");
         userName.getStyleClass().add("labels");
-        userName.setStyle("-fx-font-size: 15px");
+        userName.setTextFill(Color.BLACK);
+        userName.setStyle("-fx-font-size: 30px");
     }
 
 
@@ -85,14 +86,13 @@ public class OwnUserComponent extends VBox implements ReusableItemComponent<Memb
                 applyPickedColor(selectedColor);
             }
         });
-
         readyButton.getStylesheets().add("de/uniks/stp25/fonts/style.css");
         readyButton.getStyleClass().add("labels");
-        readyButton.setStyle("-fx-font-size: 9px;");
+        readyButton.setStyle("-fx-font-size: 25px;");
         readyButton.setOnMouseClicked(this::handleReadyClick);
 
-        meAvatar.fitWidthProperty().bind(widthProperty().multiply(0.6));
-        meAvatar.fitHeightProperty().bind(heightProperty().multiply(0.3));
+//        meAvatar.fitWidthProperty().bind(widthProperty().multiply(0.6));
+//        meAvatar.fitHeightProperty().bind(heightProperty().multiply(0.3));
     }
 
     private void applyPickedColor(Color color) {
@@ -102,7 +102,7 @@ public class OwnUserComponent extends VBox implements ReusableItemComponent<Memb
                 disposables.add(gameMembersApi.patchMember(memberID, gameId, null, hex).subscribe(patchResponse -> {
                     if (patchResponse.isSuccessful() && patchResponse.body() != null) {
                         Platform.runLater(() -> updateMember(patchResponse.body()));
-                        avatarBackGround.setStyle("-fx-background-color: " + hex + ";");
+                        avatarBackGround.setStyle("-fx-background-color: " + hex + "; -fx-border-color: black; border-width: 3;");
                     }
                 }, Throwable::printStackTrace));
             }
@@ -113,9 +113,16 @@ public class OwnUserComponent extends VBox implements ReusableItemComponent<Memb
         boolean isReady = readyButton.isSelected();
         if (isReady) {
             readyButton.setText("Ready");
+            readyButton.setTextFill(Color.GREEN);
+            readyButton.lookup(".label").setStyle("-fx-text-fill: green;");
+//            readyButton.getStyleClass().add("ready");
+//            readyButton.getStyleClass().remove("notReady");
         } else {
             readyButton.setText("Not Ready");
-            readyButton.getStyleClass().add("not-ready");
+            readyButton.setTextFill(Color.RED);
+            readyButton.lookup(".label").setStyle("-fx-text-fill: red;");
+//            readyButton.getStyleClass().add("notReady");
+//            readyButton.getStyleClass().remove("ready");
         }
 
         disposables.add(gameMembersApi.patchMember(memberID, gameId, isReady, null).subscribe(patchResponse -> {

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+
+<?import javafx.geometry.Insets?>
+<fx:root type="StackPane" xmlns="http://javafx.com/javafx/17.0.12"
+         xmlns:fx="http://javafx.com/fxml/1"
+         fx:controller="de.uniks.stp25.component.ResourcePopupComponent"
+         prefWidth="500" prefHeight="350"
+         maxWidth="500" maxHeight="350"
+         minWidth="500" minHeight="350">
+
+    <ImageView fx:id="backgroundImage"
+               fitWidth="500" fitHeight="350"
+               preserveRatio="false"
+               StackPane.alignment="CENTER">
+        <image>
+            <Image url="@/de/uniks/stp25/icons/inGame/MemberResourcesBubble.png"/>
+        </image>
+    </ImageView>
+
+    <VBox alignment="CENTER"
+          prefWidth="500" prefHeight="350"
+          StackPane.alignment="CENTER">
+        <padding>
+            <Insets  left="30" bottom="50"/>
+        </padding>
+        <GridPane fx:id="innerGrid" hgap="25" vgap="8" alignment="CENTER">
+            <padding>
+                <Insets top="20" bottom="20" left="30" right="30"/>
+            </padding>
+
+            <columnConstraints>
+                <ColumnConstraints halignment="RIGHT" prefWidth="40"/>
+                <ColumnConstraints halignment="LEFT" prefWidth="40"/>
+            </columnConstraints>
+
+            <!-- Lumber -->
+            <Label fx:id="lumberLabel" text="0" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+            <ImageView fx:id="lumberImageView" fitWidth="20" fitHeight="20" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+            <!-- Brick -->
+            <Label fx:id="brickLabel" text="0" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+            <ImageView fx:id="brickImageView" fitWidth="20" fitHeight="20" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+            <!-- Grain -->
+            <Label fx:id="grainLabel" text="0" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+            <ImageView fx:id="grainImageView" fitWidth="20" fitHeight="20" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+            <!-- Wool -->
+            <Label fx:id="woolLabel" text="0" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+            <ImageView fx:id="woolImageView" fitWidth="20" fitHeight="20" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+
+            <!-- Ore -->
+            <Label fx:id="oreLabel" text="0" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+            <ImageView fx:id="oreImageView" fitWidth="20" fitHeight="20" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+        </GridPane>
+    </VBox>
+</fx:root>

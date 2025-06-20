@@ -72,9 +72,14 @@ public class App extends FulibFxApp {
             primaryStage.setMaximized(true);
 
 
-            // Set minimal window size
-            primaryStage.setMinWidth(1200);
-            primaryStage.setMinHeight(750);
+            if (Constants.isRunningInCI()){
+                // Set minimal window size
+                primaryStage.setMinWidth(1200);
+                primaryStage.setMinHeight(750);
+            } else {
+                primaryStage.setMinWidth(1400);
+                primaryStage.setMinHeight(850);
+            }
             autoRefresher().setup(Path.of("src/main/resources/de/uniks/stp25"));
 
             primaryStage.setTitle("Out West");
@@ -113,7 +118,6 @@ public class App extends FulibFxApp {
         }
         if (eventListener != null) {
             eventListener.close();
-            System.out.println("WebSocket connection definitively closed.");
         } else {
             System.err.println("EventListener was null during shutdown. Cannot close WebSocket.");
         }
@@ -129,15 +133,12 @@ public class App extends FulibFxApp {
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             }
-            System.out.println("OkHttp Client resources explicitly shut down.");
         } else {
             System.err.println("OkHttpClient was null during shutdown. Cannot explicitly shut down its resources.");
         }
 
         Unirest.shutDown();
-        System.out.println("Unirest HTTP client shut down.");
         super.stop();
-        System.out.println("App.stop() completed. JVM should now terminate.");
     }
 
     public void seedWebSockets(ClientEndpoint clientEndpoint) {
@@ -151,4 +152,5 @@ public class App extends FulibFxApp {
     public void setGroupMemberList(GroupMemberList groupMemberList) {
         this.groupMemberList = groupMemberList;
     }
+
 }
