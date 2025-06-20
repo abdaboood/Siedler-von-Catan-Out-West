@@ -51,6 +51,9 @@ public class LogoutComponent extends StackPane {
     private void handleLogout() {
         boolean forget = forgetMeCheckBox.isSelected();
         if (!Constants.isRunningInCI()) {
+            if (forget) {
+                tokenStorage.removeRefreshToken();
+            }
             app.show("/welcomeScreen");
         } else {
             authService.logout(
@@ -70,6 +73,7 @@ public class LogoutComponent extends StackPane {
             mainController.applyGlobalBlur(false);
         }
     }
+
     @OnDestroy
     public void destroy() {
         if (logoutButtonPopup != null) {
