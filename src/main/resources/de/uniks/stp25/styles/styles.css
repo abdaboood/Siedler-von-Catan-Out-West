@@ -53,6 +53,10 @@
     -fx-border-width: 0 0 2 0;
 }
 
+.building-list {
+    -fx-background-color:  rgba(0, 0, 0, 0.5);
+}
+
 .groupChat-list .scroll-bar {
     -fx-opacity: 0;
     -fx-pref-width: 0;

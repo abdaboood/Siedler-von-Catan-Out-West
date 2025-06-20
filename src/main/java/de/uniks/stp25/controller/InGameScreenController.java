@@ -33,6 +33,7 @@ import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.*;
 import javafx.scene.text.Text;
 import javafx.util.Duration;
+import org.controlsfx.control.PopOver;
 import org.fulib.fx.annotation.controller.Controller;
 import org.fulib.fx.annotation.controller.SubComponent;
 import org.fulib.fx.annotation.controller.Title;
@@ -107,6 +108,10 @@ public class InGameScreenController {
     @Inject
     LeaveGamePopUpComponent leaveGamePopUpComponent;
 
+    @SubComponent
+    @Inject
+    public BuildingComponent buildingComponent;
+
     @Inject
     App app;
     @Inject
@@ -130,6 +135,7 @@ public class InGameScreenController {
 
     @Param("style")
     public String style;
+
     @SubComponent
     @Inject
     public InGamePlayerList inGamePlayerList;
@@ -225,6 +231,7 @@ public class InGameScreenController {
         diceComponent.setInGamePlayerList(inGamePlayerList);
         diceComponentContainer.getChildren().add(diceComponent);
         diceComponent.setItem(this.currentGameId);
+
     }
 
     @OnRender
@@ -260,6 +267,14 @@ public class InGameScreenController {
 
     @OnRender
     public void renderBuildingComponent() {
+        rightPopupContainer.getChildren().add(buildingComponent);
+        buildingComponent.setItem(this.currentGameId);
+        buildingComponent.root.setVisible(false);
+        buildButton.setOnMouseClicked(event -> {
+            buildingComponent.root.setVisible(!buildingComponent.root.isVisible());
+        });
+        System.out.println(currentGameId + "\n");
+        System.out.println(tokenStorage.getAccessToken());
         // TODO add BuildingComponent, to show the Popup you can use the rightPopupContainer or root (the button is already available)
         // NOTE: rightPopupContainer has a maximum size of 300. This should not be changed, as it concerns the layout
     }
@@ -475,6 +490,7 @@ public class InGameScreenController {
         backgroundView.setImage(inGameImageRepository.getBackground(style));
         gameBoardComponent.updateBoardVisualStyle(style);
         ownResourcesComponent.setImages(style);
+        buildingComponent.setImages(style);
 
         // TODO reload all images changed by 2D/3D
     }
