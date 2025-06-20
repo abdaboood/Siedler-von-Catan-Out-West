@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
+<?import javafx.scene.Cursor?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Pane?>
@@ -12,7 +14,7 @@
 <?import javafx.scene.text.Text?>
 <?import javafx.scene.text.TextFlow?>
 
-<StackPane fx:id="root" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="800.0" prefWidth="1600.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.controller.InGameScreenController">
+<StackPane fx:id="root" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="800.0" prefWidth="1600.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.controller.InGameScreenController">
    <children>
       <ImageView fx:id="backgroundView" pickOnBounds="true" preserveRatio="true" />
       <VBox fx:id="mainContent" prefHeight="200.0" prefWidth="100.0">
@@ -38,14 +40,15 @@
                   </HBox>
                   <HBox alignment="CENTER_RIGHT" prefWidth="380.0">
                      <children>
-                        <Button fx:id="leaveButton" mnemonicParsing="false" onMouseClicked="#onLeaveButtonClicked" prefHeight="50.0" prefWidth="130.0" text="Leave">
-                           <font>
-                              <Font size="24.0" />
-                           </font>
-                           <HBox.margin>
-                              <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
-                           </HBox.margin>
-                        </Button>
+                        <StackPane>
+                           <children>
+                              <Button fx:id="leaveButton" mnemonicParsing="false" onMouseClicked="#onLeaveButtonClicked" prefHeight="128.0" prefWidth="142.0" styleClass="leave-button" stylesheets="@../styles/styles.css">
+                                 <StackPane.margin>
+                                    <Insets />
+                                 </StackPane.margin>
+                              </Button>
+                           </children>
+                        </StackPane>
                      </children>
                   </HBox>
                </children></HBox>
@@ -59,20 +62,18 @@
                                  <children>
                                     <HBox prefHeight="72.0">
                                        <children>
-                                          <Button fx:id="playerButton" onAction="#onPlayerButtonClicked"  mnemonicParsing="false" prefHeight="72.0" prefWidth="72.0" text="Players">
-                                             <font>
-                                                <Font size="15.0" />
-                                             </font>
-                                             <HBox.margin>
-                                                <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
-                                             </HBox.margin>
-                                          </Button>
+                                          <ImageView fx:id="playerButton" fitHeight="52.0" fitWidth="74.0" onDragDetected="#onPlayerButtonClicked" onMouseClicked="#onPlayerButtonClicked">
+                                             <image>
+                                                <Image url="@../../../../../../../../../Downloads/playerListButton.png" />
+                                             </image>
+                                             <cursor>
+                                                <Cursor fx:constant="HAND" />
+                                             </cursor>
+                                          </ImageView>
                                        </children>
                                     </HBox>
                                     <HBox>
-                                       <VBox fx:id="playerListWrapper" styleClass="player-list-background"  visible="false" managed="false"
-                                             spacing="5"
-                                             maxWidth="200" prefWidth="200" minWidth="200">
+                                       <VBox fx:id="playerListWrapper" managed="false" maxWidth="200" minWidth="200" prefWidth="200" spacing="5" styleClass="player-list-background" visible="false">
                                        </VBox>
                                     </HBox>
                                  </children>
@@ -83,7 +84,7 @@
                   </VBox>
                   <VBox prefHeight="200.0" prefWidth="100.0" HBox.hgrow="ALWAYS">
                      <children>
-                        <ScrollPane prefHeight="200.0" prefWidth="200.0" VBox.vgrow="ALWAYS" fitToWidth="true" fitToHeight="true">
+                        <ScrollPane fitToHeight="true" fitToWidth="true" prefHeight="200.0" prefWidth="200.0" VBox.vgrow="ALWAYS">
                            <content>
                               <VBox fx:id="mapComponentContainer" prefHeight="200.0" prefWidth="100.0" HBox.hgrow="ALWAYS" VBox.vgrow="ALWAYS" />
                            </content>
@@ -102,6 +103,7 @@
                      <children>
                         <StackPane fx:id="rightPopupContainer" alignment="CENTER_RIGHT" maxWidth="300.0" prefHeight="636.0" prefWidth="300.0" VBox.vgrow="ALWAYS">
                            <children>
+                              <ImageView fx:id="logoView" fitHeight="53.0" fitWidth="52.0" pickOnBounds="true" preserveRatio="true" StackPane.alignment="BOTTOM_RIGHT" />
                               <VBox alignment="BOTTOM_RIGHT">
                                  <children>
                                     <VBox alignment="TOP_RIGHT" prefHeight="200.0" prefWidth="100.0" VBox.vgrow="ALWAYS">
@@ -110,22 +112,8 @@
                                        </opaqueInsets>
                                        <children>
                                           <Pane prefHeight="30.0" />
-                                          <Button fx:id="twoDButton" mnemonicParsing="false" prefHeight="90.0" prefWidth="90.0" text="2D">
-                                             <font>
-                                                <Font size="30.0" />
-                                             </font>
-                                             <VBox.margin>
-                                                <Insets bottom="10.0" left="5.0" right="5.0" top="10.0" />
-                                             </VBox.margin>
-                                          </Button>
-                                          <Button fx:id="threeDButton" mnemonicParsing="false" prefHeight="90.0" prefWidth="90.0" text="3D">
-                                             <font>
-                                                <Font size="30.0" />
-                                             </font>
-                                             <VBox.margin>
-                                                <Insets bottom="10.0" left="5.0" right="5.0" top="10.0" />
-                                             </VBox.margin>
-                                          </Button>
+                                          <ImageView fx:id="twoDButton" fitHeight="105.0" fitWidth="105.0" pickOnBounds="true" preserveRatio="true" />
+                                          <ImageView fx:id="threeDButton" fitHeight="105.0" fitWidth="105.0" pickOnBounds="true" preserveRatio="true" />
                                        </children>
                                     </VBox>
                                     <HBox fx:id="diceComponentContainer" alignment="BOTTOM_RIGHT" prefHeight="300.0" prefWidth="300.0" VBox.vgrow="ALWAYS">
@@ -135,38 +123,39 @@
                                     </HBox>
                                     <HBox prefHeight="72.0">
                                        <children>
-                                          <Button fx:id="buildButton" mnemonicParsing="false" prefHeight="72.0" prefWidth="72.0" text="Build">
-                                             <font>
-                                                <Font size="15.0" />
-                                             </font>
-                                             <padding>
-                                                <Insets bottom="5.0" left="5.0" right="5.0" />
-                                             </padding>
-                                             <HBox.margin>
-                                                <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
-                                             </HBox.margin>
-                                          </Button>
-                                          <Button fx:id="skipButton" mnemonicParsing="false" prefHeight="72.0" prefWidth="72.0" text="Skip">
-                                             <font>
-                                                <Font size="15.0" />
-                                             </font>
-                                             <HBox.margin>
-                                                <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
-                                             </HBox.margin>
-                                          </Button>
-                                          <Button fx:id="chatButton" mnemonicParsing="false" onAction="#onChatButtonClicked" prefHeight="72.0" prefWidth="72.0" text="Chat">
-                                             <font>
-                                                <Font size="15.0" />
-                                             </font>
-                                             <HBox.margin>
-                                                <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
-                                             </HBox.margin>
-                                          </Button>
-                                          <ImageView fx:id="logoView" fitHeight="60.0" fitWidth="60.0" pickOnBounds="true" preserveRatio="true">
-                                             <HBox.margin>
-                                                <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
-                                             </HBox.margin>
+                                          <ImageView fx:id="buildButton" fitHeight="72.0" fitWidth="82.0">
+                                             <image>
+                                                <Image url="@../../../../../../../../../Downloads/BuildButton.png" />
+                                             </image>
+                                             <cursor>
+                                                <Cursor fx:constant="HAND" />
+                                             </cursor>
                                           </ImageView>
+                                          <Button fx:id="skipButton" mnemonicParsing="false" prefHeight="78.0" prefWidth="72.0" style="-fx-background-color: white; -fx-border-color: black; -fx-border-width: 2; -fx-border-radius: 10; -fx-background-radius: 10;" styleClass="skip" stylesheets="@../fonts/style.css" text="Skip">
+                                             <font>
+                                                <Font size="11.0" />
+                                             </font>
+                                             <HBox.margin>
+                                                <Insets bottom="5.0" left="5.0" right="5.0" />
+                                             </HBox.margin>
+                                             <cursor>
+                                                <Cursor fx:constant="HAND" />
+                                             </cursor>
+                                          </Button>
+                                          <HBox fx:id="hb" alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" onMouseClicked="#onChatButtonClicked" prefHeight="70.0" prefWidth="74.0" style="-fx-background-color: white; -fx-background-radius: 10; -fx-border-color: black; -fx-border-width: 3; -fx-border-radius: 10;">
+                                             <children>
+                                                <StackPane>
+                                                   <children>
+                                                      <ImageView fitHeight="60.0" fitWidth="74.0" pickOnBounds="true" preserveRatio="true">
+                                                         <image>
+                                                            <Image url="@../icons/Lobby/comment.png" />
+                                                         </image>
+                                                      </ImageView>
+                                                      <Button fx:id="chatButton" onAction="#onChatButtonClicked" prefHeight="64.0" prefWidth="102.0" styleClass="chat-button" stylesheets="@../styles/styles.css" />
+                                                   </children>
+                                                </StackPane>
+                                             </children>
+                                          </HBox>
                                        </children>
                                     </HBox>
                                  </children>
@@ -178,12 +167,8 @@
                </children></HBox>
          </children>
       </VBox>
-      <Pane  fx:id="bubblePlaceholder"
-             pickOnBounds="false"
-             maxWidth="Infinity" maxHeight="Infinity"
-             style="-fx-background-color: transparent;"
-             mouseTransparent="true"
-             managed="false"/>
+      <Pane fx:id="bubblePlaceholder" managed="false" maxHeight="Infinity" maxWidth="Infinity" mouseTransparent="true" pickOnBounds="false" style="-fx-background-color: transparent;" />
+      <ImageView fitHeight="150.0" fitWidth="200.0" pickOnBounds="true" preserveRatio="true" />
    </children>
    <padding>
       <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />

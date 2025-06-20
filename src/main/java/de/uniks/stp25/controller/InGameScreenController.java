@@ -7,16 +7,12 @@ import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.api.dto.ExpectedMoveDto;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.StateDto;
-import de.uniks.stp25.component.DiceComponent;
-import de.uniks.stp25.component.GroupChatComponent;
-import de.uniks.stp25.component.MusicSettingComponent;
-import de.uniks.stp25.component.OwnResourcesComponent;
+import de.uniks.stp25.component.*;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.util.InGameImageRepository;
 import de.uniks.stp25.ws.EventListener;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
-import de.uniks.stp25.component.*;
 import javafx.animation.*;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
@@ -25,7 +21,6 @@ import javafx.fxml.FXML;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
-import javafx.scene.effect.BoxBlur;
 import javafx.scene.effect.GaussianBlur;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -33,7 +28,6 @@ import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.*;
 import javafx.scene.text.Text;
 import javafx.util.Duration;
-import org.controlsfx.control.PopOver;
 import org.fulib.fx.annotation.controller.Controller;
 import org.fulib.fx.annotation.controller.SubComponent;
 import org.fulib.fx.annotation.controller.Title;
@@ -61,7 +55,7 @@ public class InGameScreenController {
     @FXML
     public StackPane leftPopupContainer;
     @FXML
-    public Button playerButton;
+    public ImageView playerButton;
     @FXML
     public VBox playerListWrapper;
     @FXML
@@ -73,13 +67,13 @@ public class InGameScreenController {
     @FXML
     public StackPane rightPopupContainer;
     @FXML
-    public Button twoDButton;
+    public ImageView twoDButton;
     @FXML
-    public Button threeDButton;
+    public ImageView threeDButton;
     @FXML
     public HBox diceComponentContainer;
     @FXML
-    public Button buildButton;
+    public ImageView buildButton;
     @FXML
     public Button skipButton;
     @FXML
@@ -169,8 +163,8 @@ public class InGameScreenController {
         // disable the buttons based on the current style
         setDisabledProperty();
 
-        twoDButton.setOnAction(this::onTwoDButtonClicked);
-        threeDButton.setOnAction(this::onThreeDButtonClicked);
+        twoDButton.setOnMouseClicked(this::onTwoDButtonClicked);
+        threeDButton.setOnMouseClicked(this::onThreeDButtonClicked);
 
         playerListWrapper.setVisible(false);
         playerListWrapper.setManaged(false);
@@ -180,8 +174,13 @@ public class InGameScreenController {
     }
 
     private void setDisabledProperty() {
-        twoDButton.setDisable(style.equals(InGameImageRepository.TWO_D_STYLE));
-        threeDButton.setDisable(style.equals(InGameImageRepository.THREE_D_STYLE));
+        if(style.equals(InGameImageRepository.TWO_D_STYLE)){
+            twoDButton.setImage(Constants._2D_ACTIVE_ICON);
+            threeDButton.setImage(Constants._3D_INACTIVE_ICON);
+        } else {
+            twoDButton.setImage(Constants._2D_INACTIVE_ICON);
+            threeDButton.setImage(Constants._3D_ACTIVE_ICON);
+        }
     }
 
     @OnRender
@@ -467,7 +466,7 @@ public class InGameScreenController {
         });
     }
 
-    private void onTwoDButtonClicked(ActionEvent actionEvent) {
+    private void onTwoDButtonClicked(MouseEvent mouseEvent) {
 
         style = InGameImageRepository.TWO_D_STYLE;
         reloadView();
@@ -475,7 +474,7 @@ public class InGameScreenController {
         // TODO change Button look
     }
 
-    private void onThreeDButtonClicked(ActionEvent actionEvent) {
+    private void onThreeDButtonClicked(MouseEvent mouseEvent) {
         style = InGameImageRepository.THREE_D_STYLE;
         reloadView();
         setDisabledProperty();

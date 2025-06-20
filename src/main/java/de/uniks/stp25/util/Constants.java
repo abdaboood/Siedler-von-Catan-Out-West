@@ -77,6 +77,12 @@ public class Constants {
     // Users
     public static final String USERS_URL = "users";
     public static final String PATCH_URL = "users/{id}";
+    // 2D 3D
+    public static final Image _2D_ACTIVE_ICON = new Image("/de/uniks/stp25/icons/inGame/inGamePics/2D_3D_ViewButtons/2DButtonActive.png");
+    public static final Image _2D_INACTIVE_ICON = new Image("/de/uniks/stp25/icons/inGame/inGamePics/2D_3D_ViewButtons/2DButtonDeactivated.png");
+    public static final Image _3D_ACTIVE_ICON = new Image("/de/uniks/stp25/icons/inGame/inGamePics/2D_3D_ViewButtons/3DButtonActive.png");
+    public static final Image _3D_INACTIVE_ICON = new Image("/de/uniks/stp25/icons/inGame/inGamePics/2D_3D_ViewButtons/3DButtonDeactivated.png");
+
     /// MUSIC
     // TrackFiles
     public static final String TRACK_1 = Objects.requireNonNull(Constants.class.getResource("/de/uniks/stp25/music/country-whistle-western-hopeful-loop-307236.mp3")).toExternalForm();
