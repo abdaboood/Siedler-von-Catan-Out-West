@@ -55,8 +55,12 @@ public class InGameImageRepository {
     public final Image DEFAULT = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/question.png")).toString());
 
     // background
-    public final Image TWO_D_BACKGROUND = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/twoD/boardBackground.png")).toString());
-    public final Image THREE_D_BACKGROUND = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/threeD/boardBackground.png")).toString());
+    private final Image TWO_D_BACKGROUND = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/twoD/boardBackground.png")).toString());
+    private final Image THREE_D_BACKGROUND = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/threeD/boardBackground.png")).toString());
+    // board background
+    private final Image TWO_D_BOARD_BACKGROUND = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/inGamePics/2dHintergund.png")).toString());
+    private final Image THREE_D_BOARD_BACKGROUND = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/inGamePics/boardBackground.png")).toString());
+
 
     // tile images
     public final Image TWO_D_DESERT = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/twoD/tiles/desert.png")).toString());
@@ -348,6 +352,25 @@ public class InGameImageRepository {
             }
             case THREE_D_STYLE -> {
                 return THREE_D_BACKGROUND;
+            }
+        }
+        return DEFAULT;
+    }
+
+    /**
+     * Returns the board background image for the inGameScreen in the selected style
+     *
+     * @param style the style the image is supposed to be in. Supported inputs are found as static constants in this class
+     * @return the requested image
+     */
+    public Image getBoard(String style) {
+
+        switch (style) {
+            case TWO_D_STYLE -> {
+                return TWO_D_BOARD_BACKGROUND;
+            }
+            case THREE_D_STYLE -> {
+                return THREE_D_BOARD_BACKGROUND;
             }
         }
         return DEFAULT;

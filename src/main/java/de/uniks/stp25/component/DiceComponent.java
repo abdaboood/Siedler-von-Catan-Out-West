@@ -117,8 +117,6 @@ public class DiceComponent extends StackPane implements ReusableItemComponent<St
             CreateBuildingDto buildingDto = new CreateBuildingDto(0, 0, 0, 0, "settlement");
             subscriber.subscribe(pioneersApi.postMove(this.gameId, currentMove.action(), buildingDto), response -> {
                 if (response.isSuccessful()) {
-                    setDiceImages(Objects.requireNonNull(response.body()).roll());
-                    startAnimation();
                     updateState();
                 }
             }, Throwable::printStackTrace);
@@ -157,9 +155,8 @@ public class DiceComponent extends StackPane implements ReusableItemComponent<St
         //when a new move is created with actiontype of founding-roll or roll than start the animation with the correct
         //dice images
         subscriber.subscribe(eventListener.listen("games." + this.gameId + ".moves.*.created", MoveDto.class), event -> {
-            if (!event.data().userId().equals(tokenStorage.getUserId())
-                    && (event.data().action().equals("founding-roll") | event.data().action().equals("roll"))) {
-                updateState();
+            updateState();
+            if ((event.data().action().equals("founding-roll") | event.data().action().equals("roll"))) {
                 setDiceImages(event.data().roll());
                 startAnimation();
             }

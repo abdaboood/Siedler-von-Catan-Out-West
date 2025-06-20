@@ -11,6 +11,7 @@ import io.reactivex.rxjava3.disposables.Disposable;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.fxml.FXML;
 import javafx.scene.Parent;
 import javafx.scene.control.ListView;
 import javafx.scene.layout.StackPane;
@@ -39,6 +40,7 @@ public class GroupMemberList extends ListView<Member> implements ReusableItemCom
     public UserDto userDto;
     public final ObservableList<Member> members = FXCollections.observableArrayList();
     public StackPane rootPane;
+    @FXML
     public ListView memberList;
 
     @Inject
@@ -59,7 +61,6 @@ public class GroupMemberList extends ListView<Member> implements ReusableItemCom
     @Inject
     public LeaveLobbyNotifComponent
             leaveLobbyNotifCom;
-
 
 
     @Inject
@@ -87,6 +88,7 @@ public class GroupMemberList extends ListView<Member> implements ReusableItemCom
                     "    -fx-background-insets: 0;\n" +
                     "    -fx-padding: 0;\n" +
                     "    -fx-border-color: transparent;");
+
             return component;
         }));
 
@@ -114,7 +116,8 @@ public class GroupMemberList extends ListView<Member> implements ReusableItemCom
                                 members.add(event.data());
                             }
                         }
-                        case "updated" -> members.replaceAll(g -> g.userId().equals(event.data().userId()) ? event.data() : g);
+                        case "updated" ->
+                                members.replaceAll(g -> g.userId().equals(event.data().userId()) ? event.data() : g);
                         case "deleted" -> {
                             members.removeIf(g -> g.userId().equals(event.data().userId()));
                             if (event.data().userId().equals(tokenStorage.getUserId())) {
@@ -131,6 +134,14 @@ public class GroupMemberList extends ListView<Member> implements ReusableItemCom
             }
         }, Throwable::printStackTrace);
         Platform.runLater(this::refresh);
+    }
+
+    public void scrollUp() {
+        scrollTo( 0);
+    }
+
+    public void scrollDown() {
+        scrollTo(members.size()-1);
     }
 
     @OnDestroy
