@@ -7,16 +7,12 @@ import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.api.dto.ExpectedMoveDto;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.StateDto;
-import de.uniks.stp25.component.DiceComponent;
-import de.uniks.stp25.component.GroupChatComponent;
-import de.uniks.stp25.component.MusicSettingComponent;
-import de.uniks.stp25.component.OwnResourcesComponent;
+import de.uniks.stp25.component.*;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.util.InGameImageRepository;
 import de.uniks.stp25.ws.EventListener;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
-import de.uniks.stp25.component.*;
 import javafx.animation.*;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
@@ -25,7 +21,6 @@ import javafx.fxml.FXML;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
-import javafx.scene.effect.BoxBlur;
 import javafx.scene.effect.GaussianBlur;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -33,7 +28,6 @@ import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.*;
 import javafx.scene.text.Text;
 import javafx.util.Duration;
-import org.controlsfx.control.PopOver;
 import org.fulib.fx.annotation.controller.Controller;
 import org.fulib.fx.annotation.controller.SubComponent;
 import org.fulib.fx.annotation.controller.Title;
@@ -301,7 +295,7 @@ public class InGameScreenController {
         });
     }
 
-    private void updateGameMessage (ExpectedMoveDto nextMove) {
+    private void updateGameMessage(ExpectedMoveDto nextMove) {
         switch (nextMove.action()) {
             case "founding-roll" -> {
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
@@ -513,6 +507,7 @@ public class InGameScreenController {
         leaveGamePopUpComponent.toFront();
         mainContent.setDisable(true);
     }
+
     @FXML
     public void onPlayerButtonClicked() {
         if (!playerListVisible) {
@@ -522,6 +517,31 @@ public class InGameScreenController {
             renderInGameMemberComponent();
         }
     }
+
+    @OnRender
+    public void skipButtonEffekt() {
+        skipButton.setStyle("-fx-opacity: 0.5");
+        subscriber.subscribe(eventListener.listen("games." + this.currentGameId + ".state.*", StateDto.class), event -> {
+            if (event.data().expectedMoves().getFirst().action().equals("build")) {
+                skipButton.setStyle("-fx-opacity: 1");
+            } else {
+                skipButton.setStyle("-fx-opacity: 0.5");
+            }
+        });
+    }
+
+    public void skipButtonClicked() {
+        subscriber.subscribe(pioneersApi.getState(this.currentGameId), stateDtoResponse -> {
+            if (stateDtoResponse.isSuccessful()) {
+                String currentMove = Objects.requireNonNull(stateDtoResponse.body()).expectedMoves().getFirst().action();
+                if (currentMove.equals("build")) {
+                    subscriber.subscribe(pioneersApi.postMove(this.currentGameId, currentMove, null), response -> {
+                    }, Throwable::printStackTrace);
+                }
+            }
+        }, Throwable::printStackTrace);
+    }
+
     private void closePlayerList() {
         playerListWrapper.setVisible(false);
         playerListWrapper.setManaged(false);
