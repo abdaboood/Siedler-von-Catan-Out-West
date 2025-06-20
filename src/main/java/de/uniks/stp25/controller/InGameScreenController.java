@@ -151,12 +151,14 @@ public class InGameScreenController {
 
     @OnRender
     public void renderLobbyScreen() {
-        // add backgrund Image
+        // add background Image
         backgroundView.fitWidthProperty().bind(root.widthProperty());
         backgroundView.fitHeightProperty().bind(root.heightProperty());
         backgroundView.setImage(inGameImageRepository.getBackground(style));
 
         boardImage.setImage(inGameImageRepository.getBoard(style));
+        boardImage.fitWidthProperty().bind(mapComponentContainer.widthProperty());
+        boardImage.fitHeightProperty().bind(mapComponentContainer.heightProperty());
 
         // add music player
         musicContainer.getChildren().add(musicSettingComponent);
@@ -491,6 +493,7 @@ public class InGameScreenController {
 
     public void reloadView() {
         backgroundView.setImage(inGameImageRepository.getBackground(style));
+        boardImage.setImage(inGameImageRepository.getBoard(style));
         gameBoardComponent.updateBoardVisualStyle(style);
         ownResourcesComponent.setImages(style);
         buildingComponent.setImages(style);

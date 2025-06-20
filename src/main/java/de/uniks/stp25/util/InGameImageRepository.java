@@ -57,9 +57,10 @@ public class InGameImageRepository {
     // background
     private final Image TWO_D_BACKGROUND = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/twoD/boardBackground.png")).toString());
     private final Image THREE_D_BACKGROUND = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/threeD/boardBackground.png")).toString());
+
     // board background
-    private final Image TWO_D_BOARD_BACKGROUND = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/inGamePics/2dHintergund.png")).toString());
-    private final Image THREE_D_BOARD_BACKGROUND = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/inGamePics/boardBackground.png")).toString());
+    private final Image TWO_D_BOARD_BACKGROUND = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/twoD/playFieldBackground.png")).toString());
+    private final Image THREE_D_BOARD_BACKGROUND = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/threeD/playFieldBackground.png")).toString());
 
 
     // tile images
