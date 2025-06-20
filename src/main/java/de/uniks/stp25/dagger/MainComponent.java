@@ -5,6 +5,7 @@ import dagger.Component;
 import de.uniks.stp25.App;
 import de.uniks.stp25.Routes;
 import de.uniks.stp25.api.*;
+import de.uniks.stp25.component.BuildingComponent;
 import de.uniks.stp25.service.AuthService;
 import de.uniks.stp25.ws.EventListener;
 
@@ -22,6 +23,8 @@ public interface MainComponent {
 
     EventListener eventListener();
 
+    void inject(BuildingComponent buildingComponent);
+    void inject(PioneersApi pioneersApi);
     void inject(AuthenticationApi authRetrofitService);
     void inject(UsersApi.UsersRetrofitService usersRetrofitService);
     void inject(GameMembersApi.GameMembersRetrofitService gameMembersRetrofitService);

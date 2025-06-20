@@ -118,7 +118,6 @@ public class App extends FulibFxApp {
         }
         if (eventListener != null) {
             eventListener.close();
-            System.out.println("WebSocket connection definitively closed.");
         } else {
             System.err.println("EventListener was null during shutdown. Cannot close WebSocket.");
         }
@@ -134,15 +133,12 @@ public class App extends FulibFxApp {
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             }
-            System.out.println("OkHttp Client resources explicitly shut down.");
         } else {
             System.err.println("OkHttpClient was null during shutdown. Cannot explicitly shut down its resources.");
         }
 
         Unirest.shutDown();
-        System.out.println("Unirest HTTP client shut down.");
         super.stop();
-        System.out.println("App.stop() completed. JVM should now terminate.");
     }
 
     public void seedWebSockets(ClientEndpoint clientEndpoint) {

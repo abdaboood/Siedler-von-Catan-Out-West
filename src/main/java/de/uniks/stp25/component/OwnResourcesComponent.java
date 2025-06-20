@@ -18,12 +18,17 @@ import org.fulib.fx.annotation.event.OnDestroy;
 import org.fulib.fx.controller.Subscriber;
 
 import javax.inject.Inject;
+import java.util.EnumMap;
+import java.util.Map;
 
 import static de.uniks.stp25.util.Constants.*;
 
 @Component(view = "OwnResources.fxml")
 public class OwnResourcesComponent extends GridPane {
 
+    private enum ResourceType {
+        BRICK, LUMBER, ORE, WOOL, GRAIN
+    }
 
     @FXML
     ImageView brickImageView;
@@ -37,6 +42,8 @@ public class OwnResourcesComponent extends GridPane {
     ImageView grainImageView;
 
     @FXML
+    Label bricksLabel;
+    @FXML
     Label lumbersLabel;
     @FXML
     Label oresLabel;
@@ -44,14 +51,23 @@ public class OwnResourcesComponent extends GridPane {
     Label grainLabel;
     @FXML
     Label woolLabel;
-    @FXML
-    Label bricksLabel;
 
-    Image brickImage;
-    Image lumberImage;
-    Image grainImage;
-    Image woolImage;
-    Image oreImage;
+    private final Map<ResourceType, ImageView> imageViews = new EnumMap<>(ResourceType.class);
+    private final Map<ResourceType, Label> labels = new EnumMap<>(ResourceType.class);
+    private final Map<ResourceType, String> stylePaths2D = Map.of(
+            ResourceType.BRICK, BRICK_2D_PATH,
+            ResourceType.LUMBER, LUMBER_2D_PATH,
+            ResourceType.ORE, ORE_2D_PATH,
+            ResourceType.WOOL, WOOL_2D_PATH,
+            ResourceType.GRAIN, GRAIN_2D_PATH
+    );
+    private final Map<ResourceType, String> stylePaths3D = Map.of(
+            ResourceType.BRICK, BRICK_3D_PATH,
+            ResourceType.LUMBER, LUMBER_3D_PATH,
+            ResourceType.ORE, ORE_3D_PATH,
+            ResourceType.WOOL, WOOL_3D_PATH,
+            ResourceType.GRAIN, GRAIN_3D_PATH
+    );
 
     @Inject
     TokenStorage tokenStorage;
@@ -66,37 +82,35 @@ public class OwnResourcesComponent extends GridPane {
 
     @Inject
     public OwnResourcesComponent() {
-        // Constructor for dependency injection
+        // Default constructor for dependency injection
     }
 
     @FXML
     public void initialize() {
-        bricksLabel.setText("1");
-        lumbersLabel.setText("2");
-        oresLabel.setText("3");
-        grainLabel.setText("4");
-        woolLabel.setText("5");
+        imageViews.put(ResourceType.BRICK, brickImageView);
+        imageViews.put(ResourceType.LUMBER, lumberImageView);
+        imageViews.put(ResourceType.ORE, oreImageView);
+        imageViews.put(ResourceType.WOOL, woolImageView);
+        imageViews.put(ResourceType.GRAIN, grainImageView);
+
+        labels.put(ResourceType.BRICK, bricksLabel);
+        labels.put(ResourceType.LUMBER, lumbersLabel);
+        labels.put(ResourceType.ORE, oresLabel);
+        labels.put(ResourceType.GRAIN, grainLabel);
+        labels.put(ResourceType.WOOL, woolLabel);
+
+        labels.values().forEach(label -> {
+            label.setText("0");
+            label.getStylesheets().add("de/uniks/stp25/fonts/style.css");
+            label.getStyleClass().add("labels");
+        });
     }
 
     public void setImages(String style) {
-        if (style.equals(InGameImageRepository.TWO_D_STYLE)) {
-            brickImage = new Image(BRICK_2D_PATH);
-            lumberImage = new Image(LUMBER_2D_PATH);
-            grainImage = new Image(GRAIN_2D_PATH);
-            woolImage = new Image(WOOL_2D_PATH);
-            oreImage = new Image(ORE_2D_PATH);
-        } else {
-            brickImage = new Image(BRICK_3D_PATH);
-            lumberImage = new Image(LUMBER_3D_PATH);
-            grainImage = new Image(GRAIN_3D_PATH);
-            woolImage = new Image(WOOL_3D_PATH);
-            oreImage = new Image(ORE_3D_PATH);
+        Map<ResourceType, String> stylePaths = style.equals(InGameImageRepository.TWO_D_STYLE) ? stylePaths2D : stylePaths3D;
+        for (ResourceType type : ResourceType.values()) {
+            imageViews.get(type).setImage(new Image(stylePaths.get(type)));
         }
-        brickImageView.setImage(brickImage);
-        lumberImageView.setImage(lumberImage);
-        grainImageView.setImage(grainImage);
-        woolImageView.setImage(woolImage);
-        oreImageView.setImage(oreImage);
     }
 
     public void initOwnResourceListener(String gameId, String userId) {
@@ -123,26 +137,16 @@ public class OwnResourcesComponent extends GridPane {
 
     private void updateResources(ResourceDto resources) {
         Platform.runLater(() -> {
-            if (resources != null) {
-                bricksLabel.setText(String.valueOf(resources.brick()));
-                lumbersLabel.setText(String.valueOf(resources.lumber()));
-                oresLabel.setText(String.valueOf(resources.ore()));
-                grainLabel.setText(String.valueOf(resources.grain()));
-                woolLabel.setText(String.valueOf(resources.wool()));
-            } else {
-                // Reset labels if resources are null
-                bricksLabel.setText("0");
-                lumbersLabel.setText("0");
-                oresLabel.setText("0");
-                grainLabel.setText("0");
-                woolLabel.setText("0");
-            }
+            labels.get(ResourceType.BRICK).setText(String.valueOf(resources != null ? resources.brick() : 0));
+            labels.get(ResourceType.LUMBER).setText(String.valueOf(resources != null ? resources.lumber() : 0));
+            labels.get(ResourceType.ORE).setText(String.valueOf(resources != null ? resources.ore() : 0));
+            labels.get(ResourceType.GRAIN).setText(String.valueOf(resources != null ? resources.grain() : 0));
+            labels.get(ResourceType.WOOL).setText(String.valueOf(resources != null ? resources.wool() : 0));
         });
     }
 
     @OnDestroy
     public void destroy() {
-        // Clean up all subscriptions
         disposables.dispose();
         subscriber.dispose();
     }

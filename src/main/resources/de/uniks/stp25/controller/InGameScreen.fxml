@@ -100,7 +100,7 @@
                   </VBox>
                   <VBox alignment="BOTTOM_RIGHT" maxWidth="300.0" prefWidth="300.0">
                      <children>
-                        <StackPane fx:id="rightPopupContainer" alignment="CENTER_RIGHT" maxWidth="300.0" prefWidth="300.0" VBox.vgrow="ALWAYS">
+                        <StackPane fx:id="rightPopupContainer" alignment="CENTER_RIGHT" maxWidth="300.0" prefHeight="636.0" prefWidth="300.0" VBox.vgrow="ALWAYS">
                            <children>
                               <VBox alignment="BOTTOM_RIGHT">
                                  <children>

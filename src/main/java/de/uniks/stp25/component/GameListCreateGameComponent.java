@@ -106,6 +106,7 @@ public class GameListCreateGameComponent extends StackPane {
                         groupMemberList.setItem(response.body());
                         groupMemberList.container = this.container;
                         groupMemberList.gameDto = response.body();
+                        tokenStorage.setGameId(response.body()._id());
                         app.setGroupMemberList(groupMemberList);
 
                         // opens the LobbyScreen of the created game

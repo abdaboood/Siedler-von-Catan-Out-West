@@ -224,3 +224,9 @@
     -fx-border-color: black;
     -fx-border-width: 3px;
 }
+
+.label.building{
+    -fx-font-family: "Ravie";
+    -fx-font-size: 20;
+    -fx-text-fill: dark black;
+}
