@@ -13,7 +13,6 @@ import de.uniks.stp25.service.*;
 import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.util.MediaProvider;
 import de.uniks.stp25.ws.ClientEndpoint;
-import de.uniks.stp25.ws.Event;
 import de.uniks.stp25.ws.EventListener;
 import io.reactivex.rxjava3.core.Observable;
 import okhttp3.MediaType;

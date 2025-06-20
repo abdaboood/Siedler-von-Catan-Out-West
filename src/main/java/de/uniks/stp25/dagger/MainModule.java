@@ -11,10 +11,7 @@ import de.uniks.stp25.api.PioneersApi;
 import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.component.BuildingComponent;
 import de.uniks.stp25.component.MusicSettingComponent;
-import de.uniks.stp25.service.AuthService;
-import de.uniks.stp25.service.GameService;
-import de.uniks.stp25.service.MusicService;
-import de.uniks.stp25.service.TokenStorage;
+import de.uniks.stp25.service.*;
 import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.util.DefaultMediaProvider;
 import de.uniks.stp25.util.InGameImageRepository;
@@ -94,5 +91,11 @@ public class MainModule {
     @Singleton
     public InGameImageRepository provideInGameImageRepository() {
         return new InGameImageRepository();
+    }
+
+    @Provides
+    @Singleton
+    public AvatarService provideAvatarService() {
+        return new AvatarService();
     }
 }

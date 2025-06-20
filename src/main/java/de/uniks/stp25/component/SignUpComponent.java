@@ -14,16 +14,22 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
+import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.util.Pair;
 import org.controlsfx.control.PopOver;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.event.OnDestroy;
 import org.fulib.fx.annotation.event.OnRender;
+import org.fulib.fx.controller.Subscriber;
 
 import javax.inject.Inject;
+
+import java.util.Map;
+import java.util.function.Consumer;
 
 import static de.uniks.stp25.util.Constants.LOGIN_SUCCESSFUL;
 
@@ -43,16 +49,17 @@ public class SignUpComponent extends StackPane {
     @FXML
     public Button returnButton;
     @FXML
-    public Label leftLabel;
-    @FXML
     public ImageView avatarImageView;
-    @FXML
-    public Label rightLabel;
+
     @Inject
     public AuthService authService;
     @Inject
     App app;
+    @Inject
+    Subscriber subscriber;
+
     private String avatar;
+    public StackPane root;
     private int count = 0;
 
     @Inject
@@ -102,22 +109,22 @@ public class SignUpComponent extends StackPane {
     }
 
     @OnRender
-    public void setAvatarImageView() {
-        EventHandler<MouseEvent> leftLabelClickHandler = event -> {
-            if (count > 1) count--;
-            else count = 5;
-            avatarImageView.setImage(ResourceService.loadPlayerAvatar(String.valueOf(count)));
-            avatar = ResourceService.loadPlayerAvatar(String.valueOf(count)).getUrl();
-        };
-        leftLabel.setOnMouseClicked(leftLabelClickHandler);
+    public void renderAvatarSelector() {
+        avatarImageView.setOnMouseClicked(this::openAvatarSelector);
+    }
 
-        EventHandler<MouseEvent> rightLabelClickHandler = event -> {
-            if (count < 5) count++;
-            else count = 1;
-            avatarImageView.setImage(ResourceService.loadPlayerAvatar(String.valueOf(count)));
-            avatar = ResourceService.loadPlayerAvatar(String.valueOf(count)).getUrl();
-        };
-        rightLabel.setOnMouseClicked(rightLabelClickHandler);
+    private void openAvatarSelector(MouseEvent mouseEvent) {
+        root.getChildren().add(
+                app.initAndRender("/avatarSelector", Map.of(
+                        "selectAvatar", (Consumer<Pair<String, Image>>) this::handleSelectAvatar,
+                        "container", root),
+                        subscriber)
+        );
+    }
+
+    private void handleSelectAvatar(Pair<String, Image> avatar) {
+        this.avatar = avatar.getKey();
+        avatarImageView.setImage(avatar.getValue());
     }
 
     private void underlineHandler() {
@@ -125,10 +132,6 @@ public class SignUpComponent extends StackPane {
         signUpButton.setOnMouseExited(mouseEvent -> signUpButton.setUnderline(false));
         returnButton.setOnMouseEntered(mouseEvent -> returnButton.setUnderline(true));
         returnButton.setOnMouseExited(mouseEvent -> returnButton.setUnderline(false));
-        leftLabel.setOnMouseEntered(mouseEvent -> leftLabel.setUnderline(true));
-        leftLabel.setOnMouseExited(mouseEvent -> leftLabel.setUnderline(false));
-        rightLabel.setOnMouseEntered(mouseEvent -> rightLabel.setUnderline(true));
-        rightLabel.setOnMouseExited(mouseEvent -> rightLabel.setUnderline(false));
     }
 
     public void safeShowPopOver(PopOver pop, TextField field) {
@@ -149,39 +152,7 @@ public class SignUpComponent extends StackPane {
     @OnDestroy
     public void destroy() {
         subscriptions.clear();  // dispose reactive subscriptions
-
-        // Remove event handlers explicitly
-        if( returnButton != null) {
-            returnButton.setOnAction(null);
-            returnButton.setOnMouseExited(null);
-            returnButton.setOnMouseEntered(null);
-            returnButton = null;
-        }
-        if (signUpButton != null) {
-            signUpButton.setOnMouseEntered(null);
-            signUpButton.setOnMouseExited(null);
-            signUpButton = null;
-        }
-        if (avatarImageView != null) {
-            avatarImageView.setOnMouseClicked(null);
-            avatarImageView.setOnMouseEntered(null);
-            avatarImageView.setOnMouseExited(null);
-            avatarImageView = null;
-        }
-
-        if (leftLabel != null) {
-            leftLabel.setOnMouseClicked(null);
-            leftLabel.setOnMouseEntered(null);
-            leftLabel.setOnMouseExited(null);
-            leftLabel = null;
-        }
-        if (rightLabel != null) {
-            rightLabel.setOnMouseClicked(null);
-            rightLabel.setOnMouseEntered(null);
-            rightLabel.setOnMouseExited(null);
-            rightLabel = null;
-        }
-        }
+    }
 
     @OnClose
     public void onClose() {

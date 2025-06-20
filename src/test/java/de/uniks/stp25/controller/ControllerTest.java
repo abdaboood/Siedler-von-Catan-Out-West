@@ -4,6 +4,7 @@ import de.uniks.stp25.App;
 import de.uniks.stp25.dagger.DaggerTestMainComponent;
 import de.uniks.stp25.dagger.TestMainComponent;
 import de.uniks.stp25.service.TokenStorage;
+import io.reactivex.rxjava3.plugins.RxJavaPlugins;
 import javafx.stage.Stage;
 import org.testfx.framework.junit5.ApplicationTest;
 
@@ -38,8 +39,10 @@ public class ControllerTest extends ApplicationTest {
     @Override
     public void stop() throws Exception {
         super.stop();
+        RxJavaPlugins.reset();
         app.stop();
         app = null;
+        stage.close();
         stage = null;
     }
 }

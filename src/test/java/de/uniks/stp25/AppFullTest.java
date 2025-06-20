@@ -3,14 +3,18 @@ package de.uniks.stp25;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.Message;
 import de.uniks.stp25.api.dto.User;
+import de.uniks.stp25.component.AvatarCardComponent;
 import de.uniks.stp25.dagger.DaggerTestMainComponent;
 import de.uniks.stp25.dagger.TestMainComponent;
 import io.reactivex.rxjava3.plugins.RxJavaPlugins;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 import javafx.event.ActionEvent;
 import javafx.scene.control.*;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
+import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
@@ -494,17 +498,17 @@ public class AppFullTest extends ApplicationTest {
 //        popOverLabel = lookup(".popover .label").query();
 //        assertEquals("Password not repeated correctly\n", popOverLabel.getText());
 
-// count = 5 → click right → count = 1 (sonst-Zweig)
-        Label rightLabel = lookup("#rightLabel").query();
-        assertEquals(">", rightLabel.getText());
-        Assertions.assertTrue(rightLabel.isVisible());
-        for (int i = 0; i < 6; i++) clickOn("#rightLabel");
-
-// count = 1 → click left → count = 5 (sonst-Zweig)
-        Label leftLabel = lookup("#leftLabel").query();
-        assertEquals("<", leftLabel.getText());
-        Assertions.assertTrue(leftLabel.isVisible());
-        for (int i = 0; i < 2; i++) clickOn("#leftLabel");
+        // Test AvatarSelector
+        ImageView imageView = lookup("#avatarImageView").query();
+        Image oldImage = imageView.getImage();
+        clickOn(imageView);
+        AvatarCardComponent component = (AvatarCardComponent) lookup("#avatarDisplayField").queryAs(FlowPane.class).getChildren().getFirst();
+        clickOn(component);
+        assertNotEquals(oldImage, imageView.getImage());
+        oldImage = imageView.getImage();
+        clickOn(imageView);
+        clickOn("#cancelButton");
+        assertEquals(oldImage, imageView.getImage());
 
         clickOn(signUp);
 
@@ -606,6 +610,18 @@ public class AppFullTest extends ApplicationTest {
         Assertions.assertFalse(lookup("#secondPasswordField").query().isVisible());
         Assertions.assertTrue(lookup("#stVisiblePasswordField").query().isVisible());
         Assertions.assertTrue(lookup("#ndVisiblePasswordField").query().isVisible());
+
+        // Test AvatarSelector
+        ImageView imageView = lookup("#avatarPreview").query();
+        Image oldImage = imageView.getImage();
+        clickOn(imageView);
+        AvatarCardComponent component = (AvatarCardComponent) lookup("#avatarDisplayField").queryAs(FlowPane.class).getChildren().getLast();
+        clickOn(component);
+        assertNotEquals(oldImage, imageView.getImage());
+        oldImage = imageView.getImage();
+        clickOn(imageView);
+        clickOn("#cancelButton");
+        assertEquals(oldImage, imageView.getImage());
 
         clickOn("#discardButton");
     }
