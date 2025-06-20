@@ -78,4 +78,16 @@ public class GameBoardModel {
         return roadsByEdgeId.containsKey(edgeId);
     }
 
+    public void addSettlement(Set<Hex> vertexId, BuildingDto building) {
+        settlementsByVertexId.put(vertexId, building);
+    }
+
+    public void addRoad(Set<Hex> vertexId, BuildingDto building) {
+        roadsByEdgeId.put(vertexId, building);
+    }
+
+    public void updateSettlement(Set<Hex> vertexId, BuildingDto building) {
+        settlementsByVertexId.put(vertexId, building);
+    }
+
 }

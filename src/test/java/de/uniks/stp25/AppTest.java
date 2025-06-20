@@ -174,8 +174,8 @@ public class AppTest extends ApplicationTest {
         // Setup FXML fields manually (simulate FXML load)
         signUpComponent.returnButton = new javafx.scene.control.Button();
         signUpComponent.signUpButton = new javafx.scene.control.Button();
-        signUpComponent.leftLabel = new javafx.scene.control.Label();
-        signUpComponent.rightLabel = new javafx.scene.control.Label();
+        //signUpComponent.leftLabel = new javafx.scene.control.Label();
+        //signUpComponent.rightLabel = new javafx.scene.control.Label();
         signUpComponent.usernameField = new javafx.scene.control.TextField();
         signUpComponent.passwordField = new javafx.scene.control.PasswordField();
         signUpComponent.repeatPasswordField = new javafx.scene.control.PasswordField();
@@ -183,15 +183,15 @@ public class AppTest extends ApplicationTest {
 
         // Trigger render setup
         signUpComponent.render();
-        signUpComponent.setAvatarImageView();
+        //signUpComponent.setAvatarImageView();
     }
 
     private static void signUpDestroy() {
         // Precondition: EventHandler & subscriptions exist
         assertNotNull(signUpComponent.signUpButton);
         assertNotNull(signUpComponent.returnButton);
-        assertNotNull(signUpComponent.leftLabel);
-        assertNotNull(signUpComponent.rightLabel);
+        //assertNotNull(signUpComponent.leftLabel);
+        //assertNotNull(signUpComponent.rightLabel);
 
         // Run destroy
         signUpComponent.destroy();
@@ -199,8 +199,8 @@ public class AppTest extends ApplicationTest {
         // EventHandlers should be removed
         assertNull(signUpComponent.signUpButton);
         assertNull(signUpComponent.returnButton);
-        assertNull(signUpComponent.leftLabel);
-        assertNull(signUpComponent.rightLabel);
+        //assertNull(signUpComponent.leftLabel);
+        //assertNull(signUpComponent.rightLabel);
 
         // Subscriptions should be disposed
         assertTrue(signUpComponent.subscriptions.isDisposed() || signUpComponent.subscriptions.size() == 0);

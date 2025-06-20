@@ -1,41 +1,39 @@
 package de.uniks.stp25.component;
 
+import de.uniks.stp25.App;
+import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.controller.MainScreenController;
 import de.uniks.stp25.service.AuthService;
 import de.uniks.stp25.service.TokenStorage;
+import io.reactivex.rxjava3.disposables.CompositeDisposable;
+import javafx.application.Platform;
+import javafx.event.ActionEvent;
 import de.uniks.stp25.util.Constants;
 import javafx.fxml.FXML;
-import javafx.scene.control.CheckBox;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.PasswordField;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
+import javafx.util.Pair;
+import org.controlsfx.control.PopOver;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.event.OnDestroy;
 import org.fulib.fx.annotation.event.OnRender;
+import org.fulib.fx.controller.Subscriber;
 
 import javax.inject.Inject;
 import java.util.Map;
-
-import static de.uniks.stp25.util.Constants.*;
+import java.util.function.Consumer;
 
 @Component(view = "MainScreenSettings.fxml")
-public class MainScreenSettingsComponent extends StackPane {
-
-    private final Map<String, String> avatarMap = Map.of(
-            "Avatar 1", B_PATH,
-            "Avatar 2", F_PATH,
-            "Avatar 3", L_PATH,
-            "Avatar 4", R_PATH,
-            "Avatar 5", U_ICON
-    );
+public class  MainScreenSettingsComponent extends StackPane {
 
     public StackPane rootPane;
     @FXML
-    ComboBox<String> avatarComboBox;
+    public Button applyButton;
+    @FXML
+    public Button discardButton;
     @FXML
     ImageView avatarPreview;
     @FXML
@@ -54,9 +52,17 @@ public class MainScreenSettingsComponent extends StackPane {
     AuthService authService;
     @Inject
     TokenStorage tokenStorage;
+    @Inject
+    App app;
+    @Inject
+    Subscriber subscriber;
+    @Inject
+    UsersApi usersApi;
 
     public MainScreenController mainController;
     public StackPane parentPane;
+    private String avatar;
+    private final CompositeDisposable disposables = new CompositeDisposable();
 
     @Inject
     public MainScreenSettingsComponent() {
@@ -64,77 +70,105 @@ public class MainScreenSettingsComponent extends StackPane {
 
     @OnRender
     public void render() {
-        // Initialize the avatar combo box with the keys from the avatarMap
-        avatarComboBox.getItems().addAll(avatarMap.keySet());
-
         String currentAvatarPath = tokenStorage.getAvatar();
 
-        if (Constants.isRunningInCI()) {
-            avatarPreview.setImage(null);
-        } else {
-            avatarPreview.setImage(new Image(currentAvatarPath));
-        }
-        if (currentAvatarPath != null) {
-            for (Map.Entry<String, String> entry : avatarMap.entrySet()) {
-                if (entry.getValue().equals(currentAvatarPath)) {
-                    avatarComboBox.getSelectionModel().select(entry.getKey());
-                    break;
-                }
-            }
-        } else {
-            if (Constants.isRunningInCI()) {
-                avatarPreview.setImage(null);
-            } else {
-                avatarPreview.setImage(new Image(QUESTION_PATH));
-            }
-        }
-        // Set the default selected item
-//        avatarComboBox.getSelectionModel().selectFirst();
-//        // Set the initial avatar preview
-//        String defaultPath = avatarMap.get(avatarComboBox.
-//                getSelectionModel().
-//                getSelectedItem());
-//        if (defaultPath != null) {
-//            avatarPreview.setImage(new Image(Objects.
-//                    requireNonNull(getClass().
-//                            getResourceAsStream(defaultPath))));
-//        }
+        avatarPreview.setImage(new Image(currentAvatarPath));
+
+        applyButton.setOnAction(this::applyChanges);
+        discardButton.setOnAction(this::discardChanges);
     }
 
-    public void updateAvatarPrev() {
-        String selected = avatarComboBox.getValue();
-        if (selected != null) {
-            String path = avatarMap.get(selected);
-            if (path != null) {
-                avatarPreview.setImage(new Image(path));
-            }
-        }
+    @OnRender
+    public void renderAvatarSelector() {
+        avatarPreview.setOnMouseClicked(this::openAvatarSelector);
     }
 
-    public void applyChanges() {
+    private void openAvatarSelector(MouseEvent mouseEvent) {
+        parentPane.getChildren().add(
+                app.initAndRender("/avatarSelector", Map.of(
+                                "selectAvatar", (Consumer<Pair<String, Image>>) this::handleSelectAvatar,
+                                "container", parentPane),
+                        subscriber)
+        );
+    }
+
+    private void handleSelectAvatar(Pair<String, Image> avatar) {
+        this.avatar = avatar.getKey();
+        avatarPreview.setImage(avatar.getValue());
+        tokenStorage.setAvatar(avatar.getKey());
+    }
+
+    public void applyChanges(ActionEvent actionEvent) {
         String username = usernameField.getText();
         String firstPassword = firstPasswordField.getText();
         String secondPassword = secondPasswordField.getText();
-        String avatar = avatarComboBox.getValue();
-        String avatarPath = avatarMap.get(avatar);
-        // Check if the password fields are not empty and match
-        boolean validEntry = authService.isValid(username, firstPassword, secondPassword);
-        if (avatarPath != null && validEntry) {
+        String errorMessage = "";
+
+        // validate password
+        if (firstPassword.equals(secondPassword)) {
+            if (!firstPassword.isEmpty()) {
+                errorMessage += authService.passwordIsValid(firstPassword);
+            }
+        } else {
+            errorMessage += "Password not repeated correctly\n";
+        }
+
+        // values of empty fields will not be changed
+        if(username.isEmpty()) {
+            username = null;
+        }
+        if(firstPassword.isEmpty()) {
+            firstPassword = null;
+        }
+        System.out.println(errorMessage);
+
+        if (errorMessage.isEmpty()) {
             System.out.println("Valid entries");
-            //authService.updateUser(username, firstPassword, secondPassword, avatarPath);
-        }
+            disposables.add(usersApi.patchUser(tokenStorage.getUserId(), username, null, avatar, firstPassword).subscribe(response -> {
 
+            }, throwable -> {
+                createLabel(throwable.getMessage(), applyButton);
+                throwable.printStackTrace();
+            }));
 
-        // disable mainBox and add blur effect
-        if (mainController != null) {
-            mainController.applyGlobalBlur(false);
-        }
-        if (parentPane != null) {
-            parentPane.getChildren().remove(this);
+            // disable mainBox and add blur effect
+            if (mainController != null) {
+                mainController.applyGlobalBlur(false);
+            }
+            if (parentPane  != null) {
+                parentPane .getChildren().remove(this);
+            }
+        } else {
+            createLabel(errorMessage, applyButton);
         }
     }
 
-    public void discardChanges() {
+    private void createLabel(String result, Button button) {
+        Label label = new Label(result);
+        label.getStylesheets().add("de/uniks/stp25/fonts/style.css");
+        label.getStyleClass().add("errorMessage");
+        PopOver pop = new PopOver(label);
+        pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
+        pop.setTitle("Sign Up Failed");
+        safeShowPopOver(pop, button);
+    }
+
+    public void safeShowPopOver(PopOver pop, Button button) {
+        Platform.runLater(() -> {
+            if (button.getScene() != null && button.localToScreen(button.getBoundsInLocal()) != null) {
+                pop.show(button);
+            } else {
+                // Noch etwas später versuchen
+                Platform.runLater(() -> {
+                    if (button.getScene() != null && button.localToScreen(button.getBoundsInLocal()) != null) {
+                        pop.show(button);
+                    }
+                });
+            }
+        });
+    }
+
+    public void discardChanges(ActionEvent actionEvent) {
         if (mainController != null) {
             mainController.applyGlobalBlur(false);
         }
@@ -202,11 +236,6 @@ public class MainScreenSettingsComponent extends StackPane {
             ndVisiblePasswordField.setVisible(false);
             ndVisiblePasswordField.clear();
         }
-        if (avatarComboBox != null) {
-            avatarComboBox.getSelectionModel().clearSelection();
-            avatarComboBox.setManaged(false);
-            avatarComboBox.setVisible(false);
-        }
         if (avatarPreview != null) {
             avatarPreview.setImage(null);
             avatarPreview.setManaged(false);
@@ -229,6 +258,8 @@ public class MainScreenSettingsComponent extends StackPane {
             // Optional: Reset avatar preview
             avatarPreview.setImage(null);
         }
+
+        disposables.dispose();
     }
 
 }

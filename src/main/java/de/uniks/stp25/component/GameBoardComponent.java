@@ -58,16 +58,15 @@ public class GameBoardComponent extends Pane {
     GameBoardService gameBoardService;
     @Inject
     InGameImageRepository inGameImageRepository;
+    @SubComponent
+    @Inject
+    BuildingComponent buildingComponent;
     private ComponentState state = ComponentState.UNINITIALIZED;
     private String currentStyle = InGameImageRepository.TWO_D_STYLE;
     private Layout hexLayout;
     private Hex lastClickedHex = null;
     private int lastClickedSide = -1;
     private HexSidePair lastClickedLocation = null;
-
-    @SubComponent
-    @Inject
-    BuildingComponent buildingComponent;
 
     @Inject
     public GameBoardComponent() {
@@ -105,6 +104,10 @@ public class GameBoardComponent extends Pane {
                             state = ComponentState.READY;
                             redrawBoard();
                         });
+                        subscriber.subscribe(
+                                gameBoardService.getBoardUpdateObservable(),
+                                update -> Platform.runLater(() -> redrawBoard())
+                        );
                     } else {
                         state = ComponentState.ERROR;
                         System.err.println("GameBoardComponent: loadAllGameBoardData reported failure (map was null).");
@@ -212,7 +215,7 @@ public class GameBoardComponent extends Pane {
         hoverCircle.setOnMouseClicked(e -> {
             lastClickedLocation = new HexSidePair(baseHex, side);
             buildingComponent.setup(lastClickedLocation);
-            if ( tokenStorage.getErrorMessage() != null && !tokenStorage.getErrorMessage().getText().isEmpty()) {
+            if (tokenStorage.getErrorMessage() != null && !tokenStorage.getErrorMessage().getText().isEmpty()) {
                 PopOver pop = new PopOver(tokenStorage.getErrorMessage());
                 pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
                 Platform.runLater(() -> pop.show(hoverCircle));
@@ -263,7 +266,7 @@ public class GameBoardComponent extends Pane {
         hoverRect.setOnMouseClicked(e -> {
             lastClickedLocation = new HexSidePair(baseHex, side);
             buildingComponent.setup(lastClickedLocation);
-            if ( tokenStorage.getErrorMessage() != null && !tokenStorage.getErrorMessage().getText().isEmpty()) {
+            if (tokenStorage.getErrorMessage() != null && !tokenStorage.getErrorMessage().getText().isEmpty()) {
                 PopOver pop = new PopOver(tokenStorage.getErrorMessage());
                 pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
                 Platform.runLater(() -> pop.show(hoverRect));

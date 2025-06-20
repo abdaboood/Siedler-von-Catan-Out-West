@@ -1,5 +1,7 @@
 package de.uniks.stp25;
 
+import de.uniks.stp25.component.AvatarCardComponent;
+import de.uniks.stp25.component.AvatarSelectorController;
 import de.uniks.stp25.controller.*;
 import org.fulib.fx.annotation.Route;
 
@@ -28,6 +30,15 @@ public class Routes {
     @Route("inGameScreen")
     @Inject
     Provider<InGameScreenController> inGameScreenController;
+
+    @Route("avatarSelector")
+    @Inject
+    Provider<AvatarSelectorController> avatarSelectorController;
+
+    @Route("avatarCard")
+    @Inject
+    public Provider<AvatarCardComponent> avatarCardComponent;
+
 
     @Inject
     public Routes() {
