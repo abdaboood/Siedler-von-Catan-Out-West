@@ -422,7 +422,7 @@ public class GameBoardComponent extends Pane {
 
             // Berechne Straßen-Größe
             double roadLength = TileConfig.BASE_HEX_RADIUS_PX * TileConfig.ROAD_LENGTH_FACTOR * scale;
-            double roadWidth = TileConfig.BASE_HEX_RADIUS_PX * TileConfig.ROAD_WIDTH_FACTOR * scale;
+            double roadWidth = (TileConfig.BASE_HEX_RADIUS_PX * TileConfig.ROAD_WIDTH_FACTOR * scale)/2;
 
             // Setze Image-Eigenschaften
             roadImageView.setFitWidth(roadLength);
@@ -457,7 +457,7 @@ public class GameBoardComponent extends Pane {
                             String item = Objects.requireNonNull(response.body()).color();
                             Color color = Color.web(item);
 
-                            ColorInput colorOverlay = new ColorInput(0, 0, roadImageView.getBoundsInParent().getWidth(), roadImageView.getBoundsInParent().getHeight(), color);
+                            ColorInput colorOverlay = new ColorInput(0, 0, roadImageView.getFitWidth(), roadImageView.getFitHeight(), color);
                             Blend blend = new Blend(BlendMode.MULTIPLY, null, colorOverlay);
                             roadImageView.setEffect(blend);
                         }
