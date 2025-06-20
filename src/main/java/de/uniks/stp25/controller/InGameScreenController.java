@@ -304,7 +304,7 @@ public class InGameScreenController {
         });
     }
 
-    private void updateGameMessage (ExpectedMoveDto nextMove) {
+    private void updateGameMessage(ExpectedMoveDto nextMove) {
         switch (nextMove.action()) {
             case "founding-roll" -> {
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
@@ -516,6 +516,7 @@ public class InGameScreenController {
         leaveGamePopUpComponent.toFront();
         mainContent.setDisable(true);
     }
+
     @FXML
     public void onPlayerButtonClicked() {
         if (!playerListVisible) {
@@ -525,6 +526,31 @@ public class InGameScreenController {
             renderInGameMemberComponent();
         }
     }
+
+    @OnRender
+    public void skipButtonEffekt() {
+        skipButton.setStyle("-fx-opacity: 0.5");
+        subscriber.subscribe(eventListener.listen("games." + this.currentGameId + ".state.*", StateDto.class), event -> {
+            if (event.data().expectedMoves().getFirst().action().equals("build")) {
+                skipButton.setStyle("-fx-opacity: 1");
+            } else {
+                skipButton.setStyle("-fx-opacity: 0.5");
+            }
+        });
+    }
+
+    public void skipButtonClicked() {
+        subscriber.subscribe(pioneersApi.getState(this.currentGameId), stateDtoResponse -> {
+            if (stateDtoResponse.isSuccessful()) {
+                String currentMove = Objects.requireNonNull(stateDtoResponse.body()).expectedMoves().getFirst().action();
+                if (currentMove.equals("build")) {
+                    subscriber.subscribe(pioneersApi.postMove(this.currentGameId, currentMove, null), response -> {
+                    }, Throwable::printStackTrace);
+                }
+            }
+        }, Throwable::printStackTrace);
+    }
+
     private void closePlayerList() {
         playerListWrapper.setVisible(false);
         playerListWrapper.setManaged(false);
