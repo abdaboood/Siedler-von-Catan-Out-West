@@ -82,6 +82,8 @@ public class InGameScreenController {
     public ImageView logoView;
     @FXML
     VBox mainContent;
+    @FXML
+    ImageView boardImage;
 
     @SubComponent
     @Inject
@@ -153,6 +155,8 @@ public class InGameScreenController {
         backgroundView.fitWidthProperty().bind(root.widthProperty());
         backgroundView.fitHeightProperty().bind(root.heightProperty());
         backgroundView.setImage(inGameImageRepository.getBackground(style));
+
+        boardImage.setImage(inGameImageRepository.getBoard(style));
 
         // add music player
         musicContainer.getChildren().add(musicSettingComponent);
