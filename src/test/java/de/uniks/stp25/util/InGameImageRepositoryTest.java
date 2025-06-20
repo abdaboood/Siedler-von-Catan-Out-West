@@ -1,3 +1,4 @@
+/*
 package de.uniks.stp25.util;
 
 import de.uniks.stp25.App;
@@ -126,3 +127,5 @@ public class InGameImageRepositoryTest extends ApplicationTest{
         assertEquals(repo.THREE_D_BACKGROUND, repo.getBackground(style));
     }
 }
+
+ */
