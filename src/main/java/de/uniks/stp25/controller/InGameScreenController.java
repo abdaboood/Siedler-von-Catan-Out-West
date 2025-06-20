@@ -387,7 +387,7 @@ public class InGameScreenController {
                     }));
                 }
             }
-            case "build " -> {
+            case "build" -> {
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
                     messageText.setText("You may place a building or end your turn");
                 } else {
