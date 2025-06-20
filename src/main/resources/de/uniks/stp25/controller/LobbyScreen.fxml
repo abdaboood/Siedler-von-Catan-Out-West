@@ -60,20 +60,20 @@
                 <HBox.margin>
                     <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
                 </HBox.margin>
-                <VBox alignment="TOP_CENTER" prefHeight="580.0" prefWidth="748.0" HBox.hgrow="ALWAYS">
+                <VBox alignment="TOP_CENTER" prefHeight="636.0" prefWidth="601.0" HBox.hgrow="ALWAYS">
                     <HBox.margin>
                         <Insets bottom="10.0" left="10.0" right="10.0" />
                     </HBox.margin>
                     <StackPane prefHeight="100.0" prefWidth="578.0">
                         <ImageView fitHeight="225.0" fitWidth="330.0" StackPane.alignment="TOP_LEFT">
                             <StackPane.margin>
-                                <Insets bottom="33.0" left="50.0" />
+                                <Insets bottom="33.0" />
                             </StackPane.margin>
                             <Image url="@../icons/Lobby/memberListBanner.png" />
                         </ImageView>
                         <ImageView fitHeight="67.0" fitWidth="55.0" rotate="180.0" StackPane.alignment="CENTER_LEFT">
                             <StackPane.margin>
-                                <Insets left="200.0" top="190.0" />
+                                <Insets left="150.0" top="190.0" />
                             </StackPane.margin>
                             <Image url="@../icons/Lobby/arrow.png" />
                         </ImageView>
@@ -83,7 +83,7 @@
                                     <Font name="System Bold" size="60.0" />
                                 </font>
                                 <HBox.margin>
-                                    <Insets left="90.0" top="75.0" />
+                                    <Insets left="40.0" top="75.0" />
                                 </HBox.margin>
                             </Label>
                         </HBox>
@@ -91,14 +91,14 @@
                     <StackPane>
                         <VBox fx:id="userListContainer" prefHeight="321.0" prefWidth="564.0">
                             <StackPane.margin>
-                                <Insets left="50.0" />
+                                <Insets />
                             </StackPane.margin>
                         </VBox>
                     </StackPane>
                     <StackPane alignment="CENTER_LEFT">
                         <ImageView fitHeight="67.0" fitWidth="55.0">
                             <StackPane.margin>
-                                <Insets left="200.0" />
+                                <Insets left="150.0" />
                             </StackPane.margin>
                             <Image url="@../icons/Lobby/arrow.png" />
                         </ImageView>
