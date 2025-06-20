@@ -222,7 +222,6 @@ public class LobbyScreenController {
                     // check if user is host and display features
                     if (!gameDto.owner().equals(tokenStorage.getUserId())) {
                         popOver.hide();
-                        return;
                     }
 
                     // update member and readyMember number and text
@@ -356,10 +355,16 @@ public class LobbyScreenController {
 
     }
 
+    public void scrollUp(){
+        groupMemberList.scrollUp();
+    }
+    public void scrollDown(){
+        groupMemberList.scrollDown();
+    }
+
     @OnDestroy
     public void cleanup() {
         disposables.dispose();
         subscriber.dispose();
     }
 }
-
