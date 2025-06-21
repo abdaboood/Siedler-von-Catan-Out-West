@@ -3,5 +3,5 @@
 <?import javafx.scene.layout.Pane?>
 
 
-<fx:root fx:id="gameBoardRoot" type="Pane" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.GameBoardComponent">
+<fx:root fx:id="gameBoardRoot" type="Pane" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.GameBoardComponent">
 </fx:root>

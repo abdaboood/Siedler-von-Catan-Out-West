@@ -469,8 +469,6 @@ public class GameBoardComponent extends Pane {
             // Füge Road-Image zum Board hinzu
             this.getChildren().add(roadImageView);
 
-            // Debug-Ausgabe (optional, kann entfernt werden)
-            System.out.println("🛣️ Road gerendert - Rotation: " + rotationAngle + "°, Position: " + center);
 
         } catch (Exception e) {
             // Fallback auf die alte Rectangle-Darstellung bei Problemen
