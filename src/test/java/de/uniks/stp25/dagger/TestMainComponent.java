@@ -3,7 +3,6 @@ package de.uniks.stp25.dagger;
 import dagger.BindsInstance;
 import dagger.Component;
 import de.uniks.stp25.App;
-import de.uniks.stp25.AppTest;
 import de.uniks.stp25.Routes;
 import de.uniks.stp25.api.*;
 import de.uniks.stp25.service.*;
@@ -21,7 +20,6 @@ public interface TestMainComponent extends MainComponent {
     Routes routes();
 
     // For dependency injection into App
-    void inject(AppTest test);
     void inject(App app); // Falls du App auch in Tests verwenden möchtest
 // oder was auch immer du brauchst
 
