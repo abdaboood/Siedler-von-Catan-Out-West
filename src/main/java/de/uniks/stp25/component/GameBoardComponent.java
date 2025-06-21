@@ -451,7 +451,7 @@ public class GameBoardComponent extends Pane {
             roadImageView.setStyle("-fx-background-color: red");
 
             //set BuildingColor
-            subscriber.subscribe(pioneersApi.getPlayer(this.gameId, this.tokenStorage.getUserId()),
+            subscriber.subscribe(pioneersApi.getPlayer(this.gameId, road.owner()),
                     response -> {
                         if (response.isSuccessful()) {
                             String item = Objects.requireNonNull(response.body()).color();
@@ -538,7 +538,7 @@ public class GameBoardComponent extends Pane {
             imageView.setLayoutY(center.getY() - buildingSize / 2 + offset.getY());
 
             //set BuildingColor
-            subscriber.subscribe(pioneersApi.getPlayer(this.gameId, this.tokenStorage.getUserId()),
+            subscriber.subscribe(pioneersApi.getPlayer(this.gameId, building.owner()),
                     response -> {
                         if (response.isSuccessful()) {
                             String item = Objects.requireNonNull(response.body()).color();
