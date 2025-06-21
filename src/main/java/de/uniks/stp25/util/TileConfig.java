@@ -13,7 +13,7 @@ public class TileConfig {
 
     // ⭐ NEUE OFFSET-WERTE FÜR 3D-GEBÄUDE ⭐
     // X-Offset (negativ = nach links, positiv = nach rechts)
-    public static final double SETTLEMENT_3D_OFFSET_X = -0.37;    // Settlement leicht nach links
+    public static final double SETTLEMENT_3D_OFFSET_X = 0;    // Settlement leicht nach links
     public static final double CITY_3D_OFFSET_X = -0.15;         // City etwas mehr nach links
     public static final double ROAD_3D_OFFSET_X = 0.0;           // Roads zentriert lassen
 
