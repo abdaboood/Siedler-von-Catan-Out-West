@@ -223,6 +223,7 @@ public class InGameScreenController {
 //            System.out.println("InGameScreenController: Laufzeit-Größe mapComponentContainer (Parent von GameBoardComponent): w=" + mapComponentContainer.getWidth() + ", h=" + mapComponentContainer.getHeight());
 //            System.out.println("InGameScreenController: Laufzeit-Größe GameBoardComponent (nach Bindings): w=" + gameBoardComponent.getWidth() + ", h=" + gameBoardComponent.getHeight());
 //        });
+        gameBoardComponent.redrawBoardBackground(style);
     }
 
     @OnRender
@@ -488,6 +489,7 @@ public class InGameScreenController {
     public void reloadView() {
         reloadBackground();
         gameBoardComponent.updateBoardVisualStyle(style);
+        gameBoardComponent.redrawBoardBackground(style);
         ownResourcesComponent.setImages(style);
         buildingComponent.setImages(style);
 

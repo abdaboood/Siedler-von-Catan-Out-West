@@ -141,7 +141,6 @@ public class GameBoardComponent extends Pane {
             return;
         }
         drawGameBoard(model);
-        redrawBoardBackground();
     }
 
     public void drawGameBoard(GameBoardModel model) {
@@ -789,9 +788,9 @@ public class GameBoardComponent extends Pane {
 //        System.out.println("✅ Style-Update abgeschlossen!");
     }
 
-    private void redrawBoardBackground() {
+    public void redrawBoardBackground(String style) {
         BackgroundImage backgroundImage = new BackgroundImage(
-                inGameImageRepository.getBoard(currentStyle),
+                inGameImageRepository.getBoard(style),
                 BackgroundRepeat.NO_REPEAT,
                 BackgroundRepeat.NO_REPEAT,
                 BackgroundPosition.CENTER,
