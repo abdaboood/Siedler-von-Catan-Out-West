@@ -163,21 +163,18 @@ public class AuthScreenController {
 
         if (usernameObserverSubscription != null && !usernameObserverSubscription.isDisposed()) {
             usernameObserverSubscription.dispose();
-            usernameObserverSubscription = null;
         }
 
         if (loginButton != null) {
             loginButton.setOnAction(null);
             loginButton.setOnMouseEntered(null);
             loginButton.setOnMouseExited(null);
-            loginButton = null;
         }
 
         if (signUpButton != null) {
             signUpButton.setOnAction(null);
             signUpButton.setOnMouseEntered(null);
             signUpButton.setOnMouseExited(null);
-            signUpButton = null;
         }
     }
 

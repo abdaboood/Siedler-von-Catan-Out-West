@@ -122,13 +122,11 @@ public class LoginComponent extends StackPane {
             returnButton.setOnAction(null);
             returnButton.setOnMouseExited(null);
             returnButton.setOnMouseEntered(null);
-            returnButton = null;
         }
         if (loginButton != null) {
             loginButton.setOnAction(null);
             loginButton.setOnMouseEntered(null);
             loginButton.setOnMouseExited(null);
-            loginButton = null;
         }
     }
 

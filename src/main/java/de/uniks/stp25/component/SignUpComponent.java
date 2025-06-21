@@ -152,7 +152,19 @@ public class SignUpComponent extends StackPane {
     @OnDestroy
     public void destroy() {
         subscriptions.clear();  // dispose reactive subscriptions
+
+        if (returnButton != null) {
+            returnButton.setOnAction(null);
+            returnButton.setOnMouseExited(null);
+            returnButton.setOnMouseEntered(null);
+        }
+        if (signUpButton != null) {
+            signUpButton.setOnAction(null);
+            signUpButton.setOnMouseEntered(null);
+            signUpButton.setOnMouseExited(null);
+        }
     }
+
 
     @OnClose
     public void onClose() {

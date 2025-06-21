@@ -211,7 +211,6 @@ public class ChatComponent extends StackPane {
     public void destroy() {
         if (subscriber != null) {
             subscriber.dispose();
-            subscriber = null;
         }
     }
 

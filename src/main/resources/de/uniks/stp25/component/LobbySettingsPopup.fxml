@@ -1,97 +1,50 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.layout.StackPane?>
-<?import javafx.scene.layout.VBox?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.control.TextField?>
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.layout.HBox?>
-<?import javafx.scene.image.ImageView?>
-<?import javafx.scene.text.Font?>
-<?import javafx.scene.image.Image?>
-<fx:root type="StackPane"
-         alignment="CENTER"
-         xmlns="http://javafx.com/javafx"
-         xmlns:fx="http://javafx.com/fxml"
-         fx:controller="de.uniks.stp25.component.LobbySettingsPopupComponent">
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
 
-    <StackPane fx:id="popupBackground"
-               maxWidth="512"
-               maxHeight="472"
-               alignment="CENTER">
+<fx:root alignment="CENTER" type="StackPane" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.LobbySettingsPopupComponent">
+
+    <StackPane fx:id="popupBackground" alignment="CENTER" maxHeight="472" maxWidth="512">
 
 
-        <ImageView fitWidth="512" fitHeight="472">
+        <ImageView fitHeight="472" fitWidth="512">
             <image>
-                <Image url="@/de/uniks/stp25/icons/leaveSignpost.png"/>
+                <Image url="@/de/uniks/stp25/icons/leaveSignpost.png" />
             </image>
         </ImageView>
 
-        <VBox alignment="CENTER" spacing="20" maxWidth="400" translateY="-30">
+        <VBox alignment="CENTER" maxWidth="400" spacing="20" translateY="-30">
 
-            <Label text="Change lobby name or password"
-                   prefWidth="500" maxWidth="500"
-                   wrapText="true"
-                   styleClass="subtitle-black"
-                   textAlignment="CENTER"
-                   alignment="CENTER"
-                   translateY="-50">
+            <Label alignment="CENTER" maxWidth="500" prefWidth="500" styleClass="subtitle-black" text="Change lobby name or password" textAlignment="CENTER" translateY="-50" wrapText="true">
                 <font>
-                    <Font name="Ravie" size="16"/>
+                    <Font name="Ravie" size="16" />
                 </font>
             </Label>
 
-            <TextField fx:id="nameField"
-                       promptText="Enter new lobby name"
-                       style="-fx-border-radius: 200; -fx-background-radius: 200; -fx-border-color: #000000;"
-                       styleClass="whiteTextField" stylesheets="@../fonts/style.css"
-                       maxWidth="350"
-                       prefHeight="30"
-                       alignment="CENTER"
-                       translateY="-55"/>
+            <TextField fx:id="nameField" alignment="CENTER" maxWidth="350" prefHeight="30" promptText="Enter new lobby name" style="-fx-border-radius: 200; -fx-background-radius: 200; -fx-border-color: #000000;" styleClass="whiteTextField" stylesheets="@../fonts/style.css" translateY="-55" />
 
-            <TextField fx:id="passwordField"
-                       promptText="Enter new lobby password"
-                       style="-fx-border-radius: 200; -fx-background-radius: 200; -fx-border-color: #000000;"
-                       styleClass="whiteTextField" stylesheets="@../fonts/style.css"
-                       maxWidth="350"
-                       prefHeight="30"
-                       alignment="CENTER"
-                       translateY="-55"/>
+            <TextField fx:id="passwordField" alignment="CENTER" maxWidth="350" prefHeight="30" promptText="Enter new lobby password" style="-fx-border-radius: 200; -fx-background-radius: 200; -fx-border-color: #000000;" styleClass="whiteTextField" stylesheets="@../fonts/style.css" translateY="-55" />
 
-            <HBox spacing="30" alignment="CENTER">
-                <Button fx:id="applyButton"
-                        text="apply"
-                        onAction="#onApply"
-                        styleClass="gray-button"
-                        style="-fx-background-color: #875b36; -fx-border-color: #3e250f;
-                        -fx-background-radius: 15; -fx-border-radius: 15;"
-                        textFill="goldenrod"
-                        translateY="-20">
+            <HBox alignment="CENTER" spacing="30">
+                <Button fx:id="applyButton" onAction="#onApply" style="-fx-background-color: #875b36; -fx-border-color: #3e250f;                         -fx-background-radius: 15; -fx-border-radius: 15;" styleClass="gray-button" text="apply" textFill="goldenrod" translateY="-20">
                     <font>
-                        <Font name="Ravie" size="16"/>
+                        <Font name="Ravie" size="16" />
                     </font>
                 </Button>
 
-                <Button text="discard"
-                        onAction="#onDiscard"
-                        styleClass="brown-button"
-                        style="-fx-background-color: #875b36;
-                        -fx-border-color: #3e250f;-fx-background-radius: 15;
-                         -fx-border-radius: 15;"
-                        textFill="grey"
-                        translateY="-20">
+                <Button fx:id="discardButton" onAction="#onDiscard" style="-fx-background-color: #875b36;                         -fx-border-color: #3e250f;-fx-background-radius: 15;                          -fx-border-radius: 15;" styleClass="brown-button" text="discard" textFill="grey" translateY="-20">
                     <font>
-                        <Font name="Ravie" size="16"/>
+                        <Font name="Ravie" size="16" />
                     </font>
                 </Button>
             </HBox>
         </VBox>
-        <ImageView fitWidth="80" preserveRatio="true"
-                   StackPane.alignment="TOP_RIGHT"
-                   translateX="10" translateY="-10">
+        <ImageView fitWidth="80" preserveRatio="true" translateX="10" translateY="-10" StackPane.alignment="TOP_RIGHT">
             <image>
-                <Image url="@/de/uniks/stp25/icons/leaveSignpostCowboyHat.png"/>
+                <Image url="@/de/uniks/stp25/icons/leaveSignpostCowboyHat.png" />
             </image>
         </ImageView>
     </StackPane>
