@@ -251,7 +251,6 @@ public class GameListComponent extends StackPane {
     public void destroy() {
         if (subscriber != null) {
             subscriber.dispose();
-            subscriber = null;
         }
         if (rootPane != null) {
             rootPane.getChildren().remove(gameListCreateGameCom);
@@ -261,7 +260,6 @@ public class GameListComponent extends StackPane {
         if (gameList != null) {
             gameList.setItems(null);
             gameList.setCellFactory(null);
-            gameList = null;
         }
 
         if (Objects.nonNull(searchLobbyTextField) && Objects.nonNull(searchHostTextField)) {

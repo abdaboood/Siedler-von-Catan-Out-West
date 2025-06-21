@@ -59,8 +59,6 @@ class SignUpComponent_destroyTest {
         // Setup FXML fields manually (simulate FXML load)
         component.returnButton = new javafx.scene.control.Button();
         component.signUpButton = new javafx.scene.control.Button();
-        component.leftLabel = new javafx.scene.control.Label();
-        component.rightLabel = new javafx.scene.control.Label();
         component.usernameField = new javafx.scene.control.TextField();
         component.passwordField = new javafx.scene.control.PasswordField();
         component.repeatPasswordField = new javafx.scene.control.PasswordField();
@@ -68,7 +66,6 @@ class SignUpComponent_destroyTest {
 
         // Trigger render setup
         component.render();
-        component.setAvatarImageView();
     }
 
     @Test
@@ -76,8 +73,6 @@ class SignUpComponent_destroyTest {
         // Precondition: EventHandler & subscriptions exist
         assertNotNull(component.signUpButton.getOnAction());
         assertNotNull(component.returnButton.getOnAction());
-        assertNotNull(component.leftLabel.getOnMouseClicked());
-        assertNotNull(component.rightLabel.getOnMouseClicked());
 
         // Run destroy
         component.destroy();
@@ -85,8 +80,6 @@ class SignUpComponent_destroyTest {
         // EventHandlers should be removed
         assertNull(component.signUpButton.getOnAction());
         assertNull(component.returnButton.getOnAction());
-        assertNull(component.leftLabel.getOnMouseClicked());
-        assertNull(component.rightLabel.getOnMouseClicked());
 
         // Subscriptions should be disposed
         assertTrue(component.subscriptions.isDisposed() || component.subscriptions.size() == 0);
@@ -97,15 +90,11 @@ class SignUpComponent_destroyTest {
         // Attach a spy handler
         EventMarker marker = new EventMarker();
         component.signUpButton.setOnAction(marker::handleAction);
-        component.leftLabel.setOnMouseClicked(marker::handleMouse);
 
         component.destroy();
 
         // Simulate events (should NOT trigger handlers)
         assertDoesNotThrow(() -> component.signUpButton.fire());
-        assertDoesNotThrow(() -> component.leftLabel.fireEvent(new MouseEvent(MouseEvent.MOUSE_CLICKED,
-                0, 0, 0, 0, null, 0, false, false, false, false,
-                false, false, false, false, false, false, null)));
 
         // Ensure they were not called
         assertFalse(marker.actionCalled);

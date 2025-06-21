@@ -114,7 +114,7 @@ public class WelcomeScreenController {
         if( pressAnyButton != null) {
             pressAnyButton.setOnAction(null);
             pressAnyButton.setVisible(false);
-            pressAnyButton = null;
+            pressAnyButton.setOnKeyPressed(null);
         }
         if (root != null){
             root.setOnKeyPressed(null);
@@ -124,7 +124,6 @@ public class WelcomeScreenController {
         if (delay != null) {
             delay.stop();
             delay.setOnFinished(null);
-            delay = null;
         }
 
         container.setVisible(false);
@@ -148,6 +147,7 @@ public class WelcomeScreenController {
         }
 
         pressAnyButton.setVisible(false);
+        pressAnyButton.setOnAction(null);
         container.setVisible(false);
     }
 

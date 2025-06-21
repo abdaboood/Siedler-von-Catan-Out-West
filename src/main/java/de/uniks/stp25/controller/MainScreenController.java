@@ -207,6 +207,7 @@ public class MainScreenController {
 
         if (onlineUsersList != null) {
             onlineUsersList.getChildren().remove(onlineUsersComponent);
+            onlineUsersList = null;
         }
 
         if (container != null) {
