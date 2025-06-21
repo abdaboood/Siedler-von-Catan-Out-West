@@ -1,7 +1,6 @@
 package de.uniks.stp25.views;
 
 import de.uniks.stp25.App;
-import de.uniks.stp25.api.dto.Message;
 import de.uniks.stp25.component.AvatarCardComponent;
 import de.uniks.stp25.dagger.DaggerTestMainComponent;
 import de.uniks.stp25.dagger.TestMainComponent;
@@ -26,6 +25,7 @@ import org.testfx.framework.junit5.ApplicationExtension;
 import org.testfx.framework.junit5.ApplicationTest;
 import org.testfx.util.WaitForAsyncUtils;
 
+import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -108,16 +108,8 @@ public class AppFullTest extends ApplicationTest {
         loginScreen();
 
         //**************** MainScreen ***************************
-        testLogoutPopup_changeToWelcomeScreen(); //TODO RememberMe Function Test
+        testLogoutPopup_changeToWelcomeScreen();
 
-        //**************** WelcomeScreen ***************************
-//        welcomeScreen();
-//
-// **************** AuthScreen - Option ***************************
-//        loginScreen();
-//
-// **************** MainScreen ***************************
-//        testLogoutPopup_WithForgetMe_changeToWelcomeScreen();
         //**************** WelcomeScreen ***************************
         welcomeScreen();
 
@@ -127,89 +119,13 @@ public class AppFullTest extends ApplicationTest {
         //**************** MainScreen ***************************
         testLogoutPopup_returnKeepsMainScreen();
         musicPlayerTest();
-
-        //Search-function Test
-//        testSearchFunction();
         //Test Setting
         mainSetting();
         //Test Chat
         chat();
-        //Test Online User
-        onlineUser();
         // create a game
         createGame();
-
-        //TODO Test Join Game and Lobby Screen
-        //**************** LobbyScreen ***************************
-//        //Test Lobby Settings
-//        lobbySettings();
-//        //Test Member List
-//        memberList();
-//        //Test Lobby Chat
-//          lobbbyChat();
-//        //Test Own User
-//        ownUser();
-//        //Test Leave Lobby
-//        leaveLobby();
-//
-//        //***************** MainScreen ***************************
-//        joinGame();
-//
-//        //**************** LobbyScreen ***************************
-//        //Test Lobby Settings
-//        lobbySettings();
-//        //Test Member List
-//        memberList();
-//        //Test Lobby Chat
-//        lobbbyChat();
-//        //Test Own User
-//        ownUser();
-//        //Test Leave Lobby
-//        leaveLobby();
     }
-
-//    private void testSearchFunction() {
-//        WaitForAsyncUtils.waitForFxEvents();
-//        ListView<GameDto> listView = lookup("#gameList").queryAs(ListView.class);
-//
-//        clickOn("#searchLobbyTextField").write("Game1");
-//
-//        assertEquals(1, listView.getItems().size());
-//        assertEquals("Game1", listView.getItems().getFirst().name());
-//
-//        clickOn("#searchLobbyTextField").eraseText(6);
-//        clickOn("#searchLobbyTextField").write("Game");
-//        assertEquals(3, listView.getItems().size());
-//
-//        clickOn("#searchHostTextField").write("User2");
-//        assertEquals(1, listView.getItems().size());
-//        assertEquals("Game2", listView.getItems().getFirst().name());
-//
-//        clickOn("#searchLobbyTextField").eraseText(6);
-//        clickOn("#searchHostTextField").eraseText(6);
-//        clickOn("#searchHostTextField").write("User");
-//        assertEquals(3, listView.getItems().size());
-//
-//        clickOn("#searchHostTextField").write("3");
-//        assertEquals(1, listView.getItems().size());
-//        assertEquals("Game3", listView.getItems().getFirst().name());
-//
-//        clickOn("#searchHostTextField").write("4");
-//        assertEquals(0, listView.getItems().size());
-//
-//
-//        ListView<User> list = lookup("#usersList").queryAs(ListView.class);
-//
-//        clickOn("#searchTextField").write("User");
-//        assertEquals(3, list.getItems().size());
-//
-//        clickOn("#searchTextField").write("1");
-//        assertEquals(1, list.getItems().size());
-//
-//        clickOn("#searchTextField").write("12313");
-//        assertEquals(0, list.getItems().size());
-//
-//    }
 
     public void welcomeScreen() {
         //**************** WelcomeScreen ***************************
@@ -226,19 +142,19 @@ public class AppFullTest extends ApplicationTest {
     public void loginScreen() {
         //**************** AuthScreen - Option ***************************
         assertEquals("Out West - AuthScreen", stage.getTitle());
-//        if (Objects.nonNull(authController.tokenStorage.loadRefreshToken())) { //TODO Hat karim eingefuegt, als Sicherheit
-//            authController.tokenStorage.removeRefreshToken();
-//        }
         waitForFxEvents();
         WaitForAsyncUtils.sleep(5, TimeUnit.SECONDS);
         Button loginButton = lookup("#loginButton").queryButton();
         Assertions.assertTrue(loginButton.isVisible());
         moveTo(loginButton);
         Assertions.assertTrue(loginButton.isUnderline());
+
         clickOn(loginButton);
+
         WaitForAsyncUtils.waitForFxEvents();
 
-        if (count == 1) {        //**************** AuthScreen - LoginScreen ***************************
+        //**************** AuthScreen - LoginScreen ***************************
+        if (count == 1) {
             clickOn("#returnButton");
             WaitForAsyncUtils.waitForFxEvents();
             clickOn("#loginButton");
@@ -273,61 +189,56 @@ public class AppFullTest extends ApplicationTest {
         Assertions.assertTrue(returnButton.isUnderline());
 
         clickOn(login);
-
-        //TODO Username und Password not allowed to be empty
+        assertPopOverContains("Username cannot be empty", "Password cannot be empty");
 
         clickOn(root);
 
-        clickOn(username).write("username");
+        doubleClickOn(username).write("username");
+
+        clickOn(root);
+
+        clickOn(password);
 
         clickOn(login);
 
-        //TODO Password not allowed to be empty
+        assertPopOverContains("Password cannot be empty");
 
         clickOn(root);
 
         doubleClickOn(username).eraseText(username.getText().length());
         clickOn(password).write("wrongPassword");
 
-        //TODO username is not allowed to be empty
-
-        clickOn(root);
-
-
-//        // click on RememberMe
-//        clickOn(rememberMe);
-//        Assertions.assertTrue(rememberMe.isSelected(), "RememberMe Checkbox has to be activated");
-
-        clickOn(root);
         clickOn(login);
 
-        //TODO password or username is invalid
+        assertPopOverContains("Username cannot be empty");
+
+        clickOn(root);
+
 
         clickOn(root);
 
         clickOn(password);
 
-        doubleClickOn(username).write("username");
+        clickOn(username).write("username");
+
+        // click on RememberMe
+            clickOn(rememberMe);
+            Assertions.assertTrue(rememberMe.isSelected(), "RememberMe Checkbox has to be activated");
+
+
+        clickOn(login);
+
+
+        clickOn(root);
+
+        clickOn(password);
+
         doubleClickOn(password).write("@Passwor123");
 
         clickOn(login);
 
-        //TODO Login successful Notification testen
+        assertTrue(isNotificationVisible("Welcome to Out West"));
 
-
-        // Prüfe hier nicht nur .isPresent(), sondern auch ob es sichtbar ist, falls .isVisible() relevant ist
-//                return lookup(".popover").tryQuery().isPresent() && lookup(".popover").query().isVisible();
-//            });
-//        } catch (TimeoutException e) {
-//            throw new AssertionError("Popover did not appear within 5 seconds", e);
-//        }
-
-        // test PopOver  - controlsfx PopOver has StyleClass "popover"
-//        boolean popOverVisible = lookup(".popover").tryQuery().isPresent();
-//        Assertions.assertTrue(popOverVisible, "PopOver has to be visible");
-        // Optional: Text im PopOver testing
-//        Label popOverLabel = lookup(".popover .label").query();
-//        Assertions.assertTrue(popOverLabel.getText().toLowerCase().contains("invalid"), "PopOver-Text has to have error Messages");
     }
 
     public void signUpScreen() {
@@ -366,15 +277,15 @@ public class AppFullTest extends ApplicationTest {
         Assertions.assertTrue(returnButton.isUnderline());
 
         clickOn(signUp);
+        assertPopOverContains(
+                "Username cannot be empty",
+                "Password should be at least 8 characters",
+                "Password should contain one letter in Uppercase",
+                "Password should contain one digit",
+                "Password should contain one special character",
+                "Password should contain one letter in Lowercase"
+        );
 
-        // TODO Username cannot be empty
-
-        /* TODO password: Password should be at least 8 characters
-                          Password should contain one letter in Uppercase
-                          Password should contain one digit
-                          Password should contain one special character
-                          Password should contain one letter in Lowercase
-         */
 
         clickOn(root);
         clickOn(username);
@@ -383,81 +294,78 @@ public class AppFullTest extends ApplicationTest {
         doubleClickOn(repeatPassword).write("ws");
         clickOn(signUp);
 
-        // TODO Username cannot be empty
-
-        /* TODO password: Password should be at least 8 characters
-                          Password should contain one letter in Uppercase
-                          Password should contain one digit
-                          Password should contain one special character
-                          Password should contain one letter in Lowercase
-
-           TODO repeatPassword: Password not repeated correctly
-         */
+        assertPopOverContains(
+                "Username cannot be empty",
+                "Password should be at least 8 characters",
+                "Password should contain one letter in Uppercase",
+                "Password should contain one digit",
+                "Password should contain one special character",
+                "Password should contain one letter in Lowercase",
+                "Password not repeated correctly"
+        );
 
         clickOn(root);
 
         clickOn(username).write("username");
         clickOn(signUp);
 
-        /* TODO password: Password should be at least 8 characters
-                          Password should contain one letter in Uppercase
-                          Password should contain one digit
-                          Password should contain one special character
-                          Password should contain one letter in Lowercase
-         */
+        assertPopOverContains(
+                "Password should be at least 8 characters",
+                "Password should contain one letter in Uppercase",
+                "Password should contain one digit",
+                "Password should contain one special character",
+                "Password should contain one letter in Lowercase"
+        );
         clickOn(root);
 
         clickOn(password).write("w");
         clickOn(signUp);
-
-        /* TODO password: Password should be at least 8 characters
-                          Password should contain one letter in Uppercase
-                          Password should contain one digit
-                          Password should contain one special character
-
-           TODO repeatPassword: Password not repeated correctly
-         */
+        assertPopOverContains(
+                "Password should be at least 8 characters",
+                "Password should contain one letter in Uppercase",
+                "Password should contain one digit",
+                "Password should contain one special character",
+                "Password not repeated correctly"
+        );
 
         clickOn(root);
 
         doubleClickOn(password).write("wrongPa");
         clickOn(signUp);
 
-        /* TODO password: Password should be at least 8 characters
-                          Password should contain one digit
-                          Password should contain one special character
+        assertPopOverContains(
+                "Password should be at least 8 characters",
+                "Password should contain one digit",
+                "Password should contain one special character",
+                "Password not repeated correctly"
+        );
 
-           TODO repeatPassword: Password not repeated correctly
-         */
 
         clickOn(root);
 
         doubleClickOn(password).write("WrongPassword");
         clickOn(signUp);
 
-        /* TODO password: Password should contain one digit
-                          Password should contain one special character
-
-           TODO repeatPassword: Password not repeated correctly
-         */
+        assertPopOverContains(
+                "Password should contain one digit",
+                "Password should contain one special character",
+                "Password not repeated correctly"
+        );
 
         clickOn(root);
 
         doubleClickOn(password).write("WrongPassword1");
         clickOn(signUp);
 
-        /* TODO password: Password should contain one special character
-
-           TODO repeatPassword: Password not repeated correctly
-         */
+        assertPopOverContains("Password should contain one special character",
+                "Password not repeated correctly");
 
         clickOn(root);
 
         doubleClickOn(password).write("WrongPassword1@");
         clickOn(signUp);
 
-        // TODO repeatPassword: Password not repeated correctly
-
+        assertPopOverContains("password not repeated correctly");
         clickOn(root);
 
         doubleClickOn(repeatPassword).write("WrongPassword1@");
@@ -465,7 +373,7 @@ public class AppFullTest extends ApplicationTest {
         doubleClickOn(username).eraseText(username.getText().length());
         clickOn(signUp);
 
-        // TODO Username cannot be empty
+        assertPopOverContains("Username cannot be empty");
 
         clickOn(root);
         clickOn(password);
@@ -474,32 +382,11 @@ public class AppFullTest extends ApplicationTest {
         clickOn(username).write("takenUsername");
         clickOn(signUp);
 
-        // TODO Username already taken
 
         clickOn(root);
 
         doubleClickOn(username).write("newUsername");
 
-
-//        // PopOver testing - controlsfx PopOver has StyleClass "popover"
-//        boolean popOver = lookup(".popover").tryQuery().isPresent();
-//        WaitForAsyncUtils.waitForFxEvents();
-//
-//        Assertions.assertTrue(popOver, "PopOver has to be visible");
-//
-//        // Optional: Text im PopOver testing
-//        Label popOverLabel = lookup(".popover .label").query();
-//        assertEquals("""
-//                Password should contain one letter in Uppercase
-//                Password should contain one digit
-//                Password should contain one special character
-//                """, popOverLabel.getText());
-//
-//
-//        popOver = lookup(".popover").tryQuery().isPresent();
-//        Assertions.assertTrue(popOver, "PopOver sollte aktiviert sein");
-//        popOverLabel = lookup(".popover .label").query();
-//        assertEquals("Password not repeated correctly\n", popOverLabel.getText());
 
         // Test AvatarSelector
         ImageView imageView = lookup("#avatarImageView").query();
@@ -515,77 +402,7 @@ public class AppFullTest extends ApplicationTest {
 
         clickOn(signUp);
 
-        //TODO Login successful Notification testen
-    }
-
-    private void ownUser() {
-        // Own-User Test
-        clickOn("#ownUserButton");
-        TextField ownUsernameField = lookup("#ownUsernameField").query();
-        clickOn(ownUsernameField).write("TestUser");
-        assertEquals("TestUser", ownUsernameField.getText());
-        clickOn("#saveOwnUserButton");
-        clickOn("#closeOwnUserButton");
-    }
-
-    private void lobbySettings() {
-        // Game Settings Test
-        clickOn("#gameSettingsButton");
-        TextField gameNameField = lookup("#gameNameField").query();
-        clickOn(gameNameField).write("TestGame");
-        assertEquals("TestGame", gameNameField.getText());
-        clickOn("#gamePasswordField").write("TestPassword");
-        assertEquals("TestPassword", lookup("#gamePasswordField").query());
-        clickOn("#saveGameSettingsButton");
-    }
-
-    private void leaveLobby() {
-        // Leave-Game Test
-        clickOn("#leaveGameButton");
-        assertTrue(lookup("#leaveGameConfirmation").query().isVisible());
-        clickOn("#confirmLeaveButton");
-    }
-
-    private void lobbbyChat() {
-        // In-Game Chat Test
-        clickOn("#chatButton");
-        TextField inGameMessageField = lookup("#messageField").query();
-        clickOn(inGameMessageField).write("In-Game Test message");
-        assertEquals("In-Game Test message", inGameMessageField.getText());
-        clickOn("#sendButton");
-        ListView<Message> listView = lookup("#chatList").queryAs(ListView.class);
-        assertEquals(1, listView.getItems().size());
-        Button delButton = lookup("#deleteMsgButton").queryAs(Button.class);
-        assertTrue(delButton.isVisible());
-        assertFalse(delButton.isDisabled());
-
-        clickOn(delButton);
-        assertEquals(0, listView.getItems().size());
-
-        clickOn("#closeInGameChatButton");
-    }
-
-    private void memberList() {
-        // Members Test
-        clickOn("#membersButton");
-        assertTrue(lookup("#membersListView").query().isVisible());
-        assertTrue(lookup("#membersListView").query().isFocused());
-        clickOn("#closeMembersButton");
-    }
-
-    private void onlineUser() {
-
-    }
-
-    private void joinGame() {
-        //     Join-Game Test
-        clickOn("#joinGameButton");
-        TextField gameNameField = lookup("#gameNameField").query();
-        clickOn(gameNameField).write("TestGame");
-        assertEquals("TestGame", gameNameField.getText());
-        clickOn("#passwordField").write("TestPassword");
-        assertEquals("TestPassword", lookup("#passwordField").query());
-        clickOn("#joinButton");
+        assertTrue(isNotificationVisible("Welcome to Out West"));
     }
 
     private void chat() {
@@ -792,5 +609,30 @@ public class AppFullTest extends ApplicationTest {
         void handleMouse(MouseEvent e) {
             mouseCalled = true;
         }
+    }
+
+    private List<String> getAllPopOverTexts() {
+        return lookup(".popover .label").queryAll().stream()
+                .map(node -> ((Labeled) node).getText().toLowerCase())
+                .toList();
+    }
+
+    private void assertPopOverContains(String... expectedMessages) {
+        WaitForAsyncUtils.waitForFxEvents();
+        var popOverTexts = getAllPopOverTexts();
+        assertFalse(popOverTexts.isEmpty(), "At least one PopOver should be visible");
+        System.out.println("Visible PopOver texts: " + popOverTexts);
+        for (String msg : expectedMessages) {
+            assertTrue(
+                    popOverTexts.stream().anyMatch(text -> text.contains(msg.toLowerCase())),
+                    "Expected PopOver message not found: " + msg
+            );
+        }
+    }
+
+    private boolean isNotificationVisible(String expectedText) {
+        return listTargetWindows().stream()
+                .flatMap(window -> from(window.getScene().getRoot()).lookup(".label").queryAll().stream())
+                .anyMatch(node -> ((Labeled) node).getText().equals(expectedText));
     }
 }
