@@ -73,7 +73,7 @@ public class GameBoardModelTest {
             Map<Hex, TileDto> result = model.getTilesByHexCoords();
             assertEquals(2, result.size());
 
-            Hex hex1 = new Hex(1, -1, 0);
+            Hex hex1 = new Hex(1, 0, -1);
             Hex hex2 = new Hex(0, 0, 0);
             assertTrue(result.containsKey(hex1));
             assertTrue(result.containsKey(hex2));
@@ -244,7 +244,7 @@ public class GameBoardModelTest {
             model.initializeBoard(mockMapDto, Collections.emptyList());
 
             // Assert
-            Hex expectedRobberPosition = new Hex(1, 0, -1);
+            Hex expectedRobberPosition = new Hex(1, -1, 0);
             assertEquals(expectedRobberPosition, model.getRobberPosition());
         }
 
@@ -337,7 +337,7 @@ public class GameBoardModelTest {
             model.initializeBoard(mockMapDto, Collections.emptyList());
 
             // Assert - should be last desert found (your implementation overwrites)
-            Hex expectedRobberPosition = new Hex(0, 1, -1);
+            Hex expectedRobberPosition = new Hex(0, -1, 1);
             assertEquals(expectedRobberPosition, model.getRobberPosition());
         }
     }
