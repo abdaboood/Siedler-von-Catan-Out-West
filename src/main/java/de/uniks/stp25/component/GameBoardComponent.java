@@ -461,7 +461,7 @@ public class GameBoardComponent extends Pane {
                             Color color = Color.web(item);
 
                             InnerShadow dropShadow = new InnerShadow();
-                            dropShadow.setChoke(0.3);
+                            dropShadow.setChoke(0.5);
                             dropShadow.setColor(color);
                             roadImageView.setEffect(dropShadow);
                         }
@@ -549,7 +549,7 @@ public class GameBoardComponent extends Pane {
                             Color color = Color.web(item);
 
                             InnerShadow dropShadow = new InnerShadow();
-                            dropShadow.setChoke(0.3);
+                            dropShadow.setChoke(0.5);
                             dropShadow.setColor(color);
                             imageView.setEffect(dropShadow);
                         }
