@@ -19,10 +19,8 @@ import de.uniks.stp25.util.InGameImageRepository;
 import de.uniks.stp25.util.TileConfig;
 import javafx.application.Platform;
 import javafx.beans.InvalidationListener;
-import javafx.scene.effect.Blend;
-import javafx.scene.effect.BlendMode;
-import javafx.scene.effect.ColorInput;
 import javafx.scene.effect.DropShadow;
+import javafx.scene.effect.InnerShadow;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.Pane;
@@ -422,7 +420,7 @@ public class GameBoardComponent extends Pane {
 
             // Berechne Straßen-Größe
             double roadLength = TileConfig.BASE_HEX_RADIUS_PX * TileConfig.ROAD_LENGTH_FACTOR * scale;
-            double roadWidth = (TileConfig.BASE_HEX_RADIUS_PX * TileConfig.ROAD_WIDTH_FACTOR * scale)/2;
+            double roadWidth = (TileConfig.BASE_HEX_RADIUS_PX * TileConfig.ROAD_WIDTH_FACTOR * scale) / 2;
 
             // Setze Image-Eigenschaften
             roadImageView.setFitWidth(roadLength);
@@ -456,10 +454,12 @@ public class GameBoardComponent extends Pane {
                         if (response.isSuccessful()) {
                             String item = Objects.requireNonNull(response.body()).color();
                             Color color = Color.web(item);
-
-                            ColorInput colorOverlay = new ColorInput(0, 0, roadImageView.getFitWidth(), roadImageView.getFitHeight(), color);
-                            Blend blend = new Blend(BlendMode.MULTIPLY, null, colorOverlay);
-                            roadImageView.setEffect(blend);
+//                            ColorInput colorOverlay = new ColorInput(0, 0, roadImageView.getFitWidth(), roadImageView.getFitHeight(), color);
+//                            Blend blend = new Blend(BlendMode.MULTIPLY, null, colorOverlay);
+                            InnerShadow dropShadow = new InnerShadow();
+                            dropShadow.setChoke(0.3);
+                            dropShadow.setColor(color);
+                            roadImageView.setEffect(dropShadow);
                         }
                     }, Throwable::printStackTrace);
 
@@ -544,9 +544,13 @@ public class GameBoardComponent extends Pane {
                             String item = Objects.requireNonNull(response.body()).color();
                             Color color = Color.web(item);
 
-                            ColorInput colorOverlay = new ColorInput(0, 0, imageView.getBoundsInParent().getWidth(), imageView.getBoundsInParent().getHeight(), color);
-                            Blend blend = new Blend(BlendMode.MULTIPLY, null, colorOverlay);
-                            imageView.setEffect(blend);
+                            InnerShadow dropShadow = new InnerShadow();
+                            dropShadow.setChoke(0.3);
+                            dropShadow.setColor(color);
+
+//                            ColorInput colorOverlay = new ColorInput(0, 0, imageView.getBoundsInParent().getWidth(), imageView.getBoundsInParent().getHeight(), color);
+//                            Blend blend = new Blend(BlendMode.MULTIPLY, null, colorOverlay);
+                            imageView.setEffect(dropShadow);
                         }
                     }, Throwable::printStackTrace);
 
