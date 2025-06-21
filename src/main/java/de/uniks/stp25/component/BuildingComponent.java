@@ -130,8 +130,8 @@ public class BuildingComponent extends VBox implements ReusableItemComponent<Str
     private void updateLocation() {
         if (lastClickedLocation != null) {
             locX = lastClickedLocation.hex().q;
-            locY = lastClickedLocation.hex().r;
-            locZ = lastClickedLocation.hex().s;
+            locY = lastClickedLocation.hex().s;
+            locZ = lastClickedLocation.hex().r;
             locSide = lastClickedLocation.side();
         }
     }

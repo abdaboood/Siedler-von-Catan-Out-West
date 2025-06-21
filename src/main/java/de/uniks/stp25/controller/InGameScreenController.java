@@ -151,12 +151,8 @@ public class InGameScreenController {
 
     @OnRender
     public void renderLobbyScreen() {
-        // add backgrund Image
-        backgroundView.fitWidthProperty().bind(root.widthProperty());
-        backgroundView.fitHeightProperty().bind(root.heightProperty());
-        backgroundView.setImage(inGameImageRepository.getBackground(style));
-
-        boardImage.setImage(inGameImageRepository.getBoard(style));
+        // add background Image
+        reloadBackground();
 
         // add music player
         musicContainer.getChildren().add(musicSettingComponent);
@@ -227,6 +223,7 @@ public class InGameScreenController {
 //            System.out.println("InGameScreenController: Laufzeit-Größe mapComponentContainer (Parent von GameBoardComponent): w=" + mapComponentContainer.getWidth() + ", h=" + mapComponentContainer.getHeight());
 //            System.out.println("InGameScreenController: Laufzeit-Größe GameBoardComponent (nach Bindings): w=" + gameBoardComponent.getWidth() + ", h=" + gameBoardComponent.getHeight());
 //        });
+        gameBoardComponent.redrawBoardBackground(style);
     }
 
     @OnRender
@@ -390,7 +387,7 @@ public class InGameScreenController {
                     }));
                 }
             }
-            case "build " -> {
+            case "build" -> {
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
                     messageText.setText("You may place a building or end your turn");
                 } else {
@@ -490,12 +487,24 @@ public class InGameScreenController {
 
 
     public void reloadView() {
-        backgroundView.setImage(inGameImageRepository.getBackground(style));
+        reloadBackground();
         gameBoardComponent.updateBoardVisualStyle(style);
+        gameBoardComponent.redrawBoardBackground(style);
         ownResourcesComponent.setImages(style);
         buildingComponent.setImages(style);
 
         // TODO reload all images changed by 2D/3D
+    }
+
+    private void reloadBackground() {
+        BackgroundImage backgroundImage = new BackgroundImage(
+                inGameImageRepository.getBackground(style),
+                BackgroundRepeat.NO_REPEAT,
+                BackgroundRepeat.NO_REPEAT,
+                BackgroundPosition.CENTER,
+                new BackgroundSize(1.0, 1.0, true, true, false, false)
+        );
+        root.setBackground(new Background(backgroundImage));
     }
 
     @OnDestroy
