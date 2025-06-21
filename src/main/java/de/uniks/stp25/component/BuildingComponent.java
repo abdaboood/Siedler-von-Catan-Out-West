@@ -6,6 +6,7 @@ import de.uniks.stp25.api.PioneersApi;
 import de.uniks.stp25.api.dto.CreateBuildingDto;
 import de.uniks.stp25.api.dto.ExpectedMoveDto;
 import de.uniks.stp25.api.dto.MoveDto;
+import de.uniks.stp25.api.dto.PlayerDto;
 import de.uniks.stp25.hex.record.HexSidePair;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.util.InGameImageRepository;
@@ -17,6 +18,8 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.VBox;
 import org.fulib.fx.annotation.controller.Component;
+import org.fulib.fx.annotation.event.OnDestroy;
+import org.fulib.fx.annotation.event.OnInit;
 import org.fulib.fx.annotation.event.OnRender;
 import org.fulib.fx.constructs.listview.ReusableItemComponent;
 import org.fulib.fx.controller.Subscriber;
@@ -60,11 +63,7 @@ public class BuildingComponent extends VBox implements ReusableItemComponent<Str
     @FXML
     public ImageView ore2;
     @FXML
-    public ImageView ore3;
-    @FXML
     public ImageView brick;
-    @FXML
-    public ImageView brick1;
     @FXML
     public ImageView brick2;
     @FXML
@@ -83,6 +82,10 @@ public class BuildingComponent extends VBox implements ReusableItemComponent<Str
     PioneersApi pioneersApi;
     @Inject
     Subscriber subscriber;
+    @Inject
+    Subscriber subscriber2;
+    @Inject
+    Subscriber subscriber3;
     @Inject
     EventListener eventListener;
 
@@ -112,6 +115,25 @@ public class BuildingComponent extends VBox implements ReusableItemComponent<Str
 
     @Inject
     public BuildingComponent() {
+    }
+
+    @OnInit
+    public void init() {
+        subscriber3.subscribe(pioneersApi.getPlayer(tokenStorage.getGameId(), tokenStorage.getUserId()),
+                response -> {
+                    if (response.isSuccessful() && response.body() != null) {
+                        bankLeftLabel.setText(String.valueOf(response.body().remainingBuildings().city()));
+                        barLeftLabel.setText(String.valueOf(response.body().remainingBuildings().settlement()));
+                        trackLeftLabel.setText(String.valueOf(response.body().remainingBuildings().road()));
+                    }
+                }, Throwable::printStackTrace);
+
+
+        subscriber2.subscribe(eventListener.listen("games."+ tokenStorage.getGameId() + ".players.*.updated", PlayerDto.class), event -> {
+            bankLeftLabel.setText(String.valueOf(event.data().remainingBuildings().city()));
+            barLeftLabel.setText(String.valueOf(event.data().remainingBuildings().settlement()));
+            trackLeftLabel.setText(String.valueOf(event.data().remainingBuildings().road()));
+        });
     }
 
     @OnRender
@@ -180,8 +202,6 @@ public class BuildingComponent extends VBox implements ReusableItemComponent<Str
     private void setCurrentMoveId(@NotNull String gameId, String action, CreateBuildingDto createBuildingDto) {
         subscriber.subscribe(pioneersApi.postMove(tokenStorage.getGameId(), action, createBuildingDto), response -> {
             if (response.isSuccessful()) {
-                System.out.println("asdas: " + lastClickedLocation);
-                System.out.println("BuildingComponent: setCurrentMoveId: " + createBuildingDto.x() + ", " + createBuildingDto.y() + ", " + createBuildingDto.z() + ", " + createBuildingDto.side() + ", " + createBuildingDto.type());
                 currentBuilding = Objects.requireNonNull(response.body());
                 currentMoveId = currentBuilding._id();
                 tokenStorage.setErrorMessage(new Label(""));
@@ -190,8 +210,6 @@ public class BuildingComponent extends VBox implements ReusableItemComponent<Str
                 String errorMessage = Objects.requireNonNull(response.errorBody()).string();
                 JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
                 String message = error.get("message").getAsString();
-
-                System.out.println(message);
 
                 Label label = new Label(message);
                 label.getStylesheets().add("de/uniks/stp25/fonts/style.css");
@@ -246,10 +264,15 @@ public class BuildingComponent extends VBox implements ReusableItemComponent<Str
         ore.setImage(oreImage);
         ore1.setImage(oreImage);
         ore2.setImage(oreImage);
-        ore3.setImage(oreImage);
         brick.setImage(brickImage);
-        brick1.setImage(brickImage);
         brick2.setImage(brickImage);
         wool.setImage(woolImage);
+    }
+
+    @OnDestroy
+    public void onDestroy() {
+        subscriber.dispose();
+        subscriber2.dispose();
+        subscriber3.dispose();
     }
 }
