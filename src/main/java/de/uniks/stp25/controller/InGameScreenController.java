@@ -202,11 +202,9 @@ public class InGameScreenController {
 
     @OnRender
     public void renderMapComponent() {
-//        System.out.println("InGameScreenController: renderMapComponent() aufgerufen.");
         mapComponentContainer.getChildren().clear();
 
         gameBoardComponent.gameId = this.currentGameId;
-//        System.out.println("InGameScreenController: gameBoardComponent.gameId gesetzt auf: " + gameBoardComponent.gameId);
 
         gameBoardComponent.init(); // Ensure this is called when gameId is set
 
@@ -219,10 +217,6 @@ public class InGameScreenController {
         gameBoardComponent.prefWidthProperty().bind(mapComponentContainer.widthProperty());
         gameBoardComponent.prefHeightProperty().bind(mapComponentContainer.heightProperty());
 
-//        Platform.runLater(() -> {
-//            System.out.println("InGameScreenController: Laufzeit-Größe mapComponentContainer (Parent von GameBoardComponent): w=" + mapComponentContainer.getWidth() + ", h=" + mapComponentContainer.getHeight());
-//            System.out.println("InGameScreenController: Laufzeit-Größe GameBoardComponent (nach Bindings): w=" + gameBoardComponent.getWidth() + ", h=" + gameBoardComponent.getHeight());
-//        });
         gameBoardComponent.redrawBoardBackground(style);
     }
 
@@ -273,16 +267,9 @@ public class InGameScreenController {
         buildButton.setOnMouseClicked(event -> {
             buildingComponent.root.setVisible(!buildingComponent.root.isVisible());
         });
-        System.out.println(currentGameId + "\n");
-        System.out.println(tokenStorage.getAccessToken());
-        // TODO add BuildingComponent, to show the Popup you can use the rightPopupContainer or root (the button is already available)
         // NOTE: rightPopupContainer has a maximum size of 300. This should not be changed, as it concerns the layout
     }
 
-    @OnRender
-    public void startFoundingPhase() {
-        // TODO handle founding phase logic
-    }
 
     @OnRender
     public void renderGameStatusDisplay() {
@@ -472,7 +459,6 @@ public class InGameScreenController {
         style = InGameImageRepository.TWO_D_STYLE;
         reloadView();
         setDisabledProperty();
-        // TODO change Button look
     }
 
     private void onThreeDButtonClicked(MouseEvent mouseEvent) {
@@ -480,9 +466,6 @@ public class InGameScreenController {
         reloadView();
         setDisabledProperty();
 
-        System.out.println(gameDto._id());
-        System.out.println(tokenStorage.getAccessToken());
-        // TODO change Button look
     }
 
 
@@ -492,8 +475,6 @@ public class InGameScreenController {
         gameBoardComponent.redrawBoardBackground(style);
         ownResourcesComponent.setImages(style);
         buildingComponent.setImages(style);
-
-        // TODO reload all images changed by 2D/3D
     }
 
     private void reloadBackground() {
