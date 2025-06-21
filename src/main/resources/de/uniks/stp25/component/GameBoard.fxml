@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<?import javafx.scene.layout.Pane?>
-<?import org.fulib.fx.annotation.controller.Component?>
 
-<fx:root type="Pane"
-         xmlns="http://javafx.com/javafx/17.0.2-ea"
-         xmlns:fx="http://javafx.com/fxml/1"
-         fx:controller="de.uniks.stp25.component.GameBoardComponent"
-         style="-fx-background-color: lightgrey;"> </fx:root>
+<?import javafx.scene.layout.Pane?>
+
+
+<fx:root fx:id="gameBoardRoot" type="Pane" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.GameBoardComponent">
+</fx:root>

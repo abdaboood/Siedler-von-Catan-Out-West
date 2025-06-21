@@ -19,14 +19,14 @@ import de.uniks.stp25.util.InGameImageRepository;
 import de.uniks.stp25.util.TileConfig;
 import javafx.application.Platform;
 import javafx.beans.InvalidationListener;
+import javafx.fxml.FXML;
 import javafx.scene.effect.Blend;
 import javafx.scene.effect.BlendMode;
 import javafx.scene.effect.ColorInput;
 import javafx.scene.effect.DropShadow;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.Pane;
-import javafx.scene.layout.StackPane;
+import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.scene.shape.Line;
@@ -49,6 +49,8 @@ public class GameBoardComponent extends Pane {
 
     private final Map<String, Image> imageCache = new HashMap<>();
     public String gameId;
+    @FXML
+    public Pane gameBoardRoot;
     @Inject
     App app;
     @Inject
@@ -786,4 +788,14 @@ public class GameBoardComponent extends Pane {
 //        System.out.println("✅ Style-Update abgeschlossen!");
     }
 
+    public void redrawBoardBackground(String style) {
+        BackgroundImage backgroundImage = new BackgroundImage(
+                inGameImageRepository.getBoard(style),
+                BackgroundRepeat.NO_REPEAT,
+                BackgroundRepeat.NO_REPEAT,
+                BackgroundPosition.CENTER,
+                new BackgroundSize(1.0, 1.0, true, true, false, false)
+        );
+        gameBoardRoot.setBackground(new Background(backgroundImage));
+    }
 }
