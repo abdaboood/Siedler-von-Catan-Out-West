@@ -3,6 +3,7 @@ package de.uniks.stp25.component;
 
 import de.uniks.stp25.api.dto.PlayerDto;
 import de.uniks.stp25.api.dto.ResourceDto;
+import de.uniks.stp25.util.InGameImageRepository;
 import de.uniks.stp25.ws.EventListener;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import javafx.application.Platform;
@@ -12,17 +13,17 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
 import org.fulib.fx.annotation.controller.Component;
-import de.uniks.stp25.util.InGameImageRepository;
 import org.fulib.fx.annotation.event.OnDestroy;
 import org.fulib.fx.controller.Subscriber;
 
-import static de.uniks.stp25.util.Constants.*;
-
 import javax.inject.Inject;
+
+import static de.uniks.stp25.util.Constants.*;
 
 
 @Component(view = "ResourcePopup.fxml")
 public class ResourcePopupComponent extends StackPane {
+    private final CompositeDisposable disposables = new CompositeDisposable();
     @FXML
     Label woolLabel;
     @FXML
@@ -47,27 +48,26 @@ public class ResourcePopupComponent extends StackPane {
     EventListener listener;
     @Inject
     Subscriber subscriber;
-
-    private final CompositeDisposable disposables = new CompositeDisposable();
-
-    private String gameId;
-    private String userId;
-
     Image brickImage;
     Image lumberImage;
     Image grainImage;
     Image woolImage;
     Image oreImage;
+    private String gameId;
+    private String userId;
     private String currentStyle;
 
     @Inject
-    public ResourcePopupComponent(){}
+    public ResourcePopupComponent() {
+    }
+
     @FXML
     public void initialize() {
         //initialize the ImageViews
         if (brickImageView == null || lumberImageView == null || grainImageView == null ||
                 woolImageView == null || oreImageView == null) {
-            return;}
+            return;
+        }
 
         updateImages();
         woolLabel.setText("0");
@@ -80,6 +80,7 @@ public class ResourcePopupComponent extends StackPane {
         }
 
     }
+
     public void initLiveResourceUpdates(String gameId, String userId) {
         this.gameId = gameId;
         this.userId = userId;
@@ -94,6 +95,7 @@ public class ResourcePopupComponent extends StackPane {
                 }
         );
     }
+
     public void setImages(String style) {
         this.currentStyle = style;
         updateImages();
@@ -129,13 +131,13 @@ public class ResourcePopupComponent extends StackPane {
     }
 
     public void setResources(ResourceDto resources) {
-        if (resources == null) return;
-
-        brickLabel.setText(String.valueOf(resources.brick()));
-        grainLabel.setText(String.valueOf(resources.grain()));
-        lumberLabel.setText(String.valueOf(resources.lumber()));
-        oreLabel.setText(String.valueOf(resources.ore()));
-        woolLabel.setText(String.valueOf(resources.wool()));
+        if (resources != null) {
+            brickLabel.setText(String.valueOf(resources.brick()));
+            grainLabel.setText(String.valueOf(resources.grain()));
+            lumberLabel.setText(String.valueOf(resources.lumber()));
+            oreLabel.setText(String.valueOf(resources.ore()));
+            woolLabel.setText(String.valueOf(resources.wool()));
+        }
     }
 
     @OnDestroy

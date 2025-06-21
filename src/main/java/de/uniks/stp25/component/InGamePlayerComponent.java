@@ -2,6 +2,11 @@ package de.uniks.stp25.component;
 
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.PioneersApi;
+import de.uniks.stp25.api.UsersApi;
+import de.uniks.stp25.api.dto.PlayerDto;
+import de.uniks.stp25.api.dto.ResourceDto;
+import de.uniks.stp25.service.TokenStorage;
+import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.geometry.Bounds;
@@ -12,22 +17,20 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import org.fulib.fx.annotation.controller.Component;
+import org.fulib.fx.annotation.event.OnDestroy;
 import org.fulib.fx.constructs.listview.ReusableItemComponent;
 import org.jetbrains.annotations.NotNull;
 
 import javax.inject.Inject;
 import javax.inject.Provider;
-
-import de.uniks.stp25.api.UsersApi;
-import de.uniks.stp25.api.dto.PlayerDto;
-import de.uniks.stp25.api.dto.ResourceDto;
-import de.uniks.stp25.service.TokenStorage;
+import java.util.Objects;
 
 import static de.uniks.stp25.util.Constants.QUESTION_PATH;
 
 @Component(view = "InGamePlayer.fxml")
 public class InGamePlayerComponent extends HBox implements ReusableItemComponent<PlayerDto> {
 
+    private final CompositeDisposable disposables = new CompositeDisposable();
     @FXML
     public ImageView avatarImageView;
     @FXML
@@ -36,27 +39,27 @@ public class InGamePlayerComponent extends HBox implements ReusableItemComponent
     public Label playerNumberLabel;
     @FXML
     public ImageView chestIcon;
-
     @Inject
     PioneersApi pioneersApi;
-
-    private String gameId;
     @Inject
     UsersApi usersApi;
     @Inject
     TokenStorage tokenStorage;
     @Inject
     App app;
-
+    @Inject
+    Provider<ResourcePopupComponent> popupProvider;
+    private String gameId;
     private PlayerDto player;
     private String resourceStyle;
     private Pane bubblePlaceholder;
-
-    @Inject
-    Provider<ResourcePopupComponent> popupProvider;
     private boolean popupVisible = false;
     private ResourcePopupComponent popup;
     private String activePlayerId;
+
+    @Inject
+    public InGamePlayerComponent() {
+    }
 
     public void setActivePlayerId(String activePlayerId) {
         this.activePlayerId = activePlayerId;
@@ -73,9 +76,6 @@ public class InGamePlayerComponent extends HBox implements ReusableItemComponent
     public void setResourceStyle(String style) {
         this.resourceStyle = style;
     }
-
-    @Inject
-    public InGamePlayerComponent() {}
 
     @FXML
     public void initialize() {
@@ -94,18 +94,18 @@ public class InGamePlayerComponent extends HBox implements ReusableItemComponent
         this.setStyle("-fx-background-color: " + playerDto.color() + "; -fx-border-color: black; -fx-padding: 10;");
         playerNumberLabel.setText(" #0");
 
-        usersApi.getUser(tokenStorage.getAccessToken(), playerDto.userId()).subscribe(res -> {
+        disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), playerDto.userId()).subscribe(res -> {
             if (res.isSuccessful()) {
                 Platform.runLater(() -> {
-                    playerNameLabel.setText(res.body().name());
-                        if (res.body().avatar() != null) {
-                            avatarImageView.setImage(new Image(res.body().avatar()));
-                        } else {
-                            avatarImageView.setImage(new Image(QUESTION_PATH));
-                        }
+                    playerNameLabel.setText(Objects.requireNonNull(res.body()).name());
+                    if (res.body().avatar() != null) {
+                        avatarImageView.setImage(new Image(res.body().avatar()));
+                    } else {
+                        avatarImageView.setImage(new Image(QUESTION_PATH));
+                    }
                 });
             }
-        });
+        }));
 
         if (player.userId().equals(activePlayerId)) {
             this.setStyle(this.getStyle() + "; -fx-effect: dropshadow(gaussian, yellow, 10, 0.5, 0, 0);");
@@ -118,16 +118,16 @@ public class InGamePlayerComponent extends HBox implements ReusableItemComponent
         if (gameId == null || player == null) {
             return;
         }
-        pioneersApi.getPlayer(gameId, player.userId()).subscribe(response -> {
+        disposables.add(pioneersApi.getPlayer(gameId, player.userId()).subscribe(response -> {
             if (response.isSuccessful()) {
-                ResourceDto latestResources = response.body().resources();
+                ResourceDto latestResources = Objects.requireNonNull(response.body()).resources();
                 Platform.runLater(() -> {
                     showResourcePopup(latestResources);
                 });
             } else {
                 System.err.println("[ERROR] Could not load player resources");
             }
-        });
+        }));
     }
 
     private void showResourcePopup(ResourceDto resources) {
@@ -170,5 +170,10 @@ public class InGamePlayerComponent extends HBox implements ReusableItemComponent
             popup = null;
             popupVisible = false;
         }
+    }
+
+    @OnDestroy
+    public void destroy() {
+        disposables.dispose();
     }
 }
