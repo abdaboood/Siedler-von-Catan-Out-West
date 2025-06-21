@@ -111,7 +111,6 @@ public class GameBoardService {
                             error -> System.err.println("❌ WebSocket-Fehler: " + error.getMessage())
                     );
 
-            System.out.println("✅ Building-WebSocket gestartet: " + pattern);
         } catch (Exception e) {
             System.err.println("❌ WebSocket-Start fehlgeschlagen: " + e.getMessage());
         }
@@ -121,8 +120,6 @@ public class GameBoardService {
         try {
             BuildingDto building = event.data();
             String eventType = event.suffix();
-
-            System.out.println("🔔 Building-Event: " + eventType + " - " + building._id());
 
             boolean updated = false;
 
@@ -135,7 +132,6 @@ public class GameBoardService {
             // Component benachrichtigen wenn sich was geändert hat
             if (updated) {
                 boardUpdateSubject.onNext(true);
-                System.out.println("✅ Board-Update Signal gesendet");
             }
 
         } catch (Exception e) {
@@ -152,16 +148,14 @@ public class GameBoardService {
 
         try {
             // Hex-Transformation (das müssen wir machen)
-            Hex baseHex = new Hex((int) building.x(), (int) building.y(), (int) building.z());
+            Hex baseHex = new Hex((int) building.x(), (int) building.z(), (int) building.y());
 
             if ("settlement".equals(building.type()) || "city".equals(building.type())) {
                 Set<Hex> vertexId = getVertexIdFromBaseHexAndSide(baseHex, (int) building.side());
                 gameBoardModel.addSettlement(vertexId, building);
-                System.out.println("✅ " + building.type() + " vom Server: " + building._id());
             } else if ("road".equals(building.type())) {
                 Set<Hex> edgeId = getEdgeIdFromSide(baseHex, (int) building.side());
                 gameBoardModel.addRoad(edgeId, building);
-                System.out.println("✅ Road vom Server: " + building._id());
             } else {
                 System.err.println("⚠️ Unbekannter Building-Type vom Server: " + building.type());
                 return false;
@@ -458,10 +452,10 @@ public class GameBoardService {
     }
 
     private Hex findTileByCoordinates(int q, int r, int s) {
+        Hex searchHex = new Hex(q, s, r);
         for (Map.Entry<Hex, TileDto> entry : gameBoardModel.getTilesByHexCoords().entrySet()) {
-            Hex hex = entry.getKey();
-            if (hex.q == q && hex.r == r && hex.s == s) {
-                return hex;
+            if (entry.getKey().equals(searchHex)) {
+                return entry.getKey();
             }
         }
         return null;

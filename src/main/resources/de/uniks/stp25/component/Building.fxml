@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.control.*?>
-<?import javafx.scene.image.*?>
-<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.VBox?>
 
-<fx:root maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="496.0" prefWidth="428.0" style="-fx-border-color: black; -fx-border-width: 3;" styleClass="building-list" stylesheets="@../styles/styles.css" type="VBox" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.BuildingComponent">
+<fx:root maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="496.0" prefWidth="428.0" style="-fx-border-color: black; -fx-border-width: 3;" styleClass="building-list" stylesheets="@../styles/styles.css" type="VBox" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.BuildingComponent">
    <AnchorPane fx:id="anchor" prefHeight="437.0" prefWidth="316.0">
       <VBox fx:id="bankColor" layoutX="14.0" layoutY="14.0" prefHeight="92.0" prefWidth="84.0">
          <ImageView fx:id="bank" fitHeight="92.0" fitWidth="99.0">
@@ -21,7 +23,7 @@
             <Image url="@../icons/inGame/twoD/buildings/road.png" />
          </ImageView>
       </VBox>
-      <ImageView fx:id="brick" fitHeight="40.0" fitWidth="40.0" layoutX="327.0" layoutY="106.0">
+      <ImageView fx:id="brick" fitHeight="40.0" fitWidth="40.0" layoutX="125.0" layoutY="425.0">
          <Image url="@../icons/inGame/twoD/resources/brick.png" />
       </ImageView>
       <ImageView fx:id="lumber" fitHeight="40.0" fitWidth="40.0" layoutX="179.0" layoutY="272.0">
@@ -45,19 +47,13 @@
       <ImageView fx:id="ore2" fitHeight="40.0" fitWidth="40.0" layoutX="277.0" layoutY="106.0">
          <Image url="@../icons/inGame/twoD/resources/ore.png" />
       </ImageView>
-      <ImageView fx:id="brick1" fitHeight="40.0" fitWidth="40.0" layoutX="366.0" layoutY="106.0">
-         <Image url="@../icons/inGame/twoD/resources/brick.png" />
-      </ImageView>
       <ImageView fx:id="brick2" fitHeight="40.0" fitWidth="40.0" layoutX="124.0" layoutY="272.0">
          <Image url="@../icons/inGame/twoD/resources/brick.png" />
       </ImageView>
       <ImageView fx:id="grain2" fitHeight="40.0" fitWidth="40.0" layoutX="297.0" layoutY="272.0">
          <Image url="@../icons/inGame/twoD/resources/grain.png" />
       </ImageView>
-      <ImageView fx:id="ore3" fitHeight="40.0" fitWidth="40.0" layoutX="113.0" layoutY="425.0">
-         <Image url="@../icons/inGame/twoD/resources/ore.png" />
-      </ImageView>
-      <ImageView fx:id="lumber1" fitHeight="40.0" fitWidth="40.0" layoutX="169.0" layoutY="425.0">
+      <ImageView fx:id="lumber1" fitHeight="40.0" fitWidth="40.0" layoutX="179.0" layoutY="425.0">
          <Image url="@../icons/inGame/twoD/resources/lumber.png" />
       </ImageView>
       <Label layoutX="232.0" layoutY="53.0" styleClass="building" stylesheets="@../fonts/style.css" text=" Left" />

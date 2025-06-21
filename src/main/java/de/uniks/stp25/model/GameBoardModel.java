@@ -40,7 +40,7 @@ public class GameBoardModel {
         tilesByHexCoords.clear();
         if (mapDto != null && mapDto.tiles() != null) {
             for (TileDto tileDto : mapDto.tiles()) {
-                Hex hex = new Hex((int) tileDto.x(), (int) tileDto.y(), (int) tileDto.z());
+                Hex hex = new Hex((int) tileDto.x(), (int) tileDto.z(), (int) tileDto.y());
                 tilesByHexCoords.put(hex, tileDto);
                 if ("desert".equalsIgnoreCase(tileDto.type())) {
                     this.robberPosition = hex;
