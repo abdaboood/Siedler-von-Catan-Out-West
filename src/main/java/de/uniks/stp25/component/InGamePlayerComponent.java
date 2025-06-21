@@ -150,10 +150,10 @@ public class InGamePlayerComponent extends HBox implements ReusableItemComponent
         Bounds sceneBounds = chestIcon.localToScene(chestIcon.getBoundsInLocal());
         Point2D localToBubble = bubblePlaceholder.sceneToLocal(sceneBounds.getMinX(), sceneBounds.getMinY());
 
-        double chestCenterY = localToBubble.getY() + sceneBounds.getHeight() / 2 + 24;
+        double chestCenterY = localToBubble.getY() + sceneBounds.getHeight() / 2;
         double popupHeight = popup.getPrefHeight();
-        double layoutY = chestCenterY - popupHeight / 2;
-        double layoutX = localToBubble.getX() + sceneBounds.getWidth() - 200;
+        double layoutY = chestCenterY - popupHeight * 0.5;
+        double layoutX = localToBubble.getX() + sceneBounds.getWidth();
 
         popup.setLayoutX(layoutX);
         popup.setLayoutY(layoutY);
