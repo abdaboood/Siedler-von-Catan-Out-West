@@ -56,7 +56,6 @@ public class MainScreenTest extends ApplicationTest {
             stage.close();
             stage = null;
         }
-
         System.gc();
     }
 
@@ -78,7 +77,7 @@ public class MainScreenTest extends ApplicationTest {
     }
 
     @Test
-    void test(){
+    void test() {
         testSearch();
         privateChatTest();
         joinGameTest();

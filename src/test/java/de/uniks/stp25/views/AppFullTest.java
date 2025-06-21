@@ -54,7 +54,7 @@ public class AppFullTest extends ApplicationTest {
         stage.requestFocus(); // Make the test use the correct stage
     }
 
-        @BeforeAll
+    @BeforeAll
     public static void setupHeadless() {
         System.setProperty("testfx.robot", "glass");
         System.setProperty("testfx.headless", "true");
