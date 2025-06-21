@@ -233,11 +233,11 @@ public class AppFullTest extends ApplicationTest {
 
         clickOn(password);
 
-        doubleClickOn(password).write("@Passwor123");
+        doubleClickOn(password).write("@Password123");
 
         clickOn(login);
 
-        assertTrue(isNotificationVisible("Welcome to Out West"));
+        assertTrue(isNotificationVisible());
 
     }
 
@@ -402,7 +402,7 @@ public class AppFullTest extends ApplicationTest {
 
         clickOn(signUp);
 
-        assertTrue(isNotificationVisible("Welcome to Out West"));
+        assertTrue(isNotificationVisible());
     }
 
     private void chat() {
@@ -488,38 +488,6 @@ public class AppFullTest extends ApplicationTest {
 
     }
 
-
-    public void testLogoutPopup_WithForgetMe_changeToWelcomeScreen() {
-        WaitForAsyncUtils.sleep(5, TimeUnit.SECONDS);
-        WaitForAsyncUtils.waitForFxEvents();
-
-        assertEquals("Out West - MainScreen", stage.getTitle());
-
-        Button logoutButton = lookup("#logoutButton").queryButton();
-        Assertions.assertTrue(logoutButton.isVisible());
-
-        clickOn(logoutButton);
-
-        VBox contentBox = lookup("#contentBox").query();
-        Button returnButton = from(contentBox).lookup("#returnButton").queryButton();
-        Assertions.assertTrue(returnButton.isVisible());
-        Button logoutButtonPopup = from(contentBox).lookup("#logoutButtonPopup").queryButton();
-        Assertions.assertTrue(logoutButtonPopup.isVisible());
-        CheckBox forgetMeCheckBox = from(contentBox).lookup("#forgetMeCheckBox").query();
-        Assertions.assertTrue(forgetMeCheckBox.isVisible());
-
-
-        waitForFxEvents();
-
-        clickOn(forgetMeCheckBox);
-
-        clickOn(logoutButtonPopup);
-
-        WaitForAsyncUtils.waitForFxEvents();
-        assertEquals("Out West - WelcomeScreen", stage.getTitle());
-
-
-    }
 
     public void testLogoutPopup_changeToWelcomeScreen() {
         // Wait for the MainScreen to be fully loaded
@@ -621,7 +589,6 @@ public class AppFullTest extends ApplicationTest {
         WaitForAsyncUtils.waitForFxEvents();
         var popOverTexts = getAllPopOverTexts();
         assertFalse(popOverTexts.isEmpty(), "At least one PopOver should be visible");
-        System.out.println("Visible PopOver texts: " + popOverTexts);
         for (String msg : expectedMessages) {
             assertTrue(
                     popOverTexts.stream().anyMatch(text -> text.contains(msg.toLowerCase())),
@@ -630,9 +597,9 @@ public class AppFullTest extends ApplicationTest {
         }
     }
 
-    private boolean isNotificationVisible(String expectedText) {
+    private boolean isNotificationVisible() {
         return listTargetWindows().stream()
                 .flatMap(window -> from(window.getScene().getRoot()).lookup(".label").queryAll().stream())
-                .anyMatch(node -> ((Labeled) node).getText().equals(expectedText));
+                .anyMatch(node -> ((Labeled) node).getText().equals("Welcome to Out West"));
     }
 }
