@@ -152,7 +152,7 @@ public class GameBoardService {
 
         try {
             // Hex-Transformation (das müssen wir machen)
-            Hex baseHex = new Hex((int) building.x(), (int) building.y(), (int) building.z());
+            Hex baseHex = new Hex((int) building.x(), (int) building.z(), (int) building.y());
 
             if ("settlement".equals(building.type()) || "city".equals(building.type())) {
                 Set<Hex> vertexId = getVertexIdFromBaseHexAndSide(baseHex, (int) building.side());
@@ -458,10 +458,10 @@ public class GameBoardService {
     }
 
     private Hex findTileByCoordinates(int q, int r, int s) {
+        Hex searchHex = new Hex(q, s, r);
         for (Map.Entry<Hex, TileDto> entry : gameBoardModel.getTilesByHexCoords().entrySet()) {
-            Hex hex = entry.getKey();
-            if (hex.q == q && hex.r == r && hex.s == s) {
-                return hex;
+            if (entry.getKey().equals(searchHex)) {
+                return entry.getKey();
             }
         }
         return null;
