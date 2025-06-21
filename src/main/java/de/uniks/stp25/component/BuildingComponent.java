@@ -60,13 +60,9 @@ public class BuildingComponent extends VBox implements ReusableItemComponent<Str
     @FXML
     public ImageView ore2;
     @FXML
-    public ImageView ore3;
-    @FXML
     public ImageView brick;
     @FXML
     public ImageView brick1;
-    @FXML
-    public ImageView brick2;
     @FXML
     public ImageView wool;
     @FXML
@@ -246,10 +242,8 @@ public class BuildingComponent extends VBox implements ReusableItemComponent<Str
         ore.setImage(oreImage);
         ore1.setImage(oreImage);
         ore2.setImage(oreImage);
-        ore3.setImage(oreImage);
         brick.setImage(brickImage);
         brick1.setImage(brickImage);
-        brick2.setImage(brickImage);
         wool.setImage(woolImage);
     }
 }
