@@ -12,9 +12,12 @@ import javafx.animation.AnimationTimer;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
+import javafx.scene.effect.DropShadow;
+import javafx.scene.effect.Glow;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
+import javafx.scene.paint.Color;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.event.OnDestroy;
 import org.fulib.fx.annotation.event.OnInit;
@@ -51,13 +54,14 @@ public class DiceComponent extends StackPane implements ReusableItemComponent<St
     double counter1 = 30;
     double counter2 = 15;
     double counter3 = 20;
+    Glow glow = new Glow();
+    DropShadow dropShadow = new DropShadow();
 
 
     String gameId;
     ExpectedMoveDto currentMove;
     String currentPlayer;
     private InGamePlayerList inGamePlayerList;
-
 
 
     @Inject
@@ -67,12 +71,27 @@ public class DiceComponent extends StackPane implements ReusableItemComponent<St
     @OnInit
     public void init() {
     }
+
     public void setInGamePlayerList(InGamePlayerList list) {
         this.inGamePlayerList = list;
     }
 
     @OnRender
     public void render() {
+        dropShadow.setColor(Color.BLACK);
+        diceTwoImageView.setEffect(dropShadow);
+        diceOneImageView.setEffect(dropShadow);
+
+        rollButton.setOnMouseEntered(event -> {
+            glow.setLevel(0.6);
+            rollButton.setEffect(glow);
+        });
+
+        rollButton.setOnMouseExited(event -> {
+            glow.setLevel(0);
+            rollButton.setEffect(glow);
+        });
+
         animationTimer = new AnimationTimer() {
 
             @Override

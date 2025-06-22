@@ -62,9 +62,7 @@ public class LoginComponent extends StackPane {
         };
         loginButton.setOnAction(loginButtonHandler);
 
-        Disposable pwdSub = authService.getPasswordErrorObserver().subscribe(result -> Platform.runLater(() -> {
-            createLabel(result, passwordField);
-        }));
+        Disposable pwdSub = authService.getPasswordErrorObserver().subscribe(result -> Platform.runLater(() -> createLabel(result, passwordField)));
         Disposable usernameSub = authService.getUsernameObserver().subscribe(result -> Platform.runLater(() -> {
             if (result.equals(LOGIN_SUCCESSFUL)) {
                 app.show("/mainScreen");

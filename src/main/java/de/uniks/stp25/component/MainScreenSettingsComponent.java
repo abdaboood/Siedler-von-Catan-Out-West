@@ -8,7 +8,6 @@ import de.uniks.stp25.service.TokenStorage;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
-import de.uniks.stp25.util.Constants;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
@@ -27,7 +26,7 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 @Component(view = "MainScreenSettings.fxml")
-public class  MainScreenSettingsComponent extends StackPane {
+public class MainScreenSettingsComponent extends StackPane {
 
     public StackPane rootPane;
     @FXML
@@ -114,10 +113,10 @@ public class  MainScreenSettingsComponent extends StackPane {
         }
 
         // values of empty fields will not be changed
-        if(username.isEmpty()) {
+        if (username.isEmpty()) {
             username = null;
         }
-        if(firstPassword.isEmpty()) {
+        if (firstPassword.isEmpty()) {
             firstPassword = null;
         }
         System.out.println(errorMessage);
@@ -135,8 +134,8 @@ public class  MainScreenSettingsComponent extends StackPane {
             if (mainController != null) {
                 mainController.applyGlobalBlur(false);
             }
-            if (parentPane  != null) {
-                parentPane .getChildren().remove(this);
+            if (parentPane != null) {
+                parentPane.getChildren().remove(this);
             }
         } else {
             createLabel(errorMessage, applyButton);
