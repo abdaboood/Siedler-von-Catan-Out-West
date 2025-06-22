@@ -22,9 +22,6 @@ import org.fulib.fx.constructs.listview.ReusableItemComponent;
 import org.jetbrains.annotations.NotNull;
 
 import javax.inject.Inject;
-import java.net.MalformedURLException;
-import java.net.URI;
-import java.net.URISyntaxException;
 import java.net.URL;
 import java.util.Objects;
 
@@ -100,11 +97,11 @@ public class GroupMemberComponent extends HBox implements ReusableItemComponent<
                     if (memberResponse.isSuccessful()) {
                         Platform.runLater(() -> {
                             assert response.body() != null;
-                            if (member.userId().equals(ownerId) && !member.userId().equals(meUser)){
+                            if (member.userId().equals(ownerId) && !member.userId().equals(meUser)) {
                                 memberNameLabel.setText(response.body().name() + "  (Host)");
-                            }else if (member.userId().equals(meUser)) {
+                            } else if (member.userId().equals(meUser)) {
                                 memberNameLabel.setText(response.body().name() + " (Me)");
-                            }else{
+                            } else {
                                 memberNameLabel.setText(response.body().name());
                             }
                             memberNameLabel.getStylesheets().add("de/uniks/stp25/fonts/style.css");
@@ -123,15 +120,7 @@ public class GroupMemberComponent extends HBox implements ReusableItemComponent<
 
                             }
 
-
-                            boolean isValid; // Validate URL
-                            try {
-                                new URL(response.body().avatar()).toURI();
-                                isValid = true;
-                            } catch (Exception e) {
-                                isValid = false;
-                            }
-                            if (Objects.nonNull(response.body().avatar()) && isValid) {
+                            if (Objects.nonNull(response.body().avatar())) {
                                 avatarImageView.setImage(new Image(response.body().avatar()));
                             } else {
                                 avatarImageView.setImage(new Image(QUESTION_PATH, true));

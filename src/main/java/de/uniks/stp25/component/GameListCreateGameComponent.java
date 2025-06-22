@@ -103,7 +103,7 @@ public class GameListCreateGameComponent extends StackPane {
                         gameBox.setEffect(null);
                         this.rootPane.getChildren().remove(this);
 
-                        groupMemberList.setItem(response.body());
+                        groupMemberList.setItem(Objects.requireNonNull(response.body()));
                         groupMemberList.container = this.container;
                         groupMemberList.gameDto = response.body();
                         tokenStorage.setGameId(response.body()._id());

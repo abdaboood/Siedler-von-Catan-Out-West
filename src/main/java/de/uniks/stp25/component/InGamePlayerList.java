@@ -25,6 +25,7 @@ public class InGamePlayerList extends ListView<PlayerDto> {
 
     private final CompositeDisposable disposables = new CompositeDisposable();
     public ObservableList<PlayerDto> players = FXCollections.observableArrayList();
+
     @Inject
     App app;
     @Inject
@@ -51,6 +52,8 @@ public class InGamePlayerList extends ListView<PlayerDto> {
         this.activePlayerId = userId;
         this.refresh();
     }
+
+
 
     public void setResourceStyle(String style) {
         this.style = style;

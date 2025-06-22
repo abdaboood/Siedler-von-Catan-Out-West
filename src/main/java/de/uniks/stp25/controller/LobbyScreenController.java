@@ -183,18 +183,14 @@ public class LobbyScreenController {
         groupLogo.setImage(Constants.LOGO_ICON);
 
         // implement start button
-        startButton.setOnMouseClicked(event -> {
-            createPioneers();
-        });
+        startButton.setOnMouseClicked(event -> createPioneers());
 
         // initialize view
         updateGameView(gameDto);
         updateMemberView();
 
         // update view to match server info
-        subscriber.subscribe(eventListener.listen("games." + currentGameId + ".members.*.*", Member.class), event -> {
-            updateMemberView();
-        });
+        subscriber.subscribe(eventListener.listen("games." + currentGameId + ".members.*.*", Member.class), event -> updateMemberView());
 
         subscriber.subscribe(eventListener.listen("games." + currentGameId + ".updated", GameDto.class), event -> {
             if (event.suffix().equals("updated")) {
@@ -353,13 +349,6 @@ public class LobbyScreenController {
         }
         lobbySettings.toFront();
 
-    }
-
-    public void scrollUp(){
-        groupMemberList.scrollUp();
-    }
-    public void scrollDown(){
-        groupMemberList.scrollDown();
     }
 
     @OnDestroy
