@@ -238,7 +238,7 @@ public class LobbyScreenController {
                         popOver.setHideOnEscape(true);
                         popOver.setArrowLocation(PopOver.ArrowLocation.TOP_CENTER);
 
-                        if (startButton.isVisible()) {
+                        if (startButton.isVisible() && !startButton.isDisabled()) {
                             popOver.show(startButton);
                         }
 
