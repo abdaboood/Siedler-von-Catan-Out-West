@@ -20,9 +20,6 @@ import de.uniks.stp25.util.TileConfig;
 import javafx.application.Platform;
 import javafx.beans.InvalidationListener;
 import javafx.fxml.FXML;
-import javafx.scene.effect.Blend;
-import javafx.scene.effect.BlendMode;
-import javafx.scene.effect.ColorInput;
 import javafx.scene.effect.DropShadow;
 import javafx.scene.effect.InnerShadow;
 import javafx.scene.image.Image;
@@ -453,17 +450,17 @@ public class GameBoardComponent extends Pane {
             roadImageView.setEffect(new DropShadow(3 * scale, 0.5, 0.5, Color.BLACK.deriveColor(0, 1, 1, 0.2)));
             roadImageView.setStyle("-fx-background-color: red");
 
-            //set BuildingColor
+            //set Road Color
             subscriber.subscribe(pioneersApi.getPlayer(this.gameId, road.owner()),
                     response -> {
                         if (response.isSuccessful()) {
                             String item = Objects.requireNonNull(response.body()).color();
                             Color color = Color.web(item);
 
-                            InnerShadow dropShadow = new InnerShadow();
-                            dropShadow.setChoke(0.5);
-                            dropShadow.setColor(color);
-                            roadImageView.setEffect(dropShadow);
+                            InnerShadow innerShadow = new InnerShadow();
+                            innerShadow.setChoke(0.3);
+                            innerShadow.setColor(color);
+                            roadImageView.setEffect(innerShadow);
                         }
                     }, Throwable::printStackTrace);
 
@@ -546,10 +543,11 @@ public class GameBoardComponent extends Pane {
                             String item = Objects.requireNonNull(response.body()).color();
                             Color color = Color.web(item);
 
-                            InnerShadow dropShadow = new InnerShadow();
-                            dropShadow.setChoke(0.5);
-                            dropShadow.setColor(color);
-                            imageView.setEffect(dropShadow);
+                            InnerShadow innerShadow = new InnerShadow();
+                            innerShadow.setChoke(0.6);
+                            innerShadow.setColor(color);
+
+                            imageView.setEffect(innerShadow);
                         }
                     }, Throwable::printStackTrace);
 
