@@ -88,11 +88,13 @@ public class InGamePlayerList extends ListView<PlayerDto> {
 
     @OnRender
     public Parent render() {
+        this.getStylesheets().add("de/uniks/stp25/styles/styles.css");
+        this.getStyleClass().add("inGameMembers-list");
+
         this.setFixedCellSize(90);
-        this.setPrefWidth(190);
-        this.setMaxWidth(190);
-        this.setMinWidth(190);
-        this.setStyle("-fx-padding: 0;");
+        this.setPrefWidth(210);
+        this.setMaxWidth(210);
+        this.setMinWidth(210);
 
         this.setItems(players);
         this.setCellFactory(list -> new ComponentListCell<>(app, () -> {
