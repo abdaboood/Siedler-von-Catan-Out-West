@@ -10,7 +10,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<fx:root maxHeight="70.0" maxWidth="120.0" minHeight="70.0" minWidth="120.0" prefHeight="70.0" prefWidth="120.0" type="StackPane" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.ResourcePopupComponent">
+<fx:root maxHeight="70.0" maxWidth="120.0" minHeight="70.0" minWidth="120.0" prefHeight="70.0" prefWidth="120.0" type="StackPane" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.ResourcePopupComponent">
 
     <ImageView fx:id="backgroundImage" fitHeight="70.0" fitWidth="120.0" preserveRatio="false" StackPane.alignment="CENTER">
         <image>

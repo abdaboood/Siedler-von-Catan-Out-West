@@ -514,7 +514,8 @@ public class InGameScreenController {
     public void skipButtonEffekt() {
         skipButton.setStyle("-fx-opacity: 0.5");
         subscriber.subscribe(eventListener.listen("games." + this.currentGameId + ".state.*", StateDto.class), event -> {
-            if (event.data().expectedMoves().getFirst().action().equals("build")) {
+            if (event.data().expectedMoves().getFirst().action().equals("build")
+                    && event.data().expectedMoves().getFirst().players().getFirst().equals(tokenStorage.getUserId())) {
                 skipButton.setStyle("-fx-opacity: 1");
             } else {
                 skipButton.setStyle("-fx-opacity: 0.5");
