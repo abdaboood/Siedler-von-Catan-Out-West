@@ -527,7 +527,8 @@ public class InGameScreenController {
         subscriber.subscribe(pioneersApi.getState(this.currentGameId), stateDtoResponse -> {
             if (stateDtoResponse.isSuccessful()) {
                 String currentMove = Objects.requireNonNull(stateDtoResponse.body()).expectedMoves().getFirst().action();
-                if (currentMove.equals("build")) {
+                String currentPlayer = stateDtoResponse.body().expectedMoves().getFirst().players().getFirst();
+                if (currentMove.equals("build") && tokenStorage.getUserId().equals(currentPlayer)) {
                     subscriber.subscribe(pioneersApi.postMove(this.currentGameId, currentMove, null), response -> {
                     }, Throwable::printStackTrace);
                 }
