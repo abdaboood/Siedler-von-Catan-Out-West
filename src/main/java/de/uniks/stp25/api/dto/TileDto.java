@@ -6,5 +6,3 @@ public record TileDto(double x,
                       String type,
                       int numberToken) {
 }
-//TODO make sure type is specified by enum
-//todo make sure
