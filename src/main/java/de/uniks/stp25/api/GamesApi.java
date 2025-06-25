@@ -19,10 +19,7 @@ public class GamesApi {
     /*TODO BELOW
      *  overloaded methods for transition phase to API v3*/
     //------------DUMMY VALUES----------------//
-    RobberDto dummyRobber = new RobberDto(0, 0, 0, "test");
-    ResourceDto dummyResources = new ResourceDto(3, 4, 3, 6, 2, 1);
-    String dummyPartner = "test";
-    GameSettingsDto dummySettings = new GameSettingsDto(2, 10);
+    GameSettingsDto dummySettings = new GameSettingsDto(5, 10);
     boolean dummyStarted = false;
 
     @Inject

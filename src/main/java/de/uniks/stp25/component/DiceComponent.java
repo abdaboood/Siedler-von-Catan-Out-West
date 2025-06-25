@@ -133,6 +133,7 @@ public class DiceComponent extends StackPane implements ReusableItemComponent<St
         updateState();
 
         if (tokenStorage.getUserId().equals(this.currentPlayer)) {
+            System.out.println("tokenStorage.getUserId() = " + tokenStorage.getUserId());
             CreateBuildingDto buildingDto = new CreateBuildingDto(0, 0, 0, 0, "settlement");
             System.out.println("buildingDto = " + buildingDto);
             subscriber.subscribe(pioneersApi.postMove(this.gameId, currentMove.action(), buildingDto), response -> {

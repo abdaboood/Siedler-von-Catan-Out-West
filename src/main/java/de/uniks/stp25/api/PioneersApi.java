@@ -26,9 +26,9 @@ public class PioneersApi {
     /*TODO BELOW
      *  overloaded methods for transition phase to API v3*/
     //------------DUMMY VALUES----------------//
-    RobberDto dummyRobber = new RobberDto(0, 0, 0, null);
-    ResourceDto dummyResources = new ResourceDto(3, 4, 3, 6, 2, 1);
-    String dummyPartner = "test";
+    RobberDto dummyRobber = null;
+    ResourceDto dummyResources = null;
+    String dummyPartner = null;
 
     public Observable<Response<MoveDto>> postMove(String gameId, String action, CreateBuildingDto building, RobberDto robber, ResourceDto resources, String partner) {
         CreateMoveDto move = new CreateMoveDto(action,robber,resources,partner, building);

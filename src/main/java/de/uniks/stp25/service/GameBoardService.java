@@ -30,7 +30,6 @@ public class GameBoardService {
     private String gameId;
     private boolean isLoading = false;
     private boolean dummyMode = false;
-    // TODO tests anpassen
     private Map<Hex, TileDto> tilesByHexCoords;
     private Map<Set<Hex>, BuildingDto> settlementsByVertexId;
     private Map<Set<Hex>, BuildingDto> roadsByEdgeId;
