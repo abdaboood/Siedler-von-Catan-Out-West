@@ -2,6 +2,7 @@ package de.uniks.stp25.service;
 
 import de.uniks.stp25.api.GamesApi;
 import de.uniks.stp25.api.dto.GameDto;
+import de.uniks.stp25.api.dto.GameSettingsDto;
 import io.reactivex.rxjava3.core.Observable;
 import io.reactivex.rxjava3.observers.TestObserver;
 import okhttp3.MediaType;
@@ -94,7 +95,11 @@ public class GameServiceTest {
     //-----------------------------createGame-----------------------------//
     @Test
     public void createGameTest() {
-        GameDto mockGameDto = new GameDto("10:00", "11:00", "123", "Test-Game", "User1", 1, false);
+        //todo hier fuer api v3 gamesettingsDto/boolean values hinzugefuegt ,immer false
+        GameSettingsDto dummySettings = new GameSettingsDto(3, 10);
+        boolean dummyBoolean = false;
+
+        GameDto mockGameDto = new GameDto("10:00", "11:00", "123", "Test-Game", "User1", 1, false, dummySettings);
         Response<GameDto> mockResponse = Response.success(mockGameDto);
         Observable<Response<GameDto>> observable = Observable.just(mockResponse);
 

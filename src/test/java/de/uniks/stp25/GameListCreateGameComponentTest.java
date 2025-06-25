@@ -3,6 +3,7 @@ package de.uniks.stp25;
 import de.uniks.stp25.api.GameMembersApi;
 import de.uniks.stp25.api.GamesApi;
 import de.uniks.stp25.api.dto.GameDto;
+import de.uniks.stp25.api.dto.GameSettingsDto;
 import de.uniks.stp25.api.dto.Member;
 import de.uniks.stp25.component.GameListCreateGameComponent;
 import de.uniks.stp25.component.GroupMemberList;
@@ -38,10 +39,16 @@ public class GameListCreateGameComponentTest {
     @Mock
     GamesApi gamesApi;
 
+
+    //todo hier fuer api v3 gamesettingsDto/boolean values hinzugefuegt ,immer false
+    GameSettingsDto dummySettings = new GameSettingsDto(3, 10);
+    boolean dummyBoolean = false;
+
+
     GameListCreateGameComponent gameListCreateGameComponent = new GameListCreateGameComponent();
     GroupMemberList groupMemberList = new GroupMemberList();
-    GameDto gameDto = new GameDto(null, null, "gameId", "game", "user1", 2, false);
-    Member firstMember = new Member(null, null, "gamId", "user1", true, "e0e0e0");
+    GameDto gameDto = new GameDto(null, null, "gameId", "game", "user1", 2, false, dummySettings);
+    Member firstMember = new Member(null, null, "gamId", "user1", true, "e0e0e0", dummyBoolean);
 
 
     Response<GameDto> response = Response.success(gameDto);

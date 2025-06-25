@@ -2,6 +2,7 @@ package de.uniks.stp25;
 
 import de.uniks.stp25.api.GamesApi;
 import de.uniks.stp25.api.dto.GameDto;
+import de.uniks.stp25.api.dto.GameSettingsDto;
 import de.uniks.stp25.component.GameListComponent;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.Event;
@@ -51,10 +52,14 @@ public class GameListTest {
     @FXML
     TextField searchHostTextField = new TextField();
 
-    GameDto game1 = new GameDto("2025-04-20T10:00:00Z", "2025-05-20T10:05:00Z", "game1", "First Game", "user1", 4, false);
-    GameDto game2 = new GameDto("2025-02-20T10:00:00Z", "2025-03-20T10:05:00Z", "game2", "Second Game", "user2", 2, false);
+    //todo hier fuer api v3 gamesettingsDto/boolean values hinzugefuegt ,immer false
+    GameSettingsDto dummySettings = new GameSettingsDto(3, 10);
+    boolean dummyBoolean = false;
 
-    List<GameDto> games = List.of(new GameDto("2025-04-20T10:00:00Z", "2025-05-20T10:05:00Z", "game1", "First Game", "user1", 4, false), new GameDto("2025-02-20T10:00:00Z", "2025-03-20T10:05:00Z", "game2", "Second Game", "user2", 2, false));
+    GameDto game1 = new GameDto("2025-04-20T10:00:00Z", "2025-05-20T10:05:00Z", "game1", "First Game", "user1", 4, false,dummySettings);
+    GameDto game2 = new GameDto("2025-02-20T10:00:00Z", "2025-03-20T10:05:00Z", "game2", "Second Game", "user2", 2, false,dummySettings);
+
+    List<GameDto> games = List.of(new GameDto("2025-04-20T10:00:00Z", "2025-05-20T10:05:00Z", "game1", "First Game", "user1", 4, false,dummySettings), new GameDto("2025-02-20T10:00:00Z", "2025-03-20T10:05:00Z", "game2", "Second Game", "user2", 2, false,dummySettings));
 
     @BeforeAll
     public static void initJfxToolkit() {
@@ -119,7 +124,7 @@ public class GameListTest {
 
         int oldSize = c.games.size();
 
-        GameDto newGame = new GameDto(null, null, "game3", "Third Game", "user3", 3, false);
+        GameDto newGame = new GameDto(null, null, "game3", "Third Game", "user3", 3, false,dummySettings);
         Event<GameDto> createdEvent = new Event<>("games.3.created", newGame);
 
         subject.onNext(createdEvent);
@@ -151,7 +156,7 @@ public class GameListTest {
 
         assertTrue(c.games.stream().anyMatch(g -> g._id().equals(game1._id()) && g.members() == 4));
 
-        GameDto updatedGame = new GameDto(game1.createdAt(), game1.updatedAt(), game1._id(), game1.name(), game1.owner(), 5, false);
+        GameDto updatedGame = new GameDto(game1.createdAt(), game1.updatedAt(), game1._id(), game1.name(), game1.owner(), 5, false,dummySettings);
 
         Event<GameDto> updatedEvent = new Event<>("games.3.updated", updatedGame);
 

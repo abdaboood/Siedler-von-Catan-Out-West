@@ -2,6 +2,7 @@ package de.uniks.stp25;
 
 import de.uniks.stp25.api.GameMembersApi;
 import de.uniks.stp25.api.dto.GameDto;
+import de.uniks.stp25.api.dto.GameSettingsDto;
 import de.uniks.stp25.api.dto.Member;
 import de.uniks.stp25.component.GroupMemberList;
 import de.uniks.stp25.component.LeaveLobbyNotifComponent;
@@ -30,11 +31,15 @@ public class LeaveLobbyNotifiComponentTest {
     @Mock
     TokenStorage tokenStorage;
 
+    //todo hier fuer api v3 gamesettingsDto/boolean values hinzugefuegt ,immer false
+    GameSettingsDto dummySettings = new GameSettingsDto(3, 10);
+    boolean dummyBoolean = false;
+
     GroupMemberList groupMemberList = new GroupMemberList();
     GroupMemberList groupMemberList2 = new GroupMemberList();
-    GameDto gameDto = new GameDto(null, null, "gameId", "game", "user1", 2, false);
+    GameDto gameDto = new GameDto(null, null, "gameId", "game", "user1", 2, false,dummySettings);
     LeaveLobbyNotifComponent leaveLobbyNotifCom = new LeaveLobbyNotifComponent();
-    Member firstMember = new Member(null, null, "gamId", "user2", true, "e0e0e0");
+    Member firstMember = new Member(null, null, "gamId", "user2", true, "e0e0e0", dummyBoolean);
     Response<Member> mockResponse = Response.success(firstMember);
 
     @BeforeAll
