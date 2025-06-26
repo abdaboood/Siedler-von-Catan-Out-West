@@ -11,8 +11,8 @@ import java.util.List;
 
 @jakarta.websocket.ClientEndpoint
 public class ClientEndpoint {
-    private final URI endpointURI;
-    private final List<Consumer<String>> messageHandlers = Collections.synchronizedList(new ArrayList<>());
+    public final URI endpointURI;
+    public final List<Consumer<String>> messageHandlers = Collections.synchronizedList(new ArrayList<>());
     Session userSession;
 
     public ClientEndpoint(URI endpointURI) {

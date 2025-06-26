@@ -29,6 +29,7 @@ import org.jetbrains.annotations.NotNull;
 import javax.inject.Inject;
 import java.util.Objects;
 
+import static de.uniks.stp25.api.GamesApi.mapRadius;
 import static de.uniks.stp25.util.Constants.*;
 
 @Component(view = "Building.fxml")
@@ -75,8 +76,7 @@ public class BuildingComponent extends VBox implements ReusableItemComponent<Str
     public ImageView bar;
     @FXML
     public ImageView track;
-
-
+    public VBox root = this;
     @Inject
     TokenStorage tokenStorage;
     @Inject
@@ -89,8 +89,6 @@ public class BuildingComponent extends VBox implements ReusableItemComponent<Str
     Subscriber subscriber3;
     @Inject
     EventListener eventListener;
-
-    public VBox root = this;
     String gameId;
     String currentPlayer;
     String currentMoveId;
@@ -168,6 +166,20 @@ public class BuildingComponent extends VBox implements ReusableItemComponent<Str
             locY = lastClickedLocation.hex().s;
             locZ = lastClickedLocation.hex().r;
             locSide = lastClickedLocation.side();
+
+            int normalizedRadius = (Math.abs(locX) + Math.abs(locY) + Math.abs(locZ)) / 2;
+
+            if (tokenStorage.getBuildingType().equals("settlement") || tokenStorage.getBuildingType().equals("city")) {
+                if (mapRadius < normalizedRadius) {
+                    if (locSide == 0) {
+                        locSide = 6;
+                    } else {
+                        locSide = 0;
+                    }
+                }
+            }
+
+
         }
     }
 
