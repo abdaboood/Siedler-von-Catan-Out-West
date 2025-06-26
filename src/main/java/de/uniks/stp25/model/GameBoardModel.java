@@ -34,6 +34,7 @@ public class GameBoardModel {
     }
 
     public Hex getRobberPosition() {
+        if(robberPosition == null) return null;
         return new Hex((int)robberPosition.x(),(int)robberPosition.y(),(int)robberPosition.z());
     }
 
@@ -41,7 +42,7 @@ public class GameBoardModel {
         this.robberPosition = robberPosition;
     }
 
-    public void initializeBoard(MapDto mapDto, List<BuildingDto> buildingsDto) {
+    public void initializeBoard(MapDto mapDto) {
         tilesByHexCoords.clear();
         if (mapDto != null && mapDto.tiles() != null) {
             for (TileDto tileDto : mapDto.tiles()) {

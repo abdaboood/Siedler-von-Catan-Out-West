@@ -1,10 +1,7 @@
 package de.uniks.stp25.service;
 
 import de.uniks.stp25.api.PioneersApi;
-import de.uniks.stp25.api.dto.BuildingDto;
-import de.uniks.stp25.api.dto.MapDto;
-import de.uniks.stp25.api.dto.Point3D;
-import de.uniks.stp25.api.dto.TileDto;
+import de.uniks.stp25.api.dto.*;
 import de.uniks.stp25.hex.Hex;
 import de.uniks.stp25.hex.record.HexSidePair;
 import de.uniks.stp25.model.GameBoardModel;
@@ -66,63 +63,26 @@ public class GameBoardService {
         }
         isLoading = true;
 
-        Observable<MapDto> mapObservable = pioneersApi.getMap(gameId)
-                .subscribeOn(Schedulers.io())
-                .map(response -> response.isSuccessful() ? response.body() : null);
-
-        Observable<List<BuildingDto>> buildingsObservable;
-        System.out.println("TTTTTTTTTTTTTTT");
-
-        if (dummyMode) {
-            System.out.println("🎯 GameBoardService: Lade Dummy-Daten statt Server-Buildings");
-            buildingsObservable = Observable.just(Collections.emptyList());
-        } else {
-            buildingsObservable = pioneersApi.getBuildings(gameId)
-                    .subscribeOn(Schedulers.io())
-                    .map(response -> response.isSuccessful() ? response.body() : Collections.emptyList());
-            System.out.println("MAAAAAPTTTTTTT");
-        }
-        Observable<Optional<Point3D>> robberObservable = pioneersApi.getState(gameId)
+        return pioneersApi.getMap(gameId)
                 .subscribeOn(Schedulers.io())
                 .map(response -> {
-                    if (response.isSuccessful() && response.body() != null && response.body().robberPosition() != null) {
-                        System.out.println("response.body().robberPosition() = " + response.body().robberPosition());
-                        return Optional.of(response.body().robberPosition());
-                    }
-                    System.out.println("⚠️ Keine Räuber-Position vom Server erhalten");
-                    return Optional.<Point3D>empty();
-                })
-                .onErrorReturn(throwable -> {
-                    System.err.println("❌ Fehler beim Abrufen der Räuber-Position: " + throwable.getMessage());
-                    return Optional.empty();
-                });
-        return Observable.zip(mapObservable, buildingsObservable, robberObservable,
-                (map, buildings, robberPosOptional) -> {
-                    System.out.println("AAAAAAAAAAA");
-                    if (map != null) {
-                        if (dummyMode) {
-                            gameBoardModel.initializeBoard(map, Collections.emptyList());
-                            System.out.println("🎯 Spielbrett mit Dummy-Gebäuden initialisiert.");
-                        } else {
-                            gameBoardModel.initializeBoard(map, buildings);
-                            System.out.println("map = " + map);
-                        }
+                    if (response.isSuccessful() && response.body() != null) {
+                        MapDto map = response.body();
 
-                        // Räuber-Position setzen wenn vorhanden
-                        robberPosOptional.ifPresent(robberPos -> {
-                            System.out.println("robberPos = " + robberPos);
-                            gameBoardModel.setRobberPosition(robberPos);
-                            System.out.println("🎯 Räuber-Position gesetzt: " + robberPos);
-                        });
+                        // Board mit Map und leeren Buildings initialisieren
+                        gameBoardModel.initializeBoard(map);
+                        System.out.println("🎯 Spielbrett initialisiert. Buildings/Räuber kommen über WebSocket.");
 
-                        // WebSocket nach erfolgreichem Laden starten
+                        // WebSocket starten
                         startWebSocketAfterLoad();
 
                         return true;
+                    } else {
+                        System.out.println("Warnung: Map konnte nicht geladen werden.");
+                        return false;
                     }
-                    System.out.println("Warnung: Map-Daten waren null. Spielbrett konnte nicht initialisiert werden.");
-                    return false;
-                }).doFinally(() -> isLoading = false);
+                })
+                .doFinally(() -> isLoading = false);
     }
 
     private void startWebSocketAfterLoad() {
@@ -136,8 +96,8 @@ public class GameBoardService {
                             error -> System.err.println("❌ WebSocket-Fehler: " + error.getMessage())
                     );
 
-            String robberPattern = "games." + gameId + ".robber.*";
-            eventListener.listen(robberPattern, Point3D.class)
+            String robberPattern = "games." + gameId + ".state.*";
+            eventListener.listen(robberPattern, StateDto.class)
                     .subscribe(
                             this::handleRobberEvent,
                             error -> System.err.println("❌ Räuber WebSocket-Fehler: " + error.getMessage())
@@ -147,19 +107,36 @@ public class GameBoardService {
         }
     }
 
-    private void handleRobberEvent(Event<Point3D> event) {
+    private void handleRobberEvent(Event<StateDto> event) {
         try {
-            Point3D newPosition = event.data();
-            String eventType = event.suffix();
+            Point3D newPosition = event.data().robberPosition();
+            String eventType = event.suffix(); // Nutzt die suffix() Methode aus Event.java!
 
-            if ("moved".equals(eventType) && newPosition != null) {
-                gameBoardModel.setRobberPosition(newPosition);
-                System.out.println("🎯 Räuber bewegt zu: " + newPosition);
+            System.out.println("🎲 Räuber-Event: " + eventType + " mit Position: " + newPosition);
 
-                // Component benachrichtigen
-                boardUpdateSubject.onNext(true);
-            } else {
-                System.out.println("⚠️ Unbekannter Räuber-Event: " + eventType);
+            // Standard-Pattern: created, updated, deleted
+            switch (eventType) {
+                case "created" -> {
+                    if (newPosition != null) {
+                        gameBoardModel.setRobberPosition(newPosition);
+                        System.out.println("✅ Räuber initial gesetzt");
+                        boardUpdateSubject.onNext(true);
+                    }
+                }
+                case "updated" -> {
+                    if (newPosition != null) {
+                        gameBoardModel.setRobberPosition(newPosition);
+                        System.out.println("✅ Räuber bewegt");
+                        boardUpdateSubject.onNext(true);
+                    }
+                }
+                case "deleted" -> {
+                    // Räuber entfernt? Unwahrscheinlich, aber der Vollständigkeit halber
+                    System.out.println("⚠️ Räuber deleted event");
+                }
+                default -> {
+                    System.out.println("⚠️ Unbekannter Event-Type: " + eventType);
+                }
             }
 
         } catch (Exception e) {
