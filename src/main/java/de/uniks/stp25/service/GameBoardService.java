@@ -69,8 +69,7 @@ public class GameBoardService {
                     if (response.isSuccessful() && response.body() != null) {
                         MapDto map = response.body();
 
-                        // Board mit Map und leeren Buildings initialisieren
-                        gameBoardModel.initializeBoard(map);
+                        gameBoardModel.initializeBoard(map,Collections.emptyList());
                         System.out.println("🎯 Spielbrett initialisiert. Buildings/Räuber kommen über WebSocket.");
 
                         // WebSocket starten

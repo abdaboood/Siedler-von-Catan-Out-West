@@ -42,7 +42,7 @@ public class GameBoardModel {
         this.robberPosition = robberPosition;
     }
 
-    public void initializeBoard(MapDto mapDto) {
+    public void initializeBoard(MapDto mapDto, List<BuildingDto> buildings) {
         tilesByHexCoords.clear();
         if (mapDto != null && mapDto.tiles() != null) {
             for (TileDto tileDto : mapDto.tiles()) {
