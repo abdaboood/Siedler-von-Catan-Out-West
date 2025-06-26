@@ -109,7 +109,7 @@ public class GameBoardComponent extends Pane {
                         });
                         subscriber.subscribe(
                                 gameBoardService.getBoardUpdateObservable(),
-                                update -> Platform.runLater(() -> redrawBoard())
+                                update -> Platform.runLater(this::redrawBoard)
                         );
                     } else {
                         state = ComponentState.ERROR;
@@ -308,11 +308,11 @@ public class GameBoardComponent extends Pane {
         }
 
         // Render alle einzigartigen Edges mit Server-Hex-Mapping
-        int edgeCount = 0;
+//        int edgeCount = 0;
         for (Set<Hex> edgeId : allEdges) {
             HexSidePair serverHexSide = gameBoardService.findServerHexForEdge(edgeId);
             if (serverHexSide != null) { // Sollte immer true sein
-                edgeCount++;
+//                edgeCount++;
                 Point position = calculateEdgeCenter(edgeId);
                 double rotation = calculateEdgeRotationFromEdgeId(edgeId);
                 renderSingleEdgeHoverWithSide(position, rotation, scale, serverHexSide.hex(), serverHexSide.side(), edgeId);
@@ -390,11 +390,11 @@ public class GameBoardComponent extends Pane {
         }
 
         // Render alle einzigartigen Vertices mit Server-Hex-Mapping
-        int vertexCount = 0;
+//        int vertexCount = 0;
         for (Set<Hex> vertexId : allVertices) {
             HexSidePair serverHexSide = gameBoardService.findServerHexForVertex(vertexId);
             if (serverHexSide != null) { // Sollte immer true sein
-                vertexCount++;
+//                vertexCount++;
                 Point position = calculateVertexCenter(vertexId);
                 renderSingleVertexHoverWithSide(position, scale, serverHexSide.hex(), serverHexSide.side(), vertexId);
             }
