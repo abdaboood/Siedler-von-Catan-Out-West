@@ -217,6 +217,7 @@ public class GameBoardComponent extends Pane {
 
         hoverCircle.setOnMouseClicked(e -> {
             lastClickedLocation = new HexSidePair(baseHex, side);
+            System.out.println("lastClickedLocation = " + lastClickedLocation);
             buildingComponent.setup(lastClickedLocation);
             if (tokenStorage.getErrorMessage() != null && !tokenStorage.getErrorMessage().getText().isEmpty()) {
                 PopOver pop = new PopOver(tokenStorage.getErrorMessage());
@@ -268,6 +269,7 @@ public class GameBoardComponent extends Pane {
 
         hoverRect.setOnMouseClicked(e -> {
             lastClickedLocation = new HexSidePair(baseHex, side);
+            System.out.println("lastClickedLocation = " + lastClickedLocation);
             buildingComponent.setup(lastClickedLocation);
             if (tokenStorage.getErrorMessage() != null && !tokenStorage.getErrorMessage().getText().isEmpty()) {
                 PopOver pop = new PopOver(tokenStorage.getErrorMessage());

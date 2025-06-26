@@ -87,6 +87,9 @@ public class GameBoardService {
                     System.out.println("🎯 Spielbrett mit Dummy-Gebäuden initialisiert.");
                 } else {
                     gameBoardModel.initializeBoard(map, buildings);
+                    //todo mapbug fix
+                    System.out.println("map = " + map);
+
                 }
 
                 // ⚡ NEU: WebSocket nach erfolgreichem Laden starten

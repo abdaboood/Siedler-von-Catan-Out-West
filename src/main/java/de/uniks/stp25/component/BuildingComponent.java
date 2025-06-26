@@ -29,6 +29,7 @@ import org.jetbrains.annotations.NotNull;
 import javax.inject.Inject;
 import java.util.Objects;
 
+import static de.uniks.stp25.api.GamesApi.mapRadius;
 import static de.uniks.stp25.util.Constants.*;
 
 @Component(view = "Building.fxml")
@@ -168,6 +169,17 @@ public class BuildingComponent extends VBox implements ReusableItemComponent<Str
             locY = lastClickedLocation.hex().s;
             locZ = lastClickedLocation.hex().r;
             locSide = lastClickedLocation.side();
+
+            int normalizedRadius = (Math.abs(locX) + Math.abs(locY) + Math.abs(locZ))/2;
+            if(mapRadius < normalizedRadius) {
+
+                if(locSide == 0) {
+                    locSide = 6;
+                } else {
+                    locSide = 0;
+                }
+            }
+
         }
     }
 
@@ -215,6 +227,9 @@ public class BuildingComponent extends VBox implements ReusableItemComponent<Str
     private void setCurrentMoveId(@NotNull String gameId, String action, CreateBuildingDto createBuildingDto) {
         subscriber.subscribe(pioneersApi.postMove(tokenStorage.getGameId(), action, createBuildingDto), response -> {
             if (response.isSuccessful()) {
+                System.out.println("createBuildingDto = " + createBuildingDto);
+                System.out.println("response = " + response);
+                System.out.println("response.body().building() = " + response.body().building().toString());
                 currentBuilding = Objects.requireNonNull(response.body());
                 currentMoveId = currentBuilding._id();
                 tokenStorage.setErrorMessage(new Label(""));
