@@ -3,6 +3,7 @@ package de.uniks.stp25.component;
 import de.uniks.stp25.api.MessagesApi;
 import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.api.dto.GameDto;
+import de.uniks.stp25.api.dto.GameSettingsDto;
 import de.uniks.stp25.api.dto.Message;
 import de.uniks.stp25.api.dto.UserDto;
 import de.uniks.stp25.service.TokenStorage;
@@ -43,9 +44,10 @@ public class GroupChatMessageComponentTest {
     public UsersApi usersApi;
     @Spy
     Subscriber subscriber;
-
+    //todo hier fuer api v3 gamesettingsDto values hinzugefuegt ,immer false
+    GameSettingsDto dummySettings = new GameSettingsDto(3,10);
     GroupChatMessageComponent component = new GroupChatMessageComponent();
-    GameDto gameDto = new GameDto(null, null, "gameId", "game", "user", 2, false);
+    GameDto gameDto = new GameDto(null, null, "gameId", "game", "user", 2, false, dummySettings);
     Message message = new Message(null, null, "1", "user", "Hallo");
     UserDto user = new UserDto("user", null, "password");
     Response<UserDto> getUserResponse = Response.success(user);
