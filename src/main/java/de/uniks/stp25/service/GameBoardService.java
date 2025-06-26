@@ -3,6 +3,7 @@ package de.uniks.stp25.service;
 import de.uniks.stp25.api.PioneersApi;
 import de.uniks.stp25.api.dto.BuildingDto;
 import de.uniks.stp25.api.dto.MapDto;
+import de.uniks.stp25.api.dto.Point3D;
 import de.uniks.stp25.api.dto.TileDto;
 import de.uniks.stp25.hex.Hex;
 import de.uniks.stp25.hex.record.HexSidePair;
@@ -70,6 +71,7 @@ public class GameBoardService {
                 .map(response -> response.isSuccessful() ? response.body() : null);
 
         Observable<List<BuildingDto>> buildingsObservable;
+        System.out.println("TTTTTTTTTTTTTTT");
 
         if (dummyMode) {
             System.out.println("🎯 GameBoardService: Lade Dummy-Daten statt Server-Buildings");
@@ -78,28 +80,49 @@ public class GameBoardService {
             buildingsObservable = pioneersApi.getBuildings(gameId)
                     .subscribeOn(Schedulers.io())
                     .map(response -> response.isSuccessful() ? response.body() : Collections.emptyList());
+            System.out.println("MAAAAAPTTTTTTT");
         }
-        //todo rest get state for robber
-        return Observable.zip(mapObservable, buildingsObservable, (map, buildings) -> {
-            if (map != null) {
-                if (dummyMode) {
-                    gameBoardModel.initializeBoard(map, Collections.emptyList());
-                    System.out.println("🎯 Spielbrett mit Dummy-Gebäuden initialisiert.");
-                } else {
-                    gameBoardModel.initializeBoard(map, buildings);
-                    //todo mapbug fix
-                    System.out.println("map = " + map);
+        Observable<Optional<Point3D>> robberObservable = pioneersApi.getState(gameId)
+                .subscribeOn(Schedulers.io())
+                .map(response -> {
+                    if (response.isSuccessful() && response.body() != null && response.body().robberPosition() != null) {
+                        System.out.println("response.body().robberPosition() = " + response.body().robberPosition());
+                        return Optional.of(response.body().robberPosition());
+                    }
+                    System.out.println("⚠️ Keine Räuber-Position vom Server erhalten");
+                    return Optional.<Point3D>empty();
+                })
+                .onErrorReturn(throwable -> {
+                    System.err.println("❌ Fehler beim Abrufen der Räuber-Position: " + throwable.getMessage());
+                    return Optional.empty();
+                });
+        return Observable.zip(mapObservable, buildingsObservable, robberObservable,
+                (map, buildings, robberPosOptional) -> {
+                    System.out.println("AAAAAAAAAAA");
+                    if (map != null) {
+                        if (dummyMode) {
+                            gameBoardModel.initializeBoard(map, Collections.emptyList());
+                            System.out.println("🎯 Spielbrett mit Dummy-Gebäuden initialisiert.");
+                        } else {
+                            gameBoardModel.initializeBoard(map, buildings);
+                            System.out.println("map = " + map);
+                        }
 
-                }
+                        // Räuber-Position setzen wenn vorhanden
+                        robberPosOptional.ifPresent(robberPos -> {
+                            System.out.println("robberPos = " + robberPos);
+                            gameBoardModel.setRobberPosition(robberPos);
+                            System.out.println("🎯 Räuber-Position gesetzt: " + robberPos);
+                        });
 
-                // ⚡ NEU: WebSocket nach erfolgreichem Laden starten
-                startWebSocketAfterLoad();
+                        // WebSocket nach erfolgreichem Laden starten
+                        startWebSocketAfterLoad();
 
-                return true;
-            }
-            System.out.println("Warnung: Map-Daten waren null. Spielbrett konnte nicht initialisiert werden.");
-            return false;
-        }).doFinally(() -> isLoading = false);
+                        return true;
+                    }
+                    System.out.println("Warnung: Map-Daten waren null. Spielbrett konnte nicht initialisiert werden.");
+                    return false;
+                }).doFinally(() -> isLoading = false);
     }
 
     private void startWebSocketAfterLoad() {
@@ -112,9 +135,36 @@ public class GameBoardService {
                             this::handleBuildingEvent,
                             error -> System.err.println("❌ WebSocket-Fehler: " + error.getMessage())
                     );
-            //todo websocket for robber
+
+            String robberPattern = "games." + gameId + ".robber.*";
+            eventListener.listen(robberPattern, Point3D.class)
+                    .subscribe(
+                            this::handleRobberEvent,
+                            error -> System.err.println("❌ Räuber WebSocket-Fehler: " + error.getMessage())
+                    );
         } catch (Exception e) {
             System.err.println("❌ WebSocket-Start fehlgeschlagen: " + e.getMessage());
+        }
+    }
+
+    private void handleRobberEvent(Event<Point3D> event) {
+        try {
+            Point3D newPosition = event.data();
+            String eventType = event.suffix();
+
+            if ("moved".equals(eventType) && newPosition != null) {
+                gameBoardModel.setRobberPosition(newPosition);
+                System.out.println("🎯 Räuber bewegt zu: " + newPosition);
+
+                // Component benachrichtigen
+                boardUpdateSubject.onNext(true);
+            } else {
+                System.out.println("⚠️ Unbekannter Räuber-Event: " + eventType);
+            }
+
+        } catch (Exception e) {
+            System.err.println("❌ Fehler beim Räuber-Event: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 
@@ -170,7 +220,6 @@ public class GameBoardService {
             return false;
         }
     }
-
 
 
     // 🧮 HEX MATHEMATIK

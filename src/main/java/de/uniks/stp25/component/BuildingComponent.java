@@ -168,7 +168,8 @@ public class BuildingComponent extends VBox implements ReusableItemComponent<Str
             locSide = lastClickedLocation.side();
 
             int normalizedRadius = (Math.abs(locX) + Math.abs(locY) + Math.abs(locZ)) / 2;
-            if (tokenStorage.getBuildingType().equals("settlement") || tokenStorage.getBuildingType().equals("city") ) {
+
+            if (tokenStorage.getBuildingType().equals("settlement") || tokenStorage.getBuildingType().equals("city")) {
                 if (mapRadius < normalizedRadius) {
                     if (locSide == 0) {
                         locSide = 6;
@@ -226,18 +227,10 @@ public class BuildingComponent extends VBox implements ReusableItemComponent<Str
     private void setCurrentMoveId(@NotNull String gameId, String action, CreateBuildingDto createBuildingDto) {
         subscriber.subscribe(pioneersApi.postMove(tokenStorage.getGameId(), action, createBuildingDto), response -> {
             if (response.isSuccessful()) {
-                System.out.println("createBuildingDto = " + createBuildingDto);
-                System.out.println("response = " + response);
-                System.out.println("SUCCESS");
-                System.out.println("response.body().building() = " + response.body().building().toString());
                 currentBuilding = Objects.requireNonNull(response.body());
                 currentMoveId = currentBuilding._id();
                 tokenStorage.setErrorMessage(new Label(""));
             } else {
-                System.out.println("createBuildingDto = " + createBuildingDto);
-                System.out.println("response = " + response);
-                System.out.println("FAIL");
-                System.out.println("response.body().building() = " + response.body().building().toString());
                 //in case of a failure broadcast the servers error message
                 String errorMessage = Objects.requireNonNull(response.errorBody()).string();
                 JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
