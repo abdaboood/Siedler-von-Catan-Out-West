@@ -76,8 +76,7 @@ public class BuildingComponent extends VBox implements ReusableItemComponent<Str
     public ImageView bar;
     @FXML
     public ImageView track;
-
-
+    public VBox root = this;
     @Inject
     TokenStorage tokenStorage;
     @Inject
@@ -90,8 +89,6 @@ public class BuildingComponent extends VBox implements ReusableItemComponent<Str
     Subscriber subscriber3;
     @Inject
     EventListener eventListener;
-
-    public VBox root = this;
     String gameId;
     String currentPlayer;
     String currentMoveId;
@@ -170,15 +167,17 @@ public class BuildingComponent extends VBox implements ReusableItemComponent<Str
             locZ = lastClickedLocation.hex().r;
             locSide = lastClickedLocation.side();
 
-            int normalizedRadius = (Math.abs(locX) + Math.abs(locY) + Math.abs(locZ))/2;
-            if(mapRadius < normalizedRadius) {
-
-                if(locSide == 0) {
-                    locSide = 6;
-                } else {
-                    locSide = 0;
+            int normalizedRadius = (Math.abs(locX) + Math.abs(locY) + Math.abs(locZ)) / 2;
+            if (tokenStorage.getBuildingType().equals("settlement") || tokenStorage.getBuildingType().equals("city") ) {
+                if (mapRadius < normalizedRadius) {
+                    if (locSide == 0) {
+                        locSide = 6;
+                    } else {
+                        locSide = 0;
+                    }
                 }
             }
+
 
         }
     }
@@ -229,12 +228,16 @@ public class BuildingComponent extends VBox implements ReusableItemComponent<Str
             if (response.isSuccessful()) {
                 System.out.println("createBuildingDto = " + createBuildingDto);
                 System.out.println("response = " + response);
-                System.out.println("TEEEST");
+                System.out.println("SUCCESS");
                 System.out.println("response.body().building() = " + response.body().building().toString());
                 currentBuilding = Objects.requireNonNull(response.body());
                 currentMoveId = currentBuilding._id();
                 tokenStorage.setErrorMessage(new Label(""));
             } else {
+                System.out.println("createBuildingDto = " + createBuildingDto);
+                System.out.println("response = " + response);
+                System.out.println("FAIL");
+                System.out.println("response.body().building() = " + response.body().building().toString());
                 //in case of a failure broadcast the servers error message
                 String errorMessage = Objects.requireNonNull(response.errorBody()).string();
                 JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();

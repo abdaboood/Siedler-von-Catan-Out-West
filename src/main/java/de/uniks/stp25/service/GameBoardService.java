@@ -79,7 +79,7 @@ public class GameBoardService {
                     .subscribeOn(Schedulers.io())
                     .map(response -> response.isSuccessful() ? response.body() : Collections.emptyList());
         }
-
+        //todo rest get state for robber
         return Observable.zip(mapObservable, buildingsObservable, (map, buildings) -> {
             if (map != null) {
                 if (dummyMode) {
@@ -112,7 +112,7 @@ public class GameBoardService {
                             this::handleBuildingEvent,
                             error -> System.err.println("❌ WebSocket-Fehler: " + error.getMessage())
                     );
-
+            //todo websocket for robber
         } catch (Exception e) {
             System.err.println("❌ WebSocket-Start fehlgeschlagen: " + e.getMessage());
         }

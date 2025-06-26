@@ -21,7 +21,7 @@ public class GamesApi {
     /*TODO BELOW
      *  overloaded methods for transition phase to API v3*/
     //------------DUMMY VALUES----------------//
-    GameSettingsDto dummySettings = new GameSettingsDto(2, 10);
+    GameSettingsDto dummySettings = new GameSettingsDto(3, 10);
     boolean dummyStarted = false;
 
     @Inject

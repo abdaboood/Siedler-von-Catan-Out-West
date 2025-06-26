@@ -43,7 +43,7 @@ public class GameBoardModel {
                 Hex hex = new Hex((int) tileDto.x(), (int) tileDto.z(), (int) tileDto.y());
                 tilesByHexCoords.put(hex, tileDto);
                 if ("desert".equalsIgnoreCase(tileDto.type())) {
-                    this.robberPosition = hex;
+                    //TODO getState Robber Position
                 }
             }
         }
