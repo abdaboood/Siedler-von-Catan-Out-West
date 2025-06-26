@@ -2,6 +2,7 @@ package de.uniks.stp25.model;
 
 import de.uniks.stp25.api.dto.BuildingDto;
 import de.uniks.stp25.api.dto.MapDto;
+import de.uniks.stp25.api.dto.Point3D;
 import de.uniks.stp25.api.dto.TileDto;
 import de.uniks.stp25.hex.Hex;
 
@@ -19,7 +20,7 @@ public class GameBoardModel {
     private final Map<Hex, TileDto> tilesByHexCoords = new HashMap<>();
     private final Map<Set<Hex>, BuildingDto> settlementsByVertexId = new HashMap<>();
     private final Map<Set<Hex>, BuildingDto> roadsByEdgeId = new HashMap<>();
-    private Hex robberPosition;
+    private Point3D robberPosition;
 
 
     public Map<Set<Hex>, BuildingDto> getSettlementsByVertexId() {
@@ -33,33 +34,24 @@ public class GameBoardModel {
     }
 
     public Hex getRobberPosition() {
-        return robberPosition;
+        if(robberPosition == null) return null;
+        return new Hex((int)robberPosition.x(),(int)robberPosition.y(),(int)robberPosition.z());
     }
 
-    public void initializeBoard(MapDto mapDto, List<BuildingDto> buildingsDto) {
+    public void setRobberPosition(Point3D robberPosition) {
+        this.robberPosition = robberPosition;
+    }
+
+    public void initializeBoard(MapDto mapDto, List<BuildingDto> buildings) {
         tilesByHexCoords.clear();
         if (mapDto != null && mapDto.tiles() != null) {
             for (TileDto tileDto : mapDto.tiles()) {
                 Hex hex = new Hex((int) tileDto.x(), (int) tileDto.z(), (int) tileDto.y());
                 tilesByHexCoords.put(hex, tileDto);
-                if ("desert".equalsIgnoreCase(tileDto.type())) {
-                    this.robberPosition = hex;
-                }
             }
         }
         settlementsByVertexId.clear();
         roadsByEdgeId.clear();
-        //        if (buildingsDto != null) {
-        //            for (BuildingDto buildingDto : buildingsDto) {
-        //                Hex
-        // baseHex = new Hex((int) buildingDto.x(), (int) buildingDto.y(), (int) buildingDto.z());
-        //                if ("settlement".equals(buildingDto.type()) || "city".equals(buildingDto.type())) {
-        //                    settlementsByVertexId.put(getVertexIdFromBaseHexAndSide(baseHex, (int) buildingDto.side()), buildingDto);
-        //                } else if ("road".equals(buildingDto.type())) {
-        //                    roadsByEdgeId.put(getEdgeIdFromBaseHexAndSide(baseHex, (int) buildingDto.side()), buildingDto);
-        //                }
-        //            }
-        //        }
     }
 
     public Map<Set<Hex>, BuildingDto> getRoadsByEdgeId() {
@@ -89,5 +81,4 @@ public class GameBoardModel {
     public void updateSettlement(Set<Hex> vertexId, BuildingDto building) {
         settlementsByVertexId.put(vertexId, building);
     }
-
 }
