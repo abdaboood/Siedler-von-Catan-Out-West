@@ -222,8 +222,8 @@ public class AppFullTest extends ApplicationTest {
         clickOn(username).write("username");
 
         // click on RememberMe
-            clickOn(rememberMe);
-            Assertions.assertTrue(rememberMe.isSelected(), "RememberMe Checkbox has to be activated");
+        clickOn(rememberMe);
+        Assertions.assertTrue(rememberMe.isSelected(), "RememberMe Checkbox has to be activated");
 
 
         clickOn(login);

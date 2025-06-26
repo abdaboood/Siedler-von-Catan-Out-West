@@ -14,6 +14,7 @@ import de.uniks.stp25.hex.record.LayoutParameters;
 import de.uniks.stp25.model.GameBoardModel;
 import de.uniks.stp25.service.GameBoardService;
 import de.uniks.stp25.service.TokenStorage;
+import de.uniks.stp25.storage.Location;
 import de.uniks.stp25.util.ComponentState;
 import de.uniks.stp25.util.InGameImageRepository;
 import de.uniks.stp25.util.TileConfig;
@@ -64,6 +65,13 @@ public class GameBoardComponent extends Pane {
     @SubComponent
     @Inject
     BuildingComponent buildingComponent;
+
+    @Inject
+    RobberComponent robberComponent;
+
+    @Inject
+    Location location;
+
     private ComponentState state = ComponentState.UNINITIALIZED;
     private String currentStyle = InGameImageRepository.TWO_D_STYLE;
     private Layout hexLayout;
@@ -203,7 +211,7 @@ public class GameBoardComponent extends Pane {
 
         // 🔥 SAUBERE DEBUG-NACHRICHTEN mit Side-Info
         hoverCircle.setOnMouseEntered(e -> {
-//            System.out.println("🏠 MOUSE ENTERED Vertex: " + baseHex + " Side:" + side);
+            System.out.println("🏠 MOUSE ENTERED Vertex: " + baseHex + " Side:" + side);
             hoverCircle.setFill(Color.LIGHTBLUE.deriveColor(0, 1, 1, 0.6));
             hoverCircle.setStroke(Color.BLUE);
             hoverCircle.setStrokeWidth(2);
@@ -219,6 +227,7 @@ public class GameBoardComponent extends Pane {
             lastClickedLocation = new HexSidePair(baseHex, side);
 
             buildingComponent.setup(lastClickedLocation);
+            location.setLastClickedLocation(lastClickedLocation);
             if (tokenStorage.getErrorMessage() != null && !tokenStorage.getErrorMessage().getText().isEmpty()) {
                 PopOver pop = new PopOver(tokenStorage.getErrorMessage());
                 pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
@@ -271,6 +280,7 @@ public class GameBoardComponent extends Pane {
             lastClickedLocation = new HexSidePair(baseHex, side);
             System.out.println("lastClickedLocation = " + lastClickedLocation);
             buildingComponent.setup(lastClickedLocation);
+            location.setLastClickedLocation(lastClickedLocation);
             if (tokenStorage.getErrorMessage() != null && !tokenStorage.getErrorMessage().getText().isEmpty()) {
                 PopOver pop = new PopOver(tokenStorage.getErrorMessage());
                 pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
@@ -624,7 +634,7 @@ public class GameBoardComponent extends Pane {
         // 🖱️ MOUSE-EVENTS
         hoverHexagon.setOnMouseEntered(e -> {
             hoverHexagon.toFront();  // Layer-Fix
-//            System.out.println("🔷 MOUSE ENTERED Tile: " + tile.type() + " Token:" + tile.numberToken() + " at " + hex);
+            System.out.println("🔷 MOUSE ENTERED Tile: " + tile.type() + " Token:" + tile.numberToken() + " at " + hex);
             // 💜 LILA SATT UND HELL
             hoverHexagon.setFill(Color.PURPLE.deriveColor(0, 0.7, 1.2, 0.3));
             hoverHexagon.setStroke(Color.PURPLE.deriveColor(0, 1.0, 0.8, 0.9));
@@ -639,6 +649,9 @@ public class GameBoardComponent extends Pane {
 
         hoverHexagon.setOnMouseClicked(e -> {
             lastClickedLocation = new HexSidePair(hex, -1);
+            location.setLastClickedLocation(lastClickedLocation);
+            location.setTile(tile);
+            robberComponent.updateGameState();
         });
 
         // ➕ Verkleinertes Hexagon zum Board hinzufügen
