@@ -116,6 +116,9 @@ public class InGameScreenController {
     @SubComponent
     @Inject
     LeaveGamePopUpComponent leaveGamePopUpComponent;
+    @SubComponent
+    @Inject
+    TradeMenuComponent tradeMenuComponent;
     @Inject
     App app;
     @Inject
@@ -535,6 +538,21 @@ public class InGameScreenController {
             }
         }, Throwable::printStackTrace);
     }
+
+    public void showTradeWindow(){
+        root.getChildren().add(tradeMenuComponent);
+        tradeMenuComponent.prefWidthProperty().bind(root.widthProperty().multiply(0.4));
+        tradeMenuComponent.prefHeightProperty().bind(root.heightProperty().multiply(0.4));
+        GaussianBlur blur = new GaussianBlur();
+        backgroundView.setEffect(blur);
+        mainContent.setEffect(blur);
+        mainContent.setDisable(true);
+
+        tradeMenuComponent.setDisableBlur(backgroundView, mainContent);
+
+    }
+
+
 
     private void closePlayerList() {
         playerListWrapper.setVisible(false);

@@ -102,6 +102,9 @@ public class InGameImageRepository {
     public final Image FOUNDING_PHASE_OVER_BANNER = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/foundingPhaseOverBanner.png")).toString());
     public final Image TURN_ORDER_SET_BANNER = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/turnOrderSetBanner.png")).toString());
 
+    // trading images
+    public final Image TRADE_BANNER = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/trading/trade_popup.jpg")).toString());
+
     // ########## CHANGED SECTION START ##########
 
     // REMOVED: Old 2D/3D differentiated number token images.
