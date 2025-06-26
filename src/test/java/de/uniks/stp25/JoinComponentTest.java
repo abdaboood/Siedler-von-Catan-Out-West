@@ -2,6 +2,7 @@ package de.uniks.stp25;
 
 import de.uniks.stp25.api.GameMembersApi;
 import de.uniks.stp25.api.dto.GameDto;
+import de.uniks.stp25.api.dto.GameSettingsDto;
 import de.uniks.stp25.api.dto.Member;
 import de.uniks.stp25.component.GroupMemberList;
 import de.uniks.stp25.component.JoinGameComponent;
@@ -35,9 +36,13 @@ public class JoinComponentTest {
     @Mock
     GroupMemberList groupMemberList;
 
+    //todo hier fuer api v3 gamesettingsDto/boolean values hinzugefuegt ,immer false
+    GameSettingsDto dummySettings = new GameSettingsDto(3, 10);
+    boolean dummyBoolean = false;
+
     JoinGameComponent joinGameComponent = new JoinGameComponent();
-    GameDto game = new GameDto(null, null, "gameId", "Game", "User", 21, false);
-    Member newMember = new Member(null, null, "123", "User", false, null);
+    GameDto game = new GameDto(null, null, "gameId", "Game", "User", 21, false, dummySettings);
+    Member newMember = new Member(null, null, "123", "User", false, null,dummyBoolean);
     Response<Member> mockResponse = Response.success(newMember);
 
     @BeforeAll

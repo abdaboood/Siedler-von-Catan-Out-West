@@ -58,6 +58,10 @@ public class HttpModule {
     public UsersApi usersApi(Retrofit retrofit, TokenStorage tokenStorage) {
         return new UsersApi(retrofit, tokenStorage);
     }
-
+    @Provides
+    @Singleton
+    public AchievementsApi achievementsApi(Retrofit retrofit, TokenStorage tokenStorage) {
+        return new AchievementsApi(retrofit, tokenStorage);
+    }
 
 }

@@ -5,8 +5,6 @@ import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
 
 import java.awt.*;
-import java.io.FileInputStream;
-import java.io.FileNotFoundException;
 import java.util.Objects;
 
 public class Constants {
@@ -38,16 +36,14 @@ public class Constants {
 
     public static final String USER_PATH = "https://i.ibb.co/Pv3tY3cy/User.png";
     public static final String READY_PATH = "https://i.ibb.co/JjCBrLRL/Ready.png";
+
+
     /// API -> RETROFIT & WEBSOCKET
     public static final String ONLINE = "online";
     public static final String OFFLINE = "offline";
     public static final String LOGIN_SUCCESSFUL = "Login successfully";
 
-    //TODO maybe delete one of the base url
-    // General
-    public static final String WS_URL = "wss://pioneers.uniks.de/ws/v2/events";
-    public static final String BASE_API_URL = "https://pioneers.uniks.de/api/v2/";
-    public static final String BASE_URL = "https://pioneers.uniks.de/api/v2/";
+    public static final String BASE_API_URL = "https://pioneers.uniks.de/api/v3/";
     // Authentication
     public static final String LOGIN_URL = "auth/login";
     public static final String REFRESH_URL = "auth/refresh";
@@ -62,7 +58,7 @@ public class Constants {
     public static final String USERS_FRIENDS_WITH_TO_URL = "users/{from}/friends/{to}";
     // Groups
     public static final String GROUPS_URL = "groups";
-    public static final String DELETE_GROUP_MEMBER = GROUPS_URL+"/{id}/members/{memberId}";
+    public static final String DELETE_GROUP_MEMBER = GROUPS_URL + "/{id}/members/{memberId}";
     // Messages
     public static final String MESSAGES_URL = "{namespace}/{parent}/messages";
     public static final String MESSAGES_DELETE_URL = "{namespace}/{parent}/messages/{id}";
@@ -74,6 +70,12 @@ public class Constants {
     public static final String PIONEERS_BUILDING = "games/{gameId}/buildings/{buildingId}";
     public static final String PIONEERS_BUILDINGS = "games/{gameId}/buildings";
     public static final String PIONEERS_MOVE = "games/{gameId}/moves";
+    public static final String PIONEERS_SPECIFIC_MOVE = "games/{gameId}/moves/{moveId}";
+    //Achievements
+    public static final String ACHIEVEMENTS = "achievements";
+    public static final String ACHIEVEMENTS_ID = "achievements/{id}";
+    public static final String ACHIEVEMENTS_USER = "users/{userId}/achievements";
+    public static final String ACHIEVEMENTS_ID_USER_ID = "users/{userId}/achievements/{id}";
     // Users
     public static final String USERS_URL = "users";
     public static final String PATCH_URL = "users/{id}";

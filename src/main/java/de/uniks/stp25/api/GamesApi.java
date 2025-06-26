@@ -1,8 +1,6 @@
 package de.uniks.stp25.api;
 
-import de.uniks.stp25.api.dto.CreateGameDto;
-import de.uniks.stp25.api.dto.GameDto;
-import de.uniks.stp25.api.dto.UpdateGameDto;
+import de.uniks.stp25.api.dto.*;
 import de.uniks.stp25.service.TokenStorage;
 import io.reactivex.rxjava3.core.Observable;
 import retrofit2.Response;
@@ -18,6 +16,11 @@ import static de.uniks.stp25.util.Constants.GAME_PATCH_DELETE_URL;
 public class GamesApi {
     private final TokenStorage tokenStorage;
     private final GamesRetrofitService gamesRetrofitService;
+    /*TODO BELOW
+     *  overloaded methods for transition phase to API v3*/
+    //------------DUMMY VALUES----------------//
+    GameSettingsDto dummySettings = new GameSettingsDto(5, 10);
+    boolean dummyStarted = false;
 
     @Inject
     public GamesApi(Retrofit retrofit, TokenStorage tokenStorage) {
@@ -25,8 +28,23 @@ public class GamesApi {
         this.tokenStorage = tokenStorage;
     }
 
+    public Observable<Response<GameDto>> createGame(String name, String password, GameSettingsDto settings, boolean hasStarted) {
+        CreateGameDto newGame = new CreateGameDto(name, hasStarted, settings, password);
+        String token = "Bearer " + tokenStorage.getAccessToken();
+        return gamesRetrofitService.createGame(token, newGame);
+    }
+
+    public Observable<Response<GameDto>> patchGame(String gameId, String newOwnerUserId, String name, String password, GameSettingsDto gameSettings) {
+        UpdateGameDto dto = new UpdateGameDto(name, newOwnerUserId, null, gameSettings, password);
+        String token = "Bearer " + tokenStorage.getAccessToken();
+        return gamesRetrofitService.patchGame(token, gameId, dto);
+    }
+
+    /*TODO ABOVE
+     *  overloaded methods for transition phase to API v3*/
+
     public Observable<Response<GameDto>> createGame(String name, String password) {
-        CreateGameDto newGame = new CreateGameDto(name, password);
+        CreateGameDto newGame = new CreateGameDto(name, dummyStarted, dummySettings, password);
         String token = "Bearer " + tokenStorage.getAccessToken();
         return gamesRetrofitService.createGame(token, newGame);
     }
@@ -35,19 +53,20 @@ public class GamesApi {
         String token = "Bearer " + accessToken;
         return gamesRetrofitService.getAllGames(token);
     }
+
     public Observable<Response<GameDto>> deleteGame(String gameId) {
         String token = "Bearer " + tokenStorage.getAccessToken();
         return gamesRetrofitService.deleteGame(token, gameId);
     }
 
     public Observable<Response<GameDto>> patchGame(String gameId, String newOwnerUserId, String name, String password, Boolean started) {
-        UpdateGameDto dto = new UpdateGameDto(name, newOwnerUserId, started, password);
+        UpdateGameDto dto = new UpdateGameDto(name, newOwnerUserId, started, dummySettings, password);
         String token = "Bearer " + tokenStorage.getAccessToken();
         return gamesRetrofitService.patchGame(token, gameId, dto);
     }
 
     public Observable<Response<GameDto>> patchGame(String gameId, String newOwnerUserId, String name, String password) {
-        UpdateGameDto dto = new UpdateGameDto(name, newOwnerUserId, null, password);
+        UpdateGameDto dto = new UpdateGameDto(name, newOwnerUserId, null, dummySettings, password);
         String token = "Bearer " + tokenStorage.getAccessToken();
         return gamesRetrofitService.patchGame(token, gameId, dto);
     }

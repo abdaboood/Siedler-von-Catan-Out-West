@@ -5,5 +5,6 @@ public record Member(String createdAt,
                      String gameId,
                      String userId,
                      Boolean ready,
-                     String color) {
+                     String color,
+                     boolean spectator) {
 }

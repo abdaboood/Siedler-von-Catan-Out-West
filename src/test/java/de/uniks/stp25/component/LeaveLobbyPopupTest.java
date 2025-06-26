@@ -5,6 +5,7 @@ import de.uniks.stp25.api.GameMembersApi;
 import de.uniks.stp25.api.GamesApi;
 import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.api.dto.GameDto;
+import de.uniks.stp25.api.dto.GameSettingsDto;
 import de.uniks.stp25.api.dto.Member;
 import de.uniks.stp25.api.dto.User;
 import de.uniks.stp25.service.TokenStorage;
@@ -26,7 +27,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import retrofit2.Response;
+
 import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.*;
@@ -35,6 +38,7 @@ import static org.mockito.Mockito.*;
 @MockitoSettings(strictness = Strictness.LENIENT)
 public class LeaveLobbyPopupTest {
 
+    private static boolean fxStarted = false;
     @Mock
     LeaveLobbyPopupComponent component;
     @Mock
@@ -48,8 +52,6 @@ public class LeaveLobbyPopupTest {
     @Mock
     App app;
 
-    private static boolean fxStarted = false;
-
     @BeforeAll
     static void initToolkit() {
         if (!fxStarted) {
@@ -58,6 +60,7 @@ public class LeaveLobbyPopupTest {
             fxStarted = true;
         }
     }
+
     @BeforeEach
     public void setup() {
         gamesApi = mock(GamesApi.class);
@@ -82,9 +85,12 @@ public class LeaveLobbyPopupTest {
 
     @Test
     public void testHostTransfersHostAndLeaves() {
+        //todo hier fuer api v3 gamesettingsDto values hinzugefuegt ,immer false
+        GameSettingsDto dummySettings = new GameSettingsDto(3, 10);
+        boolean dummyBoolean = false;
         when(tokenStorage.getUserId()).thenReturn("host123");
-        GameDto game = new GameDto("created", "updated", "gameId123","Test Game", "host123",   1, false);
-        Member otherMember = new Member("created", "updated", "gameId123", "user456", false, "e0e0e0");
+        GameDto game = new GameDto("created", "updated", "gameId123", "Test Game", "host123", 1,dummyBoolean, dummySettings);
+        Member otherMember = new Member("created", "updated", "gameId123", "user456", false, "e0e0e0",dummyBoolean);
 
         when(gamesApi.getGame("gameId123"))
                 .thenReturn(Observable.just(Response.success(game)));
@@ -114,8 +120,10 @@ public class LeaveLobbyPopupTest {
 
     @Test
     public void testHostDeletesGame() {
+        //todo hier fuer api v3 gamesettingsDto values hinzugefuegt ,immer false
+        GameSettingsDto dummySettings = new GameSettingsDto(3, 10);
         when(tokenStorage.getUserId()).thenReturn("host123");
-        GameDto game = new GameDto("created", "updated", "gameId123","Test Game", "host123",   1, false);
+        GameDto game = new GameDto("created", "updated", "gameId123", "Test Game", "host123", 1, false,dummySettings);
 
         when(gamesApi.deleteGame("gameId123"))
                 .thenReturn(Observable.just(Response.success(game)));
@@ -128,8 +136,10 @@ public class LeaveLobbyPopupTest {
 
     @Test
     public void testMemberLeavesGame() {
+        //todo hier fuer api v3 gamesettingsDto values hinzugefuegt ,immer false
+        GameSettingsDto dummySettings = new GameSettingsDto(3, 10);
         when(tokenStorage.getUserId()).thenReturn("user456");
-        GameDto game = new GameDto("created", "updated", "gameId123","Test Game", "host123",   1, false);
+        GameDto game = new GameDto("created", "updated", "gameId123", "Test Game", "host123", 1, false,dummySettings);
 
         when(gameMembersApi.deleteMember("gameId123", "user456"))
                 .thenReturn(Observable.just(Response.success(null)));
