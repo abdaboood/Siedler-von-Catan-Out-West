@@ -229,6 +229,7 @@ public class BuildingComponent extends VBox implements ReusableItemComponent<Str
             if (response.isSuccessful()) {
                 System.out.println("createBuildingDto = " + createBuildingDto);
                 System.out.println("response = " + response);
+                System.out.println("TEEEST");
                 System.out.println("response.body().building() = " + response.body().building().toString());
                 currentBuilding = Objects.requireNonNull(response.body());
                 currentMoveId = currentBuilding._id();
