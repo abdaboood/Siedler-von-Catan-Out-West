@@ -391,7 +391,7 @@ public class InGameScreenController {
             }
             case "drop" -> {
                 robberComponent.updateGameState();
-                drop.setVisible(robberComponent.isVisible());
+                drop.setVisible(true);
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
                     messageText.setText("You may drop Resources");
                 }else {

@@ -651,7 +651,7 @@ public class GameBoardComponent extends Pane {
             lastClickedLocation = new HexSidePair(hex, -1);
             location.setLastClickedLocation(lastClickedLocation);
             location.setTile(tile);
-            robberComponent.updateGameState();
+            robberComponent.setLocation(lastClickedLocation);
         });
 
         // ➕ Verkleinertes Hexagon zum Board hinzufügen

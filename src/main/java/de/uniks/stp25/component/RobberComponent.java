@@ -1,15 +1,19 @@
 package de.uniks.stp25.component;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import de.uniks.stp25.api.PioneersApi;
 import de.uniks.stp25.api.dto.*;
 import de.uniks.stp25.hex.record.HexSidePair;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.storage.Location;
 import de.uniks.stp25.ws.EventListener;
+import io.reactivex.rxjava3.internal.operators.single.SingleZipArray;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.layout.AnchorPane;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.event.OnDestroy;
@@ -20,6 +24,7 @@ import org.fulib.fx.controller.Subscriber;
 import javax.inject.Inject;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 @Component(view = "Robber.fxml")
 public class RobberComponent extends AnchorPane {
@@ -143,10 +148,17 @@ public class RobberComponent extends AnchorPane {
         });
     }
 
+    public void setLocation(HexSidePair lastClickedLocation) {
+        this.lastClickedLocation = lastClickedLocation;
+        updateGameState();
+    }
 
     public void updateGameState() {
         this.gameId = tokenStorage.getGameId();
         this.currentUserId = tokenStorage.getUserId();
+
+
+
         subscriber.subscribe(
                 pioneersApi.getState(gameId),
                 response -> {
@@ -222,25 +234,52 @@ public class RobberComponent extends AnchorPane {
     private void placeRobberPhase() {
         updateLocation();
         if (lastClickedLocation == null) return;
-
-        RobberDto rob = new RobberDto(locX, locY, locZ, targetId);
+        System.out.println("place");
         subscriber.subscribe(
-                pioneersApi.postMove(gameId, "rob", null, rob, null, null),
+                pioneersApi.getPlayers(gameId),
                 response -> {
                     if (response.isSuccessful()) {
+                        allPlayers.setAll(response.body());
+                    }
+                }, Throwable::printStackTrace);
+
+        for (PlayerDto player : allPlayers) {
+            if (!player.userId().equals(currentUserId)) {
+                targetId = player.userId();
+            }
+        }
+
+        RobberDto rob = new RobberDto(locX, locY, locZ, targetId);
+        System.out.println(rob);
+        subscriber.subscribe(
+                pioneersApi.postMove(gameId, "rob", null, rob, null, targetId),
+                response -> {
+                    if (response.isSuccessful()) {
+                        System.out.println("resp suc");
                         currentRobber = response.body().robber();
                         currentRobberTile = location.getTile();
                         updateGameState();
+                    }else {
+                        //in case of a failure broadcast the servers error message
+                        String errorMessage = Objects.requireNonNull(response.errorBody()).string();
+                        JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
+                        String message = error.get("message").getAsString();
+
+                        Label label = new Label(message);
+                        label.getStylesheets().add("de/uniks/stp25/fonts/style.css");
+                        label.getStyleClass().add("errorMessage");
+                        System.out.println(error.get("message").getAsString());
                     }
                 }, Throwable::printStackTrace);
     }
 
     private void updateLocation() {
-        lastClickedLocation = location.getLastClickedLocation();
         if (lastClickedLocation != null) {
             locX = lastClickedLocation.hex().q;
             locY = lastClickedLocation.hex().s;
             locZ = lastClickedLocation.hex().r;
+        }else {
+            System.out.println("null");
         }
     }
 
