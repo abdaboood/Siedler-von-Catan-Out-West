@@ -1,16 +1,26 @@
 package de.uniks.stp25.component;
 
+import de.uniks.stp25.App;
 import javafx.fxml.FXML;
+import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import org.fulib.fx.annotation.controller.Component;
+import org.fulib.fx.annotation.event.OnDestroy;
+import org.fulib.fx.annotation.event.OnRender;
+import org.fulib.fx.annotation.param.Param;
+import org.fulib.fx.controller.Subscriber;
+
+import javax.inject.Inject;
+import javax.inject.Provider;
+import java.util.Map;
 
 @Component(view = "VictoryPointSub.fxml")
 public class VictoryPointSubComponent extends VBox {
     @FXML
-    public VBox victoryPointSubComponent;
+    public VBox victoryPointSubRoot;
     @FXML
     public StackPane victoryPointPlayerContainer;
     @FXML
@@ -18,5 +28,53 @@ public class VictoryPointSubComponent extends VBox {
     @FXML
     public Label victoryPointNumberLabel;
 
+    @Inject
+    Provider<VictoryPointPlayerComponent> victoryPointPlayerComponentProvider;
+    @Inject
+    Subscriber subscriber;
+    @Inject
+    App app;
 
+    @Param("victoryPoints")
+    int victoryPoints;
+
+    @OnRender
+    public void render() {
+        victoryPointNumberLabel.setText(String.valueOf(victoryPoints));
+    }
+
+    /**
+     * adds an VictoryPointSubComponent of the given playerId and updates the offset of the other components
+     * @param playerId the id of the added player
+     */
+    public void addPlayer(String playerId) {
+        for (Node component : victoryPointPlayerContainer.getChildren()) {
+            VictoryPointPlayerComponent playerComponent = (VictoryPointPlayerComponent)component;
+            playerComponent.increaseOffset();
+        }
+        VictoryPointPlayerComponent component = app.initAndRender(victoryPointPlayerComponentProvider.get(),
+                Map.of("player", playerId),
+                subscriber);
+        victoryPointPlayerContainer.getChildren().add(component);
+    }
+
+    /**
+     * removes an VictoryPointSubComponent of the given playerId and updates the offset of the other components
+     * @param playerId the id of the removed player
+     */
+    public void removePlayer(String playerId) {
+        for (Node component : victoryPointPlayerContainer.getChildren()) {
+            VictoryPointPlayerComponent playerComponent = (VictoryPointPlayerComponent)component;
+            if (playerComponent.getPlayerId().equals(playerId)) {
+                victoryPointPlayerContainer.getChildren().remove(component);
+                break;
+            }
+            playerComponent.decreaseOffset();
+        }
+    }
+
+    @OnDestroy
+    public void destroy() {
+        subscriber.dispose();
+    }
 }
