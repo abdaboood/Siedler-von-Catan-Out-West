@@ -83,7 +83,7 @@ public class RobberComponent extends AnchorPane {
     private PlayerDto currentPlayer;
     private boolean meHasToDropCards;
     private String demoPlayer;
-    private List<BuildingDto> buildings;
+    private List<BuildingDto> buildings = new ArrayList<>();
 
 
     @Inject
