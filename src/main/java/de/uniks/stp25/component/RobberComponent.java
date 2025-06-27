@@ -82,6 +82,8 @@ public class RobberComponent extends AnchorPane {
     private RobberDto currentRobber;
     private PlayerDto currentPlayer;
     private boolean meHasToDropCards;
+    private String demoPlayer;
+    private List<BuildingDto> buildings;
 
 
     @Inject
@@ -245,14 +247,26 @@ public class RobberComponent extends AnchorPane {
 
         for (PlayerDto player : allPlayers) {
             if (!player.userId().equals(currentUserId)) {
-                targetId = player.userId();
+                demoPlayer = player.userId();
             }
         }
+
+        subscriber.subscribe(pioneersApi.getBuildings(gameId), response -> {
+            if(response.isSuccessful()){
+                for (BuildingDto building : response.body()) {
+                    if(building.owner().equals(demoPlayer)){
+                        buildings.add(building);
+                    }
+                }
+            }
+        });
+
+        targetId = buildings.getFirst()._id();
 
         RobberDto rob = new RobberDto(locX, locY, locZ, targetId);
         System.out.println(rob);
         subscriber.subscribe(
-                pioneersApi.postMove(gameId, "rob", null, rob, null, targetId),
+                pioneersApi.postMove(gameId, "rob", null, rob, null, null),
                 response -> {
                     if (response.isSuccessful()) {
                         System.out.println("resp suc");
