@@ -20,10 +20,8 @@ import de.uniks.stp25.util.TileConfig;
 import javafx.application.Platform;
 import javafx.beans.InvalidationListener;
 import javafx.fxml.FXML;
-import javafx.scene.effect.Blend;
-import javafx.scene.effect.BlendMode;
-import javafx.scene.effect.ColorInput;
 import javafx.scene.effect.DropShadow;
+import javafx.scene.effect.InnerShadow;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
@@ -219,6 +217,7 @@ public class GameBoardComponent extends Pane {
 
         hoverCircle.setOnMouseClicked(e -> {
             lastClickedLocation = new HexSidePair(baseHex, side);
+
             buildingComponent.setup(lastClickedLocation);
             if (tokenStorage.getErrorMessage() != null && !tokenStorage.getErrorMessage().getText().isEmpty()) {
                 PopOver pop = new PopOver(tokenStorage.getErrorMessage());
@@ -270,6 +269,7 @@ public class GameBoardComponent extends Pane {
 
         hoverRect.setOnMouseClicked(e -> {
             lastClickedLocation = new HexSidePair(baseHex, side);
+            System.out.println("lastClickedLocation = " + lastClickedLocation);
             buildingComponent.setup(lastClickedLocation);
             if (tokenStorage.getErrorMessage() != null && !tokenStorage.getErrorMessage().getText().isEmpty()) {
                 PopOver pop = new PopOver(tokenStorage.getErrorMessage());
@@ -424,7 +424,7 @@ public class GameBoardComponent extends Pane {
 
             // Berechne Straßen-Größe
             double roadLength = TileConfig.BASE_HEX_RADIUS_PX * TileConfig.ROAD_LENGTH_FACTOR * scale;
-            double roadWidth = (TileConfig.BASE_HEX_RADIUS_PX * TileConfig.ROAD_WIDTH_FACTOR * scale)/2;
+            double roadWidth = TileConfig.BASE_HEX_RADIUS_PX * TileConfig.ROAD_WIDTH_FACTOR * scale;
 
             // Setze Image-Eigenschaften
             roadImageView.setFitWidth(roadLength);
@@ -452,16 +452,17 @@ public class GameBoardComponent extends Pane {
             roadImageView.setEffect(new DropShadow(3 * scale, 0.5, 0.5, Color.BLACK.deriveColor(0, 1, 1, 0.2)));
             roadImageView.setStyle("-fx-background-color: red");
 
-            //set BuildingColor
-            subscriber.subscribe(pioneersApi.getPlayer(this.gameId, this.tokenStorage.getUserId()),
+            //set Road Color
+            subscriber.subscribe(pioneersApi.getPlayer(this.gameId, road.owner()),
                     response -> {
                         if (response.isSuccessful()) {
                             String item = Objects.requireNonNull(response.body()).color();
                             Color color = Color.web(item);
 
-                            ColorInput colorOverlay = new ColorInput(0, 0, roadImageView.getFitWidth(), roadImageView.getFitHeight(), color);
-                            Blend blend = new Blend(BlendMode.MULTIPLY, null, colorOverlay);
-                            roadImageView.setEffect(blend);
+                            InnerShadow innerShadow = new InnerShadow();
+                            innerShadow.setChoke(0.3);
+                            innerShadow.setColor(color);
+                            roadImageView.setEffect(innerShadow);
                         }
                     }, Throwable::printStackTrace);
 
@@ -538,15 +539,17 @@ public class GameBoardComponent extends Pane {
             imageView.setLayoutY(center.getY() - buildingSize / 2 + offset.getY());
 
             //set BuildingColor
-            subscriber.subscribe(pioneersApi.getPlayer(this.gameId, this.tokenStorage.getUserId()),
+            subscriber.subscribe(pioneersApi.getPlayer(this.gameId, building.owner()),
                     response -> {
                         if (response.isSuccessful()) {
                             String item = Objects.requireNonNull(response.body()).color();
                             Color color = Color.web(item);
 
-                            ColorInput colorOverlay = new ColorInput(0, 0, imageView.getBoundsInParent().getWidth(), imageView.getBoundsInParent().getHeight(), color);
-                            Blend blend = new Blend(BlendMode.MULTIPLY, null, colorOverlay);
-                            imageView.setEffect(blend);
+                            InnerShadow innerShadow = new InnerShadow();
+                            innerShadow.setChoke(0.6);
+                            innerShadow.setColor(color);
+
+                            imageView.setEffect(innerShadow);
                         }
                     }, Throwable::printStackTrace);
 

@@ -4,6 +4,7 @@ import de.uniks.stp25.App;
 import de.uniks.stp25.api.PioneersApi;
 import de.uniks.stp25.api.dto.PlayerDto;
 import de.uniks.stp25.service.TokenStorage;
+import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -11,6 +12,7 @@ import javafx.scene.Parent;
 import javafx.scene.control.ListView;
 import javafx.scene.layout.Pane;
 import org.fulib.fx.annotation.controller.Component;
+import org.fulib.fx.annotation.event.OnDestroy;
 import org.fulib.fx.annotation.event.OnRender;
 import org.fulib.fx.constructs.listview.ComponentListCell;
 
@@ -21,6 +23,7 @@ import java.util.List;
 @Component
 public class InGamePlayerList extends ListView<PlayerDto> {
 
+    private final CompositeDisposable disposables = new CompositeDisposable();
     public ObservableList<PlayerDto> players = FXCollections.observableArrayList();
 
     @Inject
@@ -29,14 +32,22 @@ public class InGamePlayerList extends ListView<PlayerDto> {
     PioneersApi pioneersApi;
     @Inject
     TokenStorage tokenStorage;
+    @Inject
+    Provider<InGamePlayerComponent> playerComponentProvider;
     private String gameId;
     private String style;
     private Pane bubblePlaceholder;
     private String activePlayerId;
+
+    @Inject
+    public InGamePlayerList() {
+    }
+
     public void setOverlayPane(Pane bubblePlaceholder) {
         this.bubblePlaceholder = bubblePlaceholder;
 
     }
+
     public void setActivePlayer(String userId) {
         this.activePlayerId = userId;
         this.refresh();
@@ -51,17 +62,13 @@ public class InGamePlayerList extends ListView<PlayerDto> {
     public void setGameId(String gameId) {
         this.gameId = gameId;
     }
-    @Inject
-    Provider<InGamePlayerComponent> playerComponentProvider;
-    @Inject
-    public InGamePlayerList() {
-    }
+
     public void loadPlayers() {
         if (gameId == null) {
             return;
         }
 
-        pioneersApi.getPlayers(gameId).subscribe(response -> {
+        disposables.add(pioneersApi.getPlayers(gameId).subscribe(response -> {
             if (response.isSuccessful()) {
                 List<PlayerDto> playerList = response.body();
                 Platform.runLater(() -> {
@@ -72,7 +79,7 @@ public class InGamePlayerList extends ListView<PlayerDto> {
             }
         }, error -> {
             System.err.println(error.getMessage());
-        });
+        }));
     }
 
     public void setPlayers(List<PlayerDto> playerDtoList) {
@@ -81,11 +88,13 @@ public class InGamePlayerList extends ListView<PlayerDto> {
 
     @OnRender
     public Parent render() {
+        this.getStylesheets().add("de/uniks/stp25/styles/styles.css");
+        this.getStyleClass().add("inGameMembers-list");
+
         this.setFixedCellSize(90);
-        this.setPrefWidth(190);
-        this.setMaxWidth(190);
-        this.setMinWidth(190);
-        this.setStyle("-fx-padding: 0;");
+        this.setPrefWidth(210);
+        this.setMaxWidth(210);
+        this.setMinWidth(210);
 
         this.setItems(players);
         this.setCellFactory(list -> new ComponentListCell<>(app, () -> {
@@ -97,6 +106,11 @@ public class InGamePlayerList extends ListView<PlayerDto> {
             return component;
         }));
         return this;
+    }
+
+    @OnDestroy
+    public void destroy() {
+        disposables.dispose();
     }
 
 }

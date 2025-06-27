@@ -2,6 +2,7 @@ package de.uniks.stp25;
 
 import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.api.dto.GameDto;
+import de.uniks.stp25.api.dto.GameSettingsDto;
 import de.uniks.stp25.api.dto.UserDto;
 import de.uniks.stp25.component.GameListEntryComponent;
 import de.uniks.stp25.component.JoinGameComponent;
@@ -34,9 +35,13 @@ public class GameListEntryComponentTest {
     @Mock
     TokenStorage tokenStorage;
 
+    //todo hier fuer api v3 gamesettingsDto/boolean values hinzugefuegt ,immer false
+    GameSettingsDto dummySettings = new GameSettingsDto(3, 10);
+    boolean dummyBoolean = false;
+
     GameListEntryComponent gameListEntryComponent = new GameListEntryComponent();
     JoinGameComponent joinGameComponent = new JoinGameComponent();
-    GameDto gameDto = new GameDto(null, null, "gameId", "game", "user1", 2, false);
+    GameDto gameDto = new GameDto(null, null, "gameId", "game", "user1", 2, false, dummySettings);
     UserDto userDto = new UserDto("user1", null, "password");
     Response<UserDto> response = Response.success(userDto);
 

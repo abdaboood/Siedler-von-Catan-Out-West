@@ -20,7 +20,7 @@ import java.util.regex.Pattern;
 public class EventListener {
     private final TokenStorage tokenStorage;
     private final ObjectMapper mapper;
-    private ClientEndpoint endpoint;
+    public ClientEndpoint endpoint;
 
     @Inject
     public EventListener(TokenStorage tokenStorage, ObjectMapper mapper) {
@@ -51,7 +51,7 @@ public class EventListener {
         };
     }
 
-    private void ensureOpen() {
+    public void ensureOpen() {
         if (endpoint != null && endpoint.isOpen()) {
             return;
         }

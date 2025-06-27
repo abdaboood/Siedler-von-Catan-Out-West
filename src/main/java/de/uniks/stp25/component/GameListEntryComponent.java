@@ -65,9 +65,7 @@ public class GameListEntryComponent extends HBox implements ReusableItemComponen
         String accessToken = tokenStorage.getAccessToken();
         usersApi.getUser(accessToken, gameDto.owner()).subscribe(userResponse -> {
             if (userResponse.isSuccessful()) {
-                Platform.runLater(() -> {
-                    hostLabel.setText(Objects.requireNonNull(userResponse.body()).name());
-                });
+                Platform.runLater(() -> hostLabel.setText(Objects.requireNonNull(userResponse.body()).name()));
             } else {
                 String errorMessage = Objects.requireNonNull(userResponse.errorBody()).string();
                 JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();

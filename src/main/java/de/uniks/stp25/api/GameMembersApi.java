@@ -20,15 +20,36 @@ public class GameMembersApi {
     private final TokenStorage tokenStorage;
     private final GameMembersRetrofitService gameMembersRetrofitService;
 
+
     @Inject
     public GameMembersApi(Retrofit retrofit, TokenStorage tokenStorage) {
         this.tokenStorage = tokenStorage;
         this.gameMembersRetrofitService = retrofit.create(GameMembersRetrofitService.class);
     }
 
+    /*TODO BELOW
+    *  overloaded methods for transition phase to API v3*/
+    //------------DUMMY VALUES----------------//
+    boolean dummySpectator = false;
+
+    public Observable<Response<Member>> joinGame(String gameId, String password, String color, boolean isSpectator) {
+        String token = "Bearer " + tokenStorage.getAccessToken();
+        CreateMemberDto createMemberDto = new CreateMemberDto(false, null, isSpectator, password);
+        return gameMembersRetrofitService.joinGame(token, gameId, createMemberDto);
+    }
+    public Observable<Response<Member>> patchMember(String gameId, String userId, Boolean readyStatus, String color, boolean isSpectator) {
+        String token = "Bearer " + tokenStorage.getAccessToken();
+        UpdateMemberDto updateMemberDto = new UpdateMemberDto(readyStatus, color, isSpectator);
+        return gameMembersRetrofitService.patchMember(token, userId, gameId, updateMemberDto);
+    }
+
+
+    /*TODO ABOVE
+     *  overloaded methods for transition phaseto API v3*/
+
     public Observable<Response<Member>> joinGame(String gameId, String password, String color) {
         String token = "Bearer " + tokenStorage.getAccessToken();
-        CreateMemberDto createMemberDto = new CreateMemberDto(false, null, password);
+        CreateMemberDto createMemberDto = new CreateMemberDto(false, null, dummySpectator, password);
         return gameMembersRetrofitService.joinGame(token, gameId, createMemberDto);
     }
 
@@ -39,7 +60,7 @@ public class GameMembersApi {
 
     public Observable<Response<Member>> patchMember(String gameId, String userId, Boolean readyStatus, String color) {
         String token = "Bearer " + tokenStorage.getAccessToken();
-        UpdateMemberDto updateMemberDto = new UpdateMemberDto(readyStatus, color);
+        UpdateMemberDto updateMemberDto = new UpdateMemberDto(readyStatus, color, dummySpectator);
         return gameMembersRetrofitService.patchMember(token, userId, gameId, updateMemberDto);
     }
 

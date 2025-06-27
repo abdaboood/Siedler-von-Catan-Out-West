@@ -57,6 +57,14 @@
     -fx-background-color:  rgba(0, 0, 0, 0.5);
 }
 
+.inGameMembers-list {
+    -fx-background-color:  rgba(0, 0, 0, 0.5);
+    -fx-padding: 0;
+    -fx-border-color: #000000;
+    -fx-border-width: 2;
+}
+
+
 .groupChat-list .scroll-bar {
     -fx-opacity: 0;
     -fx-pref-width: 0;

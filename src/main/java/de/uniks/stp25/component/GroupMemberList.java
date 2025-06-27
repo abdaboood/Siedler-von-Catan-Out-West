@@ -136,14 +136,6 @@ public class GroupMemberList extends ListView<Member> implements ReusableItemCom
         Platform.runLater(this::refresh);
     }
 
-    public void scrollUp() {
-        scrollTo( 0);
-    }
-
-    public void scrollDown() {
-        scrollTo(members.size()-1);
-    }
-
     @OnDestroy
     public void destroy() {
         this.getItems().clear();

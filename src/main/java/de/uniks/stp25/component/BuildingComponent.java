@@ -13,6 +13,7 @@ import de.uniks.stp25.util.InGameImageRepository;
 import de.uniks.stp25.ws.EventListener;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
+import javafx.scene.effect.Glow;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.AnchorPane;
@@ -28,6 +29,7 @@ import org.jetbrains.annotations.NotNull;
 import javax.inject.Inject;
 import java.util.Objects;
 
+import static de.uniks.stp25.api.GamesApi.mapRadius;
 import static de.uniks.stp25.util.Constants.*;
 
 @Component(view = "Building.fxml")
@@ -74,8 +76,7 @@ public class BuildingComponent extends VBox implements ReusableItemComponent<Str
     public ImageView bar;
     @FXML
     public ImageView track;
-
-
+    public VBox root = this;
     @Inject
     TokenStorage tokenStorage;
     @Inject
@@ -88,8 +89,6 @@ public class BuildingComponent extends VBox implements ReusableItemComponent<Str
     Subscriber subscriber3;
     @Inject
     EventListener eventListener;
-
-    public VBox root = this;
     String gameId;
     String currentPlayer;
     String currentMoveId;
@@ -102,6 +101,7 @@ public class BuildingComponent extends VBox implements ReusableItemComponent<Str
     Image bankImage;
     Image barImage;
     Image trackImage;
+    Glow glow = new Glow();
 
     HexSidePair lastClickedLocation;
 
@@ -129,7 +129,7 @@ public class BuildingComponent extends VBox implements ReusableItemComponent<Str
                 }, Throwable::printStackTrace);
 
 
-        subscriber2.subscribe(eventListener.listen("games."+ tokenStorage.getGameId() + ".players.*.updated", PlayerDto.class), event -> {
+        subscriber2.subscribe(eventListener.listen("games." + tokenStorage.getGameId() + ".players.*.updated", PlayerDto.class), event -> {
             bankLeftLabel.setText(String.valueOf(event.data().remainingBuildings().city()));
             barLeftLabel.setText(String.valueOf(event.data().remainingBuildings().settlement()));
             trackLeftLabel.setText(String.valueOf(event.data().remainingBuildings().road()));
@@ -138,14 +138,25 @@ public class BuildingComponent extends VBox implements ReusableItemComponent<Str
 
     @OnRender
     public void onRender() {
+        glow.setLevel(1);
+
         barColor.setOnMouseClicked(event -> {
             tokenStorage.setBuildingType("settlement");
+            barColor.setEffect(glow);
+            bankColor.setEffect(null);
+            trackColor.setEffect(null);
         });
         bankColor.setOnMouseClicked(event -> {
             tokenStorage.setBuildingType("city");
+            barColor.setEffect(null);
+            bankColor.setEffect(glow);
+            trackColor.setEffect(null);
         });
         trackColor.setOnMouseClicked(event -> {
             tokenStorage.setBuildingType("road");
+            barColor.setEffect(null);
+            bankColor.setEffect(null);
+            trackColor.setEffect(glow);
         });
     }
 
@@ -155,6 +166,20 @@ public class BuildingComponent extends VBox implements ReusableItemComponent<Str
             locY = lastClickedLocation.hex().s;
             locZ = lastClickedLocation.hex().r;
             locSide = lastClickedLocation.side();
+
+            int normalizedRadius = (Math.abs(locX) + Math.abs(locY) + Math.abs(locZ)) / 2;
+
+            if (tokenStorage.getBuildingType().equals("settlement") || tokenStorage.getBuildingType().equals("city")) {
+                if (mapRadius < normalizedRadius) {
+                    if (locSide == 0) {
+                        locSide = 6;
+                    } else {
+                        locSide = 0;
+                    }
+                }
+            }
+
+
         }
     }
 
@@ -254,6 +279,7 @@ public class BuildingComponent extends VBox implements ReusableItemComponent<Str
             trackImage = new Image(TRACK_3D_PATH);
         }
         bank.setImage(bankImage);
+        bar.setImage(barImage);
         bar.setImage(barImage);
         track.setImage(trackImage);
         grain.setImage(grainImage);

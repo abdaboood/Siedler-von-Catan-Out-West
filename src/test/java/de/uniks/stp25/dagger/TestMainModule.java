@@ -437,12 +437,15 @@ public class TestMainModule {
     GamesApi setupGamesMocks() {
         GamesApi mock = mock(GamesApi.class);
         // Get all games
+        //todo hier fuer api v3 gamesettingsDto values hinzugefuegt ,immer false
+        GameSettingsDto dummySettings = new GameSettingsDto(3,10);
+
         when(mock.getAllGames(any()))
                 .thenAnswer(inv -> success(
                         List.of(
-                                new GameDto(CREATED_AT, UPDATED_AT, "1", "Game1", "1", 1, false),
-                                new GameDto(CREATED_AT, UPDATED_AT, "2", "Game2", "2", 2, false),
-                                new GameDto(CREATED_AT, UPDATED_AT, "3", "Game3", "3", 2, false)
+                                new GameDto(CREATED_AT, UPDATED_AT, "1", "Game1", "1", 1, false,dummySettings),
+                                new GameDto(CREATED_AT, UPDATED_AT, "2", "Game2", "2", 2, false,dummySettings),
+                                new GameDto(CREATED_AT, UPDATED_AT, "3", "Game3", "3", 2, false,dummySettings)
                         )
                 ));
 
@@ -454,7 +457,7 @@ public class TestMainModule {
                     }
                     return success(
                             new GameDto(CREATED_AT, UPDATED_AT, "me",
-                                    inv.getArgument(0), "123", 1, false)
+                                    inv.getArgument(0), "123", 1, false,dummySettings)
                     );
                 });
 
@@ -462,24 +465,24 @@ public class TestMainModule {
         when(mock.patchGame(anyString(), any(), any(), any()))
                 .thenAnswer(inv -> success(
                         new GameDto(CREATED_AT, UPDATED_AT, "me",
-                                inv.getArgument(2), inv.getArgument(1), 1, false)
+                                inv.getArgument(2), inv.getArgument(1), 1, false,dummySettings)
                 ));
 
         when(mock.patchGame(anyString(), any(), any(), any(), anyBoolean()))
                 .thenAnswer(inv -> success(
                         new GameDto(CREATED_AT, UPDATED_AT, "me",
-                                inv.getArgument(2), inv.getArgument(1), 1, inv.getArgument(3))
+                                inv.getArgument(2), inv.getArgument(1), 1, inv.getArgument(3), dummySettings)
                 ));
 
         when(mock.getGame(anyString()))
                 .thenAnswer(inv -> success(
-                        new GameDto(CREATED_AT, UPDATED_AT, inv.getArgument(0), "Test", "123", 1, false)
+                        new GameDto(CREATED_AT, UPDATED_AT, inv.getArgument(0), "Test", "123", 1, false, dummySettings)
                 ));
 
         // Delete game
         when(mock.deleteGame(any()))
                 .thenAnswer(inv -> success(
-                        new GameDto(CREATED_AT, UPDATED_AT, inv.getArgument(0), "Test", "123", 1, false)
+                        new GameDto(CREATED_AT, UPDATED_AT, inv.getArgument(0), "Test", "123", 1, false, dummySettings)
                 ));
         return mock;
     }
@@ -489,13 +492,14 @@ public class TestMainModule {
     GameMembersApi setupGameMembersMocks() {
         GameMembersApi mock = mock(GameMembersApi.class);
         // Get members
+        //todo hier fuer api v3 spectator values hinzugefuegt ,immer false
         when(mock.getMembers(anyString()))
                 .thenAnswer(inv -> success(
                         List.of(
-                                new Member(CREATED_AT, UPDATED_AT, "2", "1", true, "#ff0000"),
-                                new Member(CREATED_AT, UPDATED_AT, "2", "2", false, "#ff4500"),
-                                new Member(CREATED_AT, UPDATED_AT, "3", "1", true, "#00ff00"),
-                                new Member(CREATED_AT, UPDATED_AT, "1", "1", false, "#0000ff")
+                                new Member(CREATED_AT, UPDATED_AT, "2", "1", true, "#ff0000",false),
+                                new Member(CREATED_AT, UPDATED_AT, "2", "2", false, "#ff4500",false),
+                                new Member(CREATED_AT, UPDATED_AT, "3", "1", true, "#00ff00",false),
+                                new Member(CREATED_AT, UPDATED_AT, "1", "1", false, "#0000ff",false)
                         )
                 ));
 
@@ -511,27 +515,28 @@ public class TestMainModule {
                                     inv.getArgument(0),
                                     "123",
                                     false,
-                                    "#bf0300")
+                                    "#bf0300",
+                                    false)
                     );
                 });
 
         // Get a single member
         when(mock.getMember(anyString(), anyString(), any()))
                 .thenAnswer(inv -> success(
-                        new Member(CREATED_AT, UPDATED_AT, inv.getArgument(0), inv.getArgument(1), false, inv.getArgument(2))
+                        new Member(CREATED_AT, UPDATED_AT, inv.getArgument(0), inv.getArgument(1), false, inv.getArgument(2),false)
                 ));
 
         // Update member
         when(mock.patchMember(anyString(), anyString(), any(), any()))
                 .thenAnswer(inv -> success(
                         new Member(CREATED_AT, UPDATED_AT, inv.getArgument(0), inv.getArgument(1),
-                                inv.getArgument(2), inv.getArgument(3))
+                                inv.getArgument(2), inv.getArgument(3),false)
                 ));
 
         // Delete member
         when(mock.deleteMember(anyString(), anyString()))
                 .thenAnswer(inv -> success(
-                        new Member(CREATED_AT, UPDATED_AT, inv.getArgument(0), inv.getArgument(1), null, null)
+                        new Member(CREATED_AT, UPDATED_AT, inv.getArgument(0), inv.getArgument(1), null, null,false)
                 ));
         return mock;
     }

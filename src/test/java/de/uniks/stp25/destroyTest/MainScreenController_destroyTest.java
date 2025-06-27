@@ -65,7 +65,9 @@ class MainScreenController_destroyTest {
         mainScreenController.messagesApi = mock(MessagesApi.class);
         mainScreenController.groupsApi = mock(GroupsApi.class);
         mainScreenController.gameMembersApi = mock(GameMembersApi.class);
-
+        //todo hier fuer api v3 gamesettingsDto/boolean values hinzugefuegt ,immer false
+        GameSettingsDto dummySettings = new GameSettingsDto(3, 10);
+        boolean dummyBoolean = false;
 
         Response<LoginResultDto> patchUserSuccessResponse = Response.success(200, null);
         when(mainScreenController.usersApi.patchUser(anyString(), any(), anyString(), any(), anyString())).thenReturn(Observable.just(patchUserSuccessResponse));
@@ -76,16 +78,16 @@ class MainScreenController_destroyTest {
         Response<List<GameDto>> getAllGamesSuccessResponse = Response.success(200, List.of());
         when(mainScreenController.gamesApi.getAllGames(anyString())).thenReturn(Observable.just(getAllGamesSuccessResponse));
 
-        Response<GameDto> createGameSuccessResponse = Response.success(201, new GameDto(null, null, "dummyGameId", "dummyGameName", "dummyOwnerId", 0, false));
+        Response<GameDto> createGameSuccessResponse = Response.success(201, new GameDto(null, null, "dummyGameId", "dummyGameName", "dummyOwnerId", 0, false,dummySettings));
         when(mainScreenController.gamesApi.createGame(anyString(), anyString())).thenReturn(Observable.just(createGameSuccessResponse));
 
-        Response<Member> joinGameSuccessResponse = Response.success(200, new Member(null, null, "dummyGameId", "dummyUserId", true, "#ff0000"));
+        Response<Member> joinGameSuccessResponse = Response.success(200, new Member(null, null, "dummyGameId", "dummyUserId", true, "#ff0000",dummyBoolean));
         when(mainScreenController.gameMembersApi.joinGame(anyString(), anyString(), anyString())).thenReturn(Observable.just(joinGameSuccessResponse));
 
         Response<Member> deleteMemberSuccessResponse = Response.success(200, null);
         when(mainScreenController.gameMembersApi.deleteMember(anyString(), anyString())).thenReturn(Observable.just(deleteMemberSuccessResponse));
 
-        Response<Member> getMemberSuccessResponse = Response.success(200, new Member(null, null, "dummyGameId", "dummyUserId", true, "#ff0000"));
+        Response<Member> getMemberSuccessResponse = Response.success(200, new Member(null, null, "dummyGameId", "dummyUserId", true, "#ff0000",dummyBoolean));
         when(mainScreenController.gameMembersApi.getMember(anyString(), anyString(), anyString())).thenReturn(Observable.just(getMemberSuccessResponse));
 
         when(mainScreenController.messagesApi.createMessage(anyString(), anyString())).thenReturn(Observable.just(new Message(null, null, "dummyMsgId", "dummySenderId", "Hello")));

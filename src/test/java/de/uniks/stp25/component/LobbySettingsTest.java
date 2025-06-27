@@ -2,6 +2,7 @@ package de.uniks.stp25.component;
 
 import de.uniks.stp25.api.GamesApi;
 import de.uniks.stp25.api.dto.GameDto;
+import de.uniks.stp25.api.dto.GameSettingsDto;
 import io.reactivex.rxjava3.core.Observable;
 import javafx.application.Platform;
 import javafx.embed.swing.JFXPanel;
@@ -22,7 +23,7 @@ import retrofit2.Response;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -63,8 +64,10 @@ public class LobbySettingsTest {
     }
 
     @Test
-    public void testOnApply_doesNotUpdate_ifFieldsAreEmpty() throws InterruptedException{
-        component.setGameDto(new GameDto( null, null,"id", "owner", "oldName", 1, false));
+    public void testOnApply_doesNotUpdate_ifFieldsAreEmpty() throws InterruptedException {
+        //todo hier fuer api v3 gamesettingsDto values hinzugefuegt ,immer false
+        GameSettingsDto dummySettings = new GameSettingsDto(3, 10);
+        component.setGameDto(new GameDto(null, null, "id", "owner", "oldName", 1, false,dummySettings));
 
         component.nameField.setText("");
         component.passwordField.setText("");
@@ -82,13 +85,17 @@ public class LobbySettingsTest {
 
     @Test
     public void testPatchGameCalledCorrectly() throws InterruptedException {
-        GameDto originalGame = new GameDto("c", "u", "game-id", "Old Name", "owner-id", 3, false);
+        //todo hier fuer api v3 gamesettingsDto values hinzugefuegt ,immer false
+        GameSettingsDto dummySettings = new GameSettingsDto(3, 10);
+
+
+        GameDto originalGame = new GameDto("c", "u", "game-id", "Old Name", "owner-id", 3, false,dummySettings);
         component.setGameDto(originalGame);
 
         component.nameField.setText("Neuer Name");
         component.passwordField.setText("1234");
 
-        GameDto updatedGame = new GameDto("c", "u", "game-id", "Neuer Name", "owner-id", 3, false);
+        GameDto updatedGame = new GameDto("c", "u", "game-id", "Neuer Name", "owner-id", 3, false,dummySettings);
         when(gamesApi.patchGame("game-id", "owner-id", "Neuer Name", "1234"))
                 .thenReturn(Observable.just(Response.success(updatedGame)));
 
@@ -105,7 +112,10 @@ public class LobbySettingsTest {
 
     @Test
     void testGameNameIsChanged_onlyNamePassed() {
-        GameDto game = new GameDto("created", "updated", "game-id", "OldName", "owner-id", 4, false);
+        //todo hier fuer api v3 gamesettingsDto values hinzugefuegt ,immer false
+        GameSettingsDto dummySettings = new GameSettingsDto(3, 10);
+
+        GameDto game = new GameDto("created", "updated", "game-id", "OldName", "owner-id", 4, false,dummySettings);
         component.setGameDto(game);
 
         component.nameField.setText("NewGameName");
@@ -121,7 +131,9 @@ public class LobbySettingsTest {
 
     @Test
     void testGamePasswordIsChanged_onlyPasswordPassed() {
-        GameDto game = new GameDto("created", "updated", "game-id", "GameName", "owner-id", 4, false);
+        //todo hier fuer api v3 gamesettingsDto values hinzugefuegt ,immer false
+        GameSettingsDto dummySettings = new GameSettingsDto(3, 10);
+        GameDto game = new GameDto("created", "updated", "game-id", "GameName", "owner-id", 4, false,dummySettings);
         component.setGameDto(game);
 
         component.nameField.setText("");

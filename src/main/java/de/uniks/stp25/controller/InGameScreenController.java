@@ -42,6 +42,7 @@ import java.util.Objects;
 @Controller(view = "InGameScreen.fxml")
 @Title("Out West - InGame")
 public class InGameScreenController {
+    private final CompositeDisposable disposables = new CompositeDisposable();
     @FXML
     public StackPane root;
     @FXML
@@ -80,20 +81,9 @@ public class InGameScreenController {
     public Button chatButton;
     @FXML
     public ImageView logoView;
-    @FXML
-    VBox mainContent;
-    @FXML
-    ImageView boardImage;
-
-    @SubComponent
-    @Inject
-    GameBoardComponent gameBoardComponent;
     @SubComponent
     @Inject
     public MusicSettingComponent musicSettingComponent;
-    @SubComponent
-    @Inject
-    GroupChatComponent groupChatComponent;
     @SubComponent
     @Inject
     public OwnResourcesComponent ownResourcesComponent;
@@ -102,12 +92,30 @@ public class InGameScreenController {
     public DiceComponent diceComponent;
     @SubComponent
     @Inject
-    LeaveGamePopUpComponent leaveGamePopUpComponent;
-
+    public BuildingComponent buildingComponent;
+    @Param("gameId")
+    public String currentGameId;
+    @Param("gameDto")
+    public GameDto gameDto;
+    @Param("style")
+    public String style;
     @SubComponent
     @Inject
-    public BuildingComponent buildingComponent;
-
+    public InGamePlayerList inGamePlayerList;
+    public PauseTransition delay;
+    @FXML
+    VBox mainContent;
+    @FXML
+    ImageView boardImage;
+    @SubComponent
+    @Inject
+    GameBoardComponent gameBoardComponent;
+    @SubComponent
+    @Inject
+    GroupChatComponent groupChatComponent;
+    @SubComponent
+    @Inject
+    LeaveGamePopUpComponent leaveGamePopUpComponent;
     @Inject
     App app;
     @Inject
@@ -122,32 +130,14 @@ public class InGameScreenController {
     EventListener eventListener;
     @Inject
     InGameImageRepository inGameImageRepository;
-
-    @Param("gameId")
-    public String currentGameId;
-
-    @Param("gameDto")
-    public GameDto gameDto;
-
-    @Param("style")
-    public String style;
-
-    @SubComponent
-    @Inject
-    public InGamePlayerList inGamePlayerList;
-    private boolean playerListVisible = false;
-
-    private final CompositeDisposable disposables = new CompositeDisposable();
-    public PauseTransition delay;
-
     boolean turnOrderSet = false;
     boolean foundingPhaseOver = false;
+    private boolean playerListVisible = false;
 
     @Inject
     public InGameScreenController() {
         // Default constructor for dependency injection
     }
-
 
     @OnRender
     public void renderLobbyScreen() {
@@ -174,7 +164,7 @@ public class InGameScreenController {
     }
 
     private void setDisabledProperty() {
-        if(style.equals(InGameImageRepository.TWO_D_STYLE)){
+        if (style.equals(InGameImageRepository.TWO_D_STYLE)) {
             twoDButton.setImage(Constants._2D_ACTIVE_ICON);
             threeDButton.setImage(Constants._3D_INACTIVE_ICON);
         } else {
@@ -475,6 +465,9 @@ public class InGameScreenController {
         gameBoardComponent.redrawBoardBackground(style);
         ownResourcesComponent.setImages(style);
         buildingComponent.setImages(style);
+        inGamePlayerList.setStyle(style);
+
+        // TODO reload all images changed by 2D/3D
     }
 
     private void reloadBackground() {
@@ -521,7 +514,8 @@ public class InGameScreenController {
     public void skipButtonEffekt() {
         skipButton.setStyle("-fx-opacity: 0.5");
         subscriber.subscribe(eventListener.listen("games." + this.currentGameId + ".state.*", StateDto.class), event -> {
-            if (event.data().expectedMoves().getFirst().action().equals("build")) {
+            if (event.data().expectedMoves().getFirst().action().equals("build")
+                    && event.data().expectedMoves().getFirst().players().getFirst().equals(tokenStorage.getUserId())) {
                 skipButton.setStyle("-fx-opacity: 1");
             } else {
                 skipButton.setStyle("-fx-opacity: 0.5");
@@ -533,7 +527,8 @@ public class InGameScreenController {
         subscriber.subscribe(pioneersApi.getState(this.currentGameId), stateDtoResponse -> {
             if (stateDtoResponse.isSuccessful()) {
                 String currentMove = Objects.requireNonNull(stateDtoResponse.body()).expectedMoves().getFirst().action();
-                if (currentMove.equals("build")) {
+                String currentPlayer = stateDtoResponse.body().expectedMoves().getFirst().players().getFirst();
+                if (currentMove.equals("build") && tokenStorage.getUserId().equals(currentPlayer)) {
                     subscriber.subscribe(pioneersApi.postMove(this.currentGameId, currentMove, null), response -> {
                     }, Throwable::printStackTrace);
                 }

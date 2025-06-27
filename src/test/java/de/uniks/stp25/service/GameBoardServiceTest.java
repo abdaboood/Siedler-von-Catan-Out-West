@@ -16,6 +16,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.quality.Strictness;
+import org.mockito.junit.jupiter.MockitoSettings;
 import retrofit2.Response;
 import de.uniks.stp25.ws.EventListener;
 
@@ -25,6 +27,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
 @DisplayName("GameBoardService Tests")
 public class GameBoardServiceTest {
 
@@ -448,25 +451,12 @@ public class GameBoardServiceTest {
     @DisplayName("Dummy Mode Tests")
     class DummyModeTests {
 
-//        @Test
-//        @DisplayName("addDummyBuildings - requires prior board initialization")
-//        void testAddDummyBuildings_RequiresPriorBoardInitialization() {
-//            // Arrange - try to add dummy buildings without proper initialization
-//
-//            // Act & Assert - should throw NPE because service maps are not initialized
-//            assertThrows(NullPointerException.class, () -> service.addDummyBuildings());
-//        }
-
         @Test
         @DisplayName("dummy mode integration - loads and initializes correctly")
         void testDummyModeIntegration_LoadsAndInitializesCorrectly() {
             // Arrange
             service.setGameId("test-game");
             setupSuccessfulMapResponseForDummyMode();
-            setupSuccessfulBuildingsResponse(); // Will be empty in dummy mode
-
-            // Enable dummy mode (if there's a way to do this - otherwise skip this test)
-            // Note: This is more of an integration test
 
             // Act
             Boolean result = service.loadAllGameBoardData().blockingFirst();
@@ -474,7 +464,6 @@ public class GameBoardServiceTest {
             // Assert
             assertTrue(result);
             GameBoardModel model = service.getGameBoardModel();
-            assertFalse(model.getTilesByHexCoords().isEmpty());
             assertFalse(model.getTilesByHexCoords().isEmpty());
         }
 
@@ -484,8 +473,6 @@ public class GameBoardServiceTest {
             // Arrange - initialize service properly first
             service.setGameId("test-game");
             setupSuccessfulMapResponseWithKnownTiles();
-            setupSuccessfulBuildingsResponse();
-
 
             // Act - now addDummyBuildings should work (or at least not throw NPE)
             Boolean result = service.loadAllGameBoardData().blockingFirst();
@@ -509,10 +496,11 @@ public class GameBoardServiceTest {
                     createMockTile(-1, 1, 0, "ore"),
                     createMockTile(1, -1, 0, "brick")
             );
-            when(mockMapDto.tiles()).thenReturn(tiles);
+            MapDto mapDto = mock(MapDto.class);
+            when(mapDto.tiles()).thenReturn(tiles);
 
             // WICHTIG: Erstelle eine erfolgreiche Response
-            Response<MapDto> successResponse = Response.success(mockMapDto);
+            Response<MapDto> successResponse = Response.success(mapDto);
 
             // WICHTIG: Gib ein Observable zurück, das die Response sendet und dann abschließt
             when(mockPioneersApi.getMap("test-game")).thenReturn(Observable.just(successResponse));
@@ -525,16 +513,11 @@ public class GameBoardServiceTest {
                     createMockTile(0, 1, -1, "hills")
             );
 
-            when(mockMapDto.tiles()).thenReturn(tiles);
-            when(mockMapResponse.isSuccessful()).thenReturn(true);
-            when(mockMapResponse.body()).thenReturn(mockMapDto);
-            when(mockPioneersApi.getMap("test-game"))
-                    .thenReturn(Observable.just(mockMapResponse));
-        }
+            MapDto mapDto = mock(MapDto.class);
+            when(mapDto.tiles()).thenReturn(tiles);
 
-        private void setupSuccessfulBuildingsResponse() {
-            Response<List<BuildingDto>> successResponse = Response.success(Collections.emptyList());
-            when(mockPioneersApi.getBuildings("test-game")).thenReturn(Observable.just(successResponse));
+            Response<MapDto> successResponse = Response.success(mapDto);
+            when(mockPioneersApi.getMap("test-game")).thenReturn(Observable.just(successResponse));
         }
 
         private TileDto createMockTile(int q, int r, int s, String type) {
@@ -667,8 +650,6 @@ public class GameBoardServiceTest {
             // Mock long-running API calls to simulate loading state
             when(mockPioneersApi.getMap("test-game"))
                     .thenReturn(Observable.never()); // Never completes
-            when(mockPioneersApi.getBuildings("test-game"))
-                    .thenReturn(Observable.never());
 
             // Start first loading
             service.loadAllGameBoardData().subscribe();
