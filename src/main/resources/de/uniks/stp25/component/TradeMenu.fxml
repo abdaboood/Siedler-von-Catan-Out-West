@@ -10,7 +10,7 @@
 <?import javafx.scene.text.Font?>
 <?import javafx.scene.text.Text?>
 
-<fx:root maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="600.0" type="StackPane" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.TradeMenuComponent">
+<fx:root maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="600.0" type="StackPane" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.TradeMenuComponent" stylesheets="@../fonts/style.css">
    <children>
       <ImageView fx:id="tradeMenuBackground" pickOnBounds="true" preserveRatio="true" />
       <VBox prefHeight="200.0" prefWidth="100.0">
@@ -26,36 +26,36 @@
             </HBox>
             <HBox alignment="CENTER" prefHeight="72.0" prefWidth="600.0">
                <children>
-                  <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Ressource Trade">
+                  <Text fx:id="ressourceTradeText" strokeType="OUTSIDE" strokeWidth="0.0" text="Ressource Trade" styleClass="trade-text">
                      <font>
-                        <Font size="25.0" />
+                        <Font name="System Bold" size="27.0" />
                      </font></Text>
                </children>
             </HBox>
             <HBox alignment="CENTER" prefHeight="100.0" prefWidth="200.0" spacing="40.0">
                <children>
-                  <VBox alignment="CENTER" prefHeight="200.0" prefWidth="100.0" spacing="50.0">
+                  <VBox alignment="CENTER" prefHeight="200.0" prefWidth="100.0" spacing="40.0">
                      <children>
-                        <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Domestic">
+                        <Text fx:id="domesticText" fill="#727272" strokeType="OUTSIDE" strokeWidth="0.0" text="Domestic" styleClass="trade-text">
                            <font>
-                              <Font size="23.0" />
+                              <Font name="System Bold" size="25.0" />
                            </font></Text>
-                        <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Maritime">
+                        <Text fx:id="maritimeText" fill="#727272" strokeType="OUTSIDE" strokeWidth="0.0" text="Maritime" styleClass="trade-text">
                            <font>
-                              <Font size="23.0" />
+                              <Font name="System Bold" size="25.0" />
                            </font></Text>
                      </children>
                   </VBox>
-                  <VBox prefHeight="200.0" prefWidth="100.0" spacing="20.0">
+                  <VBox prefHeight="200.0" prefWidth="100.0" spacing="10.0">
                      <children>
-                        <ImageView fx:id="domesticTradeButton" fitHeight="71.0" fitWidth="110.0" onMouseClicked="#openDomesticTrade" pickOnBounds="true" preserveRatio="true">
+                        <ImageView fx:id="domesticTradeButton" fitHeight="60.0" fitWidth="100.0" onMouseClicked="#openDomesticTrade" pickOnBounds="true" preserveRatio="true">
                            <image>
                               <Image url="@../icons/trading/revolverButton.png" />
                            </image>
                            <cursor>
                               <Cursor fx:constant="HAND" />
                            </cursor></ImageView>
-                        <ImageView fx:id="maritimeTradeButton" fitHeight="71.0" fitWidth="110.0" onMouseClicked="#openMaritimeTrade" pickOnBounds="true" preserveRatio="true">
+                        <ImageView fx:id="maritimeTradeButton" fitHeight="60.0" fitWidth="100.0" onMouseClicked="#openMaritimeTrade" pickOnBounds="true" preserveRatio="true">
                            <image>
                               <Image url="@../icons/trading/revolverButton.png" />
                            </image>
