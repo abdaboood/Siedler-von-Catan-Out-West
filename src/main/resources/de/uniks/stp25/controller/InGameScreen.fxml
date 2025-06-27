@@ -164,6 +164,7 @@
          </children>
       </VBox>
       <Pane fx:id="bubblePlaceholder" managed="false" maxHeight="Infinity" maxWidth="Infinity" mouseTransparent="true" pickOnBounds="false" style="-fx-background-color: transparent;" />
+      <VBox fx:id="drop" prefHeight="200.0" prefWidth="100.0" />
    </children>
    <padding>
       <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />

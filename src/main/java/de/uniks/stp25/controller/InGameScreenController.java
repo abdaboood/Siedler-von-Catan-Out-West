@@ -81,6 +81,8 @@ public class InGameScreenController {
     public Button chatButton;
     @FXML
     public ImageView logoView;
+    @FXML
+    public VBox drop;
     @SubComponent
     @Inject
     public MusicSettingComponent musicSettingComponent;
@@ -116,6 +118,9 @@ public class InGameScreenController {
     @SubComponent
     @Inject
     LeaveGamePopUpComponent leaveGamePopUpComponent;
+    @SubComponent
+    @Inject
+    RobberComponent robberComponent;
     @Inject
     App app;
     @Inject
@@ -171,6 +176,14 @@ public class InGameScreenController {
             twoDButton.setImage(Constants._2D_INACTIVE_ICON);
             threeDButton.setImage(Constants._3D_ACTIVE_ICON);
         }
+    }
+
+    @OnRender
+    public void dropEvent(){
+        robberComponent.inint();
+        robberComponent.render();
+        drop.getChildren().add(robberComponent);
+        drop.setVisible(robberComponent.isVisible());
     }
 
     @OnRender
@@ -372,6 +385,33 @@ public class InGameScreenController {
                         if (response.isSuccessful()) {
                             String userName = Objects.requireNonNull(response.body()).name();
                             messageText.setText(userName + " is placing a building");
+                        }
+                    }));
+                }
+            }
+            case "drop" -> {
+                robberComponent.updateGameState();
+                drop.setVisible(robberComponent.isVisible());
+                if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
+                    messageText.setText("You may drop Resources");
+                }else {
+                    disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst()).subscribe(response -> {
+                        if(response.isSuccessful()){
+                            String userName = Objects.requireNonNull(response.body()).name();
+                            messageText.setText(userName + " is dropping resources");
+                        }
+                    }));
+                }
+            }
+            case "rob" -> {
+                robberComponent.updateGameState();
+                if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
+                    messageText.setText("You may rob player");
+                } else {
+                    disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst()).subscribe(response -> {
+                        if (response.isSuccessful()) {
+                            String userName = Objects.requireNonNull(response.body()).name();
+                            messageText.setText(userName + " is robbing");
                         }
                     }));
                 }
