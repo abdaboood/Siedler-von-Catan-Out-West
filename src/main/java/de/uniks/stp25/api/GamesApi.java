@@ -16,10 +16,12 @@ import static de.uniks.stp25.util.Constants.GAME_PATCH_DELETE_URL;
 public class GamesApi {
     private final TokenStorage tokenStorage;
     private final GamesRetrofitService gamesRetrofitService;
+
+    public static int mapRadius;
     /*TODO BELOW
      *  overloaded methods for transition phase to API v3*/
     //------------DUMMY VALUES----------------//
-    GameSettingsDto dummySettings = new GameSettingsDto(5, 10);
+    GameSettingsDto dummySettings = new GameSettingsDto(3, 10);
     boolean dummyStarted = false;
 
     @Inject
@@ -29,6 +31,7 @@ public class GamesApi {
     }
 
     public Observable<Response<GameDto>> createGame(String name, String password, GameSettingsDto settings, boolean hasStarted) {
+        mapRadius = settings.mapRadius();
         CreateGameDto newGame = new CreateGameDto(name, hasStarted, settings, password);
         String token = "Bearer " + tokenStorage.getAccessToken();
         return gamesRetrofitService.createGame(token, newGame);
@@ -44,6 +47,7 @@ public class GamesApi {
      *  overloaded methods for transition phase to API v3*/
 
     public Observable<Response<GameDto>> createGame(String name, String password) {
+        mapRadius = dummySettings.mapRadius();
         CreateGameDto newGame = new CreateGameDto(name, dummyStarted, dummySettings, password);
         String token = "Bearer " + tokenStorage.getAccessToken();
         return gamesRetrofitService.createGame(token, newGame);

@@ -743,7 +743,7 @@
 //        loginScreen();
 //
 ////        clickOn(login);
-////        clickOn(login); //TODO karim: da der zweite Click das PopOver wieder verschwinde//            WaitForAsyncUtils.waitFor(5, TimeUnit.SECONDS, () -> {
+////        clickOn(login);             WaitForAsyncUtils.waitFor(5, TimeUnit.SECONDS, () -> {
 ////                // Prüfe hier nicht nur .isPresent(), sondern auch ob es sichtbar ist, falls .isVisible() relevant ist
 ////                return lookup(".popover").tryQuery().isPresent() && lookup(".popover").query().isVisible();
 ////            });
