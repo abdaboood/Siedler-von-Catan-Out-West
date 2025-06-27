@@ -56,7 +56,14 @@
                <children>
                   <VBox alignment="BOTTOM_LEFT" maxWidth="300.0" prefWidth="300.0">
                      <children>
-                        <Button fx:id="startTradeButton" mnemonicParsing="false" onMouseClicked="#showTradeWindow" text="Button" />
+                        <ImageView fx:id="tradeWindowButton" fitHeight="59.0" fitWidth="53.0" onMouseClicked="#showTradeWindow" pickOnBounds="true" preserveRatio="true">
+                           <image>
+                              <Image url="@../icons/trading/tradeButton.png" />
+                           </image>
+                           <cursor>
+                              <Cursor fx:constant="HAND" />
+                           </cursor>
+                        </ImageView>
                         <StackPane fx:id="leftPopupContainer" alignment="BOTTOM_LEFT" maxWidth="300.0" prefWidth="300.0" VBox.vgrow="ALWAYS">
                            <children>
                               <VBox alignment="BOTTOM_LEFT" VBox.vgrow="ALWAYS">

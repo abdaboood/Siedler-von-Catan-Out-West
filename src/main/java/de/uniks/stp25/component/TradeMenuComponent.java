@@ -3,6 +3,7 @@ package de.uniks.stp25.component;
 import de.uniks.stp25.util.InGameImageRepository;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
+import javafx.scene.control.Button;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
 import org.fulib.fx.annotation.controller.Component;
@@ -19,9 +20,10 @@ public class TradeMenuComponent extends StackPane {
     @FXML
     ImageView tradeMenuBackground;
     @FXML
-    StackPane container;
-
+    Button closeTradeMenuButton;
+    @FXML
     Node node1;
+    @FXML
     Node node2;
 
     @Inject
@@ -30,12 +32,27 @@ public class TradeMenuComponent extends StackPane {
 
     @OnInit
     public void init() {
+        //scaling all children
+        double baseWidth = 600;
+        double baseHeight = 400;
+        this.widthProperty().addListener((obs, oldVal, newVal) -> updateScale(baseWidth, baseHeight));
+        this.heightProperty().addListener((obs, oldVal, newVal) -> updateScale(baseWidth, baseHeight));
+    }
 
+    private void updateScale(double baseWidth, double baseHeight) {
+        double scaleX = getWidth() / baseWidth;
+        double scaleY = getHeight() / baseHeight;
+        double scale = Math.min(scaleX, scaleY);
+        setScaleX(scale);
+        setScaleY(scale);
     }
 
     @OnRender
     public void render() {
-
+        // set style for leaveButton
+        closeTradeMenuButton.getStylesheets().add("de/uniks/stp25/styles/styles.css");
+        closeTradeMenuButton.getStyleClass().add("close-trade-button");
+        // scaling background
         tradeMenuBackground.fitWidthProperty().bind(this.widthProperty());
         tradeMenuBackground.fitHeightProperty().bind(this.heightProperty());
         tradeMenuBackground.setImage(imageRepository.TRADE_BANNER);
@@ -50,6 +67,16 @@ public class TradeMenuComponent extends StackPane {
             parent.getChildren().remove(this);
         }
 
+    }
+
+    public void openDomesticTrade(){
+
+        //TODO: Trading with player
+    }
+
+    public void openMaritimeTrade(){
+
+        //TODO: Trading with bank and port
     }
 
     public void setDisableBlur(Node node1, Node node2) {
