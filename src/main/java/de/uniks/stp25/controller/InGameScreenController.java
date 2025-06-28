@@ -116,6 +116,9 @@ public class InGameScreenController {
     @SubComponent
     @Inject
     LeaveGamePopUpComponent leaveGamePopUpComponent;
+    @SubComponent
+    @Inject
+    VictoryPointMainComponent victoryPointMainComponent;
     @Inject
     App app;
     @Inject
@@ -260,6 +263,10 @@ public class InGameScreenController {
         // NOTE: rightPopupContainer has a maximum size of 300. This should not be changed, as it concerns the layout
     }
 
+    @OnRender
+    public void renderVictoryPoints() {
+        root.getChildren().add(victoryPointMainComponent);
+    }
 
     @OnRender
     public void renderGameStatusDisplay() {

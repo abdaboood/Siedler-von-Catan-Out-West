@@ -16,6 +16,7 @@ import org.fulib.fx.controller.Subscriber;
 import javax.inject.Inject;
 import javax.inject.Provider;
 import java.util.Map;
+import java.util.Optional;
 
 @Component(view = "VictoryPointSub.fxml")
 public class VictoryPointSubComponent extends VBox {
@@ -37,6 +38,11 @@ public class VictoryPointSubComponent extends VBox {
 
     @Param("victoryPoints")
     int victoryPoints;
+
+    @Inject
+    public VictoryPointSubComponent() {
+
+    }
 
     @OnRender
     public void render() {
@@ -67,10 +73,27 @@ public class VictoryPointSubComponent extends VBox {
             VictoryPointPlayerComponent playerComponent = (VictoryPointPlayerComponent)component;
             if (playerComponent.getPlayerId().equals(playerId)) {
                 victoryPointPlayerContainer.getChildren().remove(component);
-                break;
+                return;
             }
             playerComponent.decreaseOffset();
         }
+    }
+
+    /**
+     * looks if the component displays the searched player
+     * @param playerId the id of the searched player
+     * @return returns true if the player is displayed by the component returns false otherwise
+     */
+    public boolean hasPlayer(String playerId) {
+        Optional<Node> result = victoryPointPlayerContainer.getChildren().stream().filter(component -> {
+            VictoryPointPlayerComponent playerComponent = (VictoryPointPlayerComponent) component;
+            return playerComponent.getPlayerId().equals(playerId);
+        }).findAny();
+        return result.isPresent();
+    }
+
+    public int getVictoryPoints() {
+        return victoryPoints;
     }
 
     @OnDestroy

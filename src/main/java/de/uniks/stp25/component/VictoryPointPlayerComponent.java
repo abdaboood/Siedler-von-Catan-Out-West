@@ -35,6 +35,11 @@ public class VictoryPointPlayerComponent extends VBox {
     private final int OFFSET_VALUE = 60;
     private int currentOffset = 0;
 
+    @Inject
+    public VictoryPointPlayerComponent() {
+
+    }
+
     @OnRender
     public void render() {
         // loads player names and avatars
