@@ -37,6 +37,8 @@ import org.fulib.fx.annotation.param.Param;
 import org.fulib.fx.controller.Subscriber;
 
 import javax.inject.Inject;
+import javax.inject.Provider;
+import java.util.Map;
 import java.util.Objects;
 
 @Controller(view = "InGameScreen.fxml")
@@ -104,6 +106,8 @@ public class InGameScreenController {
     public InGamePlayerList inGamePlayerList;
     public PauseTransition delay;
     @FXML
+    public Button vicoryPointDisplayButton;
+    @FXML
     VBox mainContent;
     @FXML
     ImageView boardImage;
@@ -116,9 +120,7 @@ public class InGameScreenController {
     @SubComponent
     @Inject
     LeaveGamePopUpComponent leaveGamePopUpComponent;
-    @SubComponent
-    @Inject
-    VictoryPointMainComponent victoryPointMainComponent;
+
     @Inject
     App app;
     @Inject
@@ -133,6 +135,9 @@ public class InGameScreenController {
     EventListener eventListener;
     @Inject
     InGameImageRepository inGameImageRepository;
+    @Inject
+    Provider<VictoryPointMainComponent> victoryPointMainComponentProvider;
+    VictoryPointMainComponent victoryPointMainComponent;
     boolean turnOrderSet = false;
     boolean foundingPhaseOver = false;
     private boolean playerListVisible = false;
@@ -265,7 +270,17 @@ public class InGameScreenController {
 
     @OnRender
     public void renderVictoryPoints() {
+        victoryPointMainComponent = app.initAndRender(victoryPointMainComponentProvider.get(),
+                Map.of("gameId", currentGameId, "parentController", this),
+                subscriber);
         root.getChildren().add(victoryPointMainComponent);
+        victoryPointMainComponent.setVisibility(false);
+        vicoryPointDisplayButton.setOnAction(this::handleDisplayVictoryPoints);
+    }
+
+    private void handleDisplayVictoryPoints(ActionEvent actionEvent) {
+        victoryPointMainComponent.setVisibility(true);
+        applyGlobalBlur(true);
     }
 
     @OnRender

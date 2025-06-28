@@ -2,12 +2,16 @@ package de.uniks.stp25.component;
 
 import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.service.TokenStorage;
+import io.reactivex.rxjava3.disposables.CompositeDisposable;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
 import org.fulib.fx.annotation.controller.Component;
+import org.fulib.fx.annotation.event.OnDestroy;
 import org.fulib.fx.annotation.event.OnRender;
 import org.fulib.fx.annotation.param.Param;
 
@@ -22,7 +26,7 @@ public class VictoryPointPlayerComponent extends VBox {
     @FXML
     public Label victoryPointPlayerNameLabel;
     @FXML
-    public VBox victoryPointOffsetContainer;
+    public Pane victoryPointOffsetContainer;
 
     @Inject
     UsersApi usersApi;
@@ -34,6 +38,7 @@ public class VictoryPointPlayerComponent extends VBox {
 
     private final int OFFSET_VALUE = 60;
     private int currentOffset = 0;
+    private final CompositeDisposable disposables = new CompositeDisposable();
 
     @Inject
     public VictoryPointPlayerComponent() {
@@ -43,12 +48,12 @@ public class VictoryPointPlayerComponent extends VBox {
     @OnRender
     public void render() {
         // loads player names and avatars
-        usersApi.getUser(tokenStorage.getAccessToken(), playerId).subscribe(response -> {
+        disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), playerId).subscribe(response -> {
             if (response.isSuccessful() && response.body() != null) {
-                victoryPointPlayerNameLabel.setText(response.body().name());
-                victoryPointAvatarContainer.setImage(new Image(response.body().avatar()));
+                Platform.runLater(() -> victoryPointPlayerNameLabel.setText(response.body().name()));
+                Platform.runLater(() -> victoryPointAvatarContainer.setImage(new Image(response.body().avatar())));
             }
-        }).dispose();
+        }));
     }
 
     /**
@@ -69,5 +74,10 @@ public class VictoryPointPlayerComponent extends VBox {
 
     public String getPlayerId() {
         return playerId;
+    }
+
+    @OnDestroy
+    public void destroy() {
+        disposables.dispose();
     }
 }
