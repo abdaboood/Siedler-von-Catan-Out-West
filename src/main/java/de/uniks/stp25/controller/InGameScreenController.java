@@ -545,7 +545,7 @@ public class InGameScreenController {
 
     public void showTradeWindow() {
 
-        if (!foundingPhaseOver) {
+        if (foundingPhaseOver) {
             root.getChildren().add(tradeMenuComponent);
             tradeMenuComponent.prefWidthProperty().bind(root.widthProperty().multiply(0.4));
             tradeMenuComponent.prefHeightProperty().bind(root.heightProperty().multiply(0.4));
