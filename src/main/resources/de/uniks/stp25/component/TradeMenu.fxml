@@ -33,7 +33,7 @@
                       <children>
                           <Text fx:id="ressourceTradeText" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="trade-text" text="Ressource Trade">
                               <font>
-                                  <Font name="System Bold" size="27.0" />
+                                  <Font name="System Bold" size="24.0" />
                               </font>
                           </Text>
                       </children>
@@ -44,12 +44,12 @@
                               <children>
                                   <Text fx:id="domesticText" fill="#727272" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="trade-text" text="Domestic">
                                       <font>
-                                          <Font name="System Bold" size="25.0" />
+                                          <Font name="System Bold" size="21.0" />
                                       </font>
                                   </Text>
                                   <Text fx:id="maritimeText" fill="#727272" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="trade-text" text="Maritime">
                                       <font>
-                                          <Font name="System Bold" size="25.0" />
+                                          <Font name="System Bold" size="21.0" />
                                       </font>
                                   </Text>
                               </children>
