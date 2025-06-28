@@ -2,11 +2,11 @@ package de.uniks.stp25.component;
 
 import de.uniks.stp25.util.InGameImageRepository;
 import javafx.fxml.FXML;
+import javafx.scene.Group;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
-import javafx.scene.text.Text;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.event.OnInit;
 import org.fulib.fx.annotation.event.OnRender;
@@ -26,12 +26,6 @@ public class TradeMenuComponent extends StackPane {
     Node node1;
     @FXML
     Node node2;
-    @FXML
-    Text domesticText;
-    @FXML
-    Text maritimeText;
-    @FXML
-    Text ressourceTradeText;
 
     @Inject
     public TradeMenuComponent() {
@@ -39,19 +33,6 @@ public class TradeMenuComponent extends StackPane {
 
     @OnInit
     public void init() {
-        //scaling all children
-        double baseWidth = 600;
-        double baseHeight = 400;
-        this.widthProperty().addListener((obs, oldVal, newVal) -> updateScale(baseWidth, baseHeight));
-        this.heightProperty().addListener((obs, oldVal, newVal) -> updateScale(baseWidth, baseHeight));
-    }
-
-    private void updateScale(double baseWidth, double baseHeight) {
-        double scaleX = getWidth() / baseWidth;
-        double scaleY = getHeight() / baseHeight;
-        double scale = Math.min(scaleX, scaleY);
-        setScaleX(scale);
-        setScaleY(scale);
     }
 
     @OnRender
@@ -59,8 +40,6 @@ public class TradeMenuComponent extends StackPane {
         // set style for leaveButton
         closeTradeMenuButton.getStylesheets().add("de/uniks/stp25/styles/styles.css");
         closeTradeMenuButton.getStyleClass().add("close-trade-button");
-        domesticText.getStyleClass().add("domestic-text");
-        maritimeText.getStyleClass().add("maritime-text");
 
         // scaling background
         tradeMenuBackground.fitWidthProperty().bind(this.widthProperty());
@@ -79,12 +58,12 @@ public class TradeMenuComponent extends StackPane {
 
     }
 
-    public void openDomesticTrade(){
+    public void openDomesticTrade() {
 
         //TODO: Trading with player
     }
 
-    public void openMaritimeTrade(){
+    public void openMaritimeTrade() {
 
         //TODO: Trading with bank and port
     }
