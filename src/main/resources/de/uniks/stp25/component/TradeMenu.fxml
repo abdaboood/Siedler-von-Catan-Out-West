@@ -11,11 +11,11 @@
 <?import javafx.scene.text.Font?>
 <?import javafx.scene.text.Text?>
 
-<fx:root maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="600.0" stylesheets="@../fonts/style.css" type="StackPane" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.TradeMenuComponent">
+<fx:root maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="600.0" stylesheets="@../fonts/style.css" type="StackPane" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.TradeMenuComponent">
     <children>
 
-          <ImageView fx:id="tradeMenuBackground" pickOnBounds="true"/>
-          <VBox prefHeight="200.0" prefWidth="100.0">
+          <ImageView fx:id="tradeMenuBackground" pickOnBounds="true" />
+          <VBox>
               <children>
                   <HBox alignment="BOTTOM_RIGHT" prefHeight="45.0" prefWidth="600.0">
                       <children>
