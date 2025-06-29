@@ -127,7 +127,7 @@ public class LobbySettingsTest {
 
         Platform.runLater(component::onApply);
 
-        verify(gamesApi, timeout(500)).patchGame(eq("game-id"), eq("owner-id"), eq("NewGameName"), eq(null), eq(false), eq(null));
+        verify(gamesApi, timeout(500)).patchGame(eq("game-id"), eq("owner-id"), eq("NewGameName"), eq(null), eq(false), eq(dummySettings));
     }
 
     @Test
@@ -145,7 +145,7 @@ public class LobbySettingsTest {
 
 
         Platform.runLater(component::onApply);
-        verify(gamesApi, timeout(500)).patchGame(eq("game-id"), eq("owner-id"), eq(null), eq("newPassword"), eq(false), eq(null));
+        verify(gamesApi, timeout(500)).patchGame(eq("game-id"), eq("owner-id"), eq(null), eq("newPassword"), eq(false), eq(dummySettings));
     }
 
 }

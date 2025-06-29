@@ -471,7 +471,7 @@ public class TestMainModule {
         when(mock.patchGame(anyString(), any(), any(), any(), anyBoolean(), any()))
                 .thenAnswer(inv -> success(
                         new GameDto(CREATED_AT, UPDATED_AT, "me",
-                                inv.getArgument(2), inv.getArgument(1), 1, inv.getArgument(3), dummySettings)
+                                inv.getArgument(2), inv.getArgument(1), 1, inv.getArgument(4), dummySettings)
                 ));
 
         when(mock.getGame(anyString()))
