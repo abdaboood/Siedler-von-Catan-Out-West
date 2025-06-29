@@ -101,7 +101,7 @@ public class LeaveLobbyPopupTest {
         when(usersApi.getUsers(any()))
                 .thenReturn(Observable.just(Response.success(List.of(new User("c", "u", "user456", "TestUser", "", "")))));
 
-        when(gamesApi.patchGame(eq("gameId123"), eq("user456"), any(), any()))
+        when(gamesApi.patchGame(eq("gameId123"), eq("user456"), any(), any(), anyBoolean(), any()))
                 .thenReturn(Observable.just(Response.success(game)));
 
         when(gameMembersApi.deleteMember("gameId123", "host123"))
@@ -114,7 +114,7 @@ public class LeaveLobbyPopupTest {
             component.onLeaveAsHostClicked();
         });
 
-        verify(gamesApi, timeout(1000)).patchGame(eq("gameId123"), eq("user456"), any(), any());
+        verify(gamesApi, timeout(1000)).patchGame(eq("gameId123"), eq("user456"), any(), any(), anyBoolean(), any());
         verify(gameMembersApi, timeout(1000)).deleteMember("gameId123", "host123");
     }
 

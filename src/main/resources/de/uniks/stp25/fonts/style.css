@@ -242,3 +242,8 @@
     -fx-text-fill: black;
 
 }
+
+.lobby-settings {
+    -fx-font-family: "Ravie";
+    -fx-text-fill: black;
+}

@@ -7,7 +7,7 @@ public record UpdateGameDto(
         String name,
         String owner,
         Boolean started,
-        GameSettingsDto gameSettings,
+        GameSettingsDto settings,
         String password
 ) {
 }
