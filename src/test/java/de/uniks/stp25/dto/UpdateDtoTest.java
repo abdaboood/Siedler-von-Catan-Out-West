@@ -98,7 +98,7 @@ public class UpdateDtoTest {
             assertEquals(name, dto.name());
             assertEquals(owner, dto.owner());
             assertEquals(started, dto.started());
-            assertEquals(gameSettings, dto.gameSettings());
+            assertEquals(gameSettings, dto.settings());
             assertEquals(password, dto.password());
         }
 
@@ -112,7 +112,7 @@ public class UpdateDtoTest {
             assertEquals("Only Name Update", dto.name());
             assertNull(dto.owner());
             assertNull(dto.started());
-            assertNull(dto.gameSettings());
+            assertNull(dto.settings());
             assertNull(dto.password());
         }
 
@@ -168,9 +168,9 @@ public class UpdateDtoTest {
             UpdateGameDto dto = new UpdateGameDto(null, null, null, newSettings, null);
 
             // Assert
-            assertEquals(newSettings, dto.gameSettings());
-            assertEquals(5, dto.gameSettings().mapRadius());
-            assertEquals(15, dto.gameSettings().victoryPoints());
+            assertEquals(newSettings, dto.settings());
+            assertEquals(5, dto.settings().mapRadius());
+            assertEquals(15, dto.settings().victoryPoints());
         }
     }
 
