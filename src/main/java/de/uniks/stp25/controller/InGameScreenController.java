@@ -82,7 +82,7 @@ public class InGameScreenController {
     @FXML
     public ImageView logoView;
     @FXML
-    public VBox drop;
+    public StackPane dropResourcesPopup;
     @SubComponent
     @Inject
     public MusicSettingComponent musicSettingComponent;
@@ -178,12 +178,20 @@ public class InGameScreenController {
         }
     }
 
+    public void dropEvent(ExpectedMoveDto nextMove){
+        if(nextMove.action().equals("drop")) {
+            robberComponent.updateGameState();
+            dropResourcesPopup.setVisible(true);
+        }else {
+            dropResourcesPopup.setVisible(false);
+        }
+    }
+
     @OnRender
-    public void dropEvent(){
-        robberComponent.inint();
-        robberComponent.render();
-        drop.getChildren().add(robberComponent);
-        drop.setVisible(robberComponent.isVisible());
+    public void addDropPopup(){
+        robberComponent.toFront();
+        robberComponent.requestFocus();
+        dropResourcesPopup.getChildren().add(robberComponent);
     }
 
     @OnRender
@@ -288,6 +296,8 @@ public class InGameScreenController {
         subscriber.subscribe(eventListener.listen("games." + currentGameId + ".state.updated", StateDto.class), event -> {
             ExpectedMoveDto nextMove = event.data().expectedMoves().getFirst();
             updateGameMessage(nextMove);
+            dropEvent(nextMove);
+
         });
     }
 
@@ -390,8 +400,6 @@ public class InGameScreenController {
                 }
             }
             case "drop" -> {
-                robberComponent.updateGameState();
-                drop.setVisible(true);
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
                     messageText.setText("You may drop Resources");
                 }else {
@@ -404,7 +412,6 @@ public class InGameScreenController {
                 }
             }
             case "rob" -> {
-                robberComponent.updateGameState();
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
                     messageText.setText("You may rob player");
                 } else {
