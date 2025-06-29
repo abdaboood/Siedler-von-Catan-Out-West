@@ -110,6 +110,16 @@
     -fx-border-color: transparent;
 }
 
+.close-trade-button {
+    -fx-font-family: "Ravie";
+    -fx-font-size: 22;
+    -fx-font-weight: bold;
+    -fx-background-color: transparent;
+    -fx-text-fill: black;
+    -fx-background-radius: 25;
+    -fx-border-radius: 25;
+}
+
 .sign-button:hover {
     -fx-scale-x: 1.02;
     -fx-scale-y: 1.01;

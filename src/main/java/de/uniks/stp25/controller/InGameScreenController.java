@@ -21,6 +21,7 @@ import javafx.fxml.FXML;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.effect.GaussianBlur;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -28,6 +29,7 @@ import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.*;
 import javafx.scene.text.Text;
 import javafx.util.Duration;
+import org.controlsfx.control.PopOver;
 import org.fulib.fx.annotation.controller.Controller;
 import org.fulib.fx.annotation.controller.SubComponent;
 import org.fulib.fx.annotation.controller.Title;
@@ -83,6 +85,8 @@ public class InGameScreenController {
     public Button chatButton;
     @FXML
     public ImageView logoView;
+    @FXML
+    public ImageView tradeWindowButton;
     @SubComponent
     @Inject
     public MusicSettingComponent musicSettingComponent;
@@ -120,6 +124,9 @@ public class InGameScreenController {
     @SubComponent
     @Inject
     LeaveGamePopUpComponent leaveGamePopUpComponent;
+    @SubComponent
+    @Inject
+    TradeMenuComponent tradeMenuComponent;
 
     @Inject
     App app;
@@ -557,6 +564,27 @@ public class InGameScreenController {
             }
         }, Throwable::printStackTrace);
     }
+
+    public void showTradeWindow() {
+
+        if (foundingPhaseOver) {
+            root.getChildren().add(tradeMenuComponent);
+            tradeMenuComponent.prefWidthProperty().bind(root.widthProperty().multiply(0.4));
+            tradeMenuComponent.prefHeightProperty().bind(root.heightProperty().multiply(0.4));
+            GaussianBlur blur = new GaussianBlur();
+            backgroundView.setEffect(blur);
+            mainContent.setEffect(blur);
+            mainContent.setDisable(true);
+
+            tradeMenuComponent.setDisableBlur(backgroundView, mainContent);
+        } else {
+            PopOver pop = new PopOver(new Label("Trading only possible after founding phase"));
+            pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
+            Platform.runLater(() -> pop.show(tradeWindowButton));
+        }
+
+    }
+
 
     private void closePlayerList() {
         playerListWrapper.setVisible(false);
