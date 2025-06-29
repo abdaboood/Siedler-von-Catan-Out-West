@@ -13,7 +13,7 @@ import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.layout.AnchorPane;
+import javafx.scene.layout.StackPane;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.event.OnDestroy;
 import org.fulib.fx.annotation.event.OnRender;
@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.Objects;
 
 @Component(view = "Robber.fxml")
-public class RobberComponent extends AnchorPane {
+public class RobberComponent extends StackPane {
 
 
     @FXML
