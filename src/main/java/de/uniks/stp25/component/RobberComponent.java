@@ -98,7 +98,7 @@ public class RobberComponent extends StackPane {
     private final List<BuildingDto> buildings = new ArrayList<>();
     private ResourceDto playerResources;
     private int hasToDrop;
-    private boolean firstDropNumber;
+    private boolean dropNumber;
 
 
     @Inject
@@ -243,6 +243,7 @@ public class RobberComponent extends StackPane {
                     oreMC.setText("0");
                     brickMC.setText("0");
                     lumberMC.setText("0");
+                    dropNumber = false;
                     updateGameState();
                 } else {
                     //in case of a failure broadcast the servers an error message
@@ -275,9 +276,9 @@ public class RobberComponent extends StackPane {
                 playerResources = response.body().resources(); // <== HIER
                 int total = totalResources(response.body().resources());
                 if (total > 7) {
-                    if(!firstDropNumber){
+                    if(!dropNumber){
                         totalDrops.setText("dropped: " + hasToDrop + " / " + totalDropped());
-                        firstDropNumber = true;
+                        dropNumber = true;
                     }
                     this.setVisible(true);
                     setupDropCardUI();
