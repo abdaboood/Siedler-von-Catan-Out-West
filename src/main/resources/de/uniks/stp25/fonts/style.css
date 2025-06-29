@@ -263,3 +263,8 @@
     -fx-text-fill: black;
     -fx-effect: dropshadow(gaussian, lightgray, 3, 0.4, 0, 0);
 }
+
+.lobby-settings {
+    -fx-font-family: "Ravie";
+    -fx-text-fill: black;
+}

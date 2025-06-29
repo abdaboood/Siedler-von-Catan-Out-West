@@ -5,6 +5,7 @@ import com.google.gson.JsonParser;
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.GameMembersApi;
 import de.uniks.stp25.api.GamesApi;
+import de.uniks.stp25.api.dto.GameSettingsDto;
 import de.uniks.stp25.service.GameService;
 import de.uniks.stp25.service.TokenStorage;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
@@ -12,10 +13,7 @@ import io.reactivex.rxjava3.disposables.Disposable;
 import jakarta.websocket.OnClose;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
-import javafx.scene.control.CheckBox;
-import javafx.scene.control.Label;
-import javafx.scene.control.PasswordField;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import org.controlsfx.control.PopOver;
@@ -38,6 +36,15 @@ public class GameListCreateGameComponent extends StackPane {
     public PasswordField passwordField;
     @FXML
     public TextField gameNameField;
+    @FXML
+    public ComboBox<Integer> mapSizeMenu;
+    @FXML
+    public Button createButton;
+    @FXML
+    public Button returnButton;
+    @FXML
+    public ComboBox<Integer> victoryPointsMenu;
+
     public VBox gameBox;
     public StackPane rootPane;
     public StackPane container;
@@ -54,6 +61,10 @@ public class GameListCreateGameComponent extends StackPane {
     public GamesApi gamesApi;
     @Inject
     App app;
+    // Default values for map radius and victory points
+    int mapRadius = 2;
+    int victoryPoints = 10;
+    public GameSettingsDto gameSettings = new GameSettingsDto(mapRadius, victoryPoints);
 
 
     @Inject
@@ -68,6 +79,12 @@ public class GameListCreateGameComponent extends StackPane {
 
     @OnRender
     public void render() {
+        mapSizeMenu.getItems().addAll(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
+        mapSizeMenu.setValue(2); // Default value
+        // Set values for victory points
+        victoryPointsMenu.getItems().addAll(3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15);
+        victoryPointsMenu.setValue(10); // Default value
+
         Disposable passwordSub = gameService.getCreateGamePasswordErrorObserver().subscribe(result -> {
             Label label = new Label(result);
             label.getStylesheets().add("de/uniks/stp25/fonts/style.css");
@@ -91,11 +108,12 @@ public class GameListCreateGameComponent extends StackPane {
         subscriptions.addAll(passwordSub, usernameSub);
     }
 
-
     public void createGame() {
-        //TODO: implement create game logic
+        if (gameSettings== null) {
+            System.out.println("HELOOOOOOOOo ITS NULL");
+        }
         if (gameService.isValid(gameNameField.getText(), passwordField.getText())) {
-            gamesApi.createGame(gameNameField.getText(), passwordField.getText()).subscribe(response -> {
+            gamesApi.createGame(gameNameField.getText(), passwordField.getText(), gameSettings, false).subscribe(response -> {
                 if (response.isSuccessful()) {
                     Platform.runLater(() -> {
                         // disable gameBox and add blur effect
@@ -120,8 +138,6 @@ public class GameListCreateGameComponent extends StackPane {
                 }
             });
         }
-
-
     }
 
     public void showPassword() {
@@ -139,6 +155,25 @@ public class GameListCreateGameComponent extends StackPane {
             visiblePasswordField.setText(passwordField.getText());
         } else {
             passwordField.setText(visiblePasswordField.getText());
+        }
+    }
+
+    @FXML
+    public void handleVictoryPointsSelection() {
+        Integer selectedValue = victoryPointsMenu.getValue();
+        if (selectedValue != null) {
+            // Update game settings with the selected victory points
+            victoryPoints = selectedValue;
+            gameSettings = new GameSettingsDto(mapRadius, victoryPoints);
+        }
+    }
+
+    @FXML
+    public void handleMapSizeSelection() {
+        Integer selectedValue = mapSizeMenu.getValue();
+        if (selectedValue != null) {
+            mapRadius = selectedValue;
+            gameSettings = new GameSettingsDto(mapRadius, victoryPoints);
         }
     }
 

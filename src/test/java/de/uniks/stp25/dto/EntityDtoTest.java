@@ -257,7 +257,7 @@ public class EntityDtoTest {
             assertEquals(owner, dto.owner());
             assertEquals(members, dto.members());
             assertEquals(started, dto.started());
-            assertEquals(gameSettings, dto.gameSettings());
+            assertEquals(gameSettings, dto.settings());
         }
 
         @Test
@@ -281,7 +281,7 @@ public class EntityDtoTest {
             // Assert
             assertTrue(dto.started());
             assertEquals(4, dto.members());
-            assertNotNull(dto.gameSettings());
+            assertNotNull(dto.settings());
         }
 
         @Test
@@ -291,7 +291,7 @@ public class EntityDtoTest {
             GameDto dto = new GameDto("2024-01-15T10:30:00Z", "2024-01-15T10:30:00Z", "game1", "Simple Game", "owner1", 2, false, null);
 
             // Assert
-            assertNull(dto.gameSettings());
+            assertNull(dto.settings());
         }
 
         @Test

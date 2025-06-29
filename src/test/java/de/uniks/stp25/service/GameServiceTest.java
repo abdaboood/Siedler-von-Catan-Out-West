@@ -105,12 +105,12 @@ public class GameServiceTest {
 
         String name1 = anyString();
         String password1 = anyString();
-        when((gamesApi).createGame(name1, password1)).thenReturn(observable);
-        gamesApi.createGame("Test-Game", "Password1#");
+        when((gamesApi).createGame(name1, password1, any(), anyBoolean())).thenReturn(observable);
+        gamesApi.createGame("Test-Game", "Password1#", dummySettings, dummyBoolean);
         verify(gamesApi, times(1));
         String name = anyString();
         String password = anyString();
-        gamesApi.createGame(name, password);
+        gamesApi.createGame(name, password, any(), anyBoolean());
 
         //check if createGame was successful
         assertTrue(gameService.isValid("Test-Game", "Password1#"));
@@ -135,11 +135,15 @@ public class GameServiceTest {
             }
         });
 
+        //todo hier fuer api v3 gamesettingsDto/boolean values hinzugefuegt ,immer false
+        GameSettingsDto dummySettings = new GameSettingsDto(3, 10);
+        boolean dummyBoolean = false;
+
         Observable<Response<GameDto>> observable = Observable.just(mockResponse);
         String name = anyString();
         String password = anyString();
-        when((gamesApi).createGame(name, password)).thenReturn(observable);
-        gamesApi.createGame("Test-Game", "Password1#");
+        when((gamesApi).createGame(name, password, any(), anyBoolean())).thenReturn(observable);
+        gamesApi.createGame("Test-Game", "Password1#", dummySettings, dummyBoolean);
 
         //check the error-Message
         //no game has been created
