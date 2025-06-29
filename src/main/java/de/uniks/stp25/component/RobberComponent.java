@@ -8,12 +8,14 @@ import de.uniks.stp25.hex.record.HexSidePair;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.storage.Location;
 import de.uniks.stp25.ws.EventListener;
+import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.StackPane;
+import org.controlsfx.control.PopOver;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.event.OnDestroy;
 import org.fulib.fx.annotation.event.OnInit;
@@ -92,11 +94,11 @@ public class RobberComponent extends StackPane {
     private int locY;
     private int locZ;
     private RobberDto currentRobber;
-    private PlayerDto currentPlayer;
-    private boolean meHasToDropCards;
     private String demoPlayer;
     private final List<BuildingDto> buildings = new ArrayList<>();
     private ResourceDto playerResources;
+    private int hasToDrop;
+    private boolean firstDropNumber;
 
 
     @Inject
@@ -110,40 +112,53 @@ public class RobberComponent extends StackPane {
 
     @OnRender
     public void render() {
+        woolMC.setText("0");
+        grainMC.setText("0");
+        oreMC.setText("0");
+        brickMC.setText("0");
+        lumberMC.setText("0");
+        totalDrops.setText("dropped: 0");
+
         woolP.setOnMouseClicked(event -> {
             if (woolCount < 0) {
                 woolCount += 1;
                 woolMC.setText(String.valueOf(woolCount));
+                totalDrops.setText("dropped: " + hasToDrop +  " / " + totalDropped());
             }
         });
         grainP.setOnMouseClicked(event -> {
             if (grainCount < 0) {
                 grainCount += 1;
                 grainMC.setText(String.valueOf(grainCount));
+                totalDrops.setText("dropped: " + hasToDrop +  " / " +  totalDropped());
             }
         });
         oreP.setOnMouseClicked(event -> {
             if (oreCount < 0) {
                 oreCount += 1;
                 oreMC.setText(String.valueOf(oreCount));
+                totalDrops.setText("dropped: " + hasToDrop +  " / " +  totalDropped());
             }
         });
         brickP.setOnMouseClicked(event -> {
             if (brickCount < 0) {
                 brickCount += 1;
                 brickMC.setText(String.valueOf(brickCount));
+                totalDrops.setText("dropped: " + hasToDrop +  " / " +  totalDropped());
             }
         });
         lumberP.setOnMouseClicked(event -> {
             if (lumberCount < 0) {
                 lumberCount += 1;
                 lumberMC.setText(String.valueOf(lumberCount));
+                totalDrops.setText("dropped: " + hasToDrop +  " / " +  totalDropped());
             }
         });
         woolM.setOnMouseClicked(event -> {
             if (woolCount > -playerResources.wool()) {
                 woolCount -= 1;
                 woolMC.setText(String.valueOf(woolCount));
+                totalDrops.setText("dropped: " + hasToDrop +  " / " +  totalDropped());
             }
         });
 
@@ -151,6 +166,7 @@ public class RobberComponent extends StackPane {
             if (grainCount > -playerResources.grain()) {
                 grainCount -= 1;
                 grainMC.setText(String.valueOf(grainCount));
+                totalDrops.setText("dropped: " + hasToDrop +  " / " +  totalDropped());
             }
         });
 
@@ -158,6 +174,7 @@ public class RobberComponent extends StackPane {
             if (oreCount > -playerResources.ore()) {
                 oreCount -= 1;
                 oreMC.setText(String.valueOf(oreCount));
+                totalDrops.setText("dropped: " + hasToDrop +  " / " +  totalDropped());
             }
         });
 
@@ -165,6 +182,7 @@ public class RobberComponent extends StackPane {
             if (lumberCount > -playerResources.lumber()) {
                 lumberCount -= 1;
                 lumberMC.setText(String.valueOf(lumberCount));
+                totalDrops.setText("dropped: " + hasToDrop +  " / " +  totalDropped());
             }
         });
 
@@ -172,6 +190,7 @@ public class RobberComponent extends StackPane {
             if (brickCount > -playerResources.brick()) {
                 brickCount -= 1;
                 brickMC.setText(String.valueOf(brickCount));
+                totalDrops.setText("dropped: " + hasToDrop +  " / " +  totalDropped());
             }
         });
     }
@@ -206,8 +225,6 @@ public class RobberComponent extends StackPane {
     }
 
     private void setupDropCardUI() {
-        meHasToDropCards = false;
-
         confirmButton.setOnMouseClicked(event -> {
             ResourceDto dropResources = new ResourceDto(
                     totalDropped(),
@@ -221,17 +238,23 @@ public class RobberComponent extends StackPane {
                     oreCount = 0;
                     brickCount = 0;
                     lumberCount = 0;
+                    woolMC.setText("0");
+                    grainMC.setText("0");
+                    oreMC.setText("0");
+                    brickMC.setText("0");
+                    lumberMC.setText("0");
                     updateGameState();
                 } else {
                     //in case of a failure broadcast the servers an error message
                     String errorMessage = Objects.requireNonNull(response.errorBody()).string();
                     JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
                     String message = error.get("message").getAsString();
-
                     Label label = new Label(message);
                     label.getStylesheets().add("de/uniks/stp25/fonts/style.css");
                     label.getStyleClass().add("errorMessage");
-                }
+                    PopOver popOver = new PopOver(label);
+                    popOver.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
+                    Platform.runLater(() -> popOver.show(totalDrops));                }
             }, Throwable::printStackTrace);
         });
     }
@@ -252,7 +275,10 @@ public class RobberComponent extends StackPane {
                 playerResources = response.body().resources(); // <== HIER
                 int total = totalResources(response.body().resources());
                 if (total > 7) {
-                    meHasToDropCards = true;
+                    if(!firstDropNumber){
+                        totalDrops.setText("dropped: " + hasToDrop + " / " + totalDropped());
+                        firstDropNumber = true;
+                    }
                     this.setVisible(true);
                     setupDropCardUI();
                 }
@@ -262,7 +288,9 @@ public class RobberComponent extends StackPane {
 
 
     private int totalResources(ResourceDto res) {
-        return res.brick() + res.lumber() + res.grain() + res.wool() + res.ore();
+        int i = res.brick() + res.lumber() + res.grain() + res.wool() + res.ore();
+        hasToDrop = i / 2;
+        return i;
     }
 
     private void placeRobberPhase() {
