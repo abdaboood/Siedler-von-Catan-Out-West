@@ -277,17 +277,18 @@ public class InGameScreenController {
 
     @OnRender
     public void renderVictoryPoints() {
+        // creates a VictoryPointMainComponent
         victoryPointMainComponent = app.initAndRender(victoryPointMainComponentProvider.get(),
                 Map.of("gameId", currentGameId, "parentController", this),
                 subscriber);
         root.getChildren().add(victoryPointMainComponent);
         victoryPointMainComponent.setVisibility(false);
-        vicoryPointDisplayButton.setOnAction(this::handleDisplayVictoryPoints);
-    }
 
-    private void handleDisplayVictoryPoints(ActionEvent actionEvent) {
-        victoryPointMainComponent.setVisibility(true);
-        applyGlobalBlur(true);
+        // sets button to display the VictoryPointMainComponent
+        vicoryPointDisplayButton.setOnAction(event -> {
+            victoryPointMainComponent.setVisibility(true);
+            applyGlobalBlur(true);
+        });
     }
 
     @OnRender
@@ -474,7 +475,6 @@ public class InGameScreenController {
     }
 
     private void onTwoDButtonClicked(MouseEvent mouseEvent) {
-
         style = InGameImageRepository.TWO_D_STYLE;
         reloadView();
         setDisabledProperty();
@@ -484,7 +484,6 @@ public class InGameScreenController {
         style = InGameImageRepository.THREE_D_STYLE;
         reloadView();
         setDisabledProperty();
-
     }
 
 

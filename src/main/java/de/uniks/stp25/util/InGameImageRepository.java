@@ -105,6 +105,14 @@ public class InGameImageRepository {
     // trading images
     public final Image TRADE_BANNER = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/trading/trade_popup.jpg")).toString());
 
+    // victory points images
+    public final Image VP_START = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/victoryPoints/start.png")).toString());
+    public final Image VP_ARROW = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/victoryPoints/arrow.png")).toString());
+    public final Image VP_TARGET = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/victoryPoints/target.png")).toString());
+    public final Image VP_Background = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/victoryPoints/background.png")).toString());
+    public final Image VP_AVATAR_Background = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/victoryPoints/avatarBackground.png")).toString());
+
+
     // ########## CHANGED SECTION START ##########
 
     // REMOVED: Old 2D/3D differentiated number token images.

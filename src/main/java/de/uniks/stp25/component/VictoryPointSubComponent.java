@@ -1,6 +1,7 @@
 package de.uniks.stp25.component;
 
 import de.uniks.stp25.App;
+import de.uniks.stp25.util.InGameImageRepository;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
@@ -35,22 +36,34 @@ public class VictoryPointSubComponent extends VBox {
     Subscriber subscriber;
     @Inject
     App app;
+    @Inject
+    InGameImageRepository inGameImageRepository;
 
     @Param("victoryPoints")
     int victoryPoints;
+    @Param("maxVictoryPoints")
+    int maxVictoryPoints;
 
     @Inject
     public VictoryPointSubComponent() {
-
+        // default constructor
     }
 
     @OnRender
     public void render() {
+        // sets image and text for the component
         victoryPointNumberLabel.setText(String.valueOf(victoryPoints));
+        if (victoryPoints == 0) {
+            victoryPointImageView.setImage(inGameImageRepository.VP_START);
+        } else if (victoryPoints == maxVictoryPoints) {
+            victoryPointImageView.setImage(inGameImageRepository.VP_TARGET);
+        } else {
+            victoryPointImageView.setImage(inGameImageRepository.VP_ARROW);
+        }
     }
 
     /**
-     * adds an VictoryPointSubComponent of the given playerId and updates the offset of the other components
+     * adds an VictoryPointPlayerComponent of the given playerId and updates the offset of the other components
      * @param playerId the id of the added player
      */
     public void addPlayer(String playerId) {
@@ -65,7 +78,7 @@ public class VictoryPointSubComponent extends VBox {
     }
 
     /**
-     * removes an VictoryPointSubComponent of the given playerId and updates the offset of the other components
+     * removes an VictoryPointPlayerComponent of the given playerId and updates the offset of the other components
      * @param playerId the id of the removed player
      */
     public void removePlayer(String playerId) {

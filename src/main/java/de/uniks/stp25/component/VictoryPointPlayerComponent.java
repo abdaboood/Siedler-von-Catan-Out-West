@@ -3,6 +3,7 @@ package de.uniks.stp25.component;
 import de.uniks.stp25.api.PioneersApi;
 import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.service.TokenStorage;
+import de.uniks.stp25.util.InGameImageRepository;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
@@ -12,6 +13,7 @@ import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.paint.ImagePattern;
 import javafx.scene.shape.Polygon;
+import javafx.scene.text.Text;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.event.OnDestroy;
 import org.fulib.fx.annotation.event.OnRender;
@@ -24,7 +26,7 @@ public class VictoryPointPlayerComponent extends VBox {
     @FXML
     public VBox victoryPointPlayerRoot;
     @FXML
-    public Label victoryPointPlayerNameLabel;
+    public Text victoryPointPlayerNameLabel;
     @FXML
     public Pane victoryPointOffsetContainer;
     @FXML
@@ -36,6 +38,8 @@ public class VictoryPointPlayerComponent extends VBox {
     PioneersApi pioneersApi;
     @Inject
     TokenStorage tokenStorage;
+    @Inject
+    InGameImageRepository inGameImageRepository;
 
     @Param("player")
     String playerId;
@@ -46,7 +50,7 @@ public class VictoryPointPlayerComponent extends VBox {
 
     @Inject
     public VictoryPointPlayerComponent() {
-
+        // default constructor
     }
 
     @OnRender
@@ -61,21 +65,19 @@ public class VictoryPointPlayerComponent extends VBox {
     }
 
     private void initHexagonView(Image avatar) {
+        // creates an even hexagon to contain the avatar image
         Polygon victoryPointAvatarHexContainer = new Polygon();
-        double centerX = 80, centerY = 80, radius = 40;
+        double centerX = 66, centerY = 66, radius = 33;
 
         for (int i = 0; i < 6; i++) {
-            double angle = Math.toRadians(60 * i);
-            double x = centerX + radius * Math.cos(angle);
-            double y = centerY + radius * Math.sin(angle);
+            double angleRad = Math.toRadians(60 * i + 30);
+            double x = centerX + radius * Math.cos(angleRad);
+            double y = centerY + radius * Math.sin(angleRad);
             victoryPointAvatarHexContainer.getPoints().addAll(x, y);
         }
-
         victoryPointAvatarHexContainer.setFill(new ImagePattern(avatar));
-        victoryPointAvatarHexContainer.setStrokeWidth(4);
-        victoryPointAvatarHexContainer.setStroke(new Color(1.0, 0.7059, 0.1216, 1.0));
 
-        victoryPointIdentityContainer.getChildren().addFirst(victoryPointAvatarHexContainer);
+        victoryPointIdentityContainer.getChildren().add(1, victoryPointAvatarHexContainer);
     }
 
     /**
