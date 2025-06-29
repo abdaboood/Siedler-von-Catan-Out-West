@@ -104,9 +104,7 @@ public class RobberComponent extends AnchorPane {
             }
         });
         woolM.setOnMouseClicked(event -> {
-            if (woolCount > 0) {
-                woolCount -= 1;
-            }
+            woolCount -= 1;
         });
         grainP.setOnMouseClicked(event -> {
             if (grainCount < 0) {
@@ -114,9 +112,7 @@ public class RobberComponent extends AnchorPane {
             }
         });
         grainM.setOnMouseClicked(event -> {
-            if (grainCount > 0) {
-                grainCount -= 1;
-            }
+            grainCount -= 1;
         });
         oreP.setOnMouseClicked(event -> {
             if (oreCount < 0) {
@@ -124,9 +120,7 @@ public class RobberComponent extends AnchorPane {
             }
         });
         oreM.setOnMouseClicked(event -> {
-            if (oreCount > 0) {
-                oreCount -= 1;
-            }
+            oreCount -= 1;
         });
         brickP.setOnMouseClicked(event -> {
             if (brickCount < 0) {
@@ -134,9 +128,7 @@ public class RobberComponent extends AnchorPane {
             }
         });
         brickM.setOnMouseClicked(event -> {
-            if (brickCount > 0) {
-                brickCount -= 1;
-            }
+            brickCount -= 1;
         });
         lumberP.setOnMouseClicked(event -> {
             if (lumberCount < 0) {
@@ -144,9 +136,7 @@ public class RobberComponent extends AnchorPane {
             }
         });
         lumberM.setOnMouseClicked(event -> {
-            if (lumberCount > 0) {
-                lumberCount -= 1;
-            }
+            lumberCount -= 1;
         });
     }
 
@@ -159,8 +149,6 @@ public class RobberComponent extends AnchorPane {
         this.gameId = tokenStorage.getGameId();
         this.currentUserId = tokenStorage.getUserId();
 
-
-
         subscriber.subscribe(
                 pioneersApi.getState(gameId),
                 response -> {
@@ -171,8 +159,7 @@ public class RobberComponent extends AnchorPane {
                     ExpectedMoveDto move = response.body().expectedMoves().getFirst();
                     switch (move.action()) {
                         case "drop":
-                            this.setVisible(true);
-                            dropCardsPhase();
+                            playerHasToDropCards();
                             break;
                         case "rob":
                             placeRobberPhase();
@@ -182,29 +169,37 @@ public class RobberComponent extends AnchorPane {
                 }, Throwable::printStackTrace);
     }
 
-    private void dropCardsPhase() {
-        playerHasToDropCards();
-        if (meHasToDropCards) {
+    private void setupDropCardUI() {
+        meHasToDropCards = false;
+
+        confirmButton.setOnMouseClicked(event -> {
             ResourceDto dropResources = new ResourceDto(
                     totalDropped(),
-                    woolCount, grainCount, oreCount, brickCount, lumberCount
+                    grainCount, brickCount, oreCount, lumberCount, woolCount
             );
+            subscriber.subscribe(pioneersApi.postMove(gameId, "drop", null, null, dropResources, null), response -> {
+                if (response.isSuccessful()) {
+                    this.setVisible(false);
+                    woolCount = 0;
+                    grainCount = 0;
+                    oreCount = 0;
+                    brickCount = 0;
+                    lumberCount = 0;
+                    updateGameState();
+                } else {
+                    //in case of a failure broadcast the servers error message
+                    String errorMessage = Objects.requireNonNull(response.errorBody()).string();
+                    JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
+                    String message = error.get("message").getAsString();
 
-            confirmButton.setOnMouseClicked(event -> {
-                this.setVisible(false);
-                subscriber.subscribe(pioneersApi.postMove(gameId, "drop", null, null, dropResources, null), response -> {
-                    if (response.isSuccessful()) {
-                        woolCount = 0;
-                        grainCount = 0;
-                        oreCount = 0;
-                        brickCount = 0;
-                        lumberCount = 0;
-                        updateGameState();
-                    }
-                }, Throwable::printStackTrace);
-            });
-        }
+                    Label label = new Label(message);
+                    label.getStylesheets().add("de/uniks/stp25/fonts/style.css");
+                    label.getStyleClass().add("errorMessage");
+                }
+            }, Throwable::printStackTrace);
+        });
     }
+
 
     private void playerHasToDropCards() {
         subscriber.subscribe(
@@ -215,17 +210,17 @@ public class RobberComponent extends AnchorPane {
                     }
                 }, Throwable::printStackTrace);
 
-        playersToDropCards = new ArrayList<>();
-        for (PlayerDto player : allPlayers) {
-            int total = totalResources(player.resources());
-            if (total > 7) {
-                if (player.userId().equals(currentUserId)) {
+        subscriber.subscribe(pioneersApi.getPlayer(gameId, currentUserId), response -> {
+            if (response.isSuccessful()) {
+                assert response.body() != null;
+                int total = totalResources(response.body().resources());
+                if (total > 7) {
                     meHasToDropCards = true;
-                    currentPlayer = player;
+                    this.setVisible(true);
+                    setupDropCardUI();
                 }
-                playersToDropCards.add(player);
             }
-        }
+        }, Throwable::printStackTrace);
     }
 
 
@@ -252,16 +247,16 @@ public class RobberComponent extends AnchorPane {
         }
 
         subscriber.subscribe(pioneersApi.getBuildings(gameId), response -> {
-            if(response.isSuccessful()){
+            if (response.isSuccessful()) {
                 for (BuildingDto building : response.body()) {
-                    if(building.owner().equals(demoPlayer)){
+                    if (building.owner().equals(demoPlayer)) {
                         buildings.add(building);
                     }
                 }
             }
         });
 
-        targetId = buildings.getFirst()._id();
+        targetId = demoPlayer;
 
         RobberDto rob = new RobberDto(locX, locY, locZ, targetId);
         System.out.println(rob);
@@ -273,7 +268,7 @@ public class RobberComponent extends AnchorPane {
                         currentRobber = response.body().robber();
                         currentRobberTile = location.getTile();
                         updateGameState();
-                    }else {
+                    } else {
                         //in case of a failure broadcast the servers error message
                         String errorMessage = Objects.requireNonNull(response.errorBody()).string();
                         JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
@@ -292,7 +287,7 @@ public class RobberComponent extends AnchorPane {
             locX = lastClickedLocation.hex().q;
             locY = lastClickedLocation.hex().s;
             locZ = lastClickedLocation.hex().r;
-        }else {
+        } else {
             System.out.println("null");
         }
     }
