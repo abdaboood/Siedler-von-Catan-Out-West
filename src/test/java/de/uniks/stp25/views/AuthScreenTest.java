@@ -32,7 +32,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.testfx.util.WaitForAsyncUtils.waitForFxEvents;
 
 @ExtendWith(ApplicationExtension.class)
-public class AppFullTest extends ApplicationTest {
+public class AuthScreenTest extends ApplicationTest {
     protected App app = new App();
     private Stage stage;
     private int count = 0;
