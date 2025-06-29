@@ -14,10 +14,8 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.AnchorPane;
-import javafx.scene.layout.StackPane;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.event.OnDestroy;
-import org.fulib.fx.annotation.event.OnInit;
 import org.fulib.fx.annotation.event.OnRender;
 import org.fulib.fx.controller.Subscriber;
 
@@ -29,6 +27,19 @@ import java.util.Objects;
 @Component(view = "Robber.fxml")
 public class RobberComponent extends AnchorPane {
 
+
+    @FXML
+    public Label lumberMC;
+    @FXML
+    public Label oreMC;
+    @FXML
+    public Label brickMC;
+    @FXML
+    public Label grainMC;
+    @FXML
+    public Label woolMC;
+    @FXML
+    public Label totalDrops;
     @FXML
     private Button woolP;
     @FXML
@@ -51,6 +62,7 @@ public class RobberComponent extends AnchorPane {
     private Button lumberM;
     @FXML
     private Button confirmButton;
+
 
     @Inject
     PioneersApi pioneersApi;
@@ -78,22 +90,16 @@ public class RobberComponent extends AnchorPane {
     private int locX;
     private int locY;
     private int locZ;
-    private String targetId;
     private RobberDto currentRobber;
     private PlayerDto currentPlayer;
     private boolean meHasToDropCards;
     private String demoPlayer;
-    private List<BuildingDto> buildings = new ArrayList<>();
+    private final List<BuildingDto> buildings = new ArrayList<>();
+    private ResourceDto playerResources;
 
 
     @Inject
     public RobberComponent() {
-    }
-
-
-    @OnInit
-    public void inint() {
-        this.setVisible(false);
     }
 
     @OnRender
@@ -101,42 +107,66 @@ public class RobberComponent extends AnchorPane {
         woolP.setOnMouseClicked(event -> {
             if (woolCount < 0) {
                 woolCount += 1;
+                woolMC.setText(String.valueOf(woolCount));
             }
-        });
-        woolM.setOnMouseClicked(event -> {
-            woolCount -= 1;
         });
         grainP.setOnMouseClicked(event -> {
             if (grainCount < 0) {
                 grainCount += 1;
+                grainMC.setText(String.valueOf(grainCount));
             }
-        });
-        grainM.setOnMouseClicked(event -> {
-            grainCount -= 1;
         });
         oreP.setOnMouseClicked(event -> {
             if (oreCount < 0) {
                 oreCount += 1;
+                oreMC.setText(String.valueOf(oreCount));
             }
-        });
-        oreM.setOnMouseClicked(event -> {
-            oreCount -= 1;
         });
         brickP.setOnMouseClicked(event -> {
             if (brickCount < 0) {
                 brickCount += 1;
+                brickMC.setText(String.valueOf(brickCount));
             }
-        });
-        brickM.setOnMouseClicked(event -> {
-            brickCount -= 1;
         });
         lumberP.setOnMouseClicked(event -> {
             if (lumberCount < 0) {
                 lumberCount += 1;
+                lumberMC.setText(String.valueOf(lumberCount));
             }
         });
+        woolM.setOnMouseClicked(event -> {
+            if (woolCount > -playerResources.wool()) {
+                woolCount -= 1;
+                woolMC.setText(String.valueOf(woolCount));
+            }
+        });
+
+        grainM.setOnMouseClicked(event -> {
+            if (grainCount > -playerResources.grain()) {
+                grainCount -= 1;
+                grainMC.setText(String.valueOf(grainCount));
+            }
+        });
+
+        oreM.setOnMouseClicked(event -> {
+            if (oreCount > -playerResources.ore()) {
+                oreCount -= 1;
+                oreMC.setText(String.valueOf(oreCount));
+            }
+        });
+
         lumberM.setOnMouseClicked(event -> {
-            lumberCount -= 1;
+            if (lumberCount > -playerResources.lumber()) {
+                lumberCount -= 1;
+                lumberMC.setText(String.valueOf(lumberCount));
+            }
+        });
+
+        brickM.setOnMouseClicked(event -> {
+            if (brickCount > -playerResources.brick()) {
+                brickCount -= 1;
+                brickMC.setText(String.valueOf(brickCount));
+            }
         });
     }
 
@@ -152,7 +182,7 @@ public class RobberComponent extends AnchorPane {
         subscriber.subscribe(
                 pioneersApi.getState(gameId),
                 response -> {
-                    if (!response.isSuccessful() || response.body().expectedMoves().isEmpty()) {
+                    if (!response.isSuccessful() || Objects.requireNonNull(response.body()).expectedMoves().isEmpty()) {
                         return;
                     }
 
@@ -187,7 +217,7 @@ public class RobberComponent extends AnchorPane {
                     lumberCount = 0;
                     updateGameState();
                 } else {
-                    //in case of a failure broadcast the servers error message
+                    //in case of a failure broadcast the servers an error message
                     String errorMessage = Objects.requireNonNull(response.errorBody()).string();
                     JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
                     String message = error.get("message").getAsString();
@@ -213,6 +243,7 @@ public class RobberComponent extends AnchorPane {
         subscriber.subscribe(pioneersApi.getPlayer(gameId, currentUserId), response -> {
             if (response.isSuccessful()) {
                 assert response.body() != null;
+                playerResources = response.body().resources(); // <== HIER
                 int total = totalResources(response.body().resources());
                 if (total > 7) {
                     meHasToDropCards = true;
@@ -248,6 +279,7 @@ public class RobberComponent extends AnchorPane {
 
         subscriber.subscribe(pioneersApi.getBuildings(gameId), response -> {
             if (response.isSuccessful()) {
+                assert response.body() != null;
                 for (BuildingDto building : response.body()) {
                     if (building.owner().equals(demoPlayer)) {
                         buildings.add(building);
@@ -256,7 +288,7 @@ public class RobberComponent extends AnchorPane {
             }
         });
 
-        targetId = demoPlayer;
+        String targetId = demoPlayer;
 
         RobberDto rob = new RobberDto(locX, locY, locZ, targetId);
         System.out.println(rob);
@@ -265,11 +297,12 @@ public class RobberComponent extends AnchorPane {
                 response -> {
                     if (response.isSuccessful()) {
                         System.out.println("resp suc");
+                        assert response.body() != null;
                         currentRobber = response.body().robber();
                         currentRobberTile = location.getTile();
                         updateGameState();
                     } else {
-                        //in case of a failure broadcast the servers error message
+                        //in case of a failure broadcast the servers an error message
                         String errorMessage = Objects.requireNonNull(response.errorBody()).string();
                         JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
                         String message = error.get("message").getAsString();
