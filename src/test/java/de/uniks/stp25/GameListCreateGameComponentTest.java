@@ -69,7 +69,7 @@ public class GameListCreateGameComponentTest {
         lenient().when(gameService.isValid(anyString(), anyString())).thenReturn(true);
         String name = anyString();
         String password = anyString();
-        lenient().when(gamesApi.createGame(name, password)).thenReturn(Observable.just(response));
+        lenient().when(gamesApi.createGame(name, password, dummySettings, dummyBoolean)).thenReturn(Observable.just(response));
         lenient().when(gameMembersApi.patchMember(anyString(), anyString(), anyBoolean(),anyString())).thenReturn(Observable.just(response2));
         //insert mocks
         gameListCreateGameComponent.gameMembersApi = this.gameMembersApi;
@@ -120,7 +120,7 @@ public class GameListCreateGameComponentTest {
         verify(gamesApi, times(1));
         String name = anyString();
         String password = anyString();
-        gamesApi.createGame(name, password);
+        gamesApi.createGame(name, password, dummySettings, dummyBoolean);
 
     }
 

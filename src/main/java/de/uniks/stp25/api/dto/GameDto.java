@@ -8,6 +8,6 @@ public record GameDto(
         String owner,
         int members,
         boolean started,
-        GameSettingsDto gameSettings
+        GameSettingsDto settings
 ) {
 }

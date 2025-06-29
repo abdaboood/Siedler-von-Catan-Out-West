@@ -80,7 +80,7 @@ public class LobbySettingsTest {
 
         assertTrue(latch.await(1, TimeUnit.SECONDS), "FX thread did not complete in time");
 
-        verify(gamesApi, never()).patchGame(any(), any(), any(), any());
+        verify(gamesApi, never()).patchGame(any(), any(), any(), any(), any(), any());
     }
 
     @Test
@@ -96,7 +96,8 @@ public class LobbySettingsTest {
         component.passwordField.setText("1234");
 
         GameDto updatedGame = new GameDto("c", "u", "game-id", "Neuer Name", "owner-id", 3, false,dummySettings);
-        when(gamesApi.patchGame("game-id", "owner-id", "Neuer Name", "1234"))
+        GameSettingsDto gameSettings = new GameSettingsDto(3, 10);
+        when(gamesApi.patchGame("game-id", "owner-id", "Neuer Name", "1234", false, gameSettings))
                 .thenReturn(Observable.just(Response.success(updatedGame)));
 
         CountDownLatch latch = new CountDownLatch(1);
@@ -107,7 +108,7 @@ public class LobbySettingsTest {
 
         assertTrue(latch.await(1, TimeUnit.SECONDS), "FX thread did not complete in time");
 
-        verify(gamesApi).patchGame("game-id", "owner-id", "Neuer Name", "1234");
+        verify(gamesApi).patchGame("game-id", "owner-id", "Neuer Name", "1234", false, gameSettings);
     }
 
     @Test
@@ -121,12 +122,12 @@ public class LobbySettingsTest {
         component.nameField.setText("NewGameName");
         component.passwordField.setText("");
 
-        when(gamesApi.patchGame(eq("game-id"), eq("owner-id"), eq("NewGameName"), eq(null)))
+        when(gamesApi.patchGame(eq("game-id"), eq("owner-id"), eq("NewGameName"), eq(null), eq(false), eq(null)))
                 .thenReturn(Observable.just(Response.success(game)));
 
         Platform.runLater(component::onApply);
 
-        verify(gamesApi, timeout(500)).patchGame(eq("game-id"), eq("owner-id"), eq("NewGameName"), eq(null));
+        verify(gamesApi, timeout(500)).patchGame(eq("game-id"), eq("owner-id"), eq("NewGameName"), eq(null), eq(false), eq(null));
     }
 
     @Test
@@ -139,12 +140,12 @@ public class LobbySettingsTest {
         component.nameField.setText("");
         component.passwordField.setText("newPassword");
 
-        when(gamesApi.patchGame(eq("game-id"), eq("owner-id"), eq(null), eq("newPassword")))
+        when(gamesApi.patchGame(eq("game-id"), eq("owner-id"), eq(null), eq("newPassword"), eq(false), eq(null)))
                 .thenReturn(Observable.just(Response.success(game)));
 
 
         Platform.runLater(component::onApply);
-        verify(gamesApi, timeout(500)).patchGame(eq("game-id"), eq("owner-id"), eq(null), eq("newPassword"));
+        verify(gamesApi, timeout(500)).patchGame(eq("game-id"), eq("owner-id"), eq(null), eq("newPassword"), eq(false), eq(null));
     }
 
 }
