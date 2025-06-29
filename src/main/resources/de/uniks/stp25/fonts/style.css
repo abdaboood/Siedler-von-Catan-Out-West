@@ -54,6 +54,10 @@
     -fx-background-color: beige ;
 }
 
+.trade-text {
+    -fx-font-family: "Ravie";
+}
+
 .button {
     -fx-font-family: "Ravie";
     -fx-font-size: 24;
