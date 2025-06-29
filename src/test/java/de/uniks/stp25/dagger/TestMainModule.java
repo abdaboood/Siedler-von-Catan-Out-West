@@ -450,7 +450,7 @@ public class TestMainModule {
                 ));
 
         // Create game
-        when(mock.createGame(any(), any()))
+        when(mock.createGame(any(), any(), any(), anyBoolean()))
                 .thenAnswer(inv -> {
                     if ("".equals(inv.getArgument(1))) {
                         return error("password should not be empty", "", 400);
@@ -462,23 +462,22 @@ public class TestMainModule {
                 });
 
         // Update game
-        when(mock.patchGame(anyString(), any(), any(), any()))
+        when(mock.patchGame(anyString(), any(), any(), any(), anyBoolean(), any()))
                 .thenAnswer(inv -> success(
                         new GameDto(CREATED_AT, UPDATED_AT, "me",
                                 inv.getArgument(2), inv.getArgument(1), 1, false,dummySettings)
                 ));
 
-        when(mock.patchGame(anyString(), any(), any(), any(), anyBoolean()))
+        when(mock.patchGame(anyString(), any(), any(), any(), anyBoolean(), any()))
                 .thenAnswer(inv -> success(
                         new GameDto(CREATED_AT, UPDATED_AT, "me",
-                                inv.getArgument(2), inv.getArgument(1), 1, inv.getArgument(3), dummySettings)
+                                inv.getArgument(2), inv.getArgument(1), 1, inv.getArgument(4), dummySettings)
                 ));
 
         when(mock.getGame(anyString()))
                 .thenAnswer(inv -> success(
                         new GameDto(CREATED_AT, UPDATED_AT, inv.getArgument(0), "Test", "123", 1, false, dummySettings)
                 ));
-
         // Delete game
         when(mock.deleteGame(any()))
                 .thenAnswer(inv -> success(

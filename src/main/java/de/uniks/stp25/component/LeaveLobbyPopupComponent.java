@@ -157,7 +157,7 @@ public class LeaveLobbyPopupComponent extends StackPane {
             return;
         }
         //change host to selected member
-        apiService.patchGame(currentGameId, selected.userId(), gameDto.name(), null)
+        apiService.patchGame(currentGameId, selected.userId(), gameDto.name(), null, gameDto.started(), gameDto.settings())
                 .flatMap(response -> {
                     if (response.isSuccessful()) {
                         return gameMembersApi.deleteMember(currentGameId, currentUserId);

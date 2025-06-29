@@ -79,7 +79,7 @@ class MainScreenController_destroyTest {
         when(mainScreenController.gamesApi.getAllGames(anyString())).thenReturn(Observable.just(getAllGamesSuccessResponse));
 
         Response<GameDto> createGameSuccessResponse = Response.success(201, new GameDto(null, null, "dummyGameId", "dummyGameName", "dummyOwnerId", 0, false,dummySettings));
-        when(mainScreenController.gamesApi.createGame(anyString(), anyString())).thenReturn(Observable.just(createGameSuccessResponse));
+        when(mainScreenController.gamesApi.createGame(anyString(), anyString(), any(), anyBoolean())).thenReturn(Observable.just(createGameSuccessResponse));
 
         Response<Member> joinGameSuccessResponse = Response.success(200, new Member(null, null, "dummyGameId", "dummyUserId", true, "#ff0000",dummyBoolean));
         when(mainScreenController.gameMembersApi.joinGame(anyString(), anyString(), anyString())).thenReturn(Observable.just(joinGameSuccessResponse));

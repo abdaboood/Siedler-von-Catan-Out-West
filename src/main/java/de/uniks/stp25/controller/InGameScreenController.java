@@ -15,10 +15,13 @@ import de.uniks.stp25.ws.EventListener;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import javafx.animation.*;
 import javafx.application.Platform;
+import javafx.event.ActionEvent;
+import javafx.event.EventHandler;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.effect.GaussianBlur;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -26,6 +29,7 @@ import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.*;
 import javafx.scene.text.Text;
 import javafx.util.Duration;
+import org.controlsfx.control.PopOver;
 import org.fulib.fx.annotation.controller.Controller;
 import org.fulib.fx.annotation.controller.SubComponent;
 import org.fulib.fx.annotation.controller.Title;
@@ -81,6 +85,8 @@ public class InGameScreenController {
     public ImageView logoView;
     @FXML
     public StackPane dropResourcesPopup;
+    @FXML
+    public ImageView tradeWindowButton;
     @SubComponent
     @Inject
     public MusicSettingComponent musicSettingComponent;
@@ -119,6 +125,9 @@ public class InGameScreenController {
     @SubComponent
     @Inject
     RobberComponent robberComponent;
+    @SubComponent
+    @Inject
+    TradeMenuComponent tradeMenuComponent;
     @Inject
     App app;
     @Inject
@@ -274,7 +283,9 @@ public class InGameScreenController {
         rightPopupContainer.getChildren().add(buildingComponent);
         buildingComponent.setItem(this.currentGameId);
         buildingComponent.root.setVisible(false);
-        buildButton.setOnMouseClicked(event -> buildingComponent.root.setVisible(!buildingComponent.root.isVisible()));
+        buildButton.setOnMouseClicked(event -> {
+            buildingComponent.root.setVisible(!buildingComponent.root.isVisible());
+        });
         // NOTE: rightPopupContainer has a maximum size of 300. This should not be changed, as it concerns the layout
     }
 
@@ -315,7 +326,9 @@ public class InGameScreenController {
             case "founding-settlement-1" -> {
                 if (!turnOrderSet) {
                     turnOrderSet = true;
-                    Platform.runLater(() -> showBanner(inGameImageRepository.TURN_ORDER_SET_BANNER));
+                    Platform.runLater(() -> {
+                        showBanner(inGameImageRepository.TURN_ORDER_SET_BANNER);
+                    });
                 }
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
                     messageText.setText("place a bar on the board");
@@ -367,7 +380,9 @@ public class InGameScreenController {
             case "roll" -> {
                 if (!foundingPhaseOver) {
                     foundingPhaseOver = true;
-                    Platform.runLater(() -> showBanner(inGameImageRepository.FOUNDING_PHASE_OVER_BANNER));
+                    Platform.runLater(() -> {
+                        showBanner(inGameImageRepository.FOUNDING_PHASE_OVER_BANNER);
+                    });
                 }
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
                     messageText.setText("Roll your dice");
@@ -441,7 +456,9 @@ public class InGameScreenController {
             fadeOut.setFromValue(1);
             fadeOut.setToValue(0);
             fadeOut.setInterpolator(Interpolator.EASE_OUT);
-            fadeOut.setOnFinished(e -> root.getChildren().remove(banner));
+            fadeOut.setOnFinished(e -> {
+                root.getChildren().remove(banner);
+            });
             fadeOut.play();
         });
 
@@ -472,10 +489,13 @@ public class InGameScreenController {
                 new KeyFrame(Duration.seconds(fadingDuration * 2 + blurDuration), new KeyValue(blur.radiusProperty(), minBlur))
         );
         timeline.play();
-        timeline.setOnFinished(event -> {
-            backgroundView.setEffect(null);
-            mainContent.setEffect(null);
-            mainContent.setDisable(false);
+        timeline.setOnFinished(new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent event) {
+                backgroundView.setEffect(null);
+                mainContent.setEffect(null);
+                mainContent.setDisable(false);
+            }
         });
     }
 
@@ -570,6 +590,27 @@ public class InGameScreenController {
             }
         }, Throwable::printStackTrace);
     }
+
+    public void showTradeWindow() {
+
+        if (foundingPhaseOver) {
+            root.getChildren().add(tradeMenuComponent);
+            tradeMenuComponent.prefWidthProperty().bind(root.widthProperty().multiply(0.4));
+            tradeMenuComponent.prefHeightProperty().bind(root.heightProperty().multiply(0.4));
+            GaussianBlur blur = new GaussianBlur();
+            backgroundView.setEffect(blur);
+            mainContent.setEffect(blur);
+            mainContent.setDisable(true);
+
+            tradeMenuComponent.setDisableBlur(backgroundView, mainContent);
+        } else {
+            PopOver pop = new PopOver(new Label("Trading only possible after founding phase"));
+            pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
+            Platform.runLater(() -> pop.show(tradeWindowButton));
+        }
+
+    }
+
 
     private void closePlayerList() {
         playerListWrapper.setVisible(false);
