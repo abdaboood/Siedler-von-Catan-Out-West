@@ -7,10 +7,8 @@ import de.uniks.stp25.util.InGameImageRepository;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
-import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.layout.*;
-import javafx.scene.paint.Color;
 import javafx.scene.paint.ImagePattern;
 import javafx.scene.shape.Polygon;
 import javafx.scene.text.Text;
@@ -18,7 +16,6 @@ import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.event.OnDestroy;
 import org.fulib.fx.annotation.event.OnRender;
 import org.fulib.fx.annotation.param.Param;
-
 import javax.inject.Inject;
 
 @Component(view = "VictoryPointPlayer.fxml")
@@ -59,7 +56,15 @@ public class VictoryPointPlayerComponent extends VBox {
         disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), playerId).subscribe(response -> {
             if (response.isSuccessful() && response.body() != null) {
                 Platform.runLater(() -> victoryPointPlayerNameLabel.setText(response.body().name()));
-                Platform.runLater(() -> initHexagonView(new Image(response.body().avatar())));
+                Platform.runLater(() -> {
+                    Image avatar;
+                    try {
+                        avatar = new Image(response.body().avatar());
+                    } catch (Exception e) {
+                        avatar = inGameImageRepository.DEFAULT;
+                    }
+                    initHexagonView(avatar);
+                });
             }
         }));
     }
