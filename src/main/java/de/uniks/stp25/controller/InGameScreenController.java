@@ -4,9 +4,7 @@ package de.uniks.stp25.controller;
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.PioneersApi;
 import de.uniks.stp25.api.UsersApi;
-import de.uniks.stp25.api.dto.ExpectedMoveDto;
-import de.uniks.stp25.api.dto.GameDto;
-import de.uniks.stp25.api.dto.StateDto;
+import de.uniks.stp25.api.dto.*;
 import de.uniks.stp25.component.*;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.util.Constants;
@@ -15,6 +13,8 @@ import de.uniks.stp25.ws.EventListener;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import javafx.animation.*;
 import javafx.application.Platform;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.fxml.FXML;
@@ -34,12 +34,15 @@ import org.fulib.fx.annotation.controller.Controller;
 import org.fulib.fx.annotation.controller.SubComponent;
 import org.fulib.fx.annotation.controller.Title;
 import org.fulib.fx.annotation.event.OnDestroy;
+import org.fulib.fx.annotation.event.OnInit;
 import org.fulib.fx.annotation.event.OnRender;
 import org.fulib.fx.annotation.param.Param;
 import org.fulib.fx.controller.Subscriber;
 
 import javax.inject.Inject;
+import java.util.Comparator;
 import java.util.Objects;
+import java.util.Optional;
 
 @Controller(view = "InGameScreen.fxml")
 @Title("Out West - InGame")
@@ -108,6 +111,12 @@ public class InGameScreenController {
     public InGamePlayerList inGamePlayerList;
     public PauseTransition delay;
     @FXML
+    StackPane longestRoadPane;
+    @FXML
+    ImageView longestRoadOwnerAvatar;
+    @FXML
+    Label longestRoadOwnerName;
+    @FXML
     VBox mainContent;
     @FXML
     ImageView boardImage;
@@ -140,6 +149,8 @@ public class InGameScreenController {
     boolean turnOrderSet = false;
     boolean foundingPhaseOver = false;
     private boolean playerListVisible = false;
+    private final ObservableList<PlayerDto> allPlayers = FXCollections.observableArrayList();
+    private String lastLongestRoadOwnerId;
 
     @Inject
     public InGameScreenController() {
@@ -572,5 +583,76 @@ public class InGameScreenController {
         playerButton.setManaged(true);
         bubblePlaceholder.getChildren().clear();
         playerListVisible = false;
+    }
+
+    @OnInit
+    public void init() {
+        String gameId = gameDto._id();
+        subscriber.subscribe(pioneersApi.getPlayers(gameId), response -> {
+            if (response.isSuccessful() && response.body() != null) {
+                allPlayers.setAll(response.body());
+            } else {
+                System.err.println("Failed to load players: " + response.code());
+            }
+        }, Throwable::printStackTrace);
+    }
+
+    @OnRender
+    public void setupLongestRoadListener() {
+        String gameId = gameDto._id();
+        // Get all players in the game
+        subscriber.subscribe(eventListener.listen("games." + gameId + ".players.*.*", PlayerDto.class), event -> {
+            Platform.runLater(() -> {
+                switch (event.suffix()) {
+                    case "created" -> allPlayers.add(event.data());
+                    case "updated" -> {
+                        allPlayers.replaceAll(p -> p.userId().equals(event.data().userId()) ? event.data() : p);
+                    }
+                    case "deleted" -> allPlayers.removeIf(p -> p.userId().equals(event.data().userId()));
+                }
+                updateLongestRoadWinner();
+            });
+        });
+    }
+
+    private void updateLongestRoadWinner() {
+        Optional<PlayerDto> maybeWinner = allPlayers.stream()
+                .filter(p -> p.longestRoad() >= 5)
+                .max(Comparator.comparingDouble(PlayerDto::longestRoad));
+
+        if (maybeWinner.isEmpty()) {
+            // in case the player with the longest road leaves the game
+            Platform.runLater(() -> {
+                longestRoadPane.setVisible(false);
+                longestRoadOwnerName.setText("");
+                longestRoadOwnerAvatar.setImage(null);
+            });
+            return;
+        }
+
+        PlayerDto longestRoadPlayer = maybeWinner.get();
+
+        // Needed to avoid showing the longest-road banner multiple times for the same player
+        if (longestRoadPlayer.userId().equals(lastLongestRoadOwnerId)) {
+            return; // No change
+        }
+        lastLongestRoadOwnerId = longestRoadPlayer.userId();
+
+        subscriber.subscribe(
+                usersApi.getUser(tokenStorage.getAccessToken(), longestRoadPlayer.userId()),
+                response -> {
+                    if (response.isSuccessful() && response.body() != null) {
+                        UserDto user = response.body();
+                        Platform.runLater(() -> {
+                            showBanner(inGameImageRepository.LONGEST_ROAD_WIN_BANNER);
+                            longestRoadOwnerAvatar.setImage(new Image(user.avatar()));
+                            longestRoadOwnerName.setText(user.name());
+                            longestRoadPane.setVisible(true);
+                        });
+                    } else {
+                        System.err.println("Failed to load user info: " + response.code());
+                    }
+                }
+        );
     }
 }
