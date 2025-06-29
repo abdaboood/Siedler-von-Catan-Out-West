@@ -16,6 +16,7 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.StackPane;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.event.OnDestroy;
+import org.fulib.fx.annotation.event.OnInit;
 import org.fulib.fx.annotation.event.OnRender;
 import org.fulib.fx.controller.Subscriber;
 
@@ -100,6 +101,11 @@ public class RobberComponent extends StackPane {
 
     @Inject
     public RobberComponent() {
+    }
+
+    @OnInit
+    public void onInit(){
+        this.setVisible(false);
     }
 
     @OnRender
@@ -262,7 +268,6 @@ public class RobberComponent extends StackPane {
     private void placeRobberPhase() {
         updateLocation();
         if (lastClickedLocation == null) return;
-        System.out.println("place");
         subscriber.subscribe(
                 pioneersApi.getPlayers(gameId),
                 response -> {
@@ -291,12 +296,10 @@ public class RobberComponent extends StackPane {
         String targetId = demoPlayer;
 
         RobberDto rob = new RobberDto(locX, locY, locZ, targetId);
-        System.out.println(rob);
         subscriber.subscribe(
                 pioneersApi.postMove(gameId, "rob", null, rob, null, null),
                 response -> {
                     if (response.isSuccessful()) {
-                        System.out.println("resp suc");
                         assert response.body() != null;
                         currentRobber = response.body().robber();
                         currentRobberTile = location.getTile();
@@ -310,7 +313,6 @@ public class RobberComponent extends StackPane {
                         Label label = new Label(message);
                         label.getStylesheets().add("de/uniks/stp25/fonts/style.css");
                         label.getStyleClass().add("errorMessage");
-                        System.out.println(error.get("message").getAsString());
                     }
                 }, Throwable::printStackTrace);
     }
@@ -320,8 +322,6 @@ public class RobberComponent extends StackPane {
             locX = lastClickedLocation.hex().q;
             locY = lastClickedLocation.hex().s;
             locZ = lastClickedLocation.hex().r;
-        } else {
-            System.out.println("null");
         }
     }
 

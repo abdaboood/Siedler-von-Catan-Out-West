@@ -3,12 +3,11 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-
 <fx:root type="StackPane" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.RobberComponent">
    <children>
-      <AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="834.0">
+      <AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="834.0" style="-fx-background-color: #946a27;">
           <children>
-              <Label fx:id="totalDrops" layoutX="364.0" layoutY="140.0" text="droped: " />
+              <Label fx:id="totalDrops" layoutX="364.0" layoutY="140.0" text="droped: " textFill="WHITE" />
               <Button fx:id="lumberP" layoutX="644.0" layoutY="224.0" mnemonicParsing="false" text="lumber +" />
               <Button fx:id="woolM" layoutX="86.0" layoutY="297.0" mnemonicParsing="false" text="wool -" />
               <Button fx:id="woolP" layoutX="86.0" layoutY="224.0" mnemonicParsing="false" text="wool +" />
@@ -20,11 +19,11 @@
               <Button fx:id="oreM" layoutX="499.0" layoutY="297.0" mnemonicParsing="false" text="ore -" />
               <Button fx:id="lumberM" layoutX="644.0" layoutY="297.0" mnemonicParsing="false" text="lumber -" />
               <Button fx:id="confirmButton" layoutX="352.0" layoutY="47.0" mnemonicParsing="false" text="confirmButton" />
-              <Label fx:id="lumberMC" layoutX="661.0" layoutY="334.0" prefHeight="6.0" prefWidth="28.0" />
-              <Label fx:id="oreMC" layoutX="499.0" layoutY="334.0" prefHeight="6.0" prefWidth="28.0" />
-              <Label fx:id="brickMC" layoutX="364.0" layoutY="334.0" prefHeight="6.0" prefWidth="28.0" />
-              <Label fx:id="grainMC" layoutX="229.0" layoutY="334.0" prefHeight="6.0" prefWidth="28.0" />
-              <Label fx:id="woolMC" layoutX="97.0" layoutY="334.0" prefHeight="6.0" prefWidth="28.0" />
+              <Label fx:id="lumberMC" layoutX="661.0" layoutY="334.0" prefHeight="6.0" prefWidth="28.0" textFill="RED" />
+              <Label fx:id="oreMC" layoutX="499.0" layoutY="334.0" prefHeight="6.0" prefWidth="28.0" textFill="RED" />
+              <Label fx:id="brickMC" layoutX="364.0" layoutY="334.0" prefHeight="6.0" prefWidth="28.0" textFill="#ff0101" />
+              <Label fx:id="grainMC" layoutX="229.0" layoutY="334.0" prefHeight="6.0" prefWidth="28.0" textFill="RED" />
+              <Label fx:id="woolMC" layoutX="97.0" layoutY="334.0" prefHeight="6.0" prefWidth="28.0" textFill="RED" />
           </children>
       </AnchorPane>
    </children>
