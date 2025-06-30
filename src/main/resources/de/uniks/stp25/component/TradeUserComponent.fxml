@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox alignment="CENTER" prefHeight="103.0" prefWidth="70.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.TradeUserComponent">
+   <children>
+      <StackPane prefHeight="108.0" prefWidth="68.0">
+         <children>
+            <ImageView fitHeight="90.0" fitWidth="64.0" pickOnBounds="true" preserveRatio="true">
+               <image>
+                  <Image url="@../icons/trading/tradePlayer_background.jpg" />
+               </image>
+            </ImageView>
+            <ImageView fx:id="userAvatar" fitHeight="51.0" fitWidth="38.0" pickOnBounds="true" preserveRatio="true" />
+            <ImageView fx:id="offerStatus" fitHeight="33.0" fitWidth="28.0" pickOnBounds="true" preserveRatio="true" StackPane.alignment="CENTER_RIGHT">
+               <image>
+                  <Image url="@../icons/trading/trade.png" />
+               </image>
+            </ImageView>
+         </children>
+      </StackPane>
+   </children>
+</VBox>

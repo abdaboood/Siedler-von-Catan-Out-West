@@ -8,6 +8,7 @@ import javafx.scene.control.Button;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
 import org.fulib.fx.annotation.controller.Component;
+import org.fulib.fx.annotation.controller.SubComponent;
 import org.fulib.fx.annotation.event.OnInit;
 import org.fulib.fx.annotation.event.OnRender;
 
@@ -18,6 +19,9 @@ public class TradeMenuComponent extends StackPane {
 
     @Inject
     InGameImageRepository imageRepository;
+    @SubComponent
+    @Inject
+    DomesticTradeComponent domesticTradeComponent;
     @FXML
     ImageView tradeMenuBackground;
     @FXML
@@ -59,8 +63,11 @@ public class TradeMenuComponent extends StackPane {
     }
 
     public void openDomesticTrade() {
-
-        //TODO: Trading with player
+        if (this.getParent() instanceof StackPane parent) {
+            parent.getChildren().remove(this);
+            parent.getChildren().add(domesticTradeComponent);
+            domesticTradeComponent.setRootNode(node1, node2);
+        }
     }
 
     public void openMaritimeTrade() {

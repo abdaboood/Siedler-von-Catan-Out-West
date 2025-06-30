@@ -104,6 +104,7 @@ public class InGameImageRepository {
 
     // trading images
     public final Image TRADE_BANNER = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/trading/trade_popup.jpg")).toString());
+    public final Image DOMESTIC_BANNER = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/trading/tradeScreen.png")).toString());
 
     // ########## CHANGED SECTION START ##########
 

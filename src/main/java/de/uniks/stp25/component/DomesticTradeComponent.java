@@ -1,0 +1,336 @@
+package de.uniks.stp25.component;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import de.uniks.stp25.App;
+import de.uniks.stp25.api.PioneersApi;
+import de.uniks.stp25.api.UsersApi;
+import de.uniks.stp25.api.dto.*;
+import de.uniks.stp25.service.TokenStorage;
+import de.uniks.stp25.util.Constants;
+import de.uniks.stp25.util.InGameImageRepository;
+import io.reactivex.rxjava3.core.Observable;
+import io.reactivex.rxjava3.disposables.CompositeDisposable;
+import io.reactivex.rxjava3.disposables.Disposable;
+import io.reactivex.rxjava3.subjects.BehaviorSubject;
+import javafx.animation.PauseTransition;
+import javafx.application.Platform;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.fxml.FXML;
+import javafx.scene.Node;
+import javafx.scene.control.ListView;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
+import javafx.scene.text.Text;
+import javafx.util.Duration;
+import org.fulib.fx.annotation.controller.Component;
+import org.fulib.fx.annotation.controller.SubComponent;
+import org.fulib.fx.annotation.event.OnDestroy;
+import org.fulib.fx.annotation.event.OnInit;
+import org.fulib.fx.annotation.event.OnRender;
+import org.fulib.fx.constructs.listview.ComponentListCell;
+
+import javax.inject.Inject;
+import javax.inject.Provider;
+import java.util.List;
+import java.util.Objects;
+
+@Component(view = "DomesticTrade.fxml")
+public class DomesticTradeComponent extends VBox {
+
+    @FXML
+    public ImageView domesticTradeBackground;
+    @FXML
+    public Node node1;
+    @FXML
+    public Node node2;
+    @FXML
+    public ImageView ownAvatar;
+    @FXML
+    public Text giveBrickText;
+    @FXML
+    public Text receiveBrickText;
+    @FXML
+    public Text giveGrainText;
+    @FXML
+    public Text receiveGrainText;
+    @FXML
+    public Text giveOreText;
+    @FXML
+    public Text receiveOreText;
+    @FXML
+    public Text giveLumberText;
+    @FXML
+    public Text receiveLumberText;
+    @FXML
+    public Text giveWoolText;
+    @FXML
+    public Text receiveWoolText;
+    @FXML
+    public HBox tradeUserContainer;
+
+    @Inject
+    App app;
+    @Inject
+    TokenStorage tokenStorage;
+    @Inject
+    public InGameImageRepository imageRepository;
+    @Inject
+    public UsersApi usersApi;
+    private UserDto ownUser;
+    @Inject
+    PioneersApi pioneersApi;
+    @Inject
+    TradeUserComponent tradeUserComponent;
+    @FXML
+    ListView<PlayerDto> tradeUserList;
+    public ObservableList<PlayerDto> players = FXCollections.observableArrayList();
+    @Inject
+    Provider<TradeUserComponent> tradeUserComponentProvider;
+
+    private final BehaviorSubject<Integer> brickCount = BehaviorSubject.createDefault(0);
+    private final BehaviorSubject<Integer> grainCount = BehaviorSubject.createDefault(0);
+    private final BehaviorSubject<Integer> oreCount = BehaviorSubject.createDefault(0);
+    private final BehaviorSubject<Integer> lumberCount = BehaviorSubject.createDefault(0);
+    private final BehaviorSubject<Integer> woolCount = BehaviorSubject.createDefault(0);
+    private final CompositeDisposable disposables = new CompositeDisposable();
+
+
+    @Inject
+    public DomesticTradeComponent() {
+    }
+
+    @OnInit
+    public void init() {
+        // update ressourceCount
+        updateBrick();
+        updateGrain();
+        updateOre();
+        updateLumber();
+        updateWool();
+
+        disposables.add(pioneersApi.getPlayers(tokenStorage.getGameId()).subscribe(response -> {
+            if (response.isSuccessful()) {
+                List<PlayerDto> playerList = response.body();
+                Platform.runLater(() -> {
+                    setPlayers(playerList);
+                });
+            } else {
+                System.err.println(response.code());
+            }
+        }, error -> {
+            System.err.println(error.getMessage());
+        }));
+    }
+
+    public void setPlayers(List<PlayerDto> playerDtoList) {
+        players.setAll(playerDtoList);
+    }
+
+
+    @OnRender
+    public void render() {
+        domesticTradeBackground.fitWidthProperty().bind(this.widthProperty());
+        domesticTradeBackground.fitHeightProperty().bind(this.heightProperty());
+        domesticTradeBackground.setImage(imageRepository.DOMESTIC_BANNER);
+
+        ownAvatar.setImage(new Image(tokenStorage.getAvatar()));
+    }
+
+    public void sendOffer() {
+        //TODO: sendOffer for all player
+
+        for (PlayerDto player : players) {
+            if (!player.userId().equals(tokenStorage.getUserId())) {
+                Disposable sub = pioneersApi.postMove(tokenStorage.getGameId(), "offer", null, null, new ResourceCountDto(grainCount.getValue(), brickCount.getValue(), oreCount.getValue(), lumberCount.getValue(), woolCount.getValue()), player.userId()).subscribe(response -> {
+                    if (response.isSuccessful()) {
+                        System.out.println("Angebot");
+                    } else {
+                        System.out.println("Nope");
+                    }
+                });
+                disposables.add(sub);
+            }
+        }
+
+//        tradeUserList.setItems(players);
+//        tradeUserList.setCellFactory(list -> new ComponentListCell<>(app, () -> tradeUserComponentProvider.get()));
+//
+//        System.out.println("sendOffer");
+//        if (!players.isEmpty()) {
+//            for (PlayerDto player : players) {
+//                System.out.println(player.userId());
+//                tradeUserContainer.getChildren().add(new TradeUserComponent(player));
+//            }
+//        } else {
+//            System.out.println("No players found");
+//        }
+
+    }
+
+    public void leaveTradeMenu() {
+        node1.setEffect(null);
+        node2.setEffect(null);
+        node2.setDisable(false);
+        if (this.getParent() instanceof StackPane parent) {
+            parent.getChildren().remove(this);
+        }
+        resetCount();
+    }
+
+    public void backToTradeMenu() {
+        // TODO: Go back to Menu
+        node1.setEffect(null);
+        node2.setEffect(null);
+        node2.setDisable(false);
+        if (this.getParent() instanceof StackPane parent) {
+            parent.getChildren().remove(this);
+        }
+        resetCount();
+
+    }
+
+    public void setRootNode(Node node1, Node node2) {
+        this.node1 = node1;
+        this.node2 = node2;
+    }
+
+    public void giveBrick() {
+        brickCount.onNext(brickCount.getValue() + 1);
+    }
+
+    public void receiveBrick() {
+        brickCount.onNext(brickCount.getValue() - 1);
+    }
+
+    public void giveGrain() {
+        grainCount.onNext(grainCount.getValue() + 1);
+    }
+
+    public void receiveGrain() {
+        grainCount.onNext(grainCount.getValue() - 1);
+    }
+
+    public void giveOre() {
+        oreCount.onNext(oreCount.getValue() + 1);
+    }
+
+    public void receiveOre() {
+        oreCount.onNext(oreCount.getValue() - 1);
+    }
+
+    public void giveLumber() {
+        lumberCount.onNext(lumberCount.getValue() + 1);
+    }
+
+    public void receiveLumber() {
+        lumberCount.onNext(lumberCount.getValue() - 1);
+    }
+
+    public void giveWool() {
+        woolCount.onNext(woolCount.getValue() + 1);
+    }
+
+    public void receiveWool() {
+        woolCount.onNext(woolCount.getValue() - 1);
+    }
+
+    private void updateBrick() {
+        Disposable sub = brickCount.subscribe(val -> Platform.runLater(() -> {
+            if (val < 0) {
+                giveBrickText.setText("");
+                receiveBrickText.setText(String.valueOf(val));
+            } else if (val > 0) {
+                giveBrickText.setText(String.valueOf(val));
+                receiveBrickText.setText("");
+            } else {
+                giveBrickText.setText("");
+                receiveBrickText.setText("");
+            }
+        }));
+        disposables.add(sub);
+    }
+
+    private void updateGrain() {
+        Disposable sub = grainCount.subscribe(val -> Platform.runLater(() -> {
+            if (val < 0) {
+                giveGrainText.setText("");
+                receiveGrainText.setText(String.valueOf(val));
+            } else if (val > 0) {
+                giveGrainText.setText(String.valueOf(val));
+                receiveGrainText.setText("");
+            } else {
+                giveGrainText.setText("");
+                receiveGrainText.setText("");
+            }
+        }));
+        disposables.add(sub);
+    }
+
+    private void updateOre() {
+        Disposable sub = oreCount.subscribe(val -> Platform.runLater(() -> {
+            if (val < 0) {
+                giveOreText.setText("");
+                receiveOreText.setText(String.valueOf(val));
+            } else if (val > 0) {
+                giveOreText.setText(String.valueOf(val));
+                receiveOreText.setText("");
+            } else {
+                giveOreText.setText("");
+                receiveOreText.setText("");
+            }
+        }));
+        disposables.add(sub);
+    }
+
+    private void updateLumber() {
+        Disposable sub = lumberCount.subscribe(val -> Platform.runLater(() -> {
+            if (val < 0) {
+                giveLumberText.setText("");
+                receiveLumberText.setText(String.valueOf(val));
+            } else if (val > 0) {
+                giveLumberText.setText(String.valueOf(val));
+                receiveLumberText.setText("");
+            } else {
+                giveLumberText.setText("");
+                receiveLumberText.setText("");
+            }
+        }));
+        disposables.add(sub);
+    }
+
+    private void updateWool() {
+        Disposable sub = woolCount.subscribe(val -> Platform.runLater(() -> {
+            if (val < 0) {
+                giveWoolText.setText("");
+                receiveWoolText.setText(String.valueOf(val));
+            } else if (val > 0) {
+                giveWoolText.setText(String.valueOf(val));
+                receiveWoolText.setText("");
+            } else {
+                giveWoolText.setText("");
+                receiveWoolText.setText("");
+            }
+        }));
+        disposables.add(sub);
+    }
+
+    private void resetCount() {
+        brickCount.onNext(0);
+        grainCount.onNext(0);
+        oreCount.onNext(0);
+        lumberCount.onNext(0);
+        woolCount.onNext(0);
+    }
+
+
+    @OnDestroy
+    public void destroy() {
+        disposables.dispose();
+        resetCount();
+    }
+}
