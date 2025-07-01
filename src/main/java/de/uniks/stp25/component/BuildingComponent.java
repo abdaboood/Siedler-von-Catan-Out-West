@@ -169,12 +169,14 @@ public class BuildingComponent extends VBox implements ReusableItemComponent<Str
 
             int normalizedRadius = (Math.abs(locX) + Math.abs(locY) + Math.abs(locZ)) / 2;
 
-            if (tokenStorage.getBuildingType().equals("settlement") || tokenStorage.getBuildingType().equals("city")) {
-                if (mapRadius < normalizedRadius) {
-                    if (locSide == 0) {
-                        locSide = 6;
-                    } else {
-                        locSide = 0;
+            if(Objects.nonNull(tokenStorage.getBuildingType())) {
+                if (tokenStorage.getBuildingType().equals("settlement") || tokenStorage.getBuildingType().equals("city")) {
+                    if (mapRadius < normalizedRadius) {
+                        if (locSide == 0) {
+                            locSide = 6;
+                        } else {
+                            locSide = 0;
+                        }
                     }
                 }
             }
