@@ -11,12 +11,12 @@
 <?import javafx.scene.text.Font?>
 <?import javafx.scene.text.Text?>
 
-<fx:root alignment="TOP_CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="350.0" minWidth="600.0" prefHeight="472.0" prefWidth="600.0" style="-fx-background-color: transparent;" type="VBox" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.DomesticTradeComponent">
+<fx:root alignment="TOP_CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="350.0" minWidth="600.0" prefHeight="482.0" prefWidth="600.0" style="-fx-background-color: transparent;" type="VBox" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.DomesticTradeComponent">
    <children>
-      <StackPane fx:id="resourceContainer" minHeight="-Infinity" minWidth="-Infinity" prefHeight="350.0" prefWidth="600.0">
+      <StackPane fx:id="resourceContainer" minHeight="-Infinity" minWidth="-Infinity" prefHeight="360.0" prefWidth="600.0">
          <children>
             <ImageView fx:id="domesticTradeBackground" fitHeight="150.0" fitWidth="200.0" pickOnBounds="true" />
-            <VBox minHeight="-Infinity" minWidth="-Infinity" prefHeight="350.0" prefWidth="600.0">
+            <VBox minHeight="-Infinity" minWidth="-Infinity" prefHeight="360.0" prefWidth="600.0">
                <children>
                   <HBox prefHeight="100.0" prefWidth="200.0">
                      <children>
@@ -34,12 +34,12 @@
                         <Button mnemonicParsing="false" onMouseClicked="#leaveTradeMenu" text="x" />
                      </children>
                   </HBox>
-                  <HBox alignment="CENTER" prefHeight="100.0" prefWidth="200.0">
+                  <HBox alignment="CENTER" prefHeight="181.0" prefWidth="600.0">
                      <children>
                         <VBox alignment="CENTER" prefHeight="200.0" prefWidth="100.0">
                            <children>
-                              <Text fx:id="receiveBrickText" strokeType="OUTSIDE" strokeWidth="0.0" text="Text" />
-                              <ImageView fitHeight="25.0" fitWidth="22.0" onMouseClicked="#receiveBrick" pickOnBounds="true" preserveRatio="true">
+                              <Text fx:id="giveBrickText" strokeType="OUTSIDE" strokeWidth="0.0" text="Text" />
+                              <ImageView fitHeight="25.0" fitWidth="22.0" onMouseClicked="#giveBrick" pickOnBounds="true" preserveRatio="true">
                                  <image>
                                     <Image url="@../icons/trading/coin.png" />
                                  </image>
@@ -58,18 +58,18 @@
                                     </ImageView>
                                  </children>
                               </StackPane>
-                              <ImageView fitHeight="25.0" fitWidth="22.0" onMouseClicked="#giveBrick" pickOnBounds="true" preserveRatio="true">
+                              <ImageView fitHeight="25.0" fitWidth="22.0" onMouseClicked="#receiveBrick" pickOnBounds="true" preserveRatio="true">
                                  <image>
                                     <Image url="@../icons/trading/coin.png" />
                                  </image>
                               </ImageView>
-                              <Text fx:id="giveBrickText" strokeType="OUTSIDE" strokeWidth="0.0" text="Text" />
+                              <Text fx:id="receiveBrickText" strokeType="OUTSIDE" strokeWidth="0.0" text="Text" />
                            </children>
                         </VBox>
                         <VBox alignment="CENTER" prefHeight="200.0" prefWidth="100.0">
                            <children>
-                              <Text fx:id="receiveGrainText" strokeType="OUTSIDE" strokeWidth="0.0" text="Text" />
-                              <ImageView fitHeight="25.0" fitWidth="22.0" onMouseClicked="#receiveGrain" pickOnBounds="true" preserveRatio="true">
+                              <Text fx:id="giveGrainText" strokeType="OUTSIDE" strokeWidth="0.0" text="Text" />
+                              <ImageView fitHeight="25.0" fitWidth="22.0" onMouseClicked="#giveGrain" pickOnBounds="true" preserveRatio="true">
                                  <image>
                                     <Image url="@../icons/trading/coin.png" />
                                  </image>
@@ -88,18 +88,18 @@
                                     </ImageView>
                                  </children>
                               </StackPane>
-                              <ImageView fitHeight="25.0" fitWidth="22.0" onMouseClicked="#giveGrain" pickOnBounds="true" preserveRatio="true">
+                              <ImageView fitHeight="25.0" fitWidth="22.0" onMouseClicked="#receiveGrain" pickOnBounds="true" preserveRatio="true">
                                  <image>
                                     <Image url="@../icons/trading/coin.png" />
                                  </image>
                               </ImageView>
-                              <Text fx:id="giveGrainText" strokeType="OUTSIDE" strokeWidth="0.0" text="Text" />
+                              <Text fx:id="receiveGrainText" strokeType="OUTSIDE" strokeWidth="0.0" text="Text" />
                            </children>
                         </VBox>
                         <VBox alignment="CENTER" prefHeight="200.0" prefWidth="100.0">
                            <children>
-                              <Text fx:id="receiveOreText" strokeType="OUTSIDE" strokeWidth="0.0" text="Text" />
-                              <ImageView fitHeight="25.0" fitWidth="22.0" onMouseClicked="#receiveOre" pickOnBounds="true" preserveRatio="true">
+                              <Text fx:id="giveOreText" strokeType="OUTSIDE" strokeWidth="0.0" text="Text" />
+                              <ImageView fitHeight="25.0" fitWidth="22.0" onMouseClicked="#giveOre" pickOnBounds="true" preserveRatio="true">
                                  <image>
                                     <Image url="@../icons/trading/coin.png" />
                                  </image>
@@ -118,18 +118,18 @@
                                     </ImageView>
                                  </children>
                               </StackPane>
-                              <ImageView fitHeight="25.0" fitWidth="22.0" onMouseClicked="#giveOre" pickOnBounds="true" preserveRatio="true">
+                              <ImageView fitHeight="25.0" fitWidth="22.0" onMouseClicked="#receiveOre" pickOnBounds="true" preserveRatio="true">
                                  <image>
                                     <Image url="@../icons/trading/coin.png" />
                                  </image>
                               </ImageView>
-                              <Text fx:id="giveOreText" strokeType="OUTSIDE" strokeWidth="0.0" text="Text" />
+                              <Text fx:id="receiveOreText" strokeType="OUTSIDE" strokeWidth="0.0" text="Text" />
                            </children>
                         </VBox>
                         <VBox alignment="CENTER" prefHeight="200.0" prefWidth="100.0">
                            <children>
-                              <Text fx:id="receiveLumberText" strokeType="OUTSIDE" strokeWidth="0.0" text="Text" />
-                              <ImageView fitHeight="25.0" fitWidth="22.0" onMouseClicked="#receiveLumber" pickOnBounds="true" preserveRatio="true">
+                              <Text fx:id="giveLumberText" strokeType="OUTSIDE" strokeWidth="0.0" text="Text" />
+                              <ImageView fitHeight="25.0" fitWidth="22.0" onMouseClicked="#giveLumber" pickOnBounds="true" preserveRatio="true">
                                  <image>
                                     <Image url="@../icons/trading/coin.png" />
                                  </image>
@@ -148,18 +148,18 @@
                                     </ImageView>
                                  </children>
                               </StackPane>
-                              <ImageView fitHeight="25.0" fitWidth="22.0" onMouseClicked="#giveLumber" pickOnBounds="true" preserveRatio="true">
+                              <ImageView fitHeight="25.0" fitWidth="22.0" onMouseClicked="#receiveLumber" pickOnBounds="true" preserveRatio="true">
                                  <image>
                                     <Image url="@../icons/trading/coin.png" />
                                  </image>
                               </ImageView>
-                              <Text fx:id="giveLumberText" strokeType="OUTSIDE" strokeWidth="0.0" text="Text" />
+                              <Text fx:id="receiveLumberText" strokeType="OUTSIDE" strokeWidth="0.0" text="Text" />
                            </children>
                         </VBox>
                         <VBox alignment="CENTER" prefHeight="200.0" prefWidth="100.0">
                            <children>
-                              <Text fx:id="receiveWoolText" strokeType="OUTSIDE" strokeWidth="0.0" text="Text" />
-                              <ImageView fitHeight="25.0" fitWidth="22.0" onMouseClicked="#receiveWool" pickOnBounds="true" preserveRatio="true">
+                              <Text fx:id="giveWoolText" strokeType="OUTSIDE" strokeWidth="0.0" text="Text" />
+                              <ImageView fitHeight="25.0" fitWidth="22.0" onMouseClicked="#giveWool" pickOnBounds="true" preserveRatio="true">
                                  <image>
                                     <Image url="@../icons/trading/coin.png" />
                                  </image>
@@ -178,12 +178,12 @@
                                     </ImageView>
                                  </children>
                               </StackPane>
-                              <ImageView fitHeight="25.0" fitWidth="22.0" onMouseClicked="#giveWool" pickOnBounds="true" preserveRatio="true">
+                              <ImageView fitHeight="25.0" fitWidth="22.0" onMouseClicked="#receiveWool" pickOnBounds="true" preserveRatio="true">
                                  <image>
                                     <Image url="@../icons/trading/coin.png" />
                                  </image>
                               </ImageView>
-                              <Text fx:id="giveWoolText" strokeType="OUTSIDE" strokeWidth="0.0" text="Text" />
+                              <Text fx:id="receiveWoolText" strokeType="OUTSIDE" strokeWidth="0.0" text="Text" />
                            </children>
                         </VBox>
                      </children>

@@ -38,7 +38,6 @@ public class TradeUserComponent extends VBox implements ReusableItemComponent<Pl
     @OnRender
     public void render() {
 
-        System.out.println("RenderUser");
         userAvatar.setImage(new Image(tokenStorage.getAvatar()));
 
     }

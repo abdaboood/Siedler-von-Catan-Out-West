@@ -16,6 +16,7 @@ import io.reactivex.rxjava3.subjects.BehaviorSubject;
 import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
+import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
@@ -37,6 +38,7 @@ import org.fulib.fx.constructs.listview.ComponentListCell;
 
 import javax.inject.Inject;
 import javax.inject.Provider;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -84,14 +86,12 @@ public class DomesticTradeComponent extends VBox {
     private UserDto ownUser;
     @Inject
     PioneersApi pioneersApi;
-    @SubComponent
-    @Inject
-    TradeUserComponent tradeUserComponent;
     @FXML
     ListView<PlayerDto> tradeUserList;
     public ObservableList<PlayerDto> players = FXCollections.observableArrayList();
     @Inject
     Provider<TradeUserComponent> tradeUserComponentProvider;
+    public ArrayList<PlayerDto> chosenPlayers = new ArrayList<>();
 
     private final BehaviorSubject<Integer> brickCount = BehaviorSubject.createDefault(0);
     private final BehaviorSubject<Integer> grainCount = BehaviorSubject.createDefault(0);
@@ -118,7 +118,7 @@ public class DomesticTradeComponent extends VBox {
             if (response.isSuccessful()) {
                 List<PlayerDto> playerList = response.body();
                 Platform.runLater(() -> {
-                    setPlayers(playerList);
+                    players.setAll(playerList);
                 });
             } else {
                 System.err.println(response.code());
@@ -126,10 +126,6 @@ public class DomesticTradeComponent extends VBox {
         }, error -> {
             System.err.println(error.getMessage());
         }));
-    }
-
-    public void setPlayers(List<PlayerDto> playerDtoList) {
-        players.setAll(playerDtoList);
     }
 
 
@@ -144,25 +140,41 @@ public class DomesticTradeComponent extends VBox {
 
         // show user for trading
         tradeUserList.setItems(players);
-        tradeUserList.setCellFactory(list -> new ComponentListCell<>(app, () -> tradeUserComponentProvider.get()));
+        tradeUserList.setCellFactory(list -> {
+            ListCell<PlayerDto> cell = new ComponentListCell<>(app, () -> tradeUserComponentProvider.get());
+            cell.setOnMouseClicked(event -> {
+
+                // save chosen player
+                PlayerDto player = cell.getItem();
+                if (!chosenPlayers.contains(player)) {
+                    chosenPlayers.add(player);
+                } else {
+                    chosenPlayers.remove(player);
+                }
+
+            });
+
+            return cell;
+        });
 
     }
 
     public void sendOffer() {
-        //TODO: sendOffer for all player
+        //TODO: sendOffer for chosen player
+        System.out.println(chosenPlayers);
 
-//        for (PlayerDto player : players) {
-//            if (!player.userId().equals(tokenStorage.getUserId())) {
-//                Disposable sub = pioneersApi.postMove(tokenStorage.getGameId(), "offer", null, null, new ResourceCountDto(grainCount.getValue(), brickCount.getValue(), oreCount.getValue(), lumberCount.getValue(), woolCount.getValue()), player.userId()).subscribe(response -> {
-//                    if (response.isSuccessful()) {
-//                        System.out.println("Angebot");
-//                    } else {
-//                        System.out.println("Nope");
-//                    }
-//                });
-//                disposables.add(sub);
-//            }
-//        }
+        for (PlayerDto player : chosenPlayers) {
+            if (!player.userId().equals(tokenStorage.getUserId())) {
+                Disposable sub = pioneersApi.postMove(tokenStorage.getGameId(), "offer", null, null, new ResourceCountDto(grainCount.getValue(), brickCount.getValue(), oreCount.getValue(), lumberCount.getValue(), woolCount.getValue()), player.userId()).subscribe(response -> {
+                    if (response.isSuccessful()) {
+                        System.out.println("Angebot");
+                    } else {
+                        System.out.println("Nope");
+                    }
+                });
+                disposables.add(sub);
+            }
+        }
 
     }
 
@@ -194,51 +206,51 @@ public class DomesticTradeComponent extends VBox {
     }
 
     public void giveBrick() {
-        brickCount.onNext(brickCount.getValue() + 1);
-    }
-
-    public void receiveBrick() {
         brickCount.onNext(brickCount.getValue() - 1);
     }
 
-    public void giveGrain() {
-        grainCount.onNext(grainCount.getValue() + 1);
+    public void receiveBrick() {
+        brickCount.onNext(brickCount.getValue() + 1);
     }
 
-    public void receiveGrain() {
+    public void giveGrain() {
         grainCount.onNext(grainCount.getValue() - 1);
     }
 
-    public void giveOre() {
-        oreCount.onNext(oreCount.getValue() + 1);
+    public void receiveGrain() {
+        grainCount.onNext(grainCount.getValue() + 1);
     }
 
-    public void receiveOre() {
+    public void giveOre() {
         oreCount.onNext(oreCount.getValue() - 1);
     }
 
-    public void giveLumber() {
-        lumberCount.onNext(lumberCount.getValue() + 1);
+    public void receiveOre() {
+        oreCount.onNext(oreCount.getValue() + 1);
     }
 
-    public void receiveLumber() {
+    public void giveLumber() {
         lumberCount.onNext(lumberCount.getValue() - 1);
     }
 
+    public void receiveLumber() {
+        lumberCount.onNext(lumberCount.getValue() + 1);
+    }
+
     public void giveWool() {
-        woolCount.onNext(woolCount.getValue() + 1);
+        woolCount.onNext(woolCount.getValue() - 1);
     }
 
     public void receiveWool() {
-        woolCount.onNext(woolCount.getValue() - 1);
+        woolCount.onNext(woolCount.getValue() + 1);
     }
 
     private void updateBrick() {
         Disposable sub = brickCount.subscribe(val -> Platform.runLater(() -> {
-            if (val < 0) {
+            if (val > 0) {
                 giveBrickText.setText("");
                 receiveBrickText.setText(String.valueOf(val));
-            } else if (val > 0) {
+            } else if (val < 0) {
                 giveBrickText.setText(String.valueOf(val));
                 receiveBrickText.setText("");
             } else {
@@ -251,10 +263,10 @@ public class DomesticTradeComponent extends VBox {
 
     private void updateGrain() {
         Disposable sub = grainCount.subscribe(val -> Platform.runLater(() -> {
-            if (val < 0) {
+            if (val > 0) {
                 giveGrainText.setText("");
                 receiveGrainText.setText(String.valueOf(val));
-            } else if (val > 0) {
+            } else if (val < 0) {
                 giveGrainText.setText(String.valueOf(val));
                 receiveGrainText.setText("");
             } else {
@@ -267,10 +279,10 @@ public class DomesticTradeComponent extends VBox {
 
     private void updateOre() {
         Disposable sub = oreCount.subscribe(val -> Platform.runLater(() -> {
-            if (val < 0) {
+            if (val > 0) {
                 giveOreText.setText("");
                 receiveOreText.setText(String.valueOf(val));
-            } else if (val > 0) {
+            } else if (val < 0) {
                 giveOreText.setText(String.valueOf(val));
                 receiveOreText.setText("");
             } else {
@@ -283,10 +295,10 @@ public class DomesticTradeComponent extends VBox {
 
     private void updateLumber() {
         Disposable sub = lumberCount.subscribe(val -> Platform.runLater(() -> {
-            if (val < 0) {
+            if (val > 0) {
                 giveLumberText.setText("");
                 receiveLumberText.setText(String.valueOf(val));
-            } else if (val > 0) {
+            } else if (val < 0) {
                 giveLumberText.setText(String.valueOf(val));
                 receiveLumberText.setText("");
             } else {
@@ -299,10 +311,10 @@ public class DomesticTradeComponent extends VBox {
 
     private void updateWool() {
         Disposable sub = woolCount.subscribe(val -> Platform.runLater(() -> {
-            if (val < 0) {
+            if (val > 0) {
                 giveWoolText.setText("");
                 receiveWoolText.setText(String.valueOf(val));
-            } else if (val > 0) {
+            } else if (val < 0) {
                 giveWoolText.setText(String.valueOf(val));
                 receiveWoolText.setText("");
             } else {

@@ -1,11 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+<?import javafx.scene.text.Text?>
 
-<fx:root alignment="CENTER" minHeight="103.0" minWidth="70.0" prefHeight="103.0" prefWidth="70.0" type="VBox" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.TradeUserComponent">
+<fx:root alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="103.0" minWidth="70.0" prefHeight="103.0" prefWidth="70.0" type="VBox" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.TradeUserComponent">
    <children>
       <StackPane prefHeight="108.0" prefWidth="68.0">
          <children>
@@ -20,6 +23,14 @@
                   <Image url="@../icons/trading/trade.png" />
                </image>
             </ImageView>
+            <Text strokeType="OUTSIDE" strokeWidth="0.0" text="nameid" StackPane.alignment="BOTTOM_CENTER">
+               <StackPane.margin>
+                  <Insets bottom="10.0" />
+               </StackPane.margin>
+               <font>
+                  <Font size="10.0" />
+               </font>
+            </Text>
          </children>
       </StackPane>
    </children>

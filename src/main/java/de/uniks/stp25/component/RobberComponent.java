@@ -226,8 +226,7 @@ public class RobberComponent extends StackPane {
 
     private void setupDropCardUI() {
         confirmButton.setOnMouseClicked(event -> {
-            ResourceDto dropResources = new ResourceDto(
-                    totalDropped(),
+            ResourceCountDto dropResources = new ResourceCountDto(
                     grainCount, brickCount, oreCount, lumberCount, woolCount
             );
             subscriber.subscribe(pioneersApi.postMove(gameId, "drop", null, null, dropResources, null), response -> {
