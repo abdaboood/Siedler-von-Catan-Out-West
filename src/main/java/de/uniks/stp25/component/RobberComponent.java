@@ -319,36 +319,41 @@ public class RobberComponent extends StackPane {
                     new int[]{locX, locY - 1, locZ + 1}
             );
 
+            int[] forLeftSide6 = new int[]{locX, locY + 1, locZ - 1};
+            int[] forLeftSide0 = new int[]{locX - 1, locY, locZ + 1};
+            int[] forRightSide6 = new int[]{locX + 1, locY, locZ - 1};
+            int[] forRightSide0 = new int[]{locX, locY - 1, locZ + 1};
+
             for (BuildingDto building : buildingResponse.body()) {
-                if (!building.type().equals("settlement") && !building.type().equals("city")) continue;
+                if (building.type().equals("settlement") || building.type().equals("city")) {
 
-                int bx = (int) building.x();
-                int by = (int) building.y();
-                int bz = (int) building.z();
+                    int bx = (int) building.x();
+                    int by = (int) building.y();
+                    int bz = (int) building.z();
 
-                // Direkter Treffer
-                if (bx == locX && by == locY && bz == locZ) {
-                    nearbyBuildings.add(building);
-                }else {
+                    // Direkter Treffer
+                    if (bx == locX && by == locY && bz == locZ) {
+                        nearbyBuildings.add(building);
+                    } else {
 
-                    // Optional: weitere Prüfung gegen Map (z.B. ob Tile überhaupt existiert)
-                    subscriber.subscribe(pioneersApi.getMap(gameId), mapResponse -> {
-                        if (!mapResponse.isSuccessful() || mapResponse.body() == null) return;
-                        for (TileDto tile : mapResponse.body().tiles()) {
-                            if (locX != tile.x() && locY != tile.y() && locZ != tile.z()) {
-                                // Treffer in angrenzenden Hexfeldern
-                                for (int[] hex : adjacentHexes) {
-                                    if (tile.x() != hex[0] && tile.y() != hex[1] && tile.z() != hex[2]) {
-                                        // Treffer in angrenzenden Hexfeldern
-                                        if (bx == hex[0] && by == hex[1] && bz == hex[2]) {
-                                            nearbyBuildings.add(building);
-                                            break;
-                                        }
-                                    }
+                        for (int[] hex : adjacentHexes) {
+                            if (bx == hex[0] && by == hex[1] && bz == hex[2]) {
+                                if (hex[0] == forLeftSide0[0] && hex[1] == forLeftSide0[1] && hex[2] == forLeftSide0[2] && building.side() == 0) {
+                                    nearbyBuildings.add(building);
+                                    System.out.println("left0");
+                                } else if (hex[0] == forRightSide0[0] && hex[1] == forRightSide0[1] && hex[2] == forRightSide0[2] && building.side() == 0) {
+                                    nearbyBuildings.add(building);
+                                    System.out.println("right0");
+                                } else if (hex[0] == forLeftSide6[0] && hex[1] == forLeftSide6[1] && hex[2] == forLeftSide6[2] && building.side() == 6) {
+                                    System.out.println("left6");
+                                    nearbyBuildings.add(building);
+                                } else if (hex[0] == forRightSide6[0] && hex[1] == forRightSide6[1] && hex[2] == forRightSide6[2] && building.side() == 6) {
+                                    nearbyBuildings.add(building);
+                                    System.out.println("right6");
                                 }
                             }
                         }
-                    });
+                    }
                 }
             }
 
