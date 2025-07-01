@@ -156,6 +156,7 @@ public class InGameScreenController {
     private boolean playerListVisible = false;
     private final ObservableList<PlayerDto> allPlayers = FXCollections.observableArrayList();
     private String lastLongestRoadOwnerId;
+    private PlayerDto longestRoadPlayer;
 
     @Inject
     public InGameScreenController() {
@@ -196,17 +197,17 @@ public class InGameScreenController {
         }
     }
 
-    public void dropEvent(ExpectedMoveDto nextMove){
-        if(nextMove.action().equals("drop")) {
+    public void dropEvent(ExpectedMoveDto nextMove) {
+        if (nextMove.action().equals("drop")) {
             robberComponent.updateGameState();
             dropResourcesPopup.setVisible(true);
-        }else {
+        } else {
             dropResourcesPopup.setVisible(false);
         }
     }
 
     @OnRender
-    public void addDropPopup(){
+    public void addDropPopup() {
         robberComponent.toFront();
         robberComponent.requestFocus();
         dropResourcesPopup.getChildren().add(robberComponent);
@@ -421,9 +422,9 @@ public class InGameScreenController {
             case "drop" -> {
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
                     messageText.setText("You may drop Resources");
-                }else {
+                } else {
                     disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst()).subscribe(response -> {
-                        if(response.isSuccessful()){
+                        if (response.isSuccessful()) {
                             String userName = Objects.requireNonNull(response.body()).name();
                             messageText.setText(userName + " is dropping resources");
                         }
@@ -665,10 +666,17 @@ public class InGameScreenController {
 
     private void updateLongestRoadWinner() {
         Optional<PlayerDto> maybeWinner = allPlayers.stream()
-                .filter(p -> p.longestRoad() >= 5)
+                .filter(p -> p.longestRoad() >= 4)
                 .max(Comparator.comparingDouble(PlayerDto::longestRoad));
-
         if (maybeWinner.isEmpty()) {
+            return;
+        }
+
+        longestRoadPlayer = maybeWinner.get();
+
+        // Do not delete!!! This is a placeholder for future logic to handle the case
+        // where the player with the longest road leaves the game
+        /*if (maybeWinner.isEmpty()) {
             // in case the player with the longest road leaves the game
             Platform.runLater(() -> {
                 longestRoadPane.setVisible(false);
@@ -676,31 +684,28 @@ public class InGameScreenController {
                 longestRoadOwnerAvatar.setImage(null);
             });
             return;
-        }
-
-        PlayerDto longestRoadPlayer = maybeWinner.get();
-
-        // Needed to avoid showing the longest-road banner multiple times for the same player
-        if (longestRoadPlayer.userId().equals(lastLongestRoadOwnerId)) {
-            return; // No change
-        }
-        lastLongestRoadOwnerId = longestRoadPlayer.userId();
-
+        }*/
         subscriber.subscribe(
                 usersApi.getUser(tokenStorage.getAccessToken(), longestRoadPlayer.userId()),
                 response -> {
                     if (response.isSuccessful() && response.body() != null) {
                         UserDto user = response.body();
                         Platform.runLater(() -> {
+                            // Needed to avoid showing the longest-road banner multiple times for the same player
+                            if (longestRoadPlayer.userId().equals(lastLongestRoadOwnerId)) {
+                                return;
+                            }
                             showBanner(inGameImageRepository.LONGEST_ROAD_WIN_BANNER);
                             longestRoadOwnerAvatar.setImage(new Image(user.avatar()));
                             longestRoadOwnerName.setText(user.name());
                             longestRoadPane.setVisible(true);
+                            lastLongestRoadOwnerId = longestRoadPlayer.userId();
                         });
                     } else {
                         System.err.println("Failed to load user info: " + response.code());
                     }
                 }
         );
+
     }
 }
