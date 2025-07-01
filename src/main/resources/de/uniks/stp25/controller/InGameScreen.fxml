@@ -15,7 +15,7 @@
 <?import javafx.scene.text.Text?>
 <?import javafx.scene.text.TextFlow?>
 
-<StackPane fx:id="root" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="800.0" prefWidth="1600.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.controller.InGameScreenController">
+<StackPane fx:id="root" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="800.0" prefWidth="1600.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.controller.InGameScreenController">
    <children>
       <ImageView fx:id="backgroundView" pickOnBounds="true" preserveRatio="true" />
       <VBox fx:id="mainContent" prefHeight="200.0" prefWidth="100.0">
@@ -65,12 +65,15 @@
                               <Cursor fx:constant="HAND" />
                            </cursor>
                         </ImageView>
-                        <Button fx:id="vicoryPointDisplayButton" mnemonicParsing="false" prefHeight="60.0" prefWidth="60.0" styleClass="victory-point-button" stylesheets="@../../../../../../../../main/src/main/resources/de/uniks/stp25/styles/styles.css">
+                        <Button fx:id="vicoryPointDisplayButton" mnemonicParsing="false" prefHeight="56.0" prefWidth="54.0" styleClass="victory-point-button" stylesheets="@../styles/styles.css">
                            <font>
                               <Font size="23.0" />
                            </font>
+                           <VBox.margin>
+                              <Insets />
+                           </VBox.margin>
                         </Button>
-                        <StackPane fx:id="longestRoadPane" alignment="TOP_LEFT" visible="false">
+                        <StackPane fx:id="longestRoadPane" alignment="TOP_LEFT" prefHeight="80.0" prefWidth="300.0" visible="false" VBox.vgrow="NEVER">
                            <children>
                               <ImageView fitHeight="144.0" fitWidth="109.0" pickOnBounds="true" preserveRatio="true">
                                  <StackPane.margin>
@@ -103,12 +106,12 @@
                               </ImageView>
                            </children>
                            <VBox.margin>
-                              <Insets top="100.0" />
+                              <Insets />
                            </VBox.margin>
                         </StackPane>
                         <StackPane fx:id="leftPopupContainer" alignment="BOTTOM_LEFT" maxWidth="300.0" prefWidth="300.0" VBox.vgrow="ALWAYS">
                            <children>
-                              <VBox alignment="BOTTOM_LEFT" VBox.vgrow="ALWAYS">
+                              <VBox alignment="BOTTOM_LEFT" StackPane.alignment="BOTTOM_LEFT" VBox.vgrow="ALWAYS">
                                  <children>
                                     <HBox prefHeight="72.0">
                                        <children>
@@ -127,8 +130,14 @@
                                        </VBox>
                                     </HBox>
                                  </children>
+                                 <StackPane.margin>
+                                    <Insets />
+                                 </StackPane.margin>
                               </VBox>
                            </children>
+                           <VBox.margin>
+                              <Insets />
+                           </VBox.margin>
                         </StackPane>
                      </children>
                   </VBox>
