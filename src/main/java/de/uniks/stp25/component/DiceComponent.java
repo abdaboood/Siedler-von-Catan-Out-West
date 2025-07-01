@@ -138,7 +138,6 @@ public class DiceComponent extends StackPane implements ReusableItemComponent<St
                 if (response.isSuccessful()) {
                     updateState();
                 }
-                System.out.println("response = " + response);
             }, Throwable::printStackTrace);
         }
     }

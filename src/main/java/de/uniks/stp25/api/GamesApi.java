@@ -27,7 +27,6 @@ public class GamesApi {
         this.tokenStorage = tokenStorage;
     }
 
-    ///////////////HERE
     public Observable<Response<GameDto>> createGame(String name, String password, GameSettingsDto settings, boolean hasStarted) {
         CreateGameDto newGame = new CreateGameDto(name, hasStarted, settings, password);
         String token = "Bearer " + tokenStorage.getAccessToken();
@@ -44,7 +43,6 @@ public class GamesApi {
         return gamesRetrofitService.deleteGame(token, gameId);
     }
 
-    ////////////HERE
     public Observable<Response<GameDto>> patchGame(String gameId, String newOwnerUserId, String name, String password, Boolean started, GameSettingsDto gameSettings) {
         UpdateGameDto dto = new UpdateGameDto(name, newOwnerUserId, started, gameSettings, password);
         String token = "Bearer " + tokenStorage.getAccessToken();

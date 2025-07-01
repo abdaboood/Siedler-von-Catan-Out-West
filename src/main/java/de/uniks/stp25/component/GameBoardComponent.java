@@ -269,7 +269,6 @@ public class GameBoardComponent extends Pane {
 
         hoverRect.setOnMouseClicked(e -> {
             lastClickedLocation = new HexSidePair(baseHex, side);
-            System.out.println("lastClickedLocation = " + lastClickedLocation);
             buildingComponent.setup(lastClickedLocation);
             if (tokenStorage.getErrorMessage() != null && !tokenStorage.getErrorMessage().getText().isEmpty()) {
                 PopOver pop = new PopOver(tokenStorage.getErrorMessage());
@@ -637,9 +636,7 @@ public class GameBoardComponent extends Pane {
             hoverHexagon.setStrokeWidth(0);
         });
 
-        hoverHexagon.setOnMouseClicked(e -> {
-            lastClickedLocation = new HexSidePair(hex, -1);
-        });
+        hoverHexagon.setOnMouseClicked(e -> lastClickedLocation = new HexSidePair(hex, -1));
 
         // ➕ Verkleinertes Hexagon zum Board hinzufügen
         this.getChildren().add(hoverHexagon);
@@ -737,32 +734,34 @@ public class GameBoardComponent extends Pane {
 
         // Style-abhängige Offsets
         if (InGameImageRepository.THREE_D_STYLE.equals(style)) {
-            switch (buildingType) {
-                case InGameImageRepository.SETTLEMENT_BUILDING:
+            offsetY = switch (buildingType) {
+                case InGameImageRepository.SETTLEMENT_BUILDING -> {
                     offsetX = TileConfig.SETTLEMENT_3D_OFFSET_X * TileConfig.BASE_HEX_RADIUS_PX * scale;
-                    offsetY = TileConfig.SETTLEMENT_3D_OFFSET_Y * TileConfig.BASE_HEX_RADIUS_PX * scale;
-                    break;
-                case InGameImageRepository.CITY_BUILDING:
+                    yield TileConfig.SETTLEMENT_3D_OFFSET_Y * TileConfig.BASE_HEX_RADIUS_PX * scale;
+                }
+                case InGameImageRepository.CITY_BUILDING -> {
                     offsetX = TileConfig.CITY_3D_OFFSET_X * TileConfig.BASE_HEX_RADIUS_PX * scale;
-                    offsetY = TileConfig.CITY_3D_OFFSET_Y * TileConfig.BASE_HEX_RADIUS_PX * scale;
-                    break;
-                case InGameImageRepository.ROAD_BUILDING:
+                    yield TileConfig.CITY_3D_OFFSET_Y * TileConfig.BASE_HEX_RADIUS_PX * scale;
+                }
+                case InGameImageRepository.ROAD_BUILDING -> {
                     offsetX = TileConfig.ROAD_3D_OFFSET_X * TileConfig.BASE_HEX_RADIUS_PX * scale;
-                    offsetY = TileConfig.ROAD_3D_OFFSET_Y * TileConfig.BASE_HEX_RADIUS_PX * scale;
-                    break;
-            }
+                    yield TileConfig.ROAD_3D_OFFSET_Y * TileConfig.BASE_HEX_RADIUS_PX * scale;
+                }
+                default -> offsetY;
+            };
         } else if (InGameImageRepository.TWO_D_STYLE.equals(style)) {
             // 2D-Offsets (falls später benötigt)
-            switch (buildingType) {
-                case InGameImageRepository.SETTLEMENT_BUILDING:
+            offsetY = switch (buildingType) {
+                case InGameImageRepository.SETTLEMENT_BUILDING -> {
                     offsetX = TileConfig.SETTLEMENT_2D_OFFSET_X * TileConfig.BASE_HEX_RADIUS_PX * scale;
-                    offsetY = TileConfig.SETTLEMENT_2D_OFFSET_Y * TileConfig.BASE_HEX_RADIUS_PX * scale;
-                    break;
-                case InGameImageRepository.CITY_BUILDING:
+                    yield TileConfig.SETTLEMENT_2D_OFFSET_Y * TileConfig.BASE_HEX_RADIUS_PX * scale;
+                }
+                case InGameImageRepository.CITY_BUILDING -> {
                     offsetX = TileConfig.CITY_2D_OFFSET_X * TileConfig.BASE_HEX_RADIUS_PX * scale;
-                    offsetY = TileConfig.CITY_2D_OFFSET_Y * TileConfig.BASE_HEX_RADIUS_PX * scale;
-                    break;
-            }
+                    yield TileConfig.CITY_2D_OFFSET_Y * TileConfig.BASE_HEX_RADIUS_PX * scale;
+                }
+                default -> offsetY;
+            };
         }
 
         return new Point(offsetX, offsetY);

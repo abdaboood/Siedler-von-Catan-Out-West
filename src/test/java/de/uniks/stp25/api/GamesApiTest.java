@@ -44,7 +44,6 @@ public class GamesApiTest {
 
     @BeforeEach
     void setUp() {
-        // Set Mockito to lenient mode
         lenient().when(retrofit.create(GamesApi.GamesRetrofitService.class))
                 .thenReturn(gamesRetrofitService);
         lenient().when(tokenStorage.getAccessToken()).thenReturn("test-token");
@@ -86,7 +85,7 @@ public class GamesApiTest {
     // ==================== CREATE GAME TESTS ====================
 
     @Test
-    void testCreateGame_FullVersion_Success() {
+    void testCreateGame_Success() {
         GameSettingsDto settings = new GameSettingsDto(5, 12);
 
         Observable<Response<GameDto>> result = gamesApi.createGame("TestGame", "password123", settings, true);
@@ -94,22 +93,13 @@ public class GamesApiTest {
         assertNotNull(result);
         verify(tokenStorage).getAccessToken();
         verify(gamesRetrofitService).createGame(eq("Bearer test-token"), any());
-        assertEquals(5, GamesApi.mapRadius); // mapRadius should be set from settings
-    }
-
-    @Test
-    void testCreateGame_SimpleVersion_Success() {
-        Observable<Response<GameDto>> result = gamesApi.createGame("TestGame", "password123");
-
-        assertNotNull(result);
-        verify(tokenStorage).getAccessToken();
-        verify(gamesRetrofitService).createGame(eq("Bearer test-token"), any());
-        assertEquals(3, GamesApi.mapRadius); // mapRadius should be set from dummySettings
     }
 
     @Test
     void testCreateGame_WithEmptyName_ReturnsObservable() {
-        Observable<Response<GameDto>> result = gamesApi.createGame("", "password123");
+        GameSettingsDto settings = new GameSettingsDto(3, 10);
+
+        Observable<Response<GameDto>> result = gamesApi.createGame("", "password123", settings, false);
 
         assertNotNull(result);
         verify(gamesRetrofitService).createGame(eq("Bearer test-token"), any());
@@ -117,10 +107,30 @@ public class GamesApiTest {
 
     @Test
     void testCreateGame_WithNullPassword_ReturnsObservable() {
-        Observable<Response<GameDto>> result = gamesApi.createGame("TestGame", null);
+        GameSettingsDto settings = new GameSettingsDto(3, 10);
+
+        Observable<Response<GameDto>> result = gamesApi.createGame("TestGame", null, settings, true);
 
         assertNotNull(result);
         verify(gamesRetrofitService).createGame(eq("Bearer test-token"), any());
+    }
+
+    @Test
+    void testCreateGame_WithNullSettings_ReturnsObservable() {
+        Observable<Response<GameDto>> result = gamesApi.createGame("TestGame", "password", null, false);
+
+        assertNotNull(result);
+        verify(gamesRetrofitService).createGame(eq("Bearer test-token"), any());
+    }
+
+    @Test
+    void testCreateGame_WithDifferentStartedValues() {
+        GameSettingsDto settings = new GameSettingsDto(4, 8);
+
+        gamesApi.createGame("Game1", "pass1", settings, true);
+        gamesApi.createGame("Game2", "pass2", settings, false);
+
+        verify(gamesRetrofitService, times(2)).createGame(eq("Bearer test-token"), any());
     }
 
     // ==================== GET ALL GAMES TESTS ====================
@@ -149,6 +159,17 @@ public class GamesApiTest {
         verify(gamesRetrofitService).getAllGames("Bearer null");
     }
 
+    @Test
+    void testGetAllGames_DifferentTokens_ReturnsObservable() {
+        gamesApi.getAllGames("token1");
+        gamesApi.getAllGames("token2");
+        gamesApi.getAllGames("very-long-token-with-special-chars@123");
+
+        verify(gamesRetrofitService).getAllGames("Bearer token1");
+        verify(gamesRetrofitService).getAllGames("Bearer token2");
+        verify(gamesRetrofitService).getAllGames("Bearer very-long-token-with-special-chars@123");
+    }
+
     // ==================== GET GAME TESTS ====================
 
     @Test
@@ -168,13 +189,6 @@ public class GamesApiTest {
         verify(gamesRetrofitService).getGame("Bearer test-token", "");
     }
 
-    @Test
-    void testGetGame_WithNullGameId_ReturnsObservable() {
-        Observable<Response<GameDto>> result = gamesApi.getGame(null);
-
-        // API may return null for null parameters - test actual behavior
-        assertNull(result);
-    }
 
     // ==================== DELETE GAME TESTS ====================
 
@@ -206,28 +220,10 @@ public class GamesApiTest {
     // ==================== PATCH GAME TESTS ====================
 
     @Test
-    void testPatchGame_FullVersionWithStarted_Success() {
-        Observable<Response<GameDto>> result = gamesApi.patchGame("game123", "user456", "NewName", "newPassword", true);
-
-        assertNotNull(result);
-        verify(tokenStorage).getAccessToken();
-        verify(gamesRetrofitService).patchGame(eq("Bearer test-token"), eq("game123"), any());
-    }
-
-    @Test
-    void testPatchGame_VersionWithoutStarted_Success() {
-        Observable<Response<GameDto>> result = gamesApi.patchGame("game123", "user456", "NewName", "newPassword");
-
-        assertNotNull(result);
-        verify(tokenStorage).getAccessToken();
-        verify(gamesRetrofitService).patchGame(eq("Bearer test-token"), eq("game123"), any());
-    }
-
-    @Test
-    void testPatchGame_VersionWithGameSettings_Success() {
+    void testPatchGame_Success() {
         GameSettingsDto settings = new GameSettingsDto(7, 15);
 
-        Observable<Response<GameDto>> result = gamesApi.patchGame("game123", "user456", "NewName", "newPassword", settings);
+        Observable<Response<GameDto>> result = gamesApi.patchGame("game123", "user456", "NewName", "newPassword", true, settings);
 
         assertNotNull(result);
         verify(tokenStorage).getAccessToken();
@@ -236,7 +232,9 @@ public class GamesApiTest {
 
     @Test
     void testPatchGame_WithNullOwner_ReturnsObservable() {
-        Observable<Response<GameDto>> result = gamesApi.patchGame("game123", null, "NewName", "newPassword");
+        GameSettingsDto settings = new GameSettingsDto(3, 10);
+
+        Observable<Response<GameDto>> result = gamesApi.patchGame("game123", null, "NewName", "newPassword", false, settings);
 
         assertNotNull(result);
         verify(gamesRetrofitService).patchGame(eq("Bearer test-token"), eq("game123"), any());
@@ -244,10 +242,40 @@ public class GamesApiTest {
 
     @Test
     void testPatchGame_WithEmptyValues_ReturnsObservable() {
-        Observable<Response<GameDto>> result = gamesApi.patchGame("", "", "", "");
+        GameSettingsDto settings = new GameSettingsDto(1, 5);
+
+        Observable<Response<GameDto>> result = gamesApi.patchGame("", "", "", "", null, settings);
 
         assertNotNull(result);
         verify(gamesRetrofitService).patchGame(eq("Bearer test-token"), eq(""), any());
+    }
+
+    @Test
+    void testPatchGame_WithNullStarted_ReturnsObservable() {
+        GameSettingsDto settings = new GameSettingsDto(6, 12);
+
+        Observable<Response<GameDto>> result = gamesApi.patchGame("gameId", "userId", "name", "password", null, settings);
+
+        assertNotNull(result);
+        verify(gamesRetrofitService).patchGame(eq("Bearer test-token"), eq("gameId"), any());
+    }
+
+    @Test
+    void testPatchGame_WithNullSettings_ReturnsObservable() {
+        Observable<Response<GameDto>> result = gamesApi.patchGame("gameId", "userId", "name", "password", true, null);
+
+        assertNotNull(result);
+        verify(gamesRetrofitService).patchGame(eq("Bearer test-token"), eq("gameId"), any());
+    }
+
+    @Test
+    void testPatchGame_WithSpecialCharacters_ReturnsObservable() {
+        GameSettingsDto settings = new GameSettingsDto(4, 9);
+
+        Observable<Response<GameDto>> result = gamesApi.patchGame("game@123", "user#456", "Name with spaces!", "p@ssw0rd!", false, settings);
+
+        assertNotNull(result);
+        verify(gamesRetrofitService).patchGame(eq("Bearer test-token"), eq("game@123"), any());
     }
 
     // ==================== TOKEN HANDLING TESTS ====================
@@ -272,10 +300,12 @@ public class GamesApiTest {
 
     @Test
     void testTokenHandling_AllMethodsUseToken() {
-        gamesApi.createGame("TestGame", "password");
+        GameSettingsDto settings = new GameSettingsDto(3, 10);
+
+        gamesApi.createGame("TestGame", "password", settings, false);
         gamesApi.getGame("gameId");
         gamesApi.deleteGame("gameId");
-        gamesApi.patchGame("gameId", "userId", "name", "password");
+        gamesApi.patchGame("gameId", "userId", "name", "password", true, settings);
 
         // getAllGames uses explicit token parameter, others use tokenStorage
         verify(tokenStorage, times(4)).getAccessToken();
@@ -290,11 +320,13 @@ public class GamesApiTest {
 
     @Test
     void testRetrofitServiceCalls_AreExecuted() {
-        gamesApi.createGame("TestGame", "password");
+        GameSettingsDto settings = new GameSettingsDto(3, 10);
+
+        gamesApi.createGame("TestGame", "password", settings, false);
         gamesApi.getAllGames("token");
         gamesApi.getGame("gameId");
         gamesApi.deleteGame("gameId");
-        gamesApi.patchGame("gameId", "userId", "name", "password");
+        gamesApi.patchGame("gameId", "userId", "name", "password", true, settings);
 
         verify(gamesRetrofitService).createGame(anyString(), any());
         verify(gamesRetrofitService).getAllGames(anyString());
@@ -303,72 +335,49 @@ public class GamesApiTest {
         verify(gamesRetrofitService).patchGame(anyString(), anyString(), any());
     }
 
-    // ==================== OVERLOADED METHODS TESTS ====================
-
-    @Test
-    void testOverloadedMethods_AllCreateGameVersionsWork() {
-        GameSettingsDto settings = new GameSettingsDto(4, 8);
-
-        gamesApi.createGame("Game1", "pass1");
-        gamesApi.createGame("Game2", "pass2", settings, true);
-
-        verify(gamesRetrofitService, times(2)).createGame(anyString(), any());
-    }
-
-    @Test
-    void testOverloadedMethods_AllPatchGameVersionsWork() {
-        GameSettingsDto settings = new GameSettingsDto(6, 10);
-
-        gamesApi.patchGame("gameId", "userId", "name", "password");
-        gamesApi.patchGame("gameId", "userId", "name", "password", true);
-        gamesApi.patchGame("gameId", "userId", "name", "password", settings);
-
-        verify(gamesRetrofitService, times(3)).patchGame(anyString(), eq("gameId"), any());
-    }
-
     // ==================== PARAMETER VALIDATION TESTS ====================
 
     @Test
     void testCreateGame_LongStrings_ReturnsObservable() {
         String longString = "a".repeat(100);
-        Observable<Response<GameDto>> result = gamesApi.createGame(longString, longString);
+        GameSettingsDto settings = new GameSettingsDto(2, 6);
+
+        Observable<Response<GameDto>> result = gamesApi.createGame(longString, longString, settings, true);
 
         assertNotNull(result);
         verify(gamesRetrofitService).createGame(eq("Bearer test-token"), any());
     }
 
     @Test
-    void testPatchGame_SpecialCharacters_ReturnsObservable() {
-        Observable<Response<GameDto>> result = gamesApi.patchGame("game@123", "user#456", "Name with spaces!", "p@ssw0rd!");
+    void testDifferentGameSettings_AreAccepted() {
+        GameSettingsDto settings1 = new GameSettingsDto(1, 5);
+        GameSettingsDto settings2 = new GameSettingsDto(10, 20);
+        GameSettingsDto settings3 = new GameSettingsDto(0, 0);
 
-        assertNotNull(result);
-        verify(gamesRetrofitService).patchGame(eq("Bearer test-token"), eq("game@123"), any());
-    }
+        gamesApi.createGame("Game1", "pass1", settings1, true);
+        gamesApi.createGame("Game2", "pass2", settings2, false);
+        gamesApi.patchGame("game1", "user1", "newName", "newPass", null, settings3);
 
-    @Test
-    void testGetAllGames_DifferentTokens_ReturnsObservable() {
-        gamesApi.getAllGames("token1");
-        gamesApi.getAllGames("token2");
-        gamesApi.getAllGames("very-long-token-with-special-chars@123");
-
-        verify(gamesRetrofitService).getAllGames("Bearer token1");
-        verify(gamesRetrofitService).getAllGames("Bearer token2");
-        verify(gamesRetrofitService).getAllGames("Bearer very-long-token-with-special-chars@123");
+        verify(gamesRetrofitService, times(2)).createGame(anyString(), any());
+        verify(gamesRetrofitService, times(1)).patchGame(anyString(), anyString(), any());
     }
 
     // ==================== EDGE CASE TESTS ====================
 
     @Test
     void testMultipleCalls_AllMethodsWork() {
+        GameSettingsDto settings1 = new GameSettingsDto(3, 8);
+        GameSettingsDto settings2 = new GameSettingsDto(5, 12);
+
         // Call each method multiple times
-        gamesApi.createGame("Game1", "pass1");
-        gamesApi.createGame("Game2", "pass2");
+        gamesApi.createGame("Game1", "pass1", settings1, true);
+        gamesApi.createGame("Game2", "pass2", settings2, false);
         gamesApi.getAllGames("token1");
         gamesApi.getAllGames("token2");
         gamesApi.getGame("game1");
         gamesApi.getGame("game2");
         gamesApi.deleteGame("game3");
-        gamesApi.patchGame("game4", "user1", "name", "password");
+        gamesApi.patchGame("game4", "user1", "name", "password", true, settings1);
 
         // Verify all calls were made
         verify(gamesRetrofitService, times(2)).createGame(anyString(), any());
@@ -379,23 +388,25 @@ public class GamesApiTest {
     }
 
     @Test
-    void testMapRadius_UpdatedCorrectlyFromSettings() {
-        GameSettingsDto settings1 = new GameSettingsDto(5, 10);
-        GameSettingsDto settings2 = new GameSettingsDto(8, 15);
+    void testCreateGame_WithVariousStartedFlags() {
+        GameSettingsDto settings = new GameSettingsDto(4, 10);
 
-        gamesApi.createGame("Game1", "pass1", settings1, true);
-        assertEquals(5, GamesApi.mapRadius);
+        // Test both started states
+        gamesApi.createGame("StartedGame", "pass1", settings, true);
+        gamesApi.createGame("NotStartedGame", "pass2", settings, false);
 
-        gamesApi.createGame("Game2", "pass2", settings2, false);
-        assertEquals(8, GamesApi.mapRadius);
+        verify(gamesRetrofitService, times(2)).createGame(eq("Bearer test-token"), any());
     }
 
     @Test
-    void testDummyValues_AreUsedInSimpleCreateGame() {
-        gamesApi.createGame("TestGame", "password");
+    void testPatchGame_WithVariousStartedStates() {
+        GameSettingsDto settings = new GameSettingsDto(3, 8);
 
-        // Verify that mapRadius is set to dummy value (3 from dummySettings)
-        assertEquals(3, GamesApi.mapRadius);
-        verify(gamesRetrofitService).createGame(eq("Bearer test-token"), any());
+        // Test all possible started states
+        gamesApi.patchGame("game1", "user1", "name1", "pass1", true, settings);
+        gamesApi.patchGame("game2", "user2", "name2", "pass2", false, settings);
+        gamesApi.patchGame("game3", "user3", "name3", "pass3", null, settings);
+
+        verify(gamesRetrofitService, times(3)).patchGame(eq("Bearer test-token"), anyString(), any());
     }
 }
