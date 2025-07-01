@@ -15,7 +15,7 @@
 <?import javafx.scene.text.Text?>
 <?import javafx.scene.text.TextFlow?>
 
-<StackPane fx:id="root" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="800.0" prefWidth="1600.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.controller.InGameScreenController">
+<StackPane fx:id="root" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="800.0" prefWidth="1600.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.controller.InGameScreenController">
    <children>
       <ImageView fx:id="backgroundView" pickOnBounds="true" preserveRatio="true" />
       <VBox fx:id="mainContent" prefHeight="200.0" prefWidth="100.0">
@@ -55,7 +55,7 @@
                </children></HBox>
             <HBox prefHeight="100.0" prefWidth="200.0" VBox.vgrow="ALWAYS">
                <children>
-                  <VBox alignment="BOTTOM_LEFT" maxWidth="300.0" prefWidth="300.0">
+                  <VBox alignment="BOTTOM_LEFT" maxWidth="300.0" prefWidth="300.0" spacing="10.0">
                      <children>
                         <ImageView fx:id="tradeWindowButton" fitHeight="59.0" fitWidth="53.0" onMouseClicked="#showTradeWindow" pickOnBounds="true" preserveRatio="true">
                            <image>
@@ -65,6 +65,11 @@
                               <Cursor fx:constant="HAND" />
                            </cursor>
                         </ImageView>
+                        <Button fx:id="vicoryPointDisplayButton" mnemonicParsing="false" prefHeight="60.0" prefWidth="60.0" styleClass="victory-point-button" stylesheets="@../../../../../../../../main/src/main/resources/de/uniks/stp25/styles/styles.css">
+                           <font>
+                              <Font size="23.0" />
+                           </font>
+                        </Button>
                         <StackPane fx:id="longestRoadPane" alignment="TOP_LEFT" visible="false">
                            <children>
                               <ImageView fitHeight="144.0" fitWidth="109.0" pickOnBounds="true" preserveRatio="true">
