@@ -32,7 +32,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.testfx.util.WaitForAsyncUtils.waitForFxEvents;
 
 @ExtendWith(ApplicationExtension.class)
-public class AppFullTest extends ApplicationTest {
+public class AuthScreenTest extends ApplicationTest {
     protected App app = new App();
     private Stage stage;
     private int count = 0;
@@ -222,8 +222,8 @@ public class AppFullTest extends ApplicationTest {
         clickOn(username).write("username");
 
         // click on RememberMe
-            clickOn(rememberMe);
-            Assertions.assertTrue(rememberMe.isSelected(), "RememberMe Checkbox has to be activated");
+        clickOn(rememberMe);
+        Assertions.assertTrue(rememberMe.isSelected(), "RememberMe Checkbox has to be activated");
 
 
         clickOn(login);
