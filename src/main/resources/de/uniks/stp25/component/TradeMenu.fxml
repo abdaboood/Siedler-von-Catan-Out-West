@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.Cursor?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+<?import javafx.scene.text.Text?>
+
+<fx:root maxHeight="-Infinity" maxWidth="-Infinity" minHeight="350" minWidth="600" prefHeight="400.0" prefWidth="600.0" stylesheets="@../fonts/style.css" type="StackPane" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.TradeMenuComponent">
+    <children>
+
+        <ImageView fx:id="tradeMenuBackground" pickOnBounds="true" />
+        <VBox>
+            <children>
+                <HBox alignment="BOTTOM_RIGHT" prefHeight="45.0" prefWidth="600.0">
+                    <children>
+                        <Button fx:id="closeTradeMenuButton" mnemonicParsing="false" onMouseClicked="#leaveTradeMenu" text="X">
+                            <font>
+                                <Font size="15.0" />
+                            </font>
+                        </Button>
+                    </children>
+                    <padding>
+                        <Insets right="120.0" />
+                    </padding>
+                </HBox>
+                <HBox alignment="CENTER" prefHeight="72.0" prefWidth="600.0">
+                    <children>
+                        <Text fx:id="ressourceTradeText" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="trade-text" text="Ressource Trade">
+                            <font>
+                                <Font name="System Bold" size="24.0" />
+                            </font>
+                        </Text>
+                    </children>
+                </HBox>
+                <HBox alignment="CENTER" prefHeight="100.0" prefWidth="200.0" spacing="40.0">
+                    <children>
+                        <VBox alignment="CENTER" prefHeight="200.0" prefWidth="100.0" spacing="40.0">
+                            <children>
+                                <Text fx:id="domesticText" fill="#727272" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="trade-text" text="Domestic">
+                                    <font>
+                                        <Font name="System Bold" size="21.0" />
+                                    </font>
+                                </Text>
+                                <Text fx:id="maritimeText" fill="#727272" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="trade-text" text="Maritime">
+                                    <font>
+                                        <Font name="System Bold" size="21.0" />
+                                    </font>
+                                </Text>
+                            </children>
+                        </VBox>
+                        <VBox prefHeight="200.0" prefWidth="100.0" spacing="10.0">
+                            <children>
+                                <ImageView fx:id="domesticTradeButton" fitHeight="60.0" fitWidth="100.0" onMouseClicked="#openDomesticTrade" pickOnBounds="true" preserveRatio="true">
+                                    <image>
+                                        <Image url="@../icons/trading/revolverButton.png" />
+                                    </image>
+                                    <cursor>
+                                        <Cursor fx:constant="HAND" />
+                                    </cursor>
+                                </ImageView>
+                                <ImageView fx:id="maritimeTradeButton" fitHeight="60.0" fitWidth="100.0" onMouseClicked="#openMaritimeTrade" pickOnBounds="true" preserveRatio="true">
+                                    <image>
+                                        <Image url="@../icons/trading/revolverButton.png" />
+                                    </image>
+                                    <cursor>
+                                        <Cursor fx:constant="HAND" />
+                                    </cursor>
+                                </ImageView>
+                            </children>
+                        </VBox>
+                    </children>
+                </HBox>
+            </children>
+        </VBox>
+    </children>
+
+</fx:root>
