@@ -27,20 +27,15 @@ public class PioneersApi {
      *  overloaded methods for transition phase to API v3*/
     //------------DUMMY VALUES----------------//
     RobberDto dummyRobber = null;
-    ResourceDto dummyResources = null;
+    ResourceCountDto dummyResources = null;
     String dummyPartner = null;
 
-    public Observable<Response<MoveDto>> postMove(String gameId, String action, CreateBuildingDto building, RobberDto robber, ResourceDto resources, String partner) {
+    public Observable<Response<MoveDto>> postMove(String gameId, String action, CreateBuildingDto building, RobberDto robber, ResourceCountDto resources, String partner) {
         CreateMoveDto move = new CreateMoveDto(action,robber,resources,partner, building);
         String token = "Bearer " + tokenStorage.getAccessToken();
         return pioneersRetrofitService.postMove(token, gameId, move);
     }
 
-    public Observable<Response<MoveDto>> postMove(String gameId, String action, CreateBuildingDto building, RobberDto robber, ResourceCountDto resources, String partner) {
-        CreateNewMoveDto move = new CreateNewMoveDto(action,robber,resources,partner, building);
-        String token = "Bearer " + tokenStorage.getAccessToken();
-        return pioneersRetrofitService.postMove(token, gameId, move);
-    }
     /*TODO ABOVE
      *  overloaded methods for transition phase to API v3*/
 
@@ -124,12 +119,6 @@ public class PioneersApi {
                 @Header("Authorization") String accessToken,
                 @Path("gameId") String gameId,
                 @Body CreateMoveDto move
-        );
-        @POST(PIONEERS_MOVE)
-        Observable<Response<MoveDto>> postMove(
-                @Header("Authorization") String accessToken,
-                @Path("gameId") String gameId,
-                @Body CreateNewMoveDto move
         );
     }
 }
