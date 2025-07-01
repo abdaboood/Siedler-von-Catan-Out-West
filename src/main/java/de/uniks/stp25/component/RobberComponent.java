@@ -25,6 +25,7 @@ import org.fulib.fx.controller.Subscriber;
 import javax.inject.Inject;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 @Component(view = "Robber.fxml")
@@ -305,60 +306,40 @@ public class RobberComponent extends StackPane {
                         allPlayers.setAll(response.body());
                     }
                 }, Throwable::printStackTrace);
-
         subscriber.subscribe(pioneersApi.getBuildings(gameId), buildingResponse -> {
             if (!buildingResponse.isSuccessful() || buildingResponse.body() == null) return;
 
             List<BuildingDto> nearbyBuildings = new ArrayList<>();
 
-            // Definiere angrenzende Positionen am Vertex (Hex-Vertex-Nachbarn)
-            List<int[]> adjacentHexes = List.of(
-                    new int[]{locX, locY + 1, locZ - 1},
-                    new int[]{locX - 1, locY, locZ + 1},
-                    new int[]{locX + 1, locY, locZ - 1},
-                    new int[]{locX, locY - 1, locZ + 1}
+            Map<List<Integer>, Integer> hexSideMap = Map.of(
+                    List.of(locX, locY + 1, locZ - 1), 6, // left side 6
+                    List.of(locX - 1, locY, locZ + 1), 0, // left side 0
+                    List.of(locX + 1, locY, locZ - 1), 6, // right side 6
+                    List.of(locX, locY - 1, locZ + 1), 0  // right side 0
             );
 
-            int[] forLeftSide6 = new int[]{locX, locY + 1, locZ - 1};
-            int[] forLeftSide0 = new int[]{locX - 1, locY, locZ + 1};
-            int[] forRightSide6 = new int[]{locX + 1, locY, locZ - 1};
-            int[] forRightSide0 = new int[]{locX, locY - 1, locZ + 1};
-
             for (BuildingDto building : buildingResponse.body()) {
-                if (building.type().equals("settlement") || building.type().equals("city")) {
+                if (!building.type().equals("settlement") && !building.type().equals("city")) continue;
 
-                    int bx = (int) building.x();
-                    int by = (int) building.y();
-                    int bz = (int) building.z();
+                int bx = (int) building.x();
+                int by = (int) building.y();
+                int bz = (int) building.z();
+                int side = (int) building.side();
 
-                    // Direkter Treffer
-                    if (bx == locX && by == locY && bz == locZ) {
-                        nearbyBuildings.add(building);
-                    } else {
+                List<Integer> buildingPos = List.of(bx, by, bz);
 
-                        for (int[] hex : adjacentHexes) {
-                            if (bx == hex[0] && by == hex[1] && bz == hex[2]) {
-                                if (hex[0] == forLeftSide0[0] && hex[1] == forLeftSide0[1] && hex[2] == forLeftSide0[2] && building.side() == 0) {
-                                    nearbyBuildings.add(building);
-                                    System.out.println("left0");
-                                } else if (hex[0] == forRightSide0[0] && hex[1] == forRightSide0[1] && hex[2] == forRightSide0[2] && building.side() == 0) {
-                                    nearbyBuildings.add(building);
-                                    System.out.println("right0");
-                                } else if (hex[0] == forLeftSide6[0] && hex[1] == forLeftSide6[1] && hex[2] == forLeftSide6[2] && building.side() == 6) {
-                                    System.out.println("left6");
-                                    nearbyBuildings.add(building);
-                                } else if (hex[0] == forRightSide6[0] && hex[1] == forRightSide6[1] && hex[2] == forRightSide6[2] && building.side() == 6) {
-                                    nearbyBuildings.add(building);
-                                    System.out.println("right6");
-                                }
-                            }
-                        }
-                    }
+                if (buildingPos.equals(List.of(locX, locY, locZ))) {
+                    nearbyBuildings.add(building);
+                    continue;
+                }
+
+                Integer expectedSide = hexSideMap.get(buildingPos);
+                if (expectedSide != null && expectedSide == side) {
+                    nearbyBuildings.add(building);
                 }
             }
 
             buildings.setAll(nearbyBuildings);
-            System.out.println("Gebäude um Tile " + buildings);
         });
 
         String targetId = null;
