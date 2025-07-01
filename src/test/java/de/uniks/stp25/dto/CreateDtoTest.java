@@ -260,7 +260,7 @@ public class CreateDtoTest {
         void shouldHandleEmptyMembersList() {
             // Arrange
             String name = "Empty Group";
-            List<String> members = Arrays.asList();
+            List<String> members = List.of();
 
             // Act
             CreateGroupDto dto = new CreateGroupDto(name, members);
@@ -290,7 +290,7 @@ public class CreateDtoTest {
         void shouldHandleSingleMember() {
             // Arrange
             String name = "Solo Group";
-            List<String> members = Arrays.asList("solo_user");
+            List<String> members = List.of("solo_user");
 
             // Act
             CreateGroupDto dto = new CreateGroupDto(name, members);
@@ -298,7 +298,7 @@ public class CreateDtoTest {
             // Assert
             assertEquals("Solo Group", dto.name());
             assertEquals(1, dto.members().size());
-            assertEquals("solo_user", dto.members().get(0));
+            assertEquals("solo_user", dto.members().getFirst());
         }
     }
 
@@ -463,17 +463,17 @@ public class CreateDtoTest {
         void shouldCreateInstanceWithAllFields() {
             // Arrange
             String action = "build";
-            RobberDto robber = new RobberDto(1.0, 2.0, -3.0, "player1");
+            RobberDto rob = new RobberDto(1.0, 2.0, -3.0, "player1");
             ResourceDto resources = new ResourceDto(0, 2, 1, 0, 1, 0);
             String partner = "player2";
             CreateBuildingDto building = new CreateBuildingDto(0, 1, -1, 2, "settlement");
 
             // Act
-            CreateMoveDto dto = new CreateMoveDto(action, robber, resources, partner, building);
+            CreateMoveDto dto = new CreateMoveDto(action, rob, resources, partner, building);
 
             // Assert
             assertEquals(action, dto.action());
-            assertEquals(robber, dto.robber());
+            assertEquals(rob, dto.rob());
             assertEquals(resources, dto.resources());
             assertEquals(partner, dto.partner());
             assertEquals(building, dto.building());
@@ -484,17 +484,17 @@ public class CreateDtoTest {
         void shouldHandleRollAction() {
             // Arrange
             String action = "roll";
-            RobberDto robber = null;
+            RobberDto rob = null;
             ResourceDto resources = null;
             String partner = null;
             CreateBuildingDto building = null;
 
             // Act
-            CreateMoveDto dto = new CreateMoveDto(action, robber, resources, partner, building);
+            CreateMoveDto dto = new CreateMoveDto(action, rob, resources, partner, building);
 
             // Assert
             assertEquals("roll", dto.action());
-            assertNull(dto.robber());
+            assertNull(dto.rob());
             assertNull(dto.resources());
             assertNull(dto.partner());
             assertNull(dto.building());
@@ -505,39 +505,39 @@ public class CreateDtoTest {
         void shouldHandleTradeAction() {
             // Arrange
             String action = "trade";
-            RobberDto robber = null;
+            RobberDto rob = null;
             ResourceDto resources = new ResourceDto(1, 0, 0, 2, 0, 0);
             String partner = "bank";
             CreateBuildingDto building = null;
 
             // Act
-            CreateMoveDto dto = new CreateMoveDto(action, robber, resources, partner, building);
+            CreateMoveDto dto = new CreateMoveDto(action, rob, resources, partner, building);
 
             // Assert
             assertEquals("trade", dto.action());
-            assertNull(dto.robber());
+            assertNull(dto.rob());
             assertEquals(resources, dto.resources());
             assertEquals("bank", dto.partner());
             assertNull(dto.building());
         }
 
         @Test
-        @DisplayName("should handle robber move action")
+        @DisplayName("should handle rob move action")
         void shouldHandleRobberMoveAction() {
             // Arrange
             String action = "rob";
-            RobberDto robber = new RobberDto(2.0, -1.0, -1.0, "target_player");
+            RobberDto rob = new RobberDto(2.0, -1.0, -1.0, "target_player");
             ResourceDto resources = null;
             String partner = null;
             CreateBuildingDto building = null;
 
             // Act
-            CreateMoveDto dto = new CreateMoveDto(action, robber, resources, partner, building);
+            CreateMoveDto dto = new CreateMoveDto(action, rob, resources, partner, building);
 
             // Assert
             assertEquals("rob", dto.action());
-            assertEquals(robber, dto.robber());
-            assertEquals("target_player", dto.robber().target());
+            assertEquals(rob, dto.rob());
+            assertEquals("target_player", dto.rob().target());
             assertNull(dto.resources());
             assertNull(dto.partner());
             assertNull(dto.building());
@@ -548,17 +548,17 @@ public class CreateDtoTest {
         void shouldHandleAllNullValuesExceptAction() {
             // Arrange
             String action = "end_turn";
-            RobberDto robber = null;
+            RobberDto rob = null;
             ResourceDto resources = null;
             String partner = null;
             CreateBuildingDto building = null;
 
             // Act
-            CreateMoveDto dto = new CreateMoveDto(action, robber, resources, partner, building);
+            CreateMoveDto dto = new CreateMoveDto(action, rob, resources, partner, building);
 
             // Assert
             assertEquals("end_turn", dto.action());
-            assertNull(dto.robber());
+            assertNull(dto.rob());
             assertNull(dto.resources());
             assertNull(dto.partner());
             assertNull(dto.building());

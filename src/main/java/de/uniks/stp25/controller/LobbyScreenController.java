@@ -300,7 +300,10 @@ public class LobbyScreenController {
     }
 
     private void createPioneers() {
-        gamesApi.patchGame(currentGameId, null, null, null, true).subscribe(response -> {
+        if (lobbySettings.getGameDto() != null) {
+            gameDto = lobbySettings.getGameDto();
+        }
+        gamesApi.patchGame(currentGameId, null, null, null, true, gameDto.settings()).subscribe(response -> {
             if (response.isSuccessful()) {
                 Platform.runLater(this::startPioneers);
             }
@@ -337,6 +340,9 @@ public class LobbyScreenController {
 
     @FXML
     public void onSettingsClicked() {
+        if (lobbySettings.getGameDto() != null) {
+            gameDto = lobbySettings.getGameDto();
+        }
         mainContent.setDisable(true);
         mainContent.setEffect(new GaussianBlur(15));
 
@@ -348,7 +354,6 @@ public class LobbyScreenController {
             root.getChildren().add(lobbySettings);
         }
         lobbySettings.toFront();
-
     }
 
     @OnDestroy

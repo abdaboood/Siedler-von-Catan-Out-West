@@ -45,7 +45,7 @@ public class GameMembersApi {
 
 
     /*TODO ABOVE
-     *  overloaded methods for transition phaseto API v3*/
+     *  overloaded methods for transition phase to API v3*/
 
     public Observable<Response<Member>> joinGame(String gameId, String password, String color) {
         String token = "Bearer " + tokenStorage.getAccessToken();

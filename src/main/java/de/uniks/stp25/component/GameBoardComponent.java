@@ -14,6 +14,7 @@ import de.uniks.stp25.hex.record.LayoutParameters;
 import de.uniks.stp25.model.GameBoardModel;
 import de.uniks.stp25.service.GameBoardService;
 import de.uniks.stp25.service.TokenStorage;
+import de.uniks.stp25.storage.Location;
 import de.uniks.stp25.util.ComponentState;
 import de.uniks.stp25.util.InGameImageRepository;
 import de.uniks.stp25.util.TileConfig;
@@ -64,6 +65,13 @@ public class GameBoardComponent extends Pane {
     @SubComponent
     @Inject
     BuildingComponent buildingComponent;
+
+    @Inject
+    RobberComponent robberComponent;
+
+    @Inject
+    Location location;
+
     private ComponentState state = ComponentState.UNINITIALIZED;
     private String currentStyle = InGameImageRepository.TWO_D_STYLE;
     private Layout hexLayout;
@@ -109,7 +117,7 @@ public class GameBoardComponent extends Pane {
                         });
                         subscriber.subscribe(
                                 gameBoardService.getBoardUpdateObservable(),
-                                update -> Platform.runLater(() -> redrawBoard())
+                                update -> Platform.runLater(this::redrawBoard)
                         );
                     } else {
                         state = ComponentState.ERROR;
@@ -203,7 +211,7 @@ public class GameBoardComponent extends Pane {
 
         // 🔥 SAUBERE DEBUG-NACHRICHTEN mit Side-Info
         hoverCircle.setOnMouseEntered(e -> {
-//            System.out.println("🏠 MOUSE ENTERED Vertex: " + baseHex + " Side:" + side);
+            System.out.println("🏠 MOUSE ENTERED Vertex: " + baseHex + " Side:" + side);
             hoverCircle.setFill(Color.LIGHTBLUE.deriveColor(0, 1, 1, 0.6));
             hoverCircle.setStroke(Color.BLUE);
             hoverCircle.setStrokeWidth(2);
@@ -219,6 +227,7 @@ public class GameBoardComponent extends Pane {
             lastClickedLocation = new HexSidePair(baseHex, side);
 
             buildingComponent.setup(lastClickedLocation);
+            location.setLastClickedLocation(lastClickedLocation);
             if (tokenStorage.getErrorMessage() != null && !tokenStorage.getErrorMessage().getText().isEmpty()) {
                 PopOver pop = new PopOver(tokenStorage.getErrorMessage());
                 pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
@@ -269,8 +278,8 @@ public class GameBoardComponent extends Pane {
 
         hoverRect.setOnMouseClicked(e -> {
             lastClickedLocation = new HexSidePair(baseHex, side);
-            System.out.println("lastClickedLocation = " + lastClickedLocation);
             buildingComponent.setup(lastClickedLocation);
+            location.setLastClickedLocation(lastClickedLocation);
             if (tokenStorage.getErrorMessage() != null && !tokenStorage.getErrorMessage().getText().isEmpty()) {
                 PopOver pop = new PopOver(tokenStorage.getErrorMessage());
                 pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
@@ -308,11 +317,11 @@ public class GameBoardComponent extends Pane {
         }
 
         // Render alle einzigartigen Edges mit Server-Hex-Mapping
-        int edgeCount = 0;
+//        int edgeCount = 0;
         for (Set<Hex> edgeId : allEdges) {
             HexSidePair serverHexSide = gameBoardService.findServerHexForEdge(edgeId);
             if (serverHexSide != null) { // Sollte immer true sein
-                edgeCount++;
+//                edgeCount++;
                 Point position = calculateEdgeCenter(edgeId);
                 double rotation = calculateEdgeRotationFromEdgeId(edgeId);
                 renderSingleEdgeHoverWithSide(position, rotation, scale, serverHexSide.hex(), serverHexSide.side(), edgeId);
@@ -390,11 +399,11 @@ public class GameBoardComponent extends Pane {
         }
 
         // Render alle einzigartigen Vertices mit Server-Hex-Mapping
-        int vertexCount = 0;
+//        int vertexCount = 0;
         for (Set<Hex> vertexId : allVertices) {
             HexSidePair serverHexSide = gameBoardService.findServerHexForVertex(vertexId);
             if (serverHexSide != null) { // Sollte immer true sein
-                vertexCount++;
+//                vertexCount++;
                 Point position = calculateVertexCenter(vertexId);
                 renderSingleVertexHoverWithSide(position, scale, serverHexSide.hex(), serverHexSide.side(), vertexId);
             }
@@ -624,7 +633,7 @@ public class GameBoardComponent extends Pane {
         // 🖱️ MOUSE-EVENTS
         hoverHexagon.setOnMouseEntered(e -> {
             hoverHexagon.toFront();  // Layer-Fix
-//            System.out.println("🔷 MOUSE ENTERED Tile: " + tile.type() + " Token:" + tile.numberToken() + " at " + hex);
+            System.out.println("🔷 MOUSE ENTERED Tile: " + tile.type() + " Token:" + tile.numberToken() + " at " + hex);
             // 💜 LILA SATT UND HELL
             hoverHexagon.setFill(Color.PURPLE.deriveColor(0, 0.7, 1.2, 0.3));
             hoverHexagon.setStroke(Color.PURPLE.deriveColor(0, 1.0, 0.8, 0.9));
@@ -639,7 +648,11 @@ public class GameBoardComponent extends Pane {
 
         hoverHexagon.setOnMouseClicked(e -> {
             lastClickedLocation = new HexSidePair(hex, -1);
+            location.setLastClickedLocation(lastClickedLocation);
+            location.setTile(tile);
+            robberComponent.setLocation(lastClickedLocation);
         });
+
 
         // ➕ Verkleinertes Hexagon zum Board hinzufügen
         this.getChildren().add(hoverHexagon);
@@ -737,32 +750,34 @@ public class GameBoardComponent extends Pane {
 
         // Style-abhängige Offsets
         if (InGameImageRepository.THREE_D_STYLE.equals(style)) {
-            switch (buildingType) {
-                case InGameImageRepository.SETTLEMENT_BUILDING:
+            offsetY = switch (buildingType) {
+                case InGameImageRepository.SETTLEMENT_BUILDING -> {
                     offsetX = TileConfig.SETTLEMENT_3D_OFFSET_X * TileConfig.BASE_HEX_RADIUS_PX * scale;
-                    offsetY = TileConfig.SETTLEMENT_3D_OFFSET_Y * TileConfig.BASE_HEX_RADIUS_PX * scale;
-                    break;
-                case InGameImageRepository.CITY_BUILDING:
+                    yield TileConfig.SETTLEMENT_3D_OFFSET_Y * TileConfig.BASE_HEX_RADIUS_PX * scale;
+                }
+                case InGameImageRepository.CITY_BUILDING -> {
                     offsetX = TileConfig.CITY_3D_OFFSET_X * TileConfig.BASE_HEX_RADIUS_PX * scale;
-                    offsetY = TileConfig.CITY_3D_OFFSET_Y * TileConfig.BASE_HEX_RADIUS_PX * scale;
-                    break;
-                case InGameImageRepository.ROAD_BUILDING:
+                    yield TileConfig.CITY_3D_OFFSET_Y * TileConfig.BASE_HEX_RADIUS_PX * scale;
+                }
+                case InGameImageRepository.ROAD_BUILDING -> {
                     offsetX = TileConfig.ROAD_3D_OFFSET_X * TileConfig.BASE_HEX_RADIUS_PX * scale;
-                    offsetY = TileConfig.ROAD_3D_OFFSET_Y * TileConfig.BASE_HEX_RADIUS_PX * scale;
-                    break;
-            }
+                    yield TileConfig.ROAD_3D_OFFSET_Y * TileConfig.BASE_HEX_RADIUS_PX * scale;
+                }
+                default -> offsetY;
+            };
         } else if (InGameImageRepository.TWO_D_STYLE.equals(style)) {
             // 2D-Offsets (falls später benötigt)
-            switch (buildingType) {
-                case InGameImageRepository.SETTLEMENT_BUILDING:
+            offsetY = switch (buildingType) {
+                case InGameImageRepository.SETTLEMENT_BUILDING -> {
                     offsetX = TileConfig.SETTLEMENT_2D_OFFSET_X * TileConfig.BASE_HEX_RADIUS_PX * scale;
-                    offsetY = TileConfig.SETTLEMENT_2D_OFFSET_Y * TileConfig.BASE_HEX_RADIUS_PX * scale;
-                    break;
-                case InGameImageRepository.CITY_BUILDING:
+                    yield TileConfig.SETTLEMENT_2D_OFFSET_Y * TileConfig.BASE_HEX_RADIUS_PX * scale;
+                }
+                case InGameImageRepository.CITY_BUILDING -> {
                     offsetX = TileConfig.CITY_2D_OFFSET_X * TileConfig.BASE_HEX_RADIUS_PX * scale;
-                    offsetY = TileConfig.CITY_2D_OFFSET_Y * TileConfig.BASE_HEX_RADIUS_PX * scale;
-                    break;
-            }
+                    yield TileConfig.CITY_2D_OFFSET_Y * TileConfig.BASE_HEX_RADIUS_PX * scale;
+                }
+                default -> offsetY;
+            };
         }
 
         return new Point(offsetX, offsetY);
