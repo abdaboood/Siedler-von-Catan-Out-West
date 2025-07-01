@@ -691,6 +691,7 @@ public class InGameScreenController {
                     if (response.isSuccessful() && response.body() != null) {
                         UserDto user = response.body();
                         Platform.runLater(() -> {
+                            //
                             // Needed to avoid showing the longest-road banner multiple times for the same player
                             if (longestRoadPlayer.userId().equals(lastLongestRoadOwnerId)) {
                                 return;
