@@ -19,6 +19,7 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
+import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -71,8 +72,7 @@ public class DomesticTradeComponent extends VBox {
     @FXML
     public Text receiveWoolText;
     @FXML
-    public HBox tradeUserContainer;
-
+    public StackPane resourceContainer;
     @Inject
     App app;
     @Inject
@@ -84,6 +84,7 @@ public class DomesticTradeComponent extends VBox {
     private UserDto ownUser;
     @Inject
     PioneersApi pioneersApi;
+    @SubComponent
     @Inject
     TradeUserComponent tradeUserComponent;
     @FXML
@@ -134,40 +135,33 @@ public class DomesticTradeComponent extends VBox {
 
     @OnRender
     public void render() {
-        domesticTradeBackground.fitWidthProperty().bind(this.widthProperty());
-        domesticTradeBackground.fitHeightProperty().bind(this.heightProperty());
+        domesticTradeBackground.fitWidthProperty().bind(resourceContainer.widthProperty());
+        domesticTradeBackground.fitHeightProperty().bind(resourceContainer.heightProperty());
         domesticTradeBackground.setImage(imageRepository.DOMESTIC_BANNER);
 
+        //TODO: nullpointer abfangen
         ownAvatar.setImage(new Image(tokenStorage.getAvatar()));
+
+        // show user for trading
+        tradeUserList.setItems(players);
+        tradeUserList.setCellFactory(list -> new ComponentListCell<>(app, () -> tradeUserComponentProvider.get()));
+
     }
 
     public void sendOffer() {
         //TODO: sendOffer for all player
 
-        for (PlayerDto player : players) {
-            if (!player.userId().equals(tokenStorage.getUserId())) {
-                Disposable sub = pioneersApi.postMove(tokenStorage.getGameId(), "offer", null, null, new ResourceCountDto(grainCount.getValue(), brickCount.getValue(), oreCount.getValue(), lumberCount.getValue(), woolCount.getValue()), player.userId()).subscribe(response -> {
-                    if (response.isSuccessful()) {
-                        System.out.println("Angebot");
-                    } else {
-                        System.out.println("Nope");
-                    }
-                });
-                disposables.add(sub);
-            }
-        }
-
-//        tradeUserList.setItems(players);
-//        tradeUserList.setCellFactory(list -> new ComponentListCell<>(app, () -> tradeUserComponentProvider.get()));
-//
-//        System.out.println("sendOffer");
-//        if (!players.isEmpty()) {
-//            for (PlayerDto player : players) {
-//                System.out.println(player.userId());
-//                tradeUserContainer.getChildren().add(new TradeUserComponent(player));
+//        for (PlayerDto player : players) {
+//            if (!player.userId().equals(tokenStorage.getUserId())) {
+//                Disposable sub = pioneersApi.postMove(tokenStorage.getGameId(), "offer", null, null, new ResourceCountDto(grainCount.getValue(), brickCount.getValue(), oreCount.getValue(), lumberCount.getValue(), woolCount.getValue()), player.userId()).subscribe(response -> {
+//                    if (response.isSuccessful()) {
+//                        System.out.println("Angebot");
+//                    } else {
+//                        System.out.println("Nope");
+//                    }
+//                });
+//                disposables.add(sub);
 //            }
-//        } else {
-//            System.out.println("No players found");
 //        }
 
     }

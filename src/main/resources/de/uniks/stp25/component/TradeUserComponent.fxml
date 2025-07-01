@@ -5,7 +5,7 @@
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox alignment="CENTER" prefHeight="103.0" prefWidth="70.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.TradeUserComponent">
+<fx:root alignment="CENTER" minHeight="103.0" minWidth="70.0" prefHeight="103.0" prefWidth="70.0" type="VBox" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.TradeUserComponent">
    <children>
       <StackPane prefHeight="108.0" prefWidth="68.0">
          <children>
@@ -23,4 +23,4 @@
          </children>
       </StackPane>
    </children>
-</VBox>
+</fx:root>

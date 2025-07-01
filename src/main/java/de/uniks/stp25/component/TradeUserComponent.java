@@ -2,7 +2,9 @@ package de.uniks.stp25.component;
 
 import de.uniks.stp25.api.dto.PlayerDto;
 import de.uniks.stp25.api.dto.User;
+import de.uniks.stp25.service.TokenStorage;
 import javafx.fxml.FXML;
+import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.VBox;
 import org.fulib.fx.annotation.controller.Component;
@@ -21,6 +23,8 @@ public class TradeUserComponent extends VBox implements ReusableItemComponent<Pl
 
     private PlayerDto player;
     private User user;
+    @Inject
+    TokenStorage tokenStorage;
 
     @Inject
     public TradeUserComponent() {
@@ -33,6 +37,9 @@ public class TradeUserComponent extends VBox implements ReusableItemComponent<Pl
 
     @OnRender
     public void render() {
+
+        System.out.println("RenderUser");
+        userAvatar.setImage(new Image(tokenStorage.getAvatar()));
 
     }
 

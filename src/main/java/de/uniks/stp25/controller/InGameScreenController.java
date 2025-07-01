@@ -387,7 +387,8 @@ public class InGameScreenController {
     }
 
     void showBanner(Image image) {
-        double duration = 3;
+        //TODO: set duration back to 3
+        double duration = 1;
         double fadingDuration = 1;
 
         applyGlobalFadingBlur(duration, fadingDuration);
@@ -545,7 +546,8 @@ public class InGameScreenController {
 
     public void showTradeWindow() {
 
-        if (foundingPhaseOver) {
+        //TODO: change boolean
+        if (!foundingPhaseOver) {
             root.getChildren().add(tradeMenuComponent);
             tradeMenuComponent.prefWidthProperty().bind(root.widthProperty().multiply(0.4));
             tradeMenuComponent.prefHeightProperty().bind(root.heightProperty().multiply(0.4));
