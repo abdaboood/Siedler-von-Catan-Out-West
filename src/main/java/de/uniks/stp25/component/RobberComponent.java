@@ -95,7 +95,7 @@ public class RobberComponent extends StackPane {
     private int locZ;
     private RobberDto currentRobber;
     private String demoPlayer;
-    private final List<BuildingDto> buildings = new ArrayList<>();
+    private final ObservableList<BuildingDto> buildings = FXCollections.observableArrayList();
     private ResourceDto playerResources;
     private int hasToDrop;
     private boolean dropNumber;
@@ -106,7 +106,7 @@ public class RobberComponent extends StackPane {
     }
 
     @OnInit
-    public void onInit(){
+    public void onInit() {
         this.setVisible(false);
     }
 
@@ -123,42 +123,42 @@ public class RobberComponent extends StackPane {
             if (woolCount < 0) {
                 woolCount += 1;
                 woolMC.setText(String.valueOf(woolCount));
-                totalDrops.setText("dropped: " + hasToDrop +  " / " + totalDropped());
+                totalDrops.setText("dropped: " + hasToDrop + " / " + totalDropped());
             }
         });
         grainP.setOnMouseClicked(event -> {
             if (grainCount < 0) {
                 grainCount += 1;
                 grainMC.setText(String.valueOf(grainCount));
-                totalDrops.setText("dropped: " + hasToDrop +  " / " +  totalDropped());
+                totalDrops.setText("dropped: " + hasToDrop + " / " + totalDropped());
             }
         });
         oreP.setOnMouseClicked(event -> {
             if (oreCount < 0) {
                 oreCount += 1;
                 oreMC.setText(String.valueOf(oreCount));
-                totalDrops.setText("dropped: " + hasToDrop +  " / " +  totalDropped());
+                totalDrops.setText("dropped: " + hasToDrop + " / " + totalDropped());
             }
         });
         brickP.setOnMouseClicked(event -> {
             if (brickCount < 0) {
                 brickCount += 1;
                 brickMC.setText(String.valueOf(brickCount));
-                totalDrops.setText("dropped: " + hasToDrop +  " / " +  totalDropped());
+                totalDrops.setText("dropped: " + hasToDrop + " / " + totalDropped());
             }
         });
         lumberP.setOnMouseClicked(event -> {
             if (lumberCount < 0) {
                 lumberCount += 1;
                 lumberMC.setText(String.valueOf(lumberCount));
-                totalDrops.setText("dropped: " + hasToDrop +  " / " +  totalDropped());
+                totalDrops.setText("dropped: " + hasToDrop + " / " + totalDropped());
             }
         });
         woolM.setOnMouseClicked(event -> {
             if (woolCount > -playerResources.wool()) {
                 woolCount -= 1;
                 woolMC.setText(String.valueOf(woolCount));
-                totalDrops.setText("dropped: " + hasToDrop +  " / " +  totalDropped());
+                totalDrops.setText("dropped: " + hasToDrop + " / " + totalDropped());
             }
         });
 
@@ -166,7 +166,7 @@ public class RobberComponent extends StackPane {
             if (grainCount > -playerResources.grain()) {
                 grainCount -= 1;
                 grainMC.setText(String.valueOf(grainCount));
-                totalDrops.setText("dropped: " + hasToDrop +  " / " +  totalDropped());
+                totalDrops.setText("dropped: " + hasToDrop + " / " + totalDropped());
             }
         });
 
@@ -174,7 +174,7 @@ public class RobberComponent extends StackPane {
             if (oreCount > -playerResources.ore()) {
                 oreCount -= 1;
                 oreMC.setText(String.valueOf(oreCount));
-                totalDrops.setText("dropped: " + hasToDrop +  " / " +  totalDropped());
+                totalDrops.setText("dropped: " + hasToDrop + " / " + totalDropped());
             }
         });
 
@@ -182,7 +182,7 @@ public class RobberComponent extends StackPane {
             if (lumberCount > -playerResources.lumber()) {
                 lumberCount -= 1;
                 lumberMC.setText(String.valueOf(lumberCount));
-                totalDrops.setText("dropped: " + hasToDrop +  " / " +  totalDropped());
+                totalDrops.setText("dropped: " + hasToDrop + " / " + totalDropped());
             }
         });
 
@@ -190,7 +190,7 @@ public class RobberComponent extends StackPane {
             if (brickCount > -playerResources.brick()) {
                 brickCount -= 1;
                 brickMC.setText(String.valueOf(brickCount));
-                totalDrops.setText("dropped: " + hasToDrop +  " / " +  totalDropped());
+                totalDrops.setText("dropped: " + hasToDrop + " / " + totalDropped());
             }
         });
     }
@@ -255,7 +255,8 @@ public class RobberComponent extends StackPane {
                     label.getStyleClass().add("errorMessage");
                     PopOver popOver = new PopOver(label);
                     popOver.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
-                    Platform.runLater(() -> popOver.show(totalDrops));                }
+                    Platform.runLater(() -> popOver.show(totalDrops));
+                }
             }, Throwable::printStackTrace);
         });
     }
@@ -273,10 +274,10 @@ public class RobberComponent extends StackPane {
         subscriber.subscribe(pioneersApi.getPlayer(gameId, currentUserId), response -> {
             if (response.isSuccessful()) {
                 assert response.body() != null;
-                playerResources = response.body().resources(); // <== HIER
+                playerResources = response.body().resources();
                 int total = totalResources(response.body().resources());
                 if (total > 7) {
-                    if(!dropNumber){
+                    if (!dropNumber) {
                         totalDrops.setText("dropped: " + hasToDrop + " / " + totalDropped());
                         dropNumber = true;
                     }
@@ -305,26 +306,61 @@ public class RobberComponent extends StackPane {
                     }
                 }, Throwable::printStackTrace);
 
-        for (PlayerDto player : allPlayers) {
-            if (!player.userId().equals(currentUserId)) {
-                demoPlayer = player.userId();
-            }
-        }
+        subscriber.subscribe(pioneersApi.getBuildings(gameId), buildingResponse -> {
+            if (!buildingResponse.isSuccessful() || buildingResponse.body() == null) return;
 
-        subscriber.subscribe(pioneersApi.getBuildings(gameId), response -> {
-            if (response.isSuccessful()) {
-                assert response.body() != null;
-                for (BuildingDto building : response.body()) {
-                    if (building.owner().equals(demoPlayer)) {
-                        buildings.add(building);
-                    }
+            List<BuildingDto> nearbyBuildings = new ArrayList<>();
+
+            // Definiere angrenzende Positionen am Vertex (Hex-Vertex-Nachbarn)
+            List<int[]> adjacentHexes = List.of(
+                    new int[]{locX, locY + 1, locZ - 1},
+                    new int[]{locX - 1, locY, locZ + 1},
+                    new int[]{locX + 1, locY, locZ - 1},
+                    new int[]{locX, locY - 1, locZ + 1}
+            );
+
+            for (BuildingDto building : buildingResponse.body()) {
+                if (!building.type().equals("settlement") && !building.type().equals("city")) continue;
+
+                int bx = (int) building.x();
+                int by = (int) building.y();
+                int bz = (int) building.z();
+
+                // Direkter Treffer
+                if (bx == locX && by == locY && bz == locZ) {
+                    nearbyBuildings.add(building);
+                }else {
+
+                    // Optional: weitere Prüfung gegen Map (z.B. ob Tile überhaupt existiert)
+                    subscriber.subscribe(pioneersApi.getMap(gameId), mapResponse -> {
+                        if (!mapResponse.isSuccessful() || mapResponse.body() == null) return;
+                        for (TileDto tile : mapResponse.body().tiles()) {
+                            if (locX != tile.x() && locY != tile.y() && locZ != tile.z()) {
+                                // Treffer in angrenzenden Hexfeldern
+                                for (int[] hex : adjacentHexes) {
+                                    if (tile.x() != hex[0] && tile.y() != hex[1] && tile.z() != hex[2]) {
+                                        // Treffer in angrenzenden Hexfeldern
+                                        if (bx == hex[0] && by == hex[1] && bz == hex[2]) {
+                                            nearbyBuildings.add(building);
+                                            break;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    });
                 }
             }
+
+            buildings.setAll(nearbyBuildings);
+            System.out.println("Gebäude um Tile " + buildings);
         });
 
-        String targetId = demoPlayer;
+        String targetId = null;
 
         RobberDto rob = new RobberDto(locX, locY, locZ, targetId);
+
+
         subscriber.subscribe(
                 pioneersApi.postMove(gameId, "rob", null, rob, null, null),
                 response -> {

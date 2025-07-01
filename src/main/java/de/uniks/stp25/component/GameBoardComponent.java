@@ -211,7 +211,7 @@ public class GameBoardComponent extends Pane {
 
         // 🔥 SAUBERE DEBUG-NACHRICHTEN mit Side-Info
         hoverCircle.setOnMouseEntered(e -> {
-//            System.out.println("🏠 MOUSE ENTERED Vertex: " + baseHex + " Side:" + side);
+            System.out.println("🏠 MOUSE ENTERED Vertex: " + baseHex + " Side:" + side);
             hoverCircle.setFill(Color.LIGHTBLUE.deriveColor(0, 1, 1, 0.6));
             hoverCircle.setStroke(Color.BLUE);
             hoverCircle.setStrokeWidth(2);
@@ -632,7 +632,7 @@ public class GameBoardComponent extends Pane {
         // 🖱️ MOUSE-EVENTS
         hoverHexagon.setOnMouseEntered(e -> {
             hoverHexagon.toFront();  // Layer-Fix
-//            System.out.println("🔷 MOUSE ENTERED Tile: " + tile.type() + " Token:" + tile.numberToken() + " at " + hex);
+            System.out.println("🔷 MOUSE ENTERED Tile: " + tile.type() + " Token:" + tile.numberToken() + " at " + hex);
             // 💜 LILA SATT UND HELL
             hoverHexagon.setFill(Color.PURPLE.deriveColor(0, 0.7, 1.2, 0.3));
             hoverHexagon.setStroke(Color.PURPLE.deriveColor(0, 1.0, 0.8, 0.9));
