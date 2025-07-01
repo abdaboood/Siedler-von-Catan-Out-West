@@ -135,8 +135,15 @@ public class DomesticTradeComponent extends VBox {
         domesticTradeBackground.fitHeightProperty().bind(resourceContainer.heightProperty());
         domesticTradeBackground.setImage(imageRepository.DOMESTIC_BANNER);
 
-        //TODO: nullpointer abfangen
-        ownAvatar.setImage(new Image(tokenStorage.getAvatar()));
+        //TODO: lösche diese zeile:
+        System.out.println(tokenStorage.getGameId() + " " + tokenStorage.getAccessToken());
+
+        // set AvatarImage
+        if (tokenStorage.getAvatar() != null) {
+            ownAvatar.setImage(new Image(tokenStorage.getAvatar()));
+        } else {
+            ownAvatar.setImage(new Image(Constants.QUESTION_PATH));
+        }
 
         // show user for trading
         tradeUserList.setItems(players);
@@ -145,11 +152,14 @@ public class DomesticTradeComponent extends VBox {
             cell.setOnMouseClicked(event -> {
 
                 // save chosen player
+                //TODO: ausgewählte Spieler hervorheben
                 PlayerDto player = cell.getItem();
                 if (!chosenPlayers.contains(player)) {
                     chosenPlayers.add(player);
+                    cell.setStyle(cell.getStyle() + "; -fx-effect: dropshadow(gaussian, deepskyblue, 10, 0.5, 0, 0);");
                 } else {
                     chosenPlayers.remove(player);
+                    cell.setStyle("");
                 }
 
             });
@@ -160,21 +170,29 @@ public class DomesticTradeComponent extends VBox {
     }
 
     public void sendOffer() {
-        //TODO: sendOffer for chosen player
-        System.out.println(chosenPlayers);
 
+        //TODO:
+        // Popup wenn man nicht genug ressourcen hat
+        // popup wenn andere Probleme von Server
         for (PlayerDto player : chosenPlayers) {
             if (!player.userId().equals(tokenStorage.getUserId())) {
-                Disposable sub = pioneersApi.postMove(tokenStorage.getGameId(), "offer", null, null, new ResourceCountDto(grainCount.getValue(), brickCount.getValue(), oreCount.getValue(), lumberCount.getValue(), woolCount.getValue()), player.userId()).subscribe(response -> {
+                Disposable sub = pioneersApi.postMove(tokenStorage.getGameId(), "build", null, null, new ResourceCountDto((grainCount.getValue() * -1), (brickCount.getValue() * -1), (oreCount.getValue() * -1), (lumberCount.getValue() * -1), (woolCount.getValue() * -1)), player.userId()).subscribe(response -> {
                     if (response.isSuccessful()) {
                         System.out.println("Angebot");
                     } else {
                         System.out.println("Nope");
+                        System.out.println(response);
                     }
                 });
                 disposables.add(sub);
             }
         }
+
+        //TODO:
+        // buttons anzeigen bei ausgewählten spielern
+
+        // resetStatus for next trade
+        resetStatus();
 
     }
 
@@ -185,7 +203,7 @@ public class DomesticTradeComponent extends VBox {
         if (this.getParent() instanceof StackPane parent) {
             parent.getChildren().remove(this);
         }
-        resetCount();
+        resetStatus();
     }
 
     public void backToTradeMenu() {
@@ -196,7 +214,7 @@ public class DomesticTradeComponent extends VBox {
         if (this.getParent() instanceof StackPane parent) {
             parent.getChildren().remove(this);
         }
-        resetCount();
+        resetStatus();
 
     }
 
@@ -325,18 +343,19 @@ public class DomesticTradeComponent extends VBox {
         disposables.add(sub);
     }
 
-    private void resetCount() {
+    private void resetStatus() {
         brickCount.onNext(0);
         grainCount.onNext(0);
         oreCount.onNext(0);
         lumberCount.onNext(0);
         woolCount.onNext(0);
+        chosenPlayers.clear();
     }
 
 
     @OnDestroy
     public void destroy() {
         disposables.dispose();
-        resetCount();
+        resetStatus();
     }
 }

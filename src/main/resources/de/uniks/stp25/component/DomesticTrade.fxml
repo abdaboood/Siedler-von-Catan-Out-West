@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
+<?import javafx.scene.Cursor?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ListView?>
 <?import javafx.scene.image.Image?>
@@ -198,6 +199,9 @@
                                        <image>
                                           <Image url="@../icons/trading/button.png" />
                                        </image>
+                                       <cursor>
+                                          <Cursor fx:constant="HAND" />
+                                       </cursor>
                                     </ImageView>
                                     <Text strokeType="OUTSIDE" strokeWidth="0.0" text="return">
                                        <font>
@@ -212,6 +216,9 @@
                                        <image>
                                           <Image url="@../icons/trading/button.png" />
                                        </image>
+                                       <cursor>
+                                          <Cursor fx:constant="HAND" />
+                                       </cursor>
                                     </ImageView>
                                     <Text strokeType="OUTSIDE" strokeWidth="0.0" text="trade">
                                        <font>

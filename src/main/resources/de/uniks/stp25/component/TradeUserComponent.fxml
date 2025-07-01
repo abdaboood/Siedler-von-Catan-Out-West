@@ -23,7 +23,7 @@
                   <Image url="@../icons/trading/trade.png" />
                </image>
             </ImageView>
-            <Text strokeType="OUTSIDE" strokeWidth="0.0" text="nameid" StackPane.alignment="BOTTOM_CENTER">
+            <Text fx:id="userNameText" strokeType="OUTSIDE" strokeWidth="0.0" text="nameid" StackPane.alignment="BOTTOM_CENTER">
                <StackPane.margin>
                   <Insets bottom="10.0" />
                </StackPane.margin>
