@@ -354,6 +354,15 @@ public class InGameImageRepositoryTestV2 extends ApplicationTest {
     @DisplayName("Integration Tests")
     class IntegrationTests {
 
+        /*@Test
+        @DisplayName("should be injectable as singleton")
+        void shouldBeInjectableAsSingleton() {
+            assertDoesNotThrow(() -> {
+                InGameImageRepository newRepo = new InGameImageRepository();
+                assertNotNull(newRepo);
+            });
+        }*/
+
         @Test
         @DisplayName("should validate number token map initialization")
         void shouldValidateNumberTokenMapInitialization() {

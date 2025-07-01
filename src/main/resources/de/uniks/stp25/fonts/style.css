@@ -268,3 +268,8 @@
     -fx-font-family: "Ravie";
     -fx-text-fill: black;
 }
+.longestRoad {
+    -fx-font-family: "Ravie";
+    -fx-text-fill: black;
+    -fx-font-size: 7.5;
+}
