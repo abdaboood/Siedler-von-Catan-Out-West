@@ -4,19 +4,20 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import de.uniks.stp25.service.TokenStorage;
-import de.uniks.stp25.service.WebSocketService;
 import io.reactivex.rxjava3.core.Observable;
 import io.reactivex.rxjava3.core.ObservableEmitter;
 import io.reactivex.rxjava3.functions.Consumer;
 import io.reactivex.rxjava3.observers.TestObserver;
-import jakarta.websocket.*;
+import jakarta.websocket.CloseReason;
+import jakarta.websocket.RemoteEndpoint;
+import jakarta.websocket.Session;
+import jakarta.websocket.WebSocketContainer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
-import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
@@ -27,10 +28,10 @@ import java.net.URISyntaxException;
 import java.util.Map;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
-import java.util.function.Function;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
 /**
@@ -42,38 +43,25 @@ import static org.mockito.Mockito.*;
 @DisplayName("Full WebSocket Test Suite")
 class FullWebSocketTest {
 
-    // Test data DTOs
-    public static class TestDto {
-        public String id;
-        public String message;
-
-        public TestDto() {}
-
-        public TestDto(String id, String message) {
-            this.id = id;
-            this.message = message;
-        }
-
-        @Override
-        public boolean equals(Object obj) {
-            if (this == obj) return true;
-            if (obj == null || getClass() != obj.getClass()) return false;
-            TestDto testDto = (TestDto) obj;
-            return id.equals(testDto.id) && message.equals(testDto.message);
-        }
-    }
-
     // Mocks
-    @Mock private TokenStorage tokenStorage;
-    @Mock private ObjectMapper objectMapper;
-    @Mock private Session session;
-    @Mock private RemoteEndpoint.Async asyncRemote;
-    @Mock private WebSocketContainer container;
-    @Mock private JsonNode jsonNode;
-    @Mock private JsonNode eventNode;
-    @Mock private JsonNode dataNode;
-    @Mock private ObservableEmitter<Event<TestDto>> emitter;
-
+    @Mock
+    private TokenStorage tokenStorage;
+    @Mock
+    private ObjectMapper objectMapper;
+    @Mock
+    private Session session;
+    @Mock
+    private RemoteEndpoint.Async asyncRemote;
+    @Mock
+    private WebSocketContainer container;
+    @Mock
+    private JsonNode jsonNode;
+    @Mock
+    private JsonNode eventNode;
+    @Mock
+    private JsonNode dataNode;
+    @Mock
+    private ObservableEmitter<Event<TestDto>> emitter;
     // Test subjects
     private ClientEndpoint clientEndpoint;
     private EventListener eventListener;
@@ -93,8 +81,6 @@ class FullWebSocketTest {
         when(tokenStorage.getAccessToken()).thenReturn("test-token");
     }
 
-    // ==================== EVENT RECORD TESTS ====================
-
     @Test
     @DisplayName("Event record should store data correctly")
     void testEventRecordBasics() {
@@ -109,6 +95,8 @@ class FullWebSocketTest {
         assertEquals(eventName, event.event());
         assertEquals(testData, event.data());
     }
+
+    // ==================== EVENT RECORD TESTS ====================
 
     @Test
     @DisplayName("Event suffix should extract correct suffix from event name")
@@ -151,8 +139,6 @@ class FullWebSocketTest {
         assertEquals("", singleDotEvent.suffix());
     }
 
-    // ==================== CLIENT ENDPOINT TESTS ====================
-
     @Test
     @DisplayName("ClientEndpoint should initialize with correct URI")
     void testClientEndpointInitialization() {
@@ -161,6 +147,8 @@ class FullWebSocketTest {
         assertNull(clientEndpoint.userSession);
         assertFalse(clientEndpoint.hasMessageHandlers());
     }
+
+    // ==================== CLIENT ENDPOINT TESTS ====================
 
     @Test
     @DisplayName("ClientEndpoint should handle session opening")
@@ -308,8 +296,6 @@ class FullWebSocketTest {
         assertDoesNotThrow(() -> clientEndpoint.onError(testError));
     }
 
-    // ==================== EVENT LISTENER TESTS ====================
-
     @Test
     @DisplayName("EventListener should create pattern handler correctly")
     void testCreatePatternHandler() throws JsonProcessingException {
@@ -343,6 +329,8 @@ class FullWebSocketTest {
         assertEquals(expectedData, capturedEvent.data());
     }
 
+    // ==================== EVENT LISTENER TESTS ====================
+
     @Test
     @DisplayName("EventListener pattern handler should ignore non-matching patterns")
     void testCreatePatternHandlerNonMatching() throws JsonProcessingException {
@@ -375,7 +363,8 @@ class FullWebSocketTest {
         String pattern = "games.*.updated";
         String invalidJson = "invalid json";
 
-        when(objectMapper.readTree(invalidJson)).thenThrow(new JsonProcessingException("Invalid JSON") {});
+        when(objectMapper.readTree(invalidJson)).thenThrow(new JsonProcessingException("Invalid JSON") {
+        });
 
         // When
         Consumer<String> handler = EventListener.createPatternHandler(
@@ -456,7 +445,8 @@ class FullWebSocketTest {
         spyEventListener.endpoint = mockEndpoint;
 
         when(objectMapper.writeValueAsString(testMessage))
-                .thenThrow(new JsonProcessingException("Serialization error") {});
+                .thenThrow(new JsonProcessingException("Serialization error") {
+                });
 
         // When - should not throw exception
         assertDoesNotThrow(() -> spyEventListener.send(testMessage));
@@ -493,8 +483,6 @@ class FullWebSocketTest {
         assertNull(eventListener.endpoint);
     }
 
-    // ==================== MOCK SUBSCRIBER TESTS ====================
-
     @Test
     @DisplayName("MockSubscriber should handle dispose correctly")
     void testMockSubscriberDispose() {
@@ -510,6 +498,8 @@ class FullWebSocketTest {
         assertTrue(mockSubscriber.isDisposed());
     }
 
+    // ==================== MOCK SUBSCRIBER TESTS ====================
+
     @Test
     @DisplayName("MockSubscriber should handle multiple dispose calls")
     void testMockSubscriberMultipleDispose() {
@@ -524,8 +514,6 @@ class FullWebSocketTest {
         // Then
         assertTrue(mockSubscriber.isDisposed());
     }
-
-    // ==================== INTEGRATION TESTS ====================
 
     @Test
     @DisplayName("Integration test: EventListener and ClientEndpoint interaction")
@@ -559,19 +547,27 @@ class FullWebSocketTest {
             }
 
             @Override
-            public void setDisposable(io.reactivex.rxjava3.disposables.Disposable d) {}
+            public void setDisposable(io.reactivex.rxjava3.disposables.Disposable d) {
+            }
 
             @Override
-            public void setCancellable(io.reactivex.rxjava3.functions.Cancellable c) {}
+            public void setCancellable(io.reactivex.rxjava3.functions.Cancellable c) {
+            }
 
             @Override
-            public boolean isDisposed() { return false; }
+            public boolean isDisposed() {
+                return false;
+            }
 
             @Override
-            public ObservableEmitter<Event<TestDto>> serialize() { return this; }
+            public ObservableEmitter<Event<TestDto>> serialize() {
+                return this;
+            }
 
             @Override
-            public boolean tryOnError(Throwable t) { return false; }
+            public boolean tryOnError(Throwable t) {
+                return false;
+            }
         };
 
         // When
@@ -588,11 +584,13 @@ class FullWebSocketTest {
         testObserver.awaitCount(1);
         testObserver.assertValueCount(1);
 
-        Event<TestDto> receivedEvent = testObserver.values().get(0);
+        Event<TestDto> receivedEvent = testObserver.values().getFirst();
         assertEquals("games.123.updated", receivedEvent.event());
         assertEquals("123", receivedEvent.data().id);
         assertEquals("test", receivedEvent.data().message);
     }
+
+    // ==================== INTEGRATION TESTS ====================
 
     @Test
     @DisplayName("Stress test: Multiple concurrent message handlers")
@@ -672,8 +670,6 @@ class FullWebSocketTest {
         }
     }
 
-    // ==================== ERROR HANDLING TESTS ====================
-
     @Test
     @DisplayName("Error handling: Null message in ClientEndpoint")
     void testClientEndpointNullMessage() throws Throwable {
@@ -687,6 +683,8 @@ class FullWebSocketTest {
         // Then
         verify(handler).accept(null);
     }
+
+    // ==================== ERROR HANDLING TESTS ====================
 
     @Test
     @DisplayName("Error handling: EventListener with invalid URI")
@@ -735,5 +733,27 @@ class FullWebSocketTest {
         // Then
         assertTrue(finishLatch.await(5, TimeUnit.SECONDS));
         // Should complete without deadlocks or exceptions
+    }
+
+    // Test data DTOs
+    public static class TestDto {
+        public String id;
+        public String message;
+
+        public TestDto() {
+        }
+
+        public TestDto(String id, String message) {
+            this.id = id;
+            this.message = message;
+        }
+
+        @Override
+        public boolean equals(Object obj) {
+            if (this == obj) return true;
+            if (obj == null || getClass() != obj.getClass()) return false;
+            TestDto testDto = (TestDto) obj;
+            return id.equals(testDto.id) && message.equals(testDto.message);
+        }
     }
 }
