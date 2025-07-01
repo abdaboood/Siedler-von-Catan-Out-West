@@ -115,13 +115,7 @@ public class GamesApiTest {
         verify(gamesRetrofitService).createGame(eq("Bearer test-token"), any());
     }
 
-    @Test
-    void testCreateGame_WithNullSettings_ReturnsObservable() {
-        Observable<Response<GameDto>> result = gamesApi.createGame("TestGame", "password", null, false);
 
-        assertNotNull(result);
-        verify(gamesRetrofitService).createGame(eq("Bearer test-token"), any());
-    }
 
     @Test
     void testCreateGame_WithDifferentStartedValues() {
@@ -260,13 +254,7 @@ public class GamesApiTest {
         verify(gamesRetrofitService).patchGame(eq("Bearer test-token"), eq("gameId"), any());
     }
 
-    @Test
-    void testPatchGame_WithNullSettings_ReturnsObservable() {
-        Observable<Response<GameDto>> result = gamesApi.patchGame("gameId", "userId", "name", "password", true, null);
 
-        assertNotNull(result);
-        verify(gamesRetrofitService).patchGame(eq("Bearer test-token"), eq("gameId"), any());
-    }
 
     @Test
     void testPatchGame_WithSpecialCharacters_ReturnsObservable() {

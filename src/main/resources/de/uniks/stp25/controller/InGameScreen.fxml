@@ -14,7 +14,7 @@
 <?import javafx.scene.text.Text?>
 <?import javafx.scene.text.TextFlow?>
 
-<StackPane fx:id="root" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="800.0" prefWidth="1600.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.controller.InGameScreenController">
+<StackPane fx:id="root" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="800.0" prefWidth="1600.0" stylesheets="@../styles/styles.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.controller.InGameScreenController">
    <children>
       <ImageView fx:id="backgroundView" pickOnBounds="true" preserveRatio="true" />
       <VBox fx:id="mainContent" prefHeight="200.0" prefWidth="100.0">
@@ -56,18 +56,30 @@
                <children>
                   <VBox alignment="BOTTOM_LEFT" maxWidth="300.0" prefWidth="300.0">
                      <children>
-                        <ImageView fx:id="tradeWindowButton" fitHeight="59.0" fitWidth="53.0" onMouseClicked="#showTradeWindow" pickOnBounds="true" preserveRatio="true">
-                           <image>
-                              <Image url="@../icons/trading/tradeButton.png" />
-                           </image>
-                           <cursor>
-                              <Cursor fx:constant="HAND" />
-                           </cursor>
-                        </ImageView>
                         <StackPane fx:id="leftPopupContainer" alignment="BOTTOM_LEFT" maxWidth="300.0" prefWidth="300.0" VBox.vgrow="ALWAYS">
                            <children>
                               <VBox alignment="BOTTOM_LEFT" VBox.vgrow="ALWAYS">
                                  <children>
+                                    <ImageView fx:id="tradeWindowButton" fitHeight="60.0" fitWidth="60.0" onMouseClicked="#showTradeWindow" pickOnBounds="true" preserveRatio="true">
+                                       <image>
+                                          <Image url="@../icons/trading/tradeButton.png" />
+                                       </image>
+                                       <cursor>
+                                          <Cursor fx:constant="HAND" />
+                                       </cursor>
+                                       <VBox.margin>
+                                          <Insets top="10.0" />
+                                       </VBox.margin>
+                                    </ImageView>
+                                    <Button fx:id="vicoryPointDisplayButton" mnemonicParsing="false" prefHeight="60.0" prefWidth="60.0" styleClass="victory-point-button" stylesheets="@../styles/styles.css">
+                                       <font>
+                                          <Font size="23.0" />
+                                       </font>
+                                       <VBox.margin>
+                                          <Insets bottom="10.0" top="10.0" />
+                                       </VBox.margin>
+                                    </Button>
+                                    <Pane prefHeight="200.0" prefWidth="200.0" VBox.vgrow="ALWAYS" />
                                     <HBox prefHeight="72.0">
                                        <children>
                                           <ImageView fx:id="playerButton" fitHeight="52.0" fitWidth="74.0" onDragDetected="#onPlayerButtonClicked" onMouseClicked="#onPlayerButtonClicked">
