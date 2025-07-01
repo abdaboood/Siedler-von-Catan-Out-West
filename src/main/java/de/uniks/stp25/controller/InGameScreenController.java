@@ -447,8 +447,8 @@ public class InGameScreenController {
     }
 
     void showBanner(Image image) {
-        double duration = 3;
-        double fadingDuration = 1;
+        double duration = .25; //TODO CHANGE BEFORE JAR Release old val 3
+        double fadingDuration = .25;//TODO CHANGE BEFORE JAR Release old val 1
 
         applyGlobalFadingBlur(duration, fadingDuration);
 

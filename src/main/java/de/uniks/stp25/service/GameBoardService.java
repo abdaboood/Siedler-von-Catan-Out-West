@@ -18,6 +18,7 @@ import java.util.stream.Collectors;
 
 import static de.uniks.stp25.util.TileConfig.*;
 
+@SuppressWarnings("ResultOfMethodCallIgnored")
 @Singleton
 public class GameBoardService {
 
@@ -69,10 +70,8 @@ public class GameBoardService {
                     if (response.isSuccessful() && response.body() != null) {
                         MapDto map = response.body();
 
-                        gameBoardModel.initializeBoard(map,Collections.emptyList());
-                        System.out.println("🎯 Spielbrett initialisiert. Buildings/Räuber kommen über WebSocket.");
+                        gameBoardModel.initializeBoard(map, Collections.emptyList());
 
-                        // WebSocket starten
                         startWebSocketAfterLoad();
 
                         return true;
@@ -111,7 +110,6 @@ public class GameBoardService {
             Point3D newPosition = event.data().robberPosition();
             String eventType = event.suffix(); // Nutzt die suffix() Methode aus Event.java!
 
-            System.out.println("🎲 Räuber-Event: " + eventType + " mit Position: " + newPosition);
 
             // Standard-Pattern: created, updated, deleted
             switch (eventType) {
@@ -129,13 +127,9 @@ public class GameBoardService {
                         boardUpdateSubject.onNext(true);
                     }
                 }
-                case "deleted" -> {
-                    // Räuber entfernt? Unwahrscheinlich, aber der Vollständigkeit halber
-                    System.out.println("⚠️ Räuber deleted event");
-                }
-                default -> {
-                    System.out.println("⚠️ Unbekannter Event-Type: " + eventType);
-                }
+                case "deleted" -> // Räuber entfernt? Unwahrscheinlich, aber der Vollständigkeit halber
+                        System.out.println("⚠️ Räuber deleted event");
+                default -> System.out.println("⚠️ Unbekannter Event-Type: " + eventType);
             }
 
         } catch (Exception e) {
@@ -238,22 +232,15 @@ public class GameBoardService {
 
     public int[] getVertexNeighborDirections(int vertexIndex) {
         // Jeder Vertex hat 2 Nachbar-Richtungen
-        switch (vertexIndex) {
-            case 0:
-                return new int[]{4, 5}; // NORTHWEST, NORTHEAST
-            case 1:
-                return new int[]{5, 0}; // NORTHEAST, EAST
-            case 2:
-                return new int[]{0, 1}; // EAST, SOUTHEAST
-            case 3:
-                return new int[]{1, 2}; // SOUTHEAST, SOUTHWEST
-            case 4:
-                return new int[]{2, 3}; // SOUTHWEST, WEST
-            case 5:
-                return new int[]{3, 4}; // WEST, NORTHWEST
-            default:
-                return new int[]{};
-        }
+        return switch (vertexIndex) {
+            case 0 -> new int[]{4, 5}; // NORTHWEST, NORTHEAST
+            case 1 -> new int[]{5, 0}; // NORTHEAST, EAST
+            case 2 -> new int[]{0, 1}; // EAST, SOUTHEAST
+            case 3 -> new int[]{1, 2}; // SOUTHEAST, SOUTHWEST
+            case 4 -> new int[]{2, 3}; // SOUTHWEST, WEST
+            case 5 -> new int[]{3, 4}; // WEST, NORTHWEST
+            default -> new int[]{};
+        };
     }
 
     //    // 🗺️ KOORDINATEN MAPPING

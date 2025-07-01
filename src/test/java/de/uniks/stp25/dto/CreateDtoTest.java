@@ -260,7 +260,7 @@ public class CreateDtoTest {
         void shouldHandleEmptyMembersList() {
             // Arrange
             String name = "Empty Group";
-            List<String> members = Arrays.asList();
+            List<String> members = List.of();
 
             // Act
             CreateGroupDto dto = new CreateGroupDto(name, members);
@@ -290,7 +290,7 @@ public class CreateDtoTest {
         void shouldHandleSingleMember() {
             // Arrange
             String name = "Solo Group";
-            List<String> members = Arrays.asList("solo_user");
+            List<String> members = List.of("solo_user");
 
             // Act
             CreateGroupDto dto = new CreateGroupDto(name, members);
@@ -298,7 +298,7 @@ public class CreateDtoTest {
             // Assert
             assertEquals("Solo Group", dto.name());
             assertEquals(1, dto.members().size());
-            assertEquals("solo_user", dto.members().get(0));
+            assertEquals("solo_user", dto.members().getFirst());
         }
     }
 
