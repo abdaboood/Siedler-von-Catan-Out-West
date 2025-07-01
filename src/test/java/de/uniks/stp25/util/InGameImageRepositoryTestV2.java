@@ -349,7 +349,6 @@ public class InGameImageRepositoryTestV2 extends ApplicationTest {
             });
         }
     }
-
     @Nested
     @Order(6)
     @DisplayName("Integration Tests")

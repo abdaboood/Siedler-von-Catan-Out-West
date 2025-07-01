@@ -41,6 +41,8 @@ import org.fulib.fx.controller.Subscriber;
 
 import javax.inject.Inject;
 import java.util.Comparator;
+import javax.inject.Provider;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -119,6 +121,8 @@ public class InGameScreenController {
     @FXML
     Label longestRoadOwnerName;
     @FXML
+    public Button vicoryPointDisplayButton;
+    @FXML
     VBox mainContent;
     @FXML
     ImageView boardImage;
@@ -137,6 +141,7 @@ public class InGameScreenController {
     @SubComponent
     @Inject
     TradeMenuComponent tradeMenuComponent;
+
     @Inject
     App app;
     @Inject
@@ -151,6 +156,9 @@ public class InGameScreenController {
     EventListener eventListener;
     @Inject
     InGameImageRepository inGameImageRepository;
+    @Inject
+    Provider<VictoryPointMainComponent> victoryPointMainComponentProvider;
+    VictoryPointMainComponent victoryPointMainComponent;
     boolean turnOrderSet = false;
     boolean foundingPhaseOver = false;
     private boolean playerListVisible = false;
@@ -301,6 +309,21 @@ public class InGameScreenController {
         // NOTE: rightPopupContainer has a maximum size of 300. This should not be changed, as it concerns the layout
     }
 
+    @OnRender
+    public void renderVictoryPoints() {
+        // creates a VictoryPointMainComponent
+        victoryPointMainComponent = app.initAndRender(victoryPointMainComponentProvider.get(),
+                Map.of("gameId", currentGameId, "parentController", this),
+                subscriber);
+        root.getChildren().add(victoryPointMainComponent);
+        victoryPointMainComponent.setVisibility(false);
+
+        // sets button to display the VictoryPointMainComponent
+        vicoryPointDisplayButton.setOnAction(event -> {
+            victoryPointMainComponent.setVisibility(true);
+            applyGlobalBlur(true);
+        });
+    }
 
     @OnRender
     public void renderGameStatusDisplay() {
@@ -522,7 +545,6 @@ public class InGameScreenController {
         style = InGameImageRepository.THREE_D_STYLE;
         reloadView();
         setDisabledProperty();
-
     }
 
 
