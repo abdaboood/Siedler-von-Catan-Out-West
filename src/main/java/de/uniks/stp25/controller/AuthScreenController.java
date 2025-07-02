@@ -6,6 +6,8 @@ import de.uniks.stp25.component.MusicSettingComponent;
 import de.uniks.stp25.component.SignUpComponent;
 import de.uniks.stp25.service.AuthService;
 import de.uniks.stp25.service.TokenStorage;
+import de.uniks.stp25.service.sound.SoundService;
+import de.uniks.stp25.service.sound.enums.SoundEffect;
 import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.util.MediaProvider;
 import io.reactivex.rxjava3.disposables.Disposable;
@@ -65,6 +67,9 @@ public class AuthScreenController {
     public Disposable usernameObserverSubscription;
 
     @Inject
+    SoundService soundService;
+
+    @Inject
     public AuthScreenController(App app) {
         this.app = app;
     }
@@ -121,6 +126,8 @@ public class AuthScreenController {
                         .graphic(avatar)
                         .owner(app.stage())
                         .show();
+                soundService.play(SoundEffect.LOGIN);
+
                 app.show("/mainScreen");
             }
         }));
