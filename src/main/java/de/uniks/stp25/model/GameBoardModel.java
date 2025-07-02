@@ -44,8 +44,6 @@ public class GameBoardModel {
     public void initializeBoard(MapDto mapDto, List<BuildingDto> buildings) {
         tilesByHexCoords.clear();
         if (mapDto != null && mapDto.tiles() != null) {
-            //todo DEBUG delete me
-            System.out.println("mapDto = " + mapDto);
             for (TileDto tileDto : mapDto.tiles()) {
                 Hex hex = new Hex((int) tileDto.x(), (int) tileDto.z(), (int) tileDto.y());
                 tilesByHexCoords.put(hex, tileDto);
@@ -94,6 +92,7 @@ public class GameBoardModel {
     }
 
     //todo maybe delete
+
     // Hafen an bestimmter Position finden
     public HarborDto getHarborAt(Hex hex) {
         return harborsByHexCoords.get(hex);

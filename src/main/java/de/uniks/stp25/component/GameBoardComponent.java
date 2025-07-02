@@ -817,7 +817,7 @@ public class GameBoardComponent extends Pane {
         gameBoardRoot.setBackground(new Background(backgroundImage));
     }
 
-    //todo make sure delete
+    //todo make sure to clean up
 
     /**
      * Rendert alle Häfen aus dem GameBoardModel
@@ -858,9 +858,6 @@ public class GameBoardComponent extends Pane {
 
             // Debug-Info rendern (optional - später entfernen)
             renderHarborDebugInfo(harborPosition, harbor, scale);
-
-            System.out.println("⭐ Harbor gerendert: " + harbor.type() + " bei " + hex + " (side: " + harbor.side() + ")");
-
         } catch (Exception e) {
             System.err.println("❌ Fehler beim Rendern von Harbor " + harbor.type() + " bei " + hex + ": " + e.getMessage());
             // Fallback: Einfacher Kreis
@@ -934,8 +931,6 @@ public class GameBoardComponent extends Pane {
             harborShape.setStroke(Color.YELLOW);
             harborShape.setStrokeWidth(3.0);
 
-            // Tooltip oder Info anzeigen (später implementieren)
-            System.out.println("🖱️ Harbor-Hover: " + harbor.type() + " (Handelskurs: " + harbor.side() + ")");
         });
 
         harborShape.setOnMouseExited(e -> {
