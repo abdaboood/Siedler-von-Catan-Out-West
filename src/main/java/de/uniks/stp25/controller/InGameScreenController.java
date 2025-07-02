@@ -353,6 +353,9 @@ public class InGameScreenController {
     private void updateGameMessage(ExpectedMoveDto nextMove) {
         switch (nextMove.action()) {
             case "founding-roll" -> {
+                //hide build-popUp
+                buildingComponent.root.setVisible(false);
+
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
                     messageText.setText("make your founding roll");
                 } else {
@@ -365,6 +368,9 @@ public class InGameScreenController {
                 }
             }
             case "founding-settlement-1" -> {
+                //show build-popUp
+                buildingComponent.root.setVisible(true);
+
                 if (!turnOrderSet) {
                     turnOrderSet = true;
                     Platform.runLater(() -> {
@@ -383,6 +389,9 @@ public class InGameScreenController {
                 }
             }
             case "founding-road-1" -> {
+                //show build-popUp
+                buildingComponent.root.setVisible(true);
+
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
                     messageText.setText("Place a road on the board");
                 } else {
@@ -395,6 +404,9 @@ public class InGameScreenController {
                 }
             }
             case "founding-road-2" -> {
+                //show build-popUp
+                buildingComponent.root.setVisible(true);
+
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
                     messageText.setText("Place a road on the board");
                 } else {
@@ -407,6 +419,9 @@ public class InGameScreenController {
                 }
             }
             case "founding-settlement-2" -> {
+                //show build-popUp
+                buildingComponent.root.setVisible(true);
+
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
                     messageText.setText("Place a bar on the board");
                 } else {
@@ -419,6 +434,9 @@ public class InGameScreenController {
                 }
             }
             case "roll" -> {
+                //hide build-popUp
+                buildingComponent.root.setVisible(false);
+
                 if (!foundingPhaseOver) {
                     foundingPhaseOver = true;
                     Platform.runLater(() -> {
@@ -437,6 +455,9 @@ public class InGameScreenController {
                 }
             }
             case "build" -> {
+                //show build-popUp
+                buildingComponent.root.setVisible(true);
+
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
                     messageText.setText("You may place a building or end your turn");
                 } else {
@@ -449,6 +470,9 @@ public class InGameScreenController {
                 }
             }
             case "drop" -> {
+                //hide build-popUp
+                buildingComponent.root.setVisible(false);
+
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
                     messageText.setText("You may drop Resources");
                 } else {
@@ -461,6 +485,9 @@ public class InGameScreenController {
                 }
             }
             case "rob" -> {
+                //hide build-popUp
+                buildingComponent.root.setVisible(false);
+
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
                     messageText.setText("You may rob player");
                 } else {
