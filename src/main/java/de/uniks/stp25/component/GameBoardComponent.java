@@ -3,6 +3,7 @@ package de.uniks.stp25.component;
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.PioneersApi;
 import de.uniks.stp25.api.dto.BuildingDto;
+import de.uniks.stp25.api.dto.HarborDto;
 import de.uniks.stp25.api.dto.TileDto;
 import de.uniks.stp25.hex.Hex;
 import de.uniks.stp25.hex.Layout;
@@ -29,6 +30,7 @@ import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.scene.shape.Line;
+import javafx.scene.shape.Polygon;
 import javafx.scene.shape.StrokeLineCap;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
@@ -160,6 +162,7 @@ public class GameBoardComponent extends Pane {
         renderTiles(model, layoutParams.scale());
         renderBuildings(model, layoutParams.scale());
         renderRobber(model.getRobberPosition(), layoutParams.scale());
+        renderHarbors(model, layoutParams.scale());
     }
 
     private void renderTiles(GameBoardModel model, double scale) {
@@ -812,5 +815,160 @@ public class GameBoardComponent extends Pane {
                 new BackgroundSize(1.0, 1.0, true, true, false, false)
         );
         gameBoardRoot.setBackground(new Background(backgroundImage));
+    }
+
+    //todo make sure delete
+
+    /**
+     * Rendert alle Häfen aus dem GameBoardModel
+     */
+    private void renderHarbors(GameBoardModel model, double scale) {
+        System.out.println("🏢 Rendering " + model.getHarborsByHexCoords().size() + " harbors...");
+
+        for (Map.Entry<Hex, HarborDto> entry : model.getHarborsByHexCoords().entrySet()) {
+            renderHarborShape(entry.getKey(), entry.getValue(), scale);
+        }
+    }
+
+    /**
+     * Rendert einen einzelnen Hafen als Stern-Shape mit typ-spezifischer Farbe
+     */
+    private void renderHarborShape(Hex hex, HarborDto harbor, double scale) {
+        Point center = hexLayout.hexToPixel(hex);
+
+        try {
+            // Harbor-Position basierend auf 'side' adjustieren
+            Point harborPosition = calculateHarborPosition(center, harbor.side(), scale);
+
+            // Stern-Shape erstellen
+            Polygon harborStar = createHarborStar(harborPosition, scale);
+
+            // Farbe basierend auf Harbor-Typ setzen
+            Color harborColor = getHarborColor(harbor.type());
+            harborStar.setFill(harborColor);
+            harborStar.setStroke(Color.BLACK);
+            harborStar.setStrokeWidth(1.0 * scale);
+
+            // Hover-Effekt hinzufügen
+            addHarborHoverEffect(harborStar, harbor);
+
+            // Harbor zur Scene hinzufügen
+            this.getChildren().add(harborStar);
+
+            // Debug-Info rendern (optional - später entfernen)
+            renderHarborDebugInfo(harborPosition, harbor, scale);
+
+            System.out.println("⭐ Harbor gerendert: " + harbor.type() + " bei " + hex + " (side: " + harbor.side() + ")");
+
+        } catch (Exception e) {
+            System.err.println("❌ Fehler beim Rendern von Harbor " + harbor.type() + " bei " + hex + ": " + e.getMessage());
+            // Fallback: Einfacher Kreis
+            renderFallbackHarbor(center, scale);
+        }
+    }
+
+    /**
+     * Berechnet die Harbor-Position basierend auf der 'side' aus der HarborDto
+     */
+    private Point calculateHarborPosition(Point tileCenter, double side, double scale) {
+        // Side repräsentiert die Position um das Hex (0-5)
+        // Konvertiere zu Radians für trigonometrische Berechnung
+        double angleRadians = Math.toRadians(side * 30 + 180); // 60° Schritte
+
+        // Offset-Distanz vom Tile-Center (Harbor ist außerhalb des Tiles)
+        double offsetDistance = TileConfig.BASE_HEX_RADIUS_PX * scale * 1.4; // 1.4x Radius = außerhalb
+
+        // Neue Position berechnen
+        double harborX = tileCenter.getX() + Math.cos(angleRadians) * offsetDistance;
+        double harborY = tileCenter.getY() + Math.sin(angleRadians) * offsetDistance;
+
+        return new Point(harborX, harborY);
+    }
+
+    /**
+     * Erstellt einen Stern als Polygon für den Harbor
+     */
+    private Polygon createHarborStar(Point position, double scale) {
+        double radius = 20 * scale; // Stern-Größe
+        double innerRadius = radius * 0.5; // Innerer Radius für Stern-Form
+
+        Polygon star = new Polygon();
+
+        // 5-zackiger Stern (10 Punkte: 5 äußere + 5 innere)
+        for (int i = 0; i < 10; i++) {
+            double angle = Math.toRadians(i * 36 - 90); // -90° um nach oben zu zeigen
+            double currentRadius = (i % 2 == 0) ? radius : innerRadius;
+
+            double x = position.getX() + Math.cos(angle) * currentRadius;
+            double y = position.getY() + Math.sin(angle) * currentRadius;
+
+            star.getPoints().addAll(x, y);
+        }
+
+        return star;
+    }
+
+    /**
+     * Gibt die Farbe für einen Harbor-Typ zurück
+     */
+    private Color getHarborColor(String harborType) {
+        return switch (harborType.toLowerCase()) {
+            case "generic" -> Color.LIGHTGRAY;
+            case "wheat", "grain" -> Color.GOLD;
+            case "ore" -> Color.DARKGRAY;
+            case "brick" -> Color.ORANGERED;
+            case "lumber", "wood" -> Color.SADDLEBROWN;
+            case "wool", "sheep" -> Color.LIGHTGREEN;
+            default -> Color.PURPLE; // Unbekannte Typen
+        };
+    }
+
+    /**
+     * Fügt Hover-Effekte zu Harbor-Shapes hinzu
+     */
+    private void addHarborHoverEffect(Polygon harborShape, HarborDto harbor) {
+        harborShape.setOnMouseEntered(e -> {
+            harborShape.setScaleX(1.2);
+            harborShape.setScaleY(1.2);
+            harborShape.setStroke(Color.YELLOW);
+            harborShape.setStrokeWidth(3.0);
+
+            // Tooltip oder Info anzeigen (später implementieren)
+            System.out.println("🖱️ Harbor-Hover: " + harbor.type() + " (Handelskurs: " + harbor.side() + ")");
+        });
+
+        harborShape.setOnMouseExited(e -> {
+            harborShape.setScaleX(1.0);
+            harborShape.setScaleY(1.0);
+            harborShape.setStroke(Color.BLACK);
+            harborShape.setStrokeWidth(1.0);
+        });
+    }
+
+    /**
+     * Debug-Info für Harbor (später entfernen)
+     */
+    private void renderHarborDebugInfo(Point harborPosition, HarborDto harbor, double scale) {
+        // Text mit Harbor-Info
+        Text debugText = new Text(harborPosition.getX() + 25 * scale, harborPosition.getY(),
+                harbor.type().substring(0, Math.min(4, harbor.type().length())));
+        debugText.setFill(Color.WHITE);
+        debugText.setFont(Font.font(10 * scale));
+        debugText.setStroke(Color.BLACK);
+        debugText.setStrokeWidth(0.5);
+
+        this.getChildren().add(debugText);
+    }
+
+    /**
+     * Fallback-Rendering für Häfen (wenn Stern-Rendering fehlschlägt)
+     */
+    private void renderFallbackHarbor(Point center, double scale) {
+        Circle fallbackCircle = new Circle(center.getX(), center.getY(), 15 * scale);
+        fallbackCircle.setFill(Color.CYAN);
+        fallbackCircle.setStroke(Color.BLUE);
+        fallbackCircle.setStrokeWidth(2.0 * scale);
+
+        this.getChildren().add(fallbackCircle);
     }
 }

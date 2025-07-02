@@ -1,12 +1,10 @@
 package de.uniks.stp25.model;
 
-import de.uniks.stp25.api.dto.BuildingDto;
-import de.uniks.stp25.api.dto.MapDto;
-import de.uniks.stp25.api.dto.Point3D;
-import de.uniks.stp25.api.dto.TileDto;
+import de.uniks.stp25.api.dto.*;
 import de.uniks.stp25.hex.Hex;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 public class GameBoardModel {
 
@@ -17,6 +15,7 @@ public class GameBoardModel {
     private static final int NORTHWEST = 4;
     private static final int NORTHEAST = 5;
 
+    private final Map<Hex, HarborDto> harborsByHexCoords = new HashMap<>();
     private final Map<Hex, TileDto> tilesByHexCoords = new HashMap<>();
     private final Map<Set<Hex>, BuildingDto> settlementsByVertexId = new HashMap<>();
     private final Map<Set<Hex>, BuildingDto> roadsByEdgeId = new HashMap<>();
@@ -45,9 +44,18 @@ public class GameBoardModel {
     public void initializeBoard(MapDto mapDto, List<BuildingDto> buildings) {
         tilesByHexCoords.clear();
         if (mapDto != null && mapDto.tiles() != null) {
+            //todo DEBUG delete me
+            System.out.println("mapDto = " + mapDto);
             for (TileDto tileDto : mapDto.tiles()) {
                 Hex hex = new Hex((int) tileDto.x(), (int) tileDto.z(), (int) tileDto.y());
                 tilesByHexCoords.put(hex, tileDto);
+            }
+        }
+        harborsByHexCoords.clear();
+        if (mapDto != null && mapDto.harbors() != null) {
+            for (HarborDto harborDto : mapDto.harbors()) {
+                Hex hex = new Hex((int) harborDto.x(), (int) harborDto.z(), (int) harborDto.y());
+                harborsByHexCoords.put(hex, harborDto);
             }
         }
         settlementsByVertexId.clear();
@@ -80,5 +88,26 @@ public class GameBoardModel {
 
     public void updateSettlement(Set<Hex> vertexId, BuildingDto building) {
         settlementsByVertexId.put(vertexId, building);
+    }
+    public Map<Hex, HarborDto> getHarborsByHexCoords() {
+        return Collections.unmodifiableMap(harborsByHexCoords);
+    }
+
+    //todo maybe delete
+    // Hafen an bestimmter Position finden
+    public HarborDto getHarborAt(Hex hex) {
+        return harborsByHexCoords.get(hex);
+    }
+
+    // Häfen nach Typ filtern (z.B. alle "wheat" Häfen)
+    public List<HarborDto> getHarborsByType(String type) {
+        return harborsByHexCoords.values().stream()
+                .filter(harbor -> type.equals(harbor.type()))
+                .collect(Collectors.toList());
+    }
+
+    // Prüfen ob an Position ein Hafen ist
+    public boolean hasHarborAt(Hex hex) {
+        return harborsByHexCoords.containsKey(hex);
     }
 }
