@@ -66,6 +66,7 @@ public class GameBoardComponent extends Pane {
     @Inject
     BuildingComponent buildingComponent;
 
+    @SubComponent
     @Inject
     RobberComponent robberComponent;
 

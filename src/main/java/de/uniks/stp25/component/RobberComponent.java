@@ -3,6 +3,7 @@ package de.uniks.stp25.component;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import de.uniks.stp25.api.PioneersApi;
+import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.api.dto.*;
 import de.uniks.stp25.hex.record.HexSidePair;
 import de.uniks.stp25.service.TokenStorage;
@@ -12,9 +13,15 @@ import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.AnchorPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import org.controlsfx.control.PopOver;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.event.OnDestroy;
@@ -23,15 +30,16 @@ import org.fulib.fx.annotation.event.OnRender;
 import org.fulib.fx.controller.Subscriber;
 
 import javax.inject.Inject;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 
 @Component(view = "Robber.fxml")
 public class RobberComponent extends StackPane {
-
-
+    @FXML
+    private StackPane rootPane;
+    @FXML
+    private AnchorPane dropContainer;
+    @FXML
+    private HBox robbingContainer;
     @FXML
     public Label lumberMC;
     @FXML
@@ -67,7 +75,6 @@ public class RobberComponent extends StackPane {
     @FXML
     private Button confirmButton;
 
-
     @Inject
     PioneersApi pioneersApi;
     @Inject
@@ -80,10 +87,14 @@ public class RobberComponent extends StackPane {
     EventListener eventListener;
     @Inject
     Location location;
+    @Inject
+    UsersApi usersApi;
 
     private int woolCount, grainCount, oreCount, brickCount, lumberCount;
 
     public final ObservableList<PlayerDto> allPlayers = FXCollections.observableArrayList();
+    public final ObservableList<UserDto> playersCanBeRobbed = FXCollections.observableArrayList();
+    public final ObservableList<String> playersIDsCanBeRobbed = FXCollections.observableArrayList();
 
     public String action;
     private String gameId;
@@ -113,6 +124,7 @@ public class RobberComponent extends StackPane {
 
     @OnRender
     public void render() {
+
         woolMC.setText("0");
         grainMC.setText("0");
         oreMC.setText("0");
@@ -283,6 +295,7 @@ public class RobberComponent extends StackPane {
                         dropNumber = true;
                     }
                     this.setVisible(true);
+                    robbingContainer.setVisible(false);
                     setupDropCardUI();
                 }
             }
@@ -310,6 +323,7 @@ public class RobberComponent extends StackPane {
             if (!buildingResponse.isSuccessful() || buildingResponse.body() == null) return;
 
             List<BuildingDto> nearbyBuildings = new ArrayList<>();
+            List<String> ownerBuildings = new ArrayList<>();
 
             Map<List<Integer>, Integer> hexSideMap = Map.of(
                     List.of(locX, locY + 1, locZ - 1), 6, // left side 6
@@ -330,17 +344,58 @@ public class RobberComponent extends StackPane {
 
                 if (buildingPos.equals(List.of(locX, locY, locZ))) {
                     nearbyBuildings.add(building);
+                    ownerBuildings.add(building.owner());
                     continue;
                 }
 
                 Integer expectedSide = hexSideMap.get(buildingPos);
                 if (expectedSide != null && expectedSide == side) {
                     nearbyBuildings.add(building);
+                    ownerBuildings.add(building.owner());
                 }
             }
 
+            playersIDsCanBeRobbed.setAll(ownerBuildings);
             buildings.setAll(nearbyBuildings);
         });
+
+        for (String ownerId : playersIDsCanBeRobbed) {
+            subscriber.subscribe(usersApi.getUser(gameId, ownerId), response -> {
+                if (response.isSuccessful()) {
+                    playersCanBeRobbed.add(response.body());
+                }
+            });
+        }
+
+        Map<String, ImageView> avatarMap = new HashMap<>();
+        int count = 1;
+        for (UserDto player : playersCanBeRobbed) {
+            StackPane playerContainer = new StackPane();
+            VBox vBox = new VBox();
+            ImageView playerAvatar = new ImageView(new Image(player.avatar()));
+            String id = "player" + count;
+            playerAvatar.setId(id);
+            avatarMap.put(id, playerAvatar);
+
+            Label playerName = new Label(player.name());
+            vBox.alignmentProperty().setValue(Pos.CENTER);
+            vBox.getChildren().addAll(playerName, playerAvatar);
+            playerContainer.getChildren().add(vBox);
+            setAlignment(playerAvatar, Pos.CENTER);
+
+            robbingContainer.getChildren().add(playerContainer);
+
+            count++;
+        }
+        this.setVisible(true);
+        robbingContainer.setVisible(true);
+        dropContainer.setVisible(false);
+
+        for (Map.Entry<String, ImageView> entry : avatarMap.entrySet()) {
+            entry.getValue().setOnMouseClicked(event -> {
+                System.out.println(entry.getKey() + " wurde geklickt!");
+            });
+        }
 
         String targetId = null;
 

@@ -86,6 +86,8 @@ public class InGameScreenController {
     @FXML
     public StackPane dropResourcesPopup;
     @FXML
+    public StackPane robResourcesPopup;
+    @FXML
     public ImageView tradeWindowButton;
     @SubComponent
     @Inject
@@ -186,12 +188,28 @@ public class InGameScreenController {
     }
 
     public void dropEvent(ExpectedMoveDto nextMove){
-        if(nextMove.action().equals("drop")) {
+        if(nextMove.action().equals("drop") ||nextMove.action().equals("rob")) {
             robberComponent.updateGameState();
             dropResourcesPopup.setVisible(true);
         }else {
             dropResourcesPopup.setVisible(false);
         }
+    }
+
+    public void robEvent(ExpectedMoveDto nextMove){
+        if(nextMove.action().equals("rob")){
+            robResourcesPopup.setVisible(true);
+        }else {
+            robResourcesPopup.setVisible(false);
+        }
+    }
+
+    @OnRender
+    public void addRobPopup(){
+        robberComponent.toFront();
+        robberComponent.requestFocus();
+        robResourcesPopup.getChildren().add(robberComponent);
+        robResourcesPopup.setVisible(false);
     }
 
     @OnRender
@@ -305,6 +323,7 @@ public class InGameScreenController {
             ExpectedMoveDto nextMove = event.data().expectedMoves().getFirst();
             updateGameMessage(nextMove);
             dropEvent(nextMove);
+            robEvent(nextMove);
 
         });
     }
