@@ -40,8 +40,8 @@ import org.fulib.fx.annotation.param.Param;
 import org.fulib.fx.controller.Subscriber;
 
 import javax.inject.Inject;
-import java.util.Comparator;
 import javax.inject.Provider;
+import java.util.Comparator;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -719,7 +719,13 @@ public class InGameScreenController {
                                 return;
                             }
                             showBanner(inGameImageRepository.LONGEST_ROAD_WIN_BANNER);
-                            longestRoadOwnerAvatar.setImage(new Image(user.avatar()));
+
+                            if (Objects.nonNull(user.avatar())) {
+                                longestRoadOwnerAvatar.setImage(new Image(user.avatar()));
+                            } else {
+                                longestRoadOwnerAvatar.setImage(inGameImageRepository.DEFAULT);
+                            }
+
                             longestRoadOwnerName.setText(user.name());
                             longestRoadPane.setVisible(true);
                             lastLongestRoadOwnerId = longestRoadPlayer.userId();
