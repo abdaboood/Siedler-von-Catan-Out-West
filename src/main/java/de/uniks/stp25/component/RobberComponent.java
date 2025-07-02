@@ -124,7 +124,6 @@ public class RobberComponent extends StackPane {
 
     @OnRender
     public void render() {
-
         woolMC.setText("0");
         grainMC.setText("0");
         oreMC.setText("0");
@@ -390,7 +389,9 @@ public class RobberComponent extends StackPane {
             count++;
         }
         System.out.println("here 1");
+
         this.setVisible(true);
+        location.setVisible(true);
         robbingContainer.setVisible(true);
         dropContainer.setVisible(false);
 
@@ -405,9 +406,8 @@ public class RobberComponent extends StackPane {
 
         RobberDto rob = new RobberDto(locX, locY, locZ, targetId);
 
-
         subscriber.subscribe(
-                pioneersApi.postMove(gameId, "ob", null, rob, null, null),
+                pioneersApi.postMove(gameId, "ro", null, rob, null, null),
                 response -> {
                     if (response.isSuccessful()) {
                         assert response.body() != null;

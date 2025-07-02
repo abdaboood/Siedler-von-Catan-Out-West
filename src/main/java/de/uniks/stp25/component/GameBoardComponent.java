@@ -42,6 +42,7 @@ import org.fulib.fx.controller.Subscriber;
 
 import javax.inject.Inject;
 import java.util.*;
+import java.util.function.Consumer;
 
 @Component(view = "GameBoard.fxml")
 public class GameBoardComponent extends Pane {
@@ -84,7 +85,13 @@ public class GameBoardComponent extends Pane {
     public GameBoardComponent() {
         setupSizeListeners();
     }
-
+    public interface HexClickListener {
+        void onHexClicked(HexSidePair location);
+    }
+    private HexClickListener hexClickListener;
+    public void setHexClickListener(HexClickListener listener) {
+        this.hexClickListener = listener;
+    }
 
     private void setupSizeListeners() {
         InvalidationListener sizeListener = obs -> {
@@ -648,9 +655,9 @@ public class GameBoardComponent extends Pane {
 
         hoverHexagon.setOnMouseClicked(e -> {
             lastClickedLocation = new HexSidePair(hex, -1);
-            location.setLastClickedLocation(lastClickedLocation);
-            location.setTile(tile);
-            robberComponent.setLocation(lastClickedLocation);
+            if (hexClickListener != null) {
+                hexClickListener.onHexClicked(lastClickedLocation);
+            }
         });
 
 

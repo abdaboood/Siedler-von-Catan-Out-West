@@ -11,6 +11,7 @@ public class Location {
 
     private HexSidePair lastClickedLocation;
     private TileDto tile;
+    private boolean visible;
 
     @Inject
     public Location() {
@@ -30,4 +31,10 @@ public class Location {
         this.lastClickedLocation = lastClickedLocation;
     }
 
+    public void setVisible(boolean visible) {
+        this.visible = visible;
+    }
+    public boolean isVisible() {
+        return visible;
+    }
 }

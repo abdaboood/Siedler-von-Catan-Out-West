@@ -7,6 +7,7 @@ import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.api.dto.*;
 import de.uniks.stp25.component.*;
 import de.uniks.stp25.service.TokenStorage;
+import de.uniks.stp25.storage.Location;
 import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.util.InGameImageRepository;
 import de.uniks.stp25.ws.EventListener;
@@ -48,7 +49,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Consumer;
 
-@Singleton
 @Controller(view = "InGameScreen.fxml")
 @Title("Out West - InGame")
 public class InGameScreenController {
@@ -164,6 +164,10 @@ public class InGameScreenController {
     @Inject
     Provider<VictoryPointMainComponent> victoryPointMainComponentProvider;
     VictoryPointMainComponent victoryPointMainComponent;
+
+    @Inject
+    Location location;
+
     boolean turnOrderSet = false;
     boolean foundingPhaseOver = false;
     private boolean playerListVisible = false;
@@ -216,7 +220,7 @@ public class InGameScreenController {
     }
 
     public void dropEvent(ExpectedMoveDto nextMove){
-        if(nextMove.action().equals("drop") ||nextMove.action().equals("rob")) {
+        if(nextMove.action().equals("drop")) {
             robberComponent.updateGameState();
             dropResourcesPopup.setVisible(true);
         } else {
@@ -226,7 +230,7 @@ public class InGameScreenController {
 
     public void robEvent(ExpectedMoveDto nextMove){
         if(nextMove.action().equals("rob")){
-            robResourcesPopup.setVisible(robberComponent.isVisible());
+            robResourcesPopup.setVisible(location.isVisible());
         }else {
             robResourcesPopup.setVisible(false);
         }
@@ -283,6 +287,14 @@ public class InGameScreenController {
         gameBoardComponent.prefHeightProperty().bind(mapComponentContainer.heightProperty());
 
         gameBoardComponent.redrawBoardBackground(style);
+
+        gameBoardComponent.setHexClickListener(location -> {
+            // Hier haben wir die volle Kontrolle über den Ablauf
+            robberComponent.setLocation(location);
+            Platform.runLater(() -> {
+                robResourcesPopup.setVisible(robberComponent.isVisible());
+            });
+        });
     }
 
     @OnRender
