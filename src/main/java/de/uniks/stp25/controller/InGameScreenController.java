@@ -9,7 +9,6 @@ import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.StateDto;
 import de.uniks.stp25.component.*;
 import de.uniks.stp25.service.TokenStorage;
-import de.uniks.stp25.storage.Location;
 import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.util.InGameImageRepository;
 import de.uniks.stp25.ws.EventListener;
@@ -40,8 +39,9 @@ import org.fulib.fx.annotation.param.Param;
 import org.fulib.fx.controller.Subscriber;
 
 import javax.inject.Inject;
+import javax.inject.Singleton;
 import java.util.Objects;
-
+@Singleton
 @Controller(view = "InGameScreen.fxml")
 @Title("Out West - InGame")
 public class InGameScreenController {
@@ -111,8 +111,6 @@ public class InGameScreenController {
     @SubComponent
     @Inject
     public InGamePlayerList inGamePlayerList;
-
-
     public PauseTransition delay;
     @FXML
     VBox mainContent;
@@ -147,10 +145,6 @@ public class InGameScreenController {
     EventListener eventListener;
     @Inject
     InGameImageRepository inGameImageRepository;
-
-    @Inject
-    Location location;
-
     boolean turnOrderSet = false;
     boolean foundingPhaseOver = false;
     private boolean playerListVisible = false;
@@ -194,30 +188,25 @@ public class InGameScreenController {
         }
     }
 
-    public void dropEvent(ExpectedMoveDto nextMove) {
-        if (nextMove.action().equals("drop")) {
+    public void dropEvent(ExpectedMoveDto nextMove){
+        if(nextMove.action().equals("drop") ||nextMove.action().equals("rob")) {
             robberComponent.updateGameState();
             dropResourcesPopup.setVisible(true);
-        } else {
+        }else {
             dropResourcesPopup.setVisible(false);
         }
     }
 
-    public void robEvent(ExpectedMoveDto nextMove) {
-        if (nextMove.action().equals("rob")) {
-                System.out.println("location = " + location.getLastClickedLocation());
-            if (location.getLastClickedLocation() != null) {
-                System.out.println("am here");
-                robberComponent.setLocation(location.getLastClickedLocation());
-                robResourcesPopup.setVisible(true);
-            }
-        } else {
+    public void robEvent(ExpectedMoveDto nextMove){
+        if(nextMove.action().equals("rob")){
+            robResourcesPopup.setVisible(robberComponent.isVisible());
+        }else {
             robResourcesPopup.setVisible(false);
         }
     }
 
     @OnRender
-    public void addRobPopup() {
+    public void addRobPopup(){
         robberComponent.toFront();
         robberComponent.requestFocus();
         robResourcesPopup.getChildren().add(robberComponent);
@@ -225,7 +214,7 @@ public class InGameScreenController {
     }
 
     @OnRender
-    public void addDropPopup() {
+    public void addDropPopup(){
         robberComponent.toFront();
         robberComponent.requestFocus();
         dropResourcesPopup.getChildren().add(robberComponent);
@@ -441,9 +430,9 @@ public class InGameScreenController {
             case "drop" -> {
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
                     messageText.setText("You may drop Resources");
-                } else {
+                }else {
                     disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst()).subscribe(response -> {
-                        if (response.isSuccessful()) {
+                        if(response.isSuccessful()){
                             String userName = Objects.requireNonNull(response.body()).name();
                             messageText.setText(userName + " is dropping resources");
                         }
