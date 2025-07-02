@@ -27,8 +27,9 @@ public class GameBoardService {
     private final GameBoardModel gameBoardModel;
     private final EventListener eventListener;
     private final PublishSubject<Boolean> boardUpdateSubject = PublishSubject.create();
-    private final GamesApi gamesApi;
     private final boolean dummyMode = false;
+    @Inject
+    GamesApi gamesApi;
     private int mapRadius = 2;
     private String gameId;
     private boolean isLoading = false;
@@ -37,8 +38,7 @@ public class GameBoardService {
     private Map<Set<Hex>, BuildingDto> roadsByEdgeId;
 
     @Inject
-    public GameBoardService(PioneersApi pioneersApi, EventListener eventListener, GamesApi gamesApi) {
-        this.gamesApi = gamesApi;
+    public GameBoardService(PioneersApi pioneersApi, EventListener eventListener) {
         this.eventListener = eventListener;
         this.pioneersApi = pioneersApi;
         this.gameBoardModel = new GameBoardModel();
