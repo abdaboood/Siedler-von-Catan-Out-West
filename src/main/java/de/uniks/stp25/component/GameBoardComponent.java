@@ -1,6 +1,7 @@
 package de.uniks.stp25.component;
 
 import de.uniks.stp25.App;
+import de.uniks.stp25.Main;
 import de.uniks.stp25.api.PioneersApi;
 import de.uniks.stp25.api.dto.BuildingDto;
 import de.uniks.stp25.api.dto.HarborDto;
@@ -836,31 +837,13 @@ public class GameBoardComponent extends Pane {
     private void renderHarborShape(Hex hex, HarborDto harbor, double scale) {
         Point center = hexLayout.hexToPixel(hex);
 
-        Point harborPosition = center;
+        Point harborPosition = calculateHarborPosition(center, harbor.side(), scale);
         try {
-            // Harbor-Position basierend auf 'side' adjustieren
-            harborPosition = calculateHarborPosition(center, harbor.side(), scale);
-
-            // Stern-Shape erstellen
-            Polygon harborStar = createHarborStar(harborPosition, scale);
-
-            // Farbe basierend auf Harbor-Typ setzen
-            Color harborColor = getHarborColor(harbor.type());
-            harborStar.setFill(harborColor);
-            harborStar.setStroke(Color.BLACK);
-            harborStar.setStrokeWidth(1.0 * scale);
-
-            // Hover-Effekt hinzufügen
-            addHarborHoverEffect(harborStar, harbor);
-
-            // Harbor zur Scene hinzufügen
-            this.getChildren().add(harborStar);
-
-            // Debug-Info rendern (optional - später entfernen)
-            renderHarborDebugInfo(harborPosition, harbor, scale);
+            // Harbor-Image erstellen
+            ImageView harborImage = createHarborImageView(harbor.side(), harborPosition, scale);
+            this.getChildren().add(harborImage);
         } catch (Exception e) {
-            System.err.println("❌ Fehler beim Rendern von Harbor " + harbor.type() + " bei " + hex + ": " + e.getMessage());
-            // Fallback: Einfacher Kreis
+            System.err.println("❌ Harbor-Image failed, using fallback: " + e.getMessage());
             renderFallbackHarbor(harborPosition, scale);
         }
     }
@@ -874,7 +857,7 @@ public class GameBoardComponent extends Pane {
         double angleRadians = Math.toRadians(side * 30 + 270);
 
         // Offset-Distanz vom Tile-Center (Harbor ist außerhalb des Tiles)
-        double offsetDistance = TileConfig.BASE_HEX_RADIUS_PX * scale * 1.2; // 1.4x Radius = außerhalb
+        double offsetDistance = TileConfig.BASE_HEX_RADIUS_PX * scale * 0.9; // 1.4x Radius = außerhalb
 
         // Neue Position berechnen
         double harborX = tileCenter.getX() + Math.cos(angleRadians) * offsetDistance;
@@ -921,25 +904,7 @@ public class GameBoardComponent extends Pane {
         };
     }
 
-    /**
-     * Fügt Hover-Effekte zu Harbor-Shapes hinzu
-     */
-    private void addHarborHoverEffect(Polygon harborShape, HarborDto harbor) {
-        harborShape.setOnMouseEntered(e -> {
-            harborShape.setScaleX(1.2);
-            harborShape.setScaleY(1.2);
-            harborShape.setStroke(Color.YELLOW);
-            harborShape.setStrokeWidth(3.0);
 
-        });
-
-        harborShape.setOnMouseExited(e -> {
-            harborShape.setScaleX(1.0);
-            harborShape.setScaleY(1.0);
-            harborShape.setStroke(Color.BLACK);
-            harborShape.setStrokeWidth(1.0);
-        });
-    }
 
     /**
      * Debug-Info für Harbor (später entfernen)
@@ -966,5 +931,31 @@ public class GameBoardComponent extends Pane {
         fallbackCircle.setStrokeWidth(2.0 * scale);
 
         this.getChildren().add(fallbackCircle);
+    }
+
+    //todo ergaenzungen
+    private Image getCachedHarborImage(int side) {
+        String cacheKey = "harbor_" + side;
+        return imageCache.computeIfAbsent(cacheKey, key -> {
+            // Direkte Image-Erstellung (wie bei anderen Images im Projekt)
+            String imagePath = "icons/ingame/harbor/" + side + ".png";
+            return new Image(Objects.requireNonNull(
+                    Main.class.getResourceAsStream(imagePath)
+            ));
+        });
+    }
+
+    private ImageView createHarborImageView(double side, Point position, double scale) {
+        ImageView imageView = new ImageView(getCachedHarborImage((int)side));
+
+        double harborSize = 70 * scale;
+        imageView.setFitHeight(harborSize);
+        imageView.setFitWidth(harborSize);
+        imageView.setPreserveRatio(true);
+
+        imageView.setLayoutX(position.getX() - harborSize / 2);
+        imageView.setLayoutY(position.getY() - harborSize / 2);
+
+        return imageView;
     }
 }
