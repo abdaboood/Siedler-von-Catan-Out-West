@@ -836,9 +836,10 @@ public class GameBoardComponent extends Pane {
     private void renderHarborShape(Hex hex, HarborDto harbor, double scale) {
         Point center = hexLayout.hexToPixel(hex);
 
+        Point harborPosition = center;
         try {
             // Harbor-Position basierend auf 'side' adjustieren
-            Point harborPosition = calculateHarborPosition(center, harbor.side(), scale);
+            harborPosition = calculateHarborPosition(center, harbor.side(), scale);
 
             // Stern-Shape erstellen
             Polygon harborStar = createHarborStar(harborPosition, scale);
@@ -863,7 +864,7 @@ public class GameBoardComponent extends Pane {
         } catch (Exception e) {
             System.err.println("❌ Fehler beim Rendern von Harbor " + harbor.type() + " bei " + hex + ": " + e.getMessage());
             // Fallback: Einfacher Kreis
-            renderFallbackHarbor(center, scale);
+            renderFallbackHarbor(harborPosition, scale);
         }
     }
 
@@ -873,10 +874,10 @@ public class GameBoardComponent extends Pane {
     private Point calculateHarborPosition(Point tileCenter, double side, double scale) {
         // Side repräsentiert die Position um das Hex (0-5)
         // Konvertiere zu Radians für trigonometrische Berechnung
-        double angleRadians = Math.toRadians(side * 30 + 180); // 60° Schritte
+        double angleRadians = Math.toRadians(side * 30 + 270);
 
         // Offset-Distanz vom Tile-Center (Harbor ist außerhalb des Tiles)
-        double offsetDistance = TileConfig.BASE_HEX_RADIUS_PX * scale * 1.4; // 1.4x Radius = außerhalb
+        double offsetDistance = TileConfig.BASE_HEX_RADIUS_PX * scale * 1.2; // 1.4x Radius = außerhalb
 
         // Neue Position berechnen
         double harborX = tileCenter.getX() + Math.cos(angleRadians) * offsetDistance;
