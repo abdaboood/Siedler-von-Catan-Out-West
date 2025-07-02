@@ -8,6 +8,7 @@ import de.uniks.stp25.api.dto.ExpectedMoveDto;
 import de.uniks.stp25.api.dto.MoveDto;
 import de.uniks.stp25.api.dto.PlayerDto;
 import de.uniks.stp25.hex.record.HexSidePair;
+import de.uniks.stp25.service.GameBoardService;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.util.InGameImageRepository;
 import de.uniks.stp25.ws.EventListener;
@@ -29,7 +30,6 @@ import org.jetbrains.annotations.NotNull;
 import javax.inject.Inject;
 import java.util.Objects;
 
-import static de.uniks.stp25.api.GamesApi.mapRadius;
 import static de.uniks.stp25.util.Constants.*;
 
 @Component(view = "Building.fxml")
@@ -81,6 +81,8 @@ public class BuildingComponent extends VBox implements ReusableItemComponent<Str
     TokenStorage tokenStorage;
     @Inject
     PioneersApi pioneersApi;
+    @Inject
+    GameBoardService gameBoardService;
     @Inject
     Subscriber subscriber;
     @Inject
@@ -169,9 +171,9 @@ public class BuildingComponent extends VBox implements ReusableItemComponent<Str
 
             int normalizedRadius = (Math.abs(locX) + Math.abs(locY) + Math.abs(locZ)) / 2;
 
-            if(Objects.nonNull(tokenStorage.getBuildingType())) {
+            if (Objects.nonNull(tokenStorage.getBuildingType())) {
                 if (tokenStorage.getBuildingType().equals("settlement") || tokenStorage.getBuildingType().equals("city")) {
-                    if (mapRadius < normalizedRadius) {
+                    if (gameBoardService.getMapRadius() < normalizedRadius) {
                         if (locSide == 0) {
                             locSide = 6;
                         } else {
