@@ -854,11 +854,12 @@ public class GameBoardComponent extends Pane {
     private Point calculateHarborPosition(Point tileCenter, double side, double scale) {
         // Side repräsentiert die Position um das Hex (0-5)
         // Konvertiere zu Radians für trigonometrische Berechnung
-        double angleRadians = Math.toRadians(side * 30 + 270);
+        double angleRadians = Math.toRadians(side * 30 + 300);
 
         // Offset-Distanz vom Tile-Center (Harbor ist außerhalb des Tiles)
-        double offsetDistance = TileConfig.BASE_HEX_RADIUS_PX * scale * 0.9; // 1.4x Radius = außerhalb
+//        double offsetDistance = TileConfig.BASE_HEX_RADIUS_PX * scale * 1; // 1.4x Radius = außerhalb
 
+        double offsetDistance = 1;
         // Neue Position berechnen
         double harborX = tileCenter.getX() + Math.cos(angleRadians) * offsetDistance;
         double harborY = tileCenter.getY() + Math.sin(angleRadians) * offsetDistance;
@@ -948,7 +949,7 @@ public class GameBoardComponent extends Pane {
     private ImageView createHarborImageView(double side, Point position, double scale) {
         ImageView imageView = new ImageView(getCachedHarborImage((int)side));
 
-        double harborSize = 70 * scale;
+        double harborSize = 80 * scale;
         imageView.setFitHeight(harborSize);
         imageView.setFitWidth(harborSize);
         imageView.setPreserveRatio(true);
