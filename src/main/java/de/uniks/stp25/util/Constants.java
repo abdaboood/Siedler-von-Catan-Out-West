@@ -63,6 +63,8 @@ public class Constants {
     public static final String MESSAGES_URL = "{namespace}/{parent}/messages";
     public static final String MESSAGES_DELETE_URL = "{namespace}/{parent}/messages/{id}";
     // Pioneers
+    public static final String PIONEERS_MOVES = "games/{gameId}/moves";
+    public static final String PIONEERS_MOVE_BY_ID = "games/{gameId}/moves/{moveId}";
     public static final String PIONEERS_MAP = "games/{gameId}/map";
     public static final String PIONEERS_PLAYERS = "games/{gameId}/players";
     public static final String PIONEERS_PLAYERS_BY_ID = "games/{gameId}/players/{userId}";
