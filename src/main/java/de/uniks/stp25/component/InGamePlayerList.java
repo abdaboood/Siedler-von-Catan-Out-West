@@ -95,6 +95,10 @@ public class InGamePlayerList extends ListView<PlayerDto> {
         this.setPrefWidth(210);
         this.setMaxWidth(210);
         this.setMinWidth(210);
+        this.setPrefHeight(300);
+        this.setMaxHeight(300);
+        this.setMinHeight(300);
+
 
         this.setItems(players);
         this.setCellFactory(list -> new ComponentListCell<>(app, () -> {

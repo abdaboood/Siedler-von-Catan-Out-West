@@ -4,9 +4,7 @@ package de.uniks.stp25.controller;
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.PioneersApi;
 import de.uniks.stp25.api.UsersApi;
-import de.uniks.stp25.api.dto.ExpectedMoveDto;
-import de.uniks.stp25.api.dto.GameDto;
-import de.uniks.stp25.api.dto.StateDto;
+import de.uniks.stp25.api.dto.*;
 import de.uniks.stp25.component.*;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.util.Constants;
@@ -15,6 +13,8 @@ import de.uniks.stp25.ws.EventListener;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import javafx.animation.*;
 import javafx.application.Platform;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.fxml.FXML;
@@ -34,13 +34,20 @@ import org.fulib.fx.annotation.controller.Controller;
 import org.fulib.fx.annotation.controller.SubComponent;
 import org.fulib.fx.annotation.controller.Title;
 import org.fulib.fx.annotation.event.OnDestroy;
+import org.fulib.fx.annotation.event.OnInit;
 import org.fulib.fx.annotation.event.OnRender;
 import org.fulib.fx.annotation.param.Param;
 import org.fulib.fx.controller.Subscriber;
 
 import javax.inject.Inject;
+import javax.inject.Provider;
+import java.util.Comparator;
+import java.util.Map;
 import javax.inject.Singleton;
 import java.util.Objects;
+import java.util.Optional;
+import java.util.function.Consumer;
+
 @Singleton
 @Controller(view = "InGameScreen.fxml")
 @Title("Out West - InGame")
@@ -113,6 +120,14 @@ public class InGameScreenController {
     public InGamePlayerList inGamePlayerList;
     public PauseTransition delay;
     @FXML
+    StackPane longestRoadPane;
+    @FXML
+    ImageView longestRoadOwnerAvatar;
+    @FXML
+    Label longestRoadOwnerName;
+    @FXML
+    public Button vicoryPointDisplayButton;
+    @FXML
     VBox mainContent;
     @FXML
     ImageView boardImage;
@@ -131,6 +146,7 @@ public class InGameScreenController {
     @SubComponent
     @Inject
     TradeMenuComponent tradeMenuComponent;
+
     @Inject
     App app;
     @Inject
@@ -145,9 +161,20 @@ public class InGameScreenController {
     EventListener eventListener;
     @Inject
     InGameImageRepository inGameImageRepository;
+    @Inject
+    Provider<VictoryPointMainComponent> victoryPointMainComponentProvider;
+    VictoryPointMainComponent victoryPointMainComponent;
     boolean turnOrderSet = false;
     boolean foundingPhaseOver = false;
     private boolean playerListVisible = false;
+    private final ObservableList<PlayerDto> allPlayers = FXCollections.observableArrayList();
+    private String lastLongestRoadOwnerId;
+    private PlayerDto longestRoadPlayer;
+
+    String partnerId;
+    @SubComponent
+    @Inject
+    TradeOfferPopUpComponent tradeOfferPopUpComponent;
 
     @Inject
     public InGameScreenController() {
@@ -192,7 +219,7 @@ public class InGameScreenController {
         if(nextMove.action().equals("drop") ||nextMove.action().equals("rob")) {
             robberComponent.updateGameState();
             dropResourcesPopup.setVisible(true);
-        }else {
+        } else {
             dropResourcesPopup.setVisible(false);
         }
     }
@@ -214,7 +241,7 @@ public class InGameScreenController {
     }
 
     @OnRender
-    public void addDropPopup(){
+    public void addDropPopup() {
         robberComponent.toFront();
         robberComponent.requestFocus();
         dropResourcesPopup.getChildren().add(robberComponent);
@@ -308,6 +335,21 @@ public class InGameScreenController {
         // NOTE: rightPopupContainer has a maximum size of 300. This should not be changed, as it concerns the layout
     }
 
+    @OnRender
+    public void renderVictoryPoints() {
+        // creates a VictoryPointMainComponent
+        victoryPointMainComponent = app.initAndRender(victoryPointMainComponentProvider.get(),
+                Map.of("gameId", currentGameId, "parentController", this),
+                subscriber);
+        root.getChildren().add(victoryPointMainComponent);
+        victoryPointMainComponent.setVisibility(false);
+
+        // sets button to display the VictoryPointMainComponent
+        vicoryPointDisplayButton.setOnAction(event -> {
+            victoryPointMainComponent.setVisibility(true);
+            applyGlobalBlur(true);
+        });
+    }
 
     @OnRender
     public void renderGameStatusDisplay() {
@@ -430,9 +472,9 @@ public class InGameScreenController {
             case "drop" -> {
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
                     messageText.setText("You may drop Resources");
-                }else {
+                } else {
                     disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst()).subscribe(response -> {
-                        if(response.isSuccessful()){
+                        if (response.isSuccessful()) {
                             String userName = Objects.requireNonNull(response.body()).name();
                             messageText.setText(userName + " is dropping resources");
                         }
@@ -640,5 +682,145 @@ public class InGameScreenController {
         playerButton.setManaged(true);
         bubblePlaceholder.getChildren().clear();
         playerListVisible = false;
+    }
+
+    @OnInit
+    public void init() {
+        String gameId = gameDto._id();
+        subscriber.subscribe(pioneersApi.getPlayers(gameId), response -> {
+            if (response.isSuccessful() && response.body() != null) {
+                allPlayers.setAll(response.body());
+            } else {
+                System.err.println("Failed to load players: " + response.code());
+            }
+        }, Throwable::printStackTrace);
+    }
+
+    @OnRender
+    public void setupLongestRoadListener() {
+        String gameId = gameDto._id();
+        // Get all players in the game
+        subscriber.subscribe(eventListener.listen("games." + gameId + ".players.*.*", PlayerDto.class), event -> {
+            Platform.runLater(() -> {
+                switch (event.suffix()) {
+                    case "created" -> allPlayers.add(event.data());
+                    case "updated" -> {
+                        allPlayers.replaceAll(p -> p.userId().equals(event.data().userId()) ? event.data() : p);
+                    }
+                    case "deleted" -> allPlayers.removeIf(p -> p.userId().equals(event.data().userId()));
+                }
+                updateLongestRoadWinner();
+            });
+        });
+    }
+
+    //_______________________________TradeOfferPopUpController______________________________________
+    @OnRender
+    public void renderTradeOfferPopUp() {
+        disposables.add(pioneersApi.getState(currentGameId).subscribe(response -> {
+            if (response.isSuccessful() && response.body() != null) {
+                ExpectedMoveDto nextMove = response.body().expectedMoves().getFirst();
+                if ("offer".equals(nextMove.action())) {
+                    getOfferResources(resourceDto -> {
+                        Platform.runLater(() -> {
+                            if (!partnerId.equals(tokenStorage.getUserId())) return;
+                            tradeOfferPopUpComponent.init(resourceDto, style, partnerId);
+                            if (!rightPopupContainer.getChildren().contains(tradeOfferPopUpComponent)) {
+                                rightPopupContainer.getChildren().add(tradeOfferPopUpComponent);
+                            }
+                            tradeOfferPopUpComponent.toFront();
+                        });
+                    });
+                }
+            }
+        }));
+
+        subscriber.subscribe(
+                eventListener.listen("games." + currentGameId + ".state.updated", StateDto.class),
+                event -> {
+                    ExpectedMoveDto nextMove = event.data().expectedMoves().getFirst();
+                    if ("offer".equals(nextMove.action())) {
+                        getOfferResources(resourceDto -> {
+                            Platform.runLater(() -> {
+                                if (!partnerId.equals(tokenStorage.getUserId())) return;
+                                tradeOfferPopUpComponent.init(resourceDto, style, partnerId);
+                                if (!rightPopupContainer.getChildren().contains(tradeOfferPopUpComponent)) {
+                                    rightPopupContainer.getChildren().add(tradeOfferPopUpComponent);
+                                }
+                                tradeOfferPopUpComponent.toFront();
+                            });
+                        });
+                    } else {
+                        if (rightPopupContainer.getChildren().contains(tradeOfferPopUpComponent) &&
+                                tradeOfferPopUpComponent.isVisible()) {
+                            rightPopupContainer.getChildren().remove(tradeOfferPopUpComponent);
+                            tradeOfferPopUpComponent = null;
+                        }
+                    }
+                }
+        );
+    }
+
+    public void getOfferResources(Consumer<ResourceDto> callback) {
+        disposables.add(pioneersApi.getMoves(currentGameId, tokenStorage.getUserId()).subscribe(
+                response -> {
+                    assert response.body() != null;
+                    partnerId = response.body().getLast().partner();
+                    ResourceDto aa = new ResourceDto(response.body().getLast().resources().unknown(),
+                            response.body().getLast().resources().grain(),
+                            response.body().getLast().resources().brick(),
+                            response.body().getLast().resources().ore(),
+                            response.body().getLast().resources().lumber(),
+                            response.body().getLast().resources().wool());
+                    callback.accept(aa);
+                }
+        ));
+    }
+//_______________________________TradeOfferPopUpController______________________________________
+
+    private void updateLongestRoadWinner() {
+        Optional<PlayerDto> maybeWinner = allPlayers.stream()
+                .filter(p -> p.longestRoad() >= 4)
+                .max(Comparator.comparingDouble(PlayerDto::longestRoad));
+        if (maybeWinner.isEmpty()) {
+            return;
+        }
+
+        longestRoadPlayer = maybeWinner.get();
+
+        // Do not delete!!! This is a placeholder for future logic to handle the case
+        // where the player with the longest road leaves the game
+        /*if (maybeWinner.isEmpty()) {
+            // in case the player with the longest road leaves the game
+            Platform.runLater(() -> {
+                longestRoadPane.setVisible(false);
+                longestRoadOwnerName.setText("");
+                longestRoadOwnerAvatar.setImage(null);
+            });
+            return;
+        }*/
+        subscriber.subscribe(
+                usersApi.getUser(tokenStorage.getAccessToken(), longestRoadPlayer.userId()),
+                response -> {
+                    if (response.isSuccessful() && response.body() != null) {
+                        UserDto user = response.body();
+                        Platform.runLater(() -> {
+                            //
+                            // Needed to avoid showing the longest-road banner multiple times for the same player
+                            if (longestRoadPlayer.userId().equals(lastLongestRoadOwnerId)) {
+                                return;
+                            }
+                            showBanner(inGameImageRepository.LONGEST_ROAD_WIN_BANNER);
+                            longestRoadOwnerAvatar.setImage(new Image(user.avatar()));
+                            longestRoadOwnerName.setText(user.name());
+                            longestRoadPane.setVisible(true);
+                            lastLongestRoadOwnerId = longestRoadPlayer.userId();
+                        });
+                    } else {
+                        System.err.println("Failed to load user info: " + response.code());
+                    }
+                }
+        );
+
     }
 }
