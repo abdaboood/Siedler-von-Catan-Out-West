@@ -243,7 +243,33 @@
 
 }
 
+.label.victory-points-title {
+    -fx-font-family: "Ravie";
+    -fx-font-size: 26;
+    -fx-text-fill: black;
+}
+
+.button-black {
+    -fx-font-family: "Ravie";
+    -fx-font-size: 24;
+    -fx-background-color: transparent;
+    -fx-text-fill: black;
+    -fx-background-radius: 25;
+    -fx-border-radius: 25;
+}
+
+.contrast-text {
+    -fx-font-family: "Ravie";
+    -fx-text-fill: black;
+    -fx-effect: dropshadow(gaussian, lightgray, 3, 0.4, 0, 0);
+}
+
 .lobby-settings {
     -fx-font-family: "Ravie";
     -fx-text-fill: black;
+}
+.longestRoad {
+    -fx-font-family: "Ravie";
+    -fx-text-fill: black;
+    -fx-font-size: 7.5;
 }

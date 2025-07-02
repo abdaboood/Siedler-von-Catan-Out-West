@@ -194,3 +194,23 @@
     -fx-font-family: "Ravie";
     -fx-font-size: 13px;
 }
+
+.scroll-pane.transparent {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.scroll-pane.transparent > .viewport {
+    -fx-background-color: transparent;
+}
+
+.victory-point-button {
+    -fx-background-image: url("/de/uniks/stp25/icons/victoryPoints/rank.png");
+    -fx-background-size: cover;
+    -fx-background-repeat: no-repeat;
+    -fx-background-position: center;
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+    -fx-border-color: transparent;
+}
