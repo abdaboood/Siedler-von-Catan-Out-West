@@ -545,6 +545,11 @@ public class InGameScreenController {
         style = InGameImageRepository.THREE_D_STYLE;
         reloadView();
         setDisabledProperty();
+
+        //TODO: lösche diese Zeile
+        System.out.println(tokenStorage.getUserId());
+        System.out.println(tokenStorage.getAccessToken());
+        System.out.println(tokenStorage.getGameId());
     }
 
 

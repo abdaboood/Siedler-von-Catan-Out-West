@@ -11,6 +11,6 @@ public record PlayerDto(String gameId,
                         RemainingBuildingDto remainingBuildings,
                         double victoryPoints,
                         double longestRoad,
-                        List<Object> previousTradeOffer // TODO karim: type might need to change
+                        ResourceCountDto previousTradeOffer // TODO karim: type might need to change
 ) {
 }

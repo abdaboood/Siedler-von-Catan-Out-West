@@ -238,7 +238,7 @@
       </StackPane>
       <ListView fx:id="tradeUserList" minHeight="-Infinity" minWidth="-Infinity" orientation="HORIZONTAL" prefHeight="115.0" prefWidth="500.0">
          <VBox.margin>
-            <Insets left="20.0" right="20.0" />
+            <Insets left="50.0" right="50.0" />
          </VBox.margin></ListView>
    </children>
 </fx:root>

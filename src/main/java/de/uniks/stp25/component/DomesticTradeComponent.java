@@ -135,6 +135,9 @@ public class DomesticTradeComponent extends VBox {
         domesticTradeBackground.fitHeightProperty().bind(resourceContainer.heightProperty());
         domesticTradeBackground.setImage(imageRepository.DOMESTIC_BANNER);
 
+        tradeUserList.getStylesheets().add("de/uniks/stp25/styles/styles.css");
+        tradeUserList.getStyleClass().add("inGameMembers-list");
+
         //TODO: lösche diese zeile:
         System.out.println(tokenStorage.getGameId() + " " + tokenStorage.getAccessToken());
 
@@ -350,6 +353,7 @@ public class DomesticTradeComponent extends VBox {
         lumberCount.onNext(0);
         woolCount.onNext(0);
         chosenPlayers.clear();
+
     }
 
 
