@@ -170,7 +170,7 @@ public class InGameScreenController {
     String partnerId;
     @SubComponent
     @Inject
-    TradeOfferPopUpController tradeOfferPopUpController;
+    TradeOfferPopUpComponent tradeOfferPopUpComponent;
 
     @Inject
     public InGameScreenController() {
@@ -702,11 +702,11 @@ public class InGameScreenController {
                     getOfferResources(resourceDto -> {
                         Platform.runLater(() -> {
                             if (!partnerId.equals(tokenStorage.getUserId())) return;
-                            tradeOfferPopUpController.init(resourceDto, style, partnerId);
-                            if (!rightPopupContainer.getChildren().contains(tradeOfferPopUpController)) {
-                                rightPopupContainer.getChildren().add(tradeOfferPopUpController);
+                            tradeOfferPopUpComponent.init(resourceDto, style, partnerId);
+                            if (!rightPopupContainer.getChildren().contains(tradeOfferPopUpComponent)) {
+                                rightPopupContainer.getChildren().add(tradeOfferPopUpComponent);
                             }
-                            tradeOfferPopUpController.toFront();
+                            tradeOfferPopUpComponent.toFront();
                         });
                     });
                 }
@@ -721,18 +721,18 @@ public class InGameScreenController {
                         getOfferResources(resourceDto -> {
                             Platform.runLater(() -> {
                                 if (!partnerId.equals(tokenStorage.getUserId())) return;
-                                tradeOfferPopUpController.init(resourceDto, style, partnerId);
-                                if (!rightPopupContainer.getChildren().contains(tradeOfferPopUpController)) {
-                                    rightPopupContainer.getChildren().add(tradeOfferPopUpController);
+                                tradeOfferPopUpComponent.init(resourceDto, style, partnerId);
+                                if (!rightPopupContainer.getChildren().contains(tradeOfferPopUpComponent)) {
+                                    rightPopupContainer.getChildren().add(tradeOfferPopUpComponent);
                                 }
-                                tradeOfferPopUpController.toFront();
+                                tradeOfferPopUpComponent.toFront();
                             });
                         });
                     } else {
-                        if (rightPopupContainer.getChildren().contains(tradeOfferPopUpController) &&
-                                tradeOfferPopUpController.isVisible()) {
-                            rightPopupContainer.getChildren().remove(tradeOfferPopUpController);
-                            tradeOfferPopUpController = null;
+                        if (rightPopupContainer.getChildren().contains(tradeOfferPopUpComponent) &&
+                                tradeOfferPopUpComponent.isVisible()) {
+                            rightPopupContainer.getChildren().remove(tradeOfferPopUpComponent);
+                            tradeOfferPopUpComponent = null;
                         }
                     }
                 }

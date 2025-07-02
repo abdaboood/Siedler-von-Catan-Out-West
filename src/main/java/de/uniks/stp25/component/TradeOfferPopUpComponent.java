@@ -25,7 +25,7 @@ import javax.inject.Inject;
 import java.util.Objects;
 
 @Component(view = "TradeOfferPopUp.fxml")
-public class TradeOfferPopUpController extends VBox {
+public class TradeOfferPopUpComponent extends VBox {
 
     @FXML
     Label traderNameLabel;
@@ -57,7 +57,7 @@ public class TradeOfferPopUpController extends VBox {
 
 
     @Inject
-    public TradeOfferPopUpController() {
+    public TradeOfferPopUpComponent() {
         // Constructor for dependency injection
         disposables = new CompositeDisposable();
     }

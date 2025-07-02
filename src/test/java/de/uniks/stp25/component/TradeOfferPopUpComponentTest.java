@@ -24,7 +24,7 @@ import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.verify;
 
 @ExtendWith(MockitoExtension.class)
-public class TradeOfferPopUpControllerTest {
+public class TradeOfferPopUpComponentTest {
 
     @Mock
     TokenStorage tokenStorage;
@@ -35,7 +35,7 @@ public class TradeOfferPopUpControllerTest {
     @Mock
     Subscriber subscriber;
 
-    private TradeOfferPopUpController controller;
+    private TradeOfferPopUpComponent controller;
     private Button acceptButton;
     private Button denyButton;
     private Label traderNameLabel;
@@ -52,7 +52,7 @@ public class TradeOfferPopUpControllerTest {
 
     @BeforeEach
     void setup() {
-        controller = new TradeOfferPopUpController();
+        controller = new TradeOfferPopUpComponent();
         controller.tokenStorage = tokenStorage;
         controller.pioneersApi = pioneersApi;
         controller.usersApi = usersApi;
