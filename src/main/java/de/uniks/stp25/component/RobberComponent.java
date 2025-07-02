@@ -233,6 +233,7 @@ public class RobberComponent extends StackPane {
                             placeRobberPhase();
                             break;
                         default:
+                            this.setVisible(false);
                     }
                 }, Throwable::printStackTrace);
     }
@@ -295,6 +296,7 @@ public class RobberComponent extends StackPane {
                         dropNumber = true;
                     }
                     this.setVisible(true);
+                    dropContainer.setVisible(true);
                     robbingContainer.setVisible(false);
                     setupDropCardUI();
                 }
@@ -387,11 +389,13 @@ public class RobberComponent extends StackPane {
 
             count++;
         }
+        System.out.println("here 1");
         this.setVisible(true);
         robbingContainer.setVisible(true);
         dropContainer.setVisible(false);
 
         for (Map.Entry<String, ImageView> entry : avatarMap.entrySet()) {
+            System.out.println("here 2");
             entry.getValue().setOnMouseClicked(event -> {
                 System.out.println(entry.getKey() + " wurde geklickt!");
             });
@@ -403,7 +407,7 @@ public class RobberComponent extends StackPane {
 
 
         subscriber.subscribe(
-                pioneersApi.postMove(gameId, "rob", null, rob, null, null),
+                pioneersApi.postMove(gameId, "ob", null, rob, null, null),
                 response -> {
                     if (response.isSuccessful()) {
                         assert response.body() != null;

@@ -3,6 +3,8 @@ package de.uniks.stp25.component;
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.PioneersApi;
 import de.uniks.stp25.api.dto.BuildingDto;
+import de.uniks.stp25.api.dto.ExpectedMoveDto;
+import de.uniks.stp25.api.dto.StateDto;
 import de.uniks.stp25.api.dto.TileDto;
 import de.uniks.stp25.hex.Hex;
 import de.uniks.stp25.hex.Layout;
@@ -18,6 +20,7 @@ import de.uniks.stp25.storage.Location;
 import de.uniks.stp25.util.ComponentState;
 import de.uniks.stp25.util.InGameImageRepository;
 import de.uniks.stp25.util.TileConfig;
+import de.uniks.stp25.ws.EventListener;
 import javafx.application.Platform;
 import javafx.beans.InvalidationListener;
 import javafx.fxml.FXML;
@@ -79,6 +82,8 @@ public class GameBoardComponent extends Pane {
     private Hex lastClickedHex = null;
     private int lastClickedSide = -1;
     private HexSidePair lastClickedLocation = null;
+    @Inject
+    EventListener eventListener;
 
     @Inject
     public GameBoardComponent() {
@@ -227,7 +232,6 @@ public class GameBoardComponent extends Pane {
         hoverCircle.setOnMouseClicked(e -> {
             lastClickedLocation = new HexSidePair(baseHex, side);
             buildingComponent.setup(lastClickedLocation);
-            location.setLastClickedLocation(lastClickedLocation);
             if (tokenStorage.getErrorMessage() != null && !tokenStorage.getErrorMessage().getText().isEmpty()) {
                 PopOver pop = new PopOver(tokenStorage.getErrorMessage());
                 pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
@@ -279,7 +283,6 @@ public class GameBoardComponent extends Pane {
         hoverRect.setOnMouseClicked(e -> {
             lastClickedLocation = new HexSidePair(baseHex, side);
             buildingComponent.setup(lastClickedLocation);
-            location.setLastClickedLocation(lastClickedLocation);
             if (tokenStorage.getErrorMessage() != null && !tokenStorage.getErrorMessage().getText().isEmpty()) {
                 PopOver pop = new PopOver(tokenStorage.getErrorMessage());
                 pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
@@ -649,169 +652,172 @@ public class GameBoardComponent extends Pane {
         hoverHexagon.setOnMouseClicked(e -> {
             lastClickedLocation = new HexSidePair(hex, -1);
             location.setLastClickedLocation(lastClickedLocation);
-            location.setTile(tile);
-            robberComponent.setLocation(lastClickedLocation);
         });
 
 
-        // ➕ Verkleinertes Hexagon zum Board hinzufügen
-        this.getChildren().add(hoverHexagon);
-    }
 
-    private Point calculateVertexCenter(Set<Hex> vertexHexes) {
-        if (vertexHexes == null || vertexHexes.size() != 3) return new Point(0, 0);
-        double totalX = 0, totalY = 0;
-        for (Hex hex : vertexHexes) {
-            Point p = hexLayout.hexToPixel(hex);
-            totalX += p.getX();
-            totalY += p.getY();
+    // ➕ Verkleinertes Hexagon zum Board hinzufügen
+        this.
+
+    getChildren().
+
+    add(hoverHexagon);
+}
+
+private Point calculateVertexCenter(Set<Hex> vertexHexes) {
+    if (vertexHexes == null || vertexHexes.size() != 3) return new Point(0, 0);
+    double totalX = 0, totalY = 0;
+    for (Hex hex : vertexHexes) {
+        Point p = hexLayout.hexToPixel(hex);
+        totalX += p.getX();
+        totalY += p.getY();
+    }
+    return new Point(totalX / 3.0, totalY / 3.0);
+}
+
+
+private Point calculateEdgeCenter(Set<Hex> edgeHexes) {
+    if (edgeHexes == null || edgeHexes.size() != 2) return new Point(0, 0);
+    double totalX = 0, totalY = 0;
+    for (Hex hex : edgeHexes) {
+        Point p = hexLayout.hexToPixel(hex);
+        totalX += p.getX();
+        totalY += p.getY();
+    }
+    return new Point(totalX / 2.0, totalY / 2.0);
+}
+
+private BoundingBox calculateBoardBounds(GameBoardModel model) {
+    Layout tempLayout = new Layout(Layout.pointy, new Point(TileConfig.BASE_HEX_RADIUS_PX, TileConfig.BASE_HEX_RADIUS_PX), new Point(0, 0));
+    double minX = Double.MAX_VALUE, minY = Double.MAX_VALUE, maxX = Double.MIN_VALUE, maxY = Double.MIN_VALUE;
+    for (Hex hex : model.getTilesByHexCoords().keySet()) {
+        for (Point p : tempLayout.polygonCorners(hex)) {
+            minX = Math.min(minX, p.getX());
+            minY = Math.min(minY, p.getY());
+            maxX = Math.max(maxX, p.getX());
+            maxY = Math.max(maxY, p.getY());
         }
-        return new Point(totalX / 3.0, totalY / 3.0);
     }
+    return new BoundingBox(minX, minY, maxX - minX, maxY - minY);
+}
+
+private LayoutParameters calculateLayoutParameters(BoundingBox bounds, Dimension paneSize) {
+    double scaleX = paneSize.width() / bounds.width();
+    double scaleY = paneSize.height() / bounds.height();
+    double scale = Math.min(scaleX, scaleY) * TileConfig.BOARD_PADDING_FACTOR;
+    double offsetX = (paneSize.width() - (bounds.width() * scale)) / 2.0 - (bounds.minX() * scale);
+    double offsetY = (paneSize.height() - (bounds.height() * scale)) / 2.0 - (bounds.minY() * scale);
+    return new LayoutParameters(scale, offsetX, offsetY);
+}
 
 
-    private Point calculateEdgeCenter(Set<Hex> edgeHexes) {
-        if (edgeHexes == null || edgeHexes.size() != 2) return new Point(0, 0);
-        double totalX = 0, totalY = 0;
-        for (Hex hex : edgeHexes) {
-            Point p = hexLayout.hexToPixel(hex);
-            totalX += p.getX();
-            totalY += p.getY();
-        }
-        return new Point(totalX / 2.0, totalY / 2.0);
-    }
+private Image getCachedTileImage(String type) {
+    return imageCache.computeIfAbsent(type + "_" + currentStyle, k -> inGameImageRepository.getTile(type, currentStyle));
+}
 
-    private BoundingBox calculateBoardBounds(GameBoardModel model) {
-        Layout tempLayout = new Layout(Layout.pointy, new Point(TileConfig.BASE_HEX_RADIUS_PX, TileConfig.BASE_HEX_RADIUS_PX), new Point(0, 0));
-        double minX = Double.MAX_VALUE, minY = Double.MAX_VALUE, maxX = Double.MIN_VALUE, maxY = Double.MIN_VALUE;
-        for (Hex hex : model.getTilesByHexCoords().keySet()) {
-            for (Point p : tempLayout.polygonCorners(hex)) {
-                minX = Math.min(minX, p.getX());
-                minY = Math.min(minY, p.getY());
-                maxX = Math.max(maxX, p.getX());
-                maxY = Math.max(maxY, p.getY());
+private Image getCachedBuildingImage(String type) {
+    return imageCache.computeIfAbsent(type + "_" + currentStyle + "_building", k -> inGameImageRepository.getBuilding(type, currentStyle));
+}
+
+private Image getCachedMiscImage(String type) {
+    return imageCache.computeIfAbsent(type + "_" + currentStyle + "_misc", k -> inGameImageRepository.getMiscImage(type, currentStyle));
+}
+
+private boolean shouldRenderToken(TileDto tile) {
+    return tile.numberToken() != 0 && !"desert".equalsIgnoreCase(tile.type());
+}
+
+private void renderFallbackTile(Point center, double scale) {
+    Circle c = new Circle(center.getX(), center.getY(), (TileConfig.BASE_HEX_RADIUS_PX) * scale);
+    c.setStroke(Color.RED);
+    this.getChildren().add(c);
+}
+
+private void renderFallbackBuilding(Point center, double scale) {
+    Circle c = new Circle(center.getX(), center.getY(), 15 * scale);
+    c.setStroke(Color.BLUE);
+    this.getChildren().add(c);
+}
+
+private Dimension getPaneSize() {
+    return new Dimension(this.getWidth() > 0 ? this.getWidth() : 800, this.getHeight() > 0 ? this.getHeight() : 600);
+}
+
+@OnDestroy
+public void destroy() {
+    subscriber.dispose();
+    getChildren().clear();
+    state = ComponentState.UNINITIALIZED;
+}
+
+private Point calculateBuildingOffset(String buildingType, String style, double scale) {
+    double offsetX = 0.0;
+    double offsetY = 0.0;
+
+    // Style-abhängige Offsets
+    if (InGameImageRepository.THREE_D_STYLE.equals(style)) {
+        offsetY = switch (buildingType) {
+            case InGameImageRepository.SETTLEMENT_BUILDING -> {
+                offsetX = TileConfig.SETTLEMENT_3D_OFFSET_X * TileConfig.BASE_HEX_RADIUS_PX * scale;
+                yield TileConfig.SETTLEMENT_3D_OFFSET_Y * TileConfig.BASE_HEX_RADIUS_PX * scale;
             }
-        }
-        return new BoundingBox(minX, minY, maxX - minX, maxY - minY);
+            case InGameImageRepository.CITY_BUILDING -> {
+                offsetX = TileConfig.CITY_3D_OFFSET_X * TileConfig.BASE_HEX_RADIUS_PX * scale;
+                yield TileConfig.CITY_3D_OFFSET_Y * TileConfig.BASE_HEX_RADIUS_PX * scale;
+            }
+            case InGameImageRepository.ROAD_BUILDING -> {
+                offsetX = TileConfig.ROAD_3D_OFFSET_X * TileConfig.BASE_HEX_RADIUS_PX * scale;
+                yield TileConfig.ROAD_3D_OFFSET_Y * TileConfig.BASE_HEX_RADIUS_PX * scale;
+            }
+            default -> offsetY;
+        };
+    } else if (InGameImageRepository.TWO_D_STYLE.equals(style)) {
+        // 2D-Offsets (falls später benötigt)
+        offsetY = switch (buildingType) {
+            case InGameImageRepository.SETTLEMENT_BUILDING -> {
+                offsetX = TileConfig.SETTLEMENT_2D_OFFSET_X * TileConfig.BASE_HEX_RADIUS_PX * scale;
+                yield TileConfig.SETTLEMENT_2D_OFFSET_Y * TileConfig.BASE_HEX_RADIUS_PX * scale;
+            }
+            case InGameImageRepository.CITY_BUILDING -> {
+                offsetX = TileConfig.CITY_2D_OFFSET_X * TileConfig.BASE_HEX_RADIUS_PX * scale;
+                yield TileConfig.CITY_2D_OFFSET_Y * TileConfig.BASE_HEX_RADIUS_PX * scale;
+            }
+            default -> offsetY;
+        };
     }
 
-    private LayoutParameters calculateLayoutParameters(BoundingBox bounds, Dimension paneSize) {
-        double scaleX = paneSize.width() / bounds.width();
-        double scaleY = paneSize.height() / bounds.height();
-        double scale = Math.min(scaleX, scaleY) * TileConfig.BOARD_PADDING_FACTOR;
-        double offsetX = (paneSize.width() - (bounds.width() * scale)) / 2.0 - (bounds.minX() * scale);
-        double offsetY = (paneSize.height() - (bounds.height() * scale)) / 2.0 - (bounds.minY() * scale);
-        return new LayoutParameters(scale, offsetX, offsetY);
-    }
+    return new Point(offsetX, offsetY);
+}
 
-
-    private Image getCachedTileImage(String type) {
-        return imageCache.computeIfAbsent(type + "_" + currentStyle, k -> inGameImageRepository.getTile(type, currentStyle));
-    }
-
-    private Image getCachedBuildingImage(String type) {
-        return imageCache.computeIfAbsent(type + "_" + currentStyle + "_building", k -> inGameImageRepository.getBuilding(type, currentStyle));
-    }
-
-    private Image getCachedMiscImage(String type) {
-        return imageCache.computeIfAbsent(type + "_" + currentStyle + "_misc", k -> inGameImageRepository.getMiscImage(type, currentStyle));
-    }
-
-    private boolean shouldRenderToken(TileDto tile) {
-        return tile.numberToken() != 0 && !"desert".equalsIgnoreCase(tile.type());
-    }
-
-    private void renderFallbackTile(Point center, double scale) {
-        Circle c = new Circle(center.getX(), center.getY(), (TileConfig.BASE_HEX_RADIUS_PX) * scale);
-        c.setStroke(Color.RED);
-        this.getChildren().add(c);
-    }
-
-    private void renderFallbackBuilding(Point center, double scale) {
-        Circle c = new Circle(center.getX(), center.getY(), 15 * scale);
-        c.setStroke(Color.BLUE);
-        this.getChildren().add(c);
-    }
-
-    private Dimension getPaneSize() {
-        return new Dimension(this.getWidth() > 0 ? this.getWidth() : 800, this.getHeight() > 0 ? this.getHeight() : 600);
-    }
-
-    @OnDestroy
-    public void destroy() {
-        subscriber.dispose();
-        getChildren().clear();
-        state = ComponentState.UNINITIALIZED;
-    }
-
-    private Point calculateBuildingOffset(String buildingType, String style, double scale) {
-        double offsetX = 0.0;
-        double offsetY = 0.0;
-
-        // Style-abhängige Offsets
-        if (InGameImageRepository.THREE_D_STYLE.equals(style)) {
-            offsetY = switch (buildingType) {
-                case InGameImageRepository.SETTLEMENT_BUILDING -> {
-                    offsetX = TileConfig.SETTLEMENT_3D_OFFSET_X * TileConfig.BASE_HEX_RADIUS_PX * scale;
-                    yield TileConfig.SETTLEMENT_3D_OFFSET_Y * TileConfig.BASE_HEX_RADIUS_PX * scale;
-                }
-                case InGameImageRepository.CITY_BUILDING -> {
-                    offsetX = TileConfig.CITY_3D_OFFSET_X * TileConfig.BASE_HEX_RADIUS_PX * scale;
-                    yield TileConfig.CITY_3D_OFFSET_Y * TileConfig.BASE_HEX_RADIUS_PX * scale;
-                }
-                case InGameImageRepository.ROAD_BUILDING -> {
-                    offsetX = TileConfig.ROAD_3D_OFFSET_X * TileConfig.BASE_HEX_RADIUS_PX * scale;
-                    yield TileConfig.ROAD_3D_OFFSET_Y * TileConfig.BASE_HEX_RADIUS_PX * scale;
-                }
-                default -> offsetY;
-            };
-        } else if (InGameImageRepository.TWO_D_STYLE.equals(style)) {
-            // 2D-Offsets (falls später benötigt)
-            offsetY = switch (buildingType) {
-                case InGameImageRepository.SETTLEMENT_BUILDING -> {
-                    offsetX = TileConfig.SETTLEMENT_2D_OFFSET_X * TileConfig.BASE_HEX_RADIUS_PX * scale;
-                    yield TileConfig.SETTLEMENT_2D_OFFSET_Y * TileConfig.BASE_HEX_RADIUS_PX * scale;
-                }
-                case InGameImageRepository.CITY_BUILDING -> {
-                    offsetX = TileConfig.CITY_2D_OFFSET_X * TileConfig.BASE_HEX_RADIUS_PX * scale;
-                    yield TileConfig.CITY_2D_OFFSET_Y * TileConfig.BASE_HEX_RADIUS_PX * scale;
-                }
-                default -> offsetY;
-            };
-        }
-
-        return new Point(offsetX, offsetY);
-    }
-
-    public void updateBoardVisualStyle(String style) {
+public void updateBoardVisualStyle(String style) {
 //        System.out.println("🎨 GameBoardComponent: Wechsle Visual Style von " + this.currentStyle + " zu " + style);
 
-        // 1. Style ändern
-        this.currentStyle = style;
+    // 1. Style ändern
+    this.currentStyle = style;
 
-        // 2. WICHTIG: Image-Cache leeren damit neue Style-Images geladen werden
-        imageCache.clear();
+    // 2. WICHTIG: Image-Cache leeren damit neue Style-Images geladen werden
+    imageCache.clear();
 //        System.out.println("🗑️ Image-Cache geleert für Style-Wechsel");
 
-        // 3. Board neu rendern mit neuem Style
-        if (state == ComponentState.READY) {
+    // 3. Board neu rendern mit neuem Style
+    if (state == ComponentState.READY) {
 //            System.out.println("🔄 Rendere Board neu mit Style: " + style);
-            redrawBoard();
-        } else {
-            System.out.println("⏳ Board nicht bereit, Style wird bei nächstem Render angewendet");
-        }
+        redrawBoard();
+    } else {
+        System.out.println("⏳ Board nicht bereit, Style wird bei nächstem Render angewendet");
+    }
 
 //        System.out.println("✅ Style-Update abgeschlossen!");
-    }
+}
 
-    public void redrawBoardBackground(String style) {
-        BackgroundImage backgroundImage = new BackgroundImage(
-                inGameImageRepository.getBoard(style),
-                BackgroundRepeat.NO_REPEAT,
-                BackgroundRepeat.NO_REPEAT,
-                BackgroundPosition.CENTER,
-                new BackgroundSize(1.0, 1.0, true, true, false, false)
-        );
-        gameBoardRoot.setBackground(new Background(backgroundImage));
-    }
+public void redrawBoardBackground(String style) {
+    BackgroundImage backgroundImage = new BackgroundImage(
+            inGameImageRepository.getBoard(style),
+            BackgroundRepeat.NO_REPEAT,
+            BackgroundRepeat.NO_REPEAT,
+            BackgroundPosition.CENTER,
+            new BackgroundSize(1.0, 1.0, true, true, false, false)
+    );
+    gameBoardRoot.setBackground(new Background(backgroundImage));
+}
 }
