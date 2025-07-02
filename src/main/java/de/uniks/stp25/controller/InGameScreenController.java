@@ -795,7 +795,13 @@ public class InGameScreenController {
                                 return;
                             }
                             showBanner(inGameImageRepository.LONGEST_ROAD_WIN_BANNER);
-                            longestRoadOwnerAvatar.setImage(new Image(user.avatar()));
+
+                            if (Objects.nonNull(user.avatar())) {
+                                longestRoadOwnerAvatar.setImage(new Image(user.avatar()));
+                            } else {
+                                longestRoadOwnerAvatar.setImage(inGameImageRepository.DEFAULT);
+                            }
+
                             longestRoadOwnerName.setText(user.name());
                             longestRoadPane.setVisible(true);
                             lastLongestRoadOwnerId = longestRoadPlayer.userId();
