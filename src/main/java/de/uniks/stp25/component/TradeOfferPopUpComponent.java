@@ -2,6 +2,7 @@ package de.uniks.stp25.component;
 
 import de.uniks.stp25.api.PioneersApi;
 import de.uniks.stp25.api.UsersApi;
+import de.uniks.stp25.api.dto.ResourceCountDto;
 import de.uniks.stp25.api.dto.ResourceDto;
 import de.uniks.stp25.service.TokenStorage;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
@@ -40,8 +41,8 @@ public class TradeOfferPopUpComponent extends VBox {
 
     String gameId;
     String userId;
-    ResourceDto myResources;
-    ResourceDto offeredResources;
+    ResourceCountDto myResources;
+    ResourceCountDto offeredResources;
     String partnerId;
 
     @Inject
@@ -68,7 +69,7 @@ public class TradeOfferPopUpComponent extends VBox {
         denyButton.setOnMouseClicked(this::onDenyButtonClick);
     }
 
-    public void init(ResourceDto offeredResource, String style, String partnerId) {
+    public void init(ResourceCountDto offeredResource, String style, String partnerId) {
         this.partnerId = partnerId;
         System.out.println(offeredResource);
         this.offeredResources = offeredResource;
@@ -78,7 +79,7 @@ public class TradeOfferPopUpComponent extends VBox {
         disposables.add(pioneersApi.getPlayer(gameId, userId)
                 .subscribe(player -> {
                             assert player.body() != null;
-                            myResources = new ResourceDto(player.body().resources().unknown(),
+                            myResources = new ResourceCountDto(
                                     player.body().resources().grain(),
                                     player.body().resources().brick(),
                                     player.body().resources().ore(),
@@ -238,9 +239,8 @@ public class TradeOfferPopUpComponent extends VBox {
         ((StackPane) this.getParent()).getChildren().remove(this);
     }
 
-    ResourceDto convertOfferedResources(ResourceDto offeredResources) {
-        return new ResourceDto(
-                offeredResources.unknown() * -1,
+    ResourceCountDto convertOfferedResources(ResourceCountDto offeredResources) {
+        return new ResourceCountDto(
                 offeredResources.grain() * -1,
                 offeredResources.brick() * -1,
                 offeredResources.ore() * -1,

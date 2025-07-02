@@ -745,12 +745,12 @@ public class InGameScreenController {
         );
     }
 
-    public void getOfferResources(Consumer<ResourceDto> callback) {
+    public void getOfferResources(Consumer<ResourceCountDto> callback) {
         disposables.add(pioneersApi.getMoves(currentGameId, tokenStorage.getUserId()).subscribe(
                 response -> {
                     assert response.body() != null;
                     partnerId = response.body().getLast().partner();
-                    ResourceDto aa = new ResourceDto(response.body().getLast().resources().unknown(),
+                    ResourceCountDto aa = new ResourceCountDto(
                             response.body().getLast().resources().grain(),
                             response.body().getLast().resources().brick(),
                             response.body().getLast().resources().ore(),
