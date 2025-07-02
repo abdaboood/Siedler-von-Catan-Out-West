@@ -332,7 +332,7 @@ public class GameBoardService {
                 }
             }
         }
-        return null; // Sollte nie passieren
+        return null;
     }
 
     public boolean isSettlementPlacementAllowed(Set<Hex> targetVertexId) {
@@ -590,7 +590,6 @@ public class GameBoardService {
                             if (response.isSuccessful() && response.body() != null) {
                                 GameDto gameDto = response.body();
                                 this.mapRadius = gameDto.settings().mapRadius();
-                                System.out.println("✅ MapRadius geladen: " + mapRadius);
 
                                 // WebSocket für Updates starten
                                 startGameUpdatesWebSocket();
@@ -615,7 +614,6 @@ public class GameBoardService {
                         }
                     }, error -> System.out.println("❌ WebSocket Fehler: " + error.getMessage()));
 
-            System.out.println("🔌 WebSocket verbunden: " + pattern);
         } catch (Exception e) {
             System.out.println("❌ WebSocket Verbindung fehlgeschlagen: " + e.getMessage());
         }
