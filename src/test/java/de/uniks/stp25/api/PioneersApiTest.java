@@ -54,6 +54,12 @@ public class PioneersApiTest {
     @Mock
     private Observable<Response<MoveDto>> mockMoveResponseObservable;
 
+    @Mock
+    private Observable<Response<List<MoveDto>>> mockMovesListResponseObservable;
+
+    @Mock
+    private Observable<Response<MoveDto>>       mockSingleMoveResponseObservable;
+
     private PioneersApi pioneersApi;
 
     @BeforeEach
@@ -78,9 +84,65 @@ public class PioneersApiTest {
                 .thenReturn(mockBuildingResponseObservable);
         lenient().when(pioneersRetrofitService.postMove(anyString(), anyString(), any()))
                 .thenReturn(mockMoveResponseObservable);
+        lenient().when(pioneersRetrofitService.getMoves(anyString(), anyString(), anyString()))
+                .thenReturn(mockMovesListResponseObservable);
+        lenient().when(pioneersRetrofitService.getMove(anyString(), anyString(), anyString()))
+                .thenReturn(mockSingleMoveResponseObservable);
 
         pioneersApi = new PioneersApi(retrofit, tokenStorage);
     }
+    // ==================== GET MOVES TESTS ====================
+
+    @Test
+    void testGetMoves_Success() {
+        Observable<Response<List<MoveDto>>> result = pioneersApi.getMoves("game123", "user456");
+
+        assertNotNull(result);
+        assertEquals(mockMovesListResponseObservable, result);
+        verify(tokenStorage).getAccessToken();
+        verify(pioneersRetrofitService)
+                .getMoves("Bearer test-token", "game123", "user456");
+    }
+
+    @Test
+    void testGetMoves_WithNullGameId_ReturnsNull() {
+        Observable<Response<List<MoveDto>>> result = pioneersApi.getMoves(null, "user456");
+        assertNull(result);
+    }
+
+    @Test
+    void testGetMoves_WithNullUserId_ReturnsNull() {
+        Observable<Response<List<MoveDto>>> result = pioneersApi.getMoves("game123", null);
+        assertNull(result);
+    }
+    // ==================== GET MOVES TESTS ====================
+
+    // ==================== GET MOVE TESTS ====================
+
+    @Test
+    void testGetMove_Success() {
+        Observable<Response<MoveDto>> result = pioneersApi.getMove("game123", "move789");
+
+        assertNotNull(result);
+        assertEquals(mockSingleMoveResponseObservable, result);
+        verify(tokenStorage).getAccessToken();
+        verify(pioneersRetrofitService)
+                .getMove("Bearer test-token", "game123", "move789");
+    }
+
+    @Test
+    void testGetMove_WithNullGameId_ReturnsNull() {
+        Observable<Response<MoveDto>> result = pioneersApi.getMove(null, "move789");
+        assertNull(result);
+    }
+
+    @Test
+    void testGetMove_WithNullMoveId_ReturnsNull() {
+        Observable<Response<MoveDto>> result = pioneersApi.getMove("game123", null);
+        assertNull(result);
+    }
+    // ==================== GET MOVE TESTS ====================
+
 
     // ==================== CONSTRUCTOR TESTS ====================
 

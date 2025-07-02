@@ -74,6 +74,16 @@ public class PioneersApi {
         return pioneersRetrofitService.postMove(token, gameId, move);
     }
 
+    public Observable<Response<List<MoveDto>>> getMoves(String gameId, String userId) {
+        String token = "Bearer " + tokenStorage.getAccessToken();
+        return pioneersRetrofitService.getMoves(token, gameId, userId);
+    }
+
+    public Observable<Response<MoveDto>> getMove(String gameId, String moveId) {
+        String token = "Bearer " + tokenStorage.getAccessToken();
+        return pioneersRetrofitService.getMove(token, gameId, moveId);
+    }
+
     interface PioneersRetrofitService {
         @GET(PIONEERS_MAP)
         Observable<Response<MapDto>> getMap(
@@ -81,6 +91,19 @@ public class PioneersApi {
                 @Path("gameId") String gameId
         );
 
+        @GET(PIONEERS_MOVE_BY_ID)
+        Observable<Response<MoveDto>> getMove(
+                @Header("Authorization") String accessToken,
+                @Path("gameId") String gameId,
+                @Path("moveId") String moveId
+        );
+
+        @GET(PIONEERS_MOVES)
+        Observable<Response<List<MoveDto>>> getMoves(
+                @Header("Authorization") String accessToken,
+                @Path("gameId") String gameId,
+                @Query("userId") String userId
+        );
         @GET(PIONEERS_PLAYERS)
         Observable<Response<List<PlayerDto>>> getPlayers(
                 @Header("Authorization") String accessToken,
