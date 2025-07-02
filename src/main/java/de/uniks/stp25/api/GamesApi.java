@@ -17,7 +17,7 @@ import static de.uniks.stp25.util.Constants.GAMES_URL;
 import static de.uniks.stp25.util.Constants.GAME_PATCH_DELETE_URL;
 
 public class GamesApi {
-    public static int mapRadius;
+//    public static int mapRadius;
     private final TokenStorage tokenStorage;
     private final GamesRetrofitService gamesRetrofitService;
 
@@ -29,7 +29,6 @@ public class GamesApi {
     }
 
     public Observable<Response<GameDto>> createGame(String name, String password, GameSettingsDto settings, boolean hasStarted) {
-        mapRadius = settings.mapRadius();
         CreateGameDto newGame = new CreateGameDto(name, hasStarted, settings, password);
         String token = "Bearer " + tokenStorage.getAccessToken();
         return gamesRetrofitService.createGame(token, newGame);
@@ -46,7 +45,6 @@ public class GamesApi {
     }
 
     public Observable<Response<GameDto>> patchGame(String gameId, String newOwnerUserId, String name, String password, Boolean started, GameSettingsDto gameSettings) {
-        mapRadius = gameSettings.mapRadius();
         UpdateGameDto dto = new UpdateGameDto(name, newOwnerUserId, started, gameSettings, password);
         String token = "Bearer " + tokenStorage.getAccessToken();
         return gamesRetrofitService.patchGame(token, gameId, dto);
