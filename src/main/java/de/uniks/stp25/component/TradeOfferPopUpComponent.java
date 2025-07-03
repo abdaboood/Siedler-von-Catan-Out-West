@@ -76,6 +76,8 @@ public class TradeOfferPopUpComponent extends VBox {
         this.userId = tokenStorage.getUserId();
         this.gameId = tokenStorage.getGameId();
 
+        convertedResources = convertOfferedResources(offeredResource);
+
         disposables.add(pioneersApi.getPlayer(gameId, userId)
                 .subscribe(player -> {
                             if (player.isSuccessful() && player.body() != null) {
@@ -103,11 +105,11 @@ public class TradeOfferPopUpComponent extends VBox {
                 )));
 
         resourcesToExchangeContainer.getChildren().clear();
-        addResourceIfPresent("grain", offeredResource.grain(), style);
-        addResourceIfPresent("lumber", offeredResource.lumber(), style);
-        addResourceIfPresent("wool", offeredResource.wool(), style);
-        addResourceIfPresent("ore", offeredResource.ore(), style);
-        addResourceIfPresent("brick", offeredResource.brick(), style);
+        addResourceIfPresent("grain", convertedResources.grain(), style);
+        addResourceIfPresent("lumber", convertedResources.lumber(), style);
+        addResourceIfPresent("wool", convertedResources.wool(), style);
+        addResourceIfPresent("ore", convertedResources.ore(), style);
+        addResourceIfPresent("brick", convertedResources.brick(), style);
 
 
         tradeTitelLabel.setText("Offer from ");
@@ -116,7 +118,7 @@ public class TradeOfferPopUpComponent extends VBox {
         tradeTitelLabel.setStyle("-fx-font-size: 13px");
         tradeTitelLabel.setAlignment(Pos.CENTER);
 
-        convertedResources = convertOfferedResources(offeredResource);
+
     }
 
     private void addResourceIfPresent(String resourceType, int count, String style) {
@@ -124,10 +126,18 @@ public class TradeOfferPopUpComponent extends VBox {
 
         HBox resourceBox = new HBox(5); // 5px spacing between elements
         resourceBox.setAlignment(Pos.CENTER_RIGHT);
-        Label resourceLabel = new Label(String.valueOf(count));
+        Label resourceLabel = new Label();
+
+        if (count < 0) {
+            resourceLabel.setText(String.valueOf(count));
+            resourceLabel.getStyleClass().addAll("labels", "resource-label-minus");
+        } else if (count > 0) {
+            resourceLabel.setText("+" + count);
+            resourceLabel.getStyleClass().addAll("labels", "resource-label-plus");
+        }
+
         resourceLabel.getStylesheets().add("de/uniks/stp25/fonts/style.css");
         resourceLabel.getStyleClass().add("labels");
-
 
         String styleFolder = style.equals("twoD") ? "twoD" : "threeD";
         String imagePath = String.format("/de/uniks/stp25/icons/inGame/%s/resources/%s.png", styleFolder, resourceType);

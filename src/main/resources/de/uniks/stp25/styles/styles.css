@@ -194,6 +194,12 @@
     -fx-font-family: "Ravie";
     -fx-font-size: 13px;
 }
+.resource-label-minus {
+    -fx-text-fill: red;
+}
+.resource-label-plus {
+    -fx-text-fill: green;
+}
 
 .scroll-pane.transparent {
     -fx-background-color: transparent;
