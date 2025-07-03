@@ -167,6 +167,7 @@ public class RobberComponent extends StackPane {
     private Image grain;
     private Image wool;
     private Image ore;
+    private int totalRes;
 
 
     @Inject
@@ -221,74 +222,66 @@ public class RobberComponent extends StackPane {
             if (woolCount < 0) {
                 woolCount += 1;
                 woolMC.setText(String.valueOf(woolCount));
-                totalDrops.setText("dropped: " + hasToDrop + " / " + totalDropped());
             }
         });
         grainP.setOnMouseClicked(event -> {
             if (grainCount < 0) {
                 grainCount += 1;
                 grainMC.setText(String.valueOf(grainCount));
-                totalDrops.setText("dropped: " + hasToDrop + " / " + totalDropped());
             }
         });
         oreP.setOnMouseClicked(event -> {
             if (oreCount < 0) {
                 oreCount += 1;
                 oreMC.setText(String.valueOf(oreCount));
-                totalDrops.setText("dropped: " + hasToDrop + " / " + totalDropped());
             }
         });
         brickP.setOnMouseClicked(event -> {
             if (brickCount < 0) {
                 brickCount += 1;
                 brickMC.setText(String.valueOf(brickCount));
-                totalDrops.setText("dropped: " + hasToDrop + " / " + totalDropped());
             }
         });
         lumberP.setOnMouseClicked(event -> {
             if (lumberCount < 0) {
                 lumberCount += 1;
                 lumberMC.setText(String.valueOf(lumberCount));
-                totalDrops.setText("dropped: " + hasToDrop + " / " + totalDropped());
             }
         });
         woolM.setOnMouseClicked(event -> {
-            if (woolCount > -playerResources.wool()) {
+            if (woolCount > -playerResources.wool() && totalDropped() < hasToDrop) {
                 woolCount -= 1;
                 woolMC.setText(String.valueOf(woolCount));
-                totalDrops.setText("dropped: " + hasToDrop + " / " + totalDropped());
             }
         });
 
         grainM.setOnMouseClicked(event -> {
-            if (grainCount > -playerResources.grain()) {
+            if (grainCount > -playerResources.grain() && totalDropped() < hasToDrop) {
                 grainCount -= 1;
                 grainMC.setText(String.valueOf(grainCount));
-                totalDrops.setText("dropped: " + hasToDrop + " / " + totalDropped());
             }
         });
 
         oreM.setOnMouseClicked(event -> {
-            if (oreCount > -playerResources.ore()) {
+            if (oreCount > -playerResources.ore() && totalDropped() < hasToDrop) {
                 oreCount -= 1;
                 oreMC.setText(String.valueOf(oreCount));
-                totalDrops.setText("dropped: " + hasToDrop + " / " + totalDropped());
             }
         });
 
         lumberM.setOnMouseClicked(event -> {
-            if (lumberCount > -playerResources.lumber()) {
+            System.out.println(totalDropped());
+            System.out.println(totalRes);
+            if (lumberCount > -playerResources.lumber() && totalDropped() < hasToDrop) {
                 lumberCount -= 1;
                 lumberMC.setText(String.valueOf(lumberCount));
-                totalDrops.setText("dropped: " + hasToDrop + " / " + totalDropped());
             }
         });
 
         brickM.setOnMouseClicked(event -> {
-            if (brickCount > -playerResources.brick()) {
+            if (brickCount > -playerResources.brick() && totalDropped() < hasToDrop) {
                 brickCount -= 1;
                 brickMC.setText(String.valueOf(brickCount));
-                totalDrops.setText("dropped: " + hasToDrop + " / " + totalDropped());
             }
         });
     }
@@ -377,8 +370,8 @@ public class RobberComponent extends StackPane {
                 playerResources = response.body().resources();
                 int total = totalResources(response.body().resources());
                 if (total > 7) {
-                    System.out.println("ich wurde aufgerufen2");
                     this.setVisible(true);
+                    totalDrops.setText("You have " + totalRes + " cards. Discard " + hasToDrop + " cards");
                     dropContainer.setVisible(true);
                     robbingContainer.setVisible(false);
                     setupDropCardUI();
@@ -392,6 +385,7 @@ public class RobberComponent extends StackPane {
 
     private int totalResources(ResourceDto res) {
         int i = res.brick() + res.lumber() + res.grain() + res.wool() + res.ore();
+        totalRes = i;
         hasToDrop = i / 2;
         return i;
     }
@@ -450,7 +444,7 @@ public class RobberComponent extends StackPane {
             buildings.setAll(nearbyBuildings);
         });
 
-        if(buildings.isEmpty()){
+        if (buildings.isEmpty()) {
             selectedTargetId = null;
             robPlayer();
         }
