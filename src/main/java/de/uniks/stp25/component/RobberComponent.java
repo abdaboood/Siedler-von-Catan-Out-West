@@ -13,7 +13,6 @@ import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
-import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
@@ -21,7 +20,6 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
 import org.controlsfx.control.PopOver;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.event.OnDestroy;
@@ -30,10 +28,24 @@ import org.fulib.fx.annotation.event.OnRender;
 import org.fulib.fx.controller.Subscriber;
 
 import javax.inject.Inject;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 
 @Component(view = "Robber.fxml")
 public class RobberComponent extends StackPane {
+    public ImageView oreImage;
+    public ImageView woolImage;
+    public ImageView grainImage;
+    public ImageView brickImage;
+    public ImageView lumberImage;
+    public StackPane playerCon1;
+    public StackPane playerCon2;
+    public StackPane playerCon3;
+    public StackPane playerCon4;
+    public StackPane playerCon5;
+    public StackPane playerCon6;
     @FXML
     private StackPane rootPane;
     @FXML
@@ -53,25 +65,25 @@ public class RobberComponent extends StackPane {
     @FXML
     public Label totalDrops;
     @FXML
-    private Button woolP;
+    private ImageView woolP;
     @FXML
-    private Button woolM;
+    private ImageView woolM;
     @FXML
-    private Button grainP;
+    private ImageView grainP;
     @FXML
-    private Button grainM;
+    private ImageView grainM;
     @FXML
-    private Button oreP;
+    private ImageView oreP;
     @FXML
-    private Button oreM;
+    private ImageView oreM;
     @FXML
-    private Button brickP;
+    private ImageView brickP;
     @FXML
-    private Button brickM;
+    private ImageView brickM;
     @FXML
-    private Button lumberP;
+    private ImageView lumberP;
     @FXML
-    private Button lumberM;
+    private ImageView lumberM;
     @FXML
     private Button confirmButton;
 
@@ -250,15 +262,17 @@ public class RobberComponent extends StackPane {
                     }
 
                     ExpectedMoveDto move = response.body().expectedMoves().getFirst();
-                    switch (move.action()) {
-                        case "drop":
-                            playerHasToDropCards();
-                            break;
-                        case "rob":
-                            placeRobberPhase();
-                            break;
-                        default:
-                            this.setVisible(false);
+                    if (move.players().getFirst().equals(tokenStorage.getUserId())) {
+                        switch (move.action()) {
+                            case "drop":
+                                playerHasToDropCards();
+                                break;
+                            case "rob":
+                                placeRobberPhase();
+                                break;
+                            default:
+                                this.setVisible(false);
+                        }
                     }
                 }, Throwable::printStackTrace);
     }
@@ -272,6 +286,8 @@ public class RobberComponent extends StackPane {
             subscriber.subscribe(pioneersApi.postMove(gameId, "drop", null, null, dropResources, null), response -> {
                 if (response.isSuccessful()) {
                     this.setVisible(false);
+                    robbingContainer.setVisible(false);
+                    dropContainer.setVisible(false);
                     woolCount = 0;
                     grainCount = 0;
                     oreCount = 0;
@@ -371,7 +387,7 @@ public class RobberComponent extends StackPane {
 
                 if (buildingPos.equals(List.of(locX, locY, locZ))) {
                     nearbyBuildings.add(building);
-                    if (!building.owner().equals(currentUserId) || !ownerBuildings.contains(building.owner())) {
+                    if (!building.owner().equals(currentUserId) && !ownerBuildings.contains(building.owner())) {
                         ownerBuildings.add(building.owner());
                     }
                     continue;
@@ -380,7 +396,7 @@ public class RobberComponent extends StackPane {
                 Integer expectedSide = hexSideMap.get(buildingPos);
                 if (expectedSide != null && expectedSide == side) {
                     nearbyBuildings.add(building);
-                    if (!building.owner().equals(currentUserId) || !ownerBuildings.contains(building.owner())) {
+                    if (!building.owner().equals(currentUserId) && !ownerBuildings.contains(building.owner())) {
                         ownerBuildings.add(building.owner());
                     }
                 }
@@ -417,9 +433,16 @@ public class RobberComponent extends StackPane {
                             name.setVisible(true);
 
                             avatar.setOnMouseClicked(e -> {
-                                System.out.println(" Würde gelkickt");
+                                // Reset all avatars and names
+                                Platform.runLater(() -> {
+                                    for (int j = 0; j < avatars.size(); j++) {
+                                        avatars.get(j).setImage(null);
+                                        names.get(j).setText("");
+                                    }
+                                });
                                 selectedTargetId = playerId;
                                 robPlayer();
+
                             });
                         });
                     }
@@ -436,8 +459,10 @@ public class RobberComponent extends StackPane {
                 response -> {
                     if (response.isSuccessful()) {
                         assert response.body() != null;
-                        currentRobber = response.body().robber();
-                        currentRobberTile = location.getTile();
+                        this.setVisible(false);
+                        robbingContainer.setVisible(false);
+
+
                         updateGameState();
                     } else {
                         //in case of a failure broadcast the servers an error message

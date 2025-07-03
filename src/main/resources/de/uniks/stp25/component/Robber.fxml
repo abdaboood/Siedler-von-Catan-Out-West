@@ -1,98 +1,212 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.Insets?>
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.image.ImageView?>
-<?import javafx.scene.layout.AnchorPane?>
-<?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.StackPane?>
-
-<fx:root fx:id="rootPane" prefHeight="400.0" prefWidth="808.0" type="StackPane" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.RobberComponent">
-   <children>
-      <AnchorPane fx:id="dropContainer" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="834.0" style="-fx-background-color: #946a27;">
-          <children>
-              <Label fx:id="totalDrops" layoutX="364.0" layoutY="140.0" text="droped: " textFill="WHITE" />
-              <Button fx:id="lumberP" layoutX="644.0" layoutY="224.0" mnemonicParsing="false" text="lumber +" />
-              <Button fx:id="woolM" layoutX="86.0" layoutY="297.0" mnemonicParsing="false" text="wool -" />
-              <Button fx:id="woolP" layoutX="86.0" layoutY="224.0" mnemonicParsing="false" text="wool +" />
-              <Button fx:id="grainM" layoutX="217.0" layoutY="297.0" mnemonicParsing="false" text="grain -" />
-              <Button fx:id="grainP" layoutX="209.0" layoutY="224.0" mnemonicParsing="false" text="grain +" />
-              <Button fx:id="brickM" layoutX="351.0" layoutY="297.0" mnemonicParsing="false" text="brick -" />
-              <Button fx:id="brickP" layoutX="351.0" layoutY="224.0" mnemonicParsing="false" text="brick +" />
-              <Button fx:id="oreP" layoutX="499.0" layoutY="224.0" mnemonicParsing="false" text="ore +" />
-              <Button fx:id="oreM" layoutX="499.0" layoutY="297.0" mnemonicParsing="false" text="ore -" />
-              <Button fx:id="lumberM" layoutX="644.0" layoutY="297.0" mnemonicParsing="false" text="lumber -" />
-              <Button fx:id="confirmButton" layoutX="352.0" layoutY="47.0" mnemonicParsing="false" text="confirmButton" />
-              <Label fx:id="lumberMC" layoutX="661.0" layoutY="334.0" prefHeight="6.0" prefWidth="28.0" textFill="RED" />
-              <Label fx:id="oreMC" layoutX="499.0" layoutY="334.0" prefHeight="6.0" prefWidth="28.0" textFill="RED" />
-              <Label fx:id="brickMC" layoutX="364.0" layoutY="334.0" prefHeight="6.0" prefWidth="28.0" textFill="#ff0101" />
-              <Label fx:id="grainMC" layoutX="229.0" layoutY="334.0" prefHeight="6.0" prefWidth="28.0" textFill="RED" />
-              <Label fx:id="woolMC" layoutX="97.0" layoutY="334.0" prefHeight="6.0" prefWidth="28.0" textFill="RED" />
-          </children>
-      </AnchorPane>
-      <HBox fx:id="robbingContainer" prefHeight="100.0" prefWidth="200.0" style="-fx-background-color: #946a27;" StackPane.alignment="CENTER">
-         <children>
-            <StackPane maxWidth="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="144.0">
-               <children>
-                  <Label fx:id="playerName1" text="Label" StackPane.alignment="CENTER">
-                     <StackPane.margin>
-                        <Insets bottom="200.0" />
-                     </StackPane.margin>
-                  </Label>
-                  <ImageView fx:id="playerAvatar1" fitHeight="120.0" fitWidth="144.0" pickOnBounds="true" preserveRatio="true" />
-               </children>
-            </StackPane>
-            <StackPane layoutX="10.0" layoutY="10.0" maxWidth="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="144.0">
-               <children>
-                  <Label fx:id="playerName2" text="Label" StackPane.alignment="CENTER">
-                     <StackPane.margin>
-                        <Insets bottom="200.0" />
-                     </StackPane.margin>
-                  </Label>
-                  <ImageView fx:id="playerAvatar2" fitHeight="120.0" fitWidth="144.0" pickOnBounds="true" preserveRatio="true" />
-               </children>
-            </StackPane>
-            <StackPane layoutX="154.0" layoutY="10.0" maxWidth="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="144.0">
-               <children>
-                  <Label fx:id="playerName3" text="Label" StackPane.alignment="CENTER">
-                     <StackPane.margin>
-                        <Insets bottom="200.0" />
-                     </StackPane.margin>
-                  </Label>
-                  <ImageView fx:id="playerAvatar3" fitHeight="120.0" fitWidth="144.0" pickOnBounds="true" preserveRatio="true" />
-               </children>
-            </StackPane>
-            <StackPane layoutX="298.0" layoutY="10.0" maxWidth="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="144.0">
-               <children>
-                  <Label fx:id="playerName4" text="Label" StackPane.alignment="CENTER">
-                     <StackPane.margin>
-                        <Insets bottom="200.0" />
-                     </StackPane.margin>
-                  </Label>
-                  <ImageView fx:id="playerAvatar4" fitHeight="120.0" fitWidth="144.0" pickOnBounds="true" preserveRatio="true" />
-               </children>
-            </StackPane>
-            <StackPane layoutX="442.0" layoutY="10.0" maxWidth="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="144.0">
-               <children>
-                  <Label fx:id="playerName5" text="Label" StackPane.alignment="CENTER">
-                     <StackPane.margin>
-                        <Insets bottom="200.0" />
-                     </StackPane.margin>
-                  </Label>
-                  <ImageView fx:id="playerAvatar5" fitHeight="120.0" fitWidth="144.0" pickOnBounds="true" preserveRatio="true" />
-               </children>
-            </StackPane>
-            <StackPane layoutX="586.0" layoutY="10.0" maxWidth="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="144.0">
-               <children>
-                  <Label fx:id="playerName6" text="Label" StackPane.alignment="CENTER">
-                     <StackPane.margin>
-                        <Insets bottom="200.0" />
-                     </StackPane.margin>
-                  </Label>
-                  <ImageView fx:id="playerAvatar6" fitHeight="120.0" fitWidth="144.0" pickOnBounds="true" preserveRatio="true" />
-               </children>
-            </StackPane>
-         </children></HBox>
-   </children>
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Font?>
+<?import javafx.scene.text.Text?>
+<fx:root fx:id="rootPane" prefHeight="534.0" prefWidth="829.0" type="StackPane" xmlns="http://javafx.com/javafx/21"
+         xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.RobberComponent">
+    <AnchorPane fx:id="dropContainer" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity"
+                minWidth="-Infinity" prefHeight="531.0" prefWidth="828.0"
+                style="-fx-background-color: #d4b979; -fx-border-color: black; -fx-border-width: 3;">
+        <Button fx:id="confirmButton" layoutX="329.0" layoutY="79.0" mnemonicParsing="false" text="confirmButton"/>
+        <StackPane layoutX="660.0" layoutY="150.0" prefHeight="300.0" prefWidth="150.0">
+            <Label fx:id="oreMC" prefHeight="6.0" prefWidth="28.0" textFill="RED"
+                   StackPane.alignment="TOP_CENTER"/>
+            <ImageView fitHeight="200.0" fitWidth="150.0">
+                <Image url="@../icons/R3_icons/backgroundPics/resourceBackground.png"/>
+            </ImageView>
+            <ImageView fx:id="oreImage" fitHeight="145.0" fitWidth="100.0" pickOnBounds="true"
+                       preserveRatio="true"/>
+            <ImageView fx:id="oreM" fitHeight="26.0" fitWidth="28.0" StackPane.alignment="BOTTOM_CENTER">
+                <StackPane.margin>
+                    <Insets bottom="25.0"/>
+                </StackPane.margin>
+                <Image url="@../icons/R3_icons/icon/coin.png"/>
+            </ImageView>
+            <ImageView fx:id="oreP" fitHeight="26.0" fitWidth="28.0" StackPane.alignment="TOP_CENTER">
+                <StackPane.margin>
+                    <Insets top="25.0"/>
+                </StackPane.margin>
+                <Image url="@../icons/R3_icons/icon/coin.png"/>
+            </ImageView>
+        </StackPane>
+        <StackPane layoutX="500.0" layoutY="150.0" prefHeight="300.0" prefWidth="150.0">
+            <Label fx:id="woolMC" prefHeight="6.0" prefWidth="28.0" textFill="RED"
+                   StackPane.alignment="TOP_CENTER"/>
+            <ImageView fitHeight="200.0" fitWidth="150.0">
+                <Image url="@../icons/R3_icons/backgroundPics/resourceBackground.png"/>
+            </ImageView>
+            <ImageView fx:id="woolImage" fitHeight="145.0" fitWidth="100.0" pickOnBounds="true"
+                       preserveRatio="true"/>
+            <ImageView fx:id="woolM" fitHeight="26.0" fitWidth="28.0" StackPane.alignment="BOTTOM_CENTER">
+                <StackPane.margin>
+                    <Insets bottom="25.0"/>
+                </StackPane.margin>
+                <Image url="@../icons/R3_icons/icon/coin.png"/>
+            </ImageView>
+            <ImageView fx:id="woolP" fitHeight="26.0" fitWidth="28.0" StackPane.alignment="TOP_CENTER">
+                <StackPane.margin>
+                    <Insets top="25.0"/>
+                </StackPane.margin>
+                <Image url="@../icons/R3_icons/icon/coin.png"/>
+            </ImageView>
+        </StackPane>
+        <StackPane layoutX="340.0" layoutY="150.0" prefHeight="300.0" prefWidth="150.0">
+            <Label fx:id="grainMC" prefHeight="6.0" prefWidth="28.0" textFill="#ff0101"
+                   StackPane.alignment="TOP_CENTER"/>
+            <ImageView fitHeight="200.0" fitWidth="150.0">
+                <Image url="@../icons/R3_icons/backgroundPics/resourceBackground.png"/>
+            </ImageView>
+            <ImageView fx:id="grainImage" fitHeight="145.0" fitWidth="100.0" pickOnBounds="true"
+                       preserveRatio="true"/>
+            <ImageView fx:id="grainP" fitHeight="26.0" fitWidth="28.0" StackPane.alignment="TOP_CENTER">
+                <StackPane.margin>
+                    <Insets top="25.0"/>
+                </StackPane.margin>
+                <Image url="@../icons/R3_icons/icon/coin.png"/>
+            </ImageView>
+            <ImageView fx:id="grainM" fitHeight="26.0" fitWidth="28.0" StackPane.alignment="BOTTOM_CENTER">
+                <StackPane.margin>
+                    <Insets bottom="25.0"/>
+                </StackPane.margin>
+                <Image url="@../icons/R3_icons/icon/coin.png"/>
+            </ImageView>
+        </StackPane>
+        <StackPane layoutX="180.0" layoutY="150.0" prefHeight="300.0" prefWidth="150.0">
+            <Label fx:id="brickMC" prefHeight="6.0" prefWidth="28.0" textFill="RED"
+                   StackPane.alignment="TOP_CENTER"/>
+            <ImageView fitHeight="200.0" fitWidth="150.0">
+                <Image url="@../icons/R3_icons/backgroundPics/resourceBackground.png"/>
+            </ImageView>
+            <ImageView fx:id="brickImage" fitHeight="145.0" fitWidth="100.0" pickOnBounds="true"
+                       preserveRatio="true"/>
+            <ImageView fx:id="brickM" fitHeight="26.0" fitWidth="28.0" StackPane.alignment="BOTTOM_CENTER">
+                <StackPane.margin>
+                    <Insets bottom="25.0"/>
+                </StackPane.margin>
+                <Image url="@../icons/R3_icons/icon/coin.png"/>
+            </ImageView>
+            <ImageView fx:id="brickP" fitHeight="26.0" fitWidth="28.0" StackPane.alignment="TOP_CENTER">
+                <StackPane.margin>
+                    <Insets top="25.0"/>
+                </StackPane.margin>
+                <Image url="@../icons/R3_icons/icon/coin.png"/>
+            </ImageView>
+        </StackPane>
+        <StackPane layoutX="20.0" layoutY="150.0" prefHeight="300.0" prefWidth="150.0">
+            <Label fx:id="lumberMC" prefHeight="6.0" prefWidth="28.0" textFill="RED"
+                   StackPane.alignment="TOP_CENTER">
+                <font>
+                    <Font name="Ravie" size="15.0"/>
+                </font>
+            </Label>
+            <ImageView fitHeight="200.0" fitWidth="150.0">
+                <Image url="@../icons/R3_icons/backgroundPics/resourceBackground.png"/>
+            </ImageView>
+            <ImageView fx:id="lumberImage" fitHeight="145.0" fitWidth="100.0" pickOnBounds="true"
+                       preserveRatio="true"/>
+            <ImageView fx:id="lumberP" fitHeight="26.0" fitWidth="28.0" StackPane.alignment="TOP_CENTER">
+                <StackPane.margin>
+                    <Insets top="25.0"/>
+                </StackPane.margin>
+                <Image url="@../icons/R3_icons/icon/coin.png"/>
+            </ImageView>
+            <ImageView fx:id="lumberM" fitHeight="26.0" fitWidth="28.0" StackPane.alignment="BOTTOM_CENTER">
+                <StackPane.margin>
+                    <Insets bottom="25.0"/>
+                </StackPane.margin>
+                <Image url="@../icons/R3_icons/icon/coin.png"/>
+            </ImageView>
+        </StackPane>
+        <Label fx:id="totalDrops" layoutX="347.0" layoutY="14.0" styleClass="building"
+               stylesheets="@../fonts/style.css"/>
+    </AnchorPane>
+    <AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="534.0"
+                prefWidth="799.0">
+        <ImageView fitHeight="539.0" fitWidth="808.0" layoutX="1.0" layoutY="1.0">
+            <Image url="@../icons/R3_icons/backgroundPics/NotifBackground.png"/>
+        </ImageView>
+        <Text layoutX="155.0" layoutY="106.0" strokeType="OUTSIDE" strokeWidth="0.0"
+              text="You placed the robber. Now choose a player with a settlement or city adjacent to this tile to steal 1 random resource card from."
+              wrappingWidth="530.2000274658203">
+            <font>
+                <Font name="Ravie" size="32.0"/>
+            </font>
+        </Text>
+        <StackPane fx:id="playerCon1" layoutX="117.0" layoutY="331.0">
+            <ImageView fitHeight="115.0" fitWidth="75.0">
+                <Image url="@../icons/R3_icons/backgroundPics/tradePlayer_background.png"/>
+            </ImageView>
+            <Label fx:id="playerName1" StackPane.alignment="BOTTOM_CENTER">
+                <StackPane.margin>
+                    <Insets bottom="5.0"/>
+                </StackPane.margin>
+            </Label>
+            <ImageView fx:id="playerAvatar1" fitHeight="66.0" fitWidth="55.0" pickOnBounds="true"
+                       preserveRatio="true"/>
+        </StackPane>
+        <StackPane fx:id="playerCon2" layoutX="205.0" layoutY="331.0">
+            <ImageView fitHeight="115.0" fitWidth="75.0">
+                <Image url="@../icons/R3_icons/backgroundPics/tradePlayer_background.png"/>
+            </ImageView>
+            <Label fx:id="playerName2" StackPane.alignment="BOTTOM_CENTER">
+                <StackPane.margin>
+                    <Insets bottom="5.0"/>
+                </StackPane.margin>
+            </Label>
+            <ImageView fx:id="playerAvatar2" fitHeight="66.0" fitWidth="55.0" pickOnBounds="true"
+                       preserveRatio="true"/>
+        </StackPane>
+        <StackPane fx:id="playerCon3" layoutX="299.0" layoutY="331.0">
+            <ImageView fitHeight="115.0" fitWidth="75.0">
+                <Image url="@../icons/R3_icons/backgroundPics/tradePlayer_background.png"/>
+            </ImageView>
+            <Label fx:id="playerName3" StackPane.alignment="BOTTOM_CENTER">
+                <StackPane.margin>
+                    <Insets bottom="5.0"/>
+                </StackPane.margin>
+            </Label>
+            <ImageView fx:id="playerAvatar3" fitHeight="66.0" fitWidth="55.0" pickOnBounds="true"
+                       preserveRatio="true"/>
+        </StackPane>
+        <StackPane fx:id="playerCon4" layoutX="389.0" layoutY="331.0">
+            <ImageView fitHeight="115.0" fitWidth="75.0">
+                <Image url="@../icons/R3_icons/backgroundPics/tradePlayer_background.png"/>
+            </ImageView>
+            <Label fx:id="playerName4" StackPane.alignment="BOTTOM_CENTER">
+                <StackPane.margin>
+                    <Insets bottom="5.0"/>
+                </StackPane.margin>
+            </Label>
+            <ImageView fx:id="playerAvatar4" fitHeight="66.0" fitWidth="55.0" pickOnBounds="true"
+                       preserveRatio="true"/>
+        </StackPane>
+        <StackPane fx:id="playerCon5" layoutX="485.0" layoutY="331.0">
+            <ImageView fitHeight="115.0" fitWidth="75.0">
+                <Image url="@../icons/R3_icons/backgroundPics/tradePlayer_background.png"/>
+            </ImageView>
+            <Label fx:id="playerName5" StackPane.alignment="BOTTOM_CENTER">
+                <StackPane.margin>
+                    <Insets bottom="5.0"/>
+                </StackPane.margin>
+            </Label>
+            <ImageView fx:id="playerAvatar5" fitHeight="66.0" fitWidth="55.0" pickOnBounds="true"
+                       preserveRatio="true"/>
+        </StackPane>
+        <StackPane fx:id="playerCon6" layoutX="578.0" layoutY="331.0">
+            <ImageView fitHeight="115.0" fitWidth="75.0">
+                <Image url="@../icons/R3_icons/backgroundPics/tradePlayer_background.png"/>
+            </ImageView>
+            <Label fx:id="playerName6" StackPane.alignment="BOTTOM_CENTER">
+                <StackPane.margin>
+                    <Insets bottom="5.0"/>
+                </StackPane.margin>
+            </Label>
+            <ImageView fx:id="playerAvatar6" fitHeight="66.0" fitWidth="55.0" pickOnBounds="true"
+                       preserveRatio="true"/>
+        </StackPane>
+    </AnchorPane>
 </fx:root>
