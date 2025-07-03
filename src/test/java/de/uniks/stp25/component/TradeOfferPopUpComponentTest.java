@@ -6,6 +6,7 @@ import de.uniks.stp25.api.dto.ResourceDto;
 import de.uniks.stp25.service.TokenStorage;
 import io.reactivex.rxjava3.core.Observable;
 import javafx.application.Platform;
+import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.StackPane;
@@ -35,11 +36,16 @@ public class TradeOfferPopUpComponentTest {
     @Mock
     Subscriber subscriber;
 
-    private TradeOfferPopUpComponent controller;
-    private Button acceptButton;
-    private Button denyButton;
-    private Label traderNameLabel;
-    private Label tradeTitelLabel;
+    @FXML
+    TradeOfferPopUpComponent controller;
+    @FXML
+    Button acceptButton;
+    @FXML
+    Button denyButton;
+    @FXML
+    Label traderNameLabel;
+    @FXML
+    Label tradeTitelLabel;
 
     @BeforeAll
     public static void initToolkit() {
@@ -71,7 +77,6 @@ public class TradeOfferPopUpComponentTest {
         controller.acceptButton = acceptButton;
         controller.denyButton = denyButton;
         controller.traderNameLabel = traderNameLabel;
-        controller.tradeTitelLabel = tradeTitelLabel;
         controller.resourcesToExchangeContainer = new javafx.scene.layout.VBox();
     }
 

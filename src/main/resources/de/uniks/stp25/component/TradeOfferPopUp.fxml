@@ -1,67 +1,66 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.*?>
-<?import javafx.scene.control.*?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.*?>
 
-<fx:root
-        alignment="TOP_CENTER"
-        maxHeight="345.0"
-        maxWidth="233.0"
-        minHeight="340"
-        minWidth="220"
-        prefHeight="345.0"
-        prefWidth="233.0"
-        spacing="10"
-        style="-fx-background-color: #F7E2B5; -fx-border-color: #664b23; -fx-border-width: 2; -fx-background-radius: 16; -fx-border-radius: 16; -fx-effect: dropshadow(gaussian, #222, 8, 0, 0, 2);"
-        type="VBox"
-        xmlns="http://javafx.com/javafx/17.0.12"
-        xmlns:fx="http://javafx.com/fxml/1"
-        fx:controller="de.uniks.stp25.component.TradeOfferPopUpComponent"
->
-    <Label fx:id="traderNameLabel" styleClass="labels">
-        <graphic>
-            <Label fx:id="tradeTitelLabel" text="Offer from" />
-        </graphic>
-        <VBox.margin>
-            <Insets top="10" right="10" bottom="10" left="10"/>
-        </VBox.margin>
-    </Label>
-
-    <Separator style="-fx-background-color: #664b23; -fx-border-style: dashed;" />
-
-    <ScrollPane fitToWidth="true"
-                maxHeight="120"
-                minHeight="40"
-                style="-fx-background: transparent; -fx-background-color: transparent;"
-                hbarPolicy="NEVER"
-    >
-        <VBox fx:id="resourcesToExchangeContainer"
-              alignment="CENTER_RIGHT"
-              prefWidth="180"
-              spacing="8"
-              style="-fx-padding: 10;"/>
-    </ScrollPane>
-
-    <Separator style="-fx-background-color: #664b23; -fx-border-style: dashed;" />
-
-    <HBox alignment="CENTER" spacing="20">
-        <Button fx:id="acceptButton"
-                prefHeight="60"
-                prefWidth="74.0"
-                style="-fx-background-color: #5DD05B; -fx-text-fill: white; -fx-font-size: 28px; -fx-background-radius: 30; -fx-effect: dropshadow(gaussian, #222, 2, 0, 0, 1);"
-                text="✓" />
-        <Button fx:id="denyButton"
-                prefHeight="60"
-                prefWidth="80.0"
-                style="-fx-background-color: #D74C4C; -fx-text-fill: white; -fx-font-size: 28px; -fx-background-radius: 30; -fx-effect: dropshadow(gaussian, #222, 2, 0, 0, 1);"
-                text="✗" />
-        <VBox.margin>
-            <Insets top="10" right="10" bottom="10" left="10"/>
-        </VBox.margin>
-    </HBox>
-
-    <VBox.margin>
-        <Insets top="4" right="10" bottom="8" left="10"/>
-    </VBox.margin>
+<fx:root type="VBox"
+         xmlns:fx="http://javafx.com/fxml/1"
+         xmlns="http://javafx.com/javafx/17.0.12"
+         fx:controller="de.uniks.stp25.component.TradeOfferPopUpComponent"
+         alignment="TOP_CENTER"
+         style="-fx-background-color: transparent;">
+    <children>
+        <StackPane fx:id="popupStack" alignment="TOP_CENTER">
+            <ImageView fx:id="backgroundImageView"
+                       fitWidth="285"
+                       preserveRatio="false"
+                       smooth="true"/>
+            <VBox fx:id="contentVBox"
+                  alignment="TOP_CENTER"
+                  fillWidth="true"
+                  minWidth="220"
+                  maxWidth="285"
+                  spacing="0"
+                  style="-fx-padding: 22 28 18 36;">
+                <Label fx:id="traderNameLabel"
+                       alignment="CENTER"
+                       maxWidth="Infinity"
+                       styleClass="labels"
+                       text="Offer from ..."
+                       style="-fx-font-size: 18px; -fx-font-family: 'OldTown'; -fx-text-fill: #222;"/>
+                <VBox fx:id="resourcesToExchangeContainer"
+                      alignment="TOP_LEFT"
+                      spacing="11"
+                      maxWidth="180"/>
+                <Pane minHeight="10" VBox.vgrow="ALWAYS"/>
+                <HBox alignment="CENTER" spacing="38">
+                    <Button fx:id="acceptButton"
+                            style="-fx-background-color: transparent;"
+                            maxHeight="70" maxWidth="70" minHeight="65" minWidth="65">
+                        <graphic>
+                            <ImageView fitHeight="60" fitWidth="60" preserveRatio="true">
+                                <image>
+                                    <Image url="@../icons/trading/done.jpg"/>
+                                </image>
+                            </ImageView>
+                        </graphic>
+                    </Button>
+                    <Button fx:id="denyButton"
+                            style="-fx-background-color: transparent;"
+                            maxHeight="70" maxWidth="70" minHeight="65" minWidth="65">
+                        <graphic>
+                            <ImageView fitHeight="60" fitWidth="60" preserveRatio="true">
+                                <image>
+                                    <Image url="@../icons/trading/decline.png"/>
+                                </image>
+                            </ImageView>
+                        </graphic>
+                    </Button>
+                </HBox>
+            </VBox>
+        </StackPane>
+    </children>
 </fx:root>

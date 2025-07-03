@@ -7,6 +7,7 @@ import de.uniks.stp25.service.TokenStorage;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -28,15 +29,19 @@ import java.util.Objects;
 public class TradeOfferPopUpComponent extends VBox {
 
     @FXML
-    Label traderNameLabel;
+    public StackPane popupStack;
     @FXML
-    Label tradeTitelLabel;
+    public ImageView backgroundImageView;
     @FXML
-    Button acceptButton;
+    public VBox contentVBox;
     @FXML
-    Button denyButton;
+    public Label traderNameLabel;
     @FXML
-    VBox resourcesToExchangeContainer;
+    public Button acceptButton;
+    @FXML
+    public Button denyButton;
+    @FXML
+    public VBox resourcesToExchangeContainer;
 
     String gameId;
     String userId;
@@ -44,7 +49,6 @@ public class TradeOfferPopUpComponent extends VBox {
     ResourceDto offeredResources;
     ResourceDto convertedResources;
     String partnerId;
-
 
     @Inject
     TokenStorage tokenStorage;
@@ -57,15 +61,19 @@ public class TradeOfferPopUpComponent extends VBox {
 
     private final CompositeDisposable disposables;
 
-
     @Inject
     public TradeOfferPopUpComponent() {
-        // Constructor for dependency injection
         disposables = new CompositeDisposable();
     }
 
     @FXML
     public void initialize() {
+        // Hintergrundbild initial setzen
+        String backgroundImagePath = "/de/uniks/stp25/icons/trading/TradeOfferPopUpBackground.png";
+        Image bgImage = new Image(Objects.requireNonNull(getClass().getResource(backgroundImagePath)).toExternalForm());
+        backgroundImageView.setImage(bgImage);
+        backgroundImageView.setFitHeight(300);
+
         acceptButton.setOnMouseClicked(this::onAcceptButtonClick);
         denyButton.setOnMouseClicked(this::onDenyButtonClick);
     }
@@ -78,10 +86,22 @@ public class TradeOfferPopUpComponent extends VBox {
 
         convertedResources = convertOfferedResources(offeredResource);
 
+        // Trader-Name setzen
+        disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), partnerId).subscribe(
+                user -> {
+                    if (user.isSuccessful() && user.body() != null) {
+                        Platform.runLater(() -> traderNameLabel.setText("Offer from " + user.body().name()));
+                    }
+                },
+                error -> System.err.println("Error fetching partner name: " + error.getMessage())
+        ));
+
+        // Ressourcen des Spielers holen
         disposables.add(pioneersApi.getPlayer(gameId, userId)
                 .subscribe(player -> {
                             if (player.isSuccessful() && player.body() != null) {
-                                myResources = new ResourceDto(player.body().resources().unknown(),
+                                myResources = new ResourceDto(
+                                        player.body().resources().unknown(),
                                         player.body().resources().grain(),
                                         player.body().resources().brick(),
                                         player.body().resources().ore(),
@@ -92,18 +112,7 @@ public class TradeOfferPopUpComponent extends VBox {
                         },
                         error -> System.err.println("Error fetching player resources: " + error.getMessage())));
 
-        disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), partnerId).subscribe(
-                user -> {
-                    if (user.isSuccessful() && user.body() != null) {
-                        traderNameLabel.setText(user.body().name());
-                        traderNameLabel.getStylesheets().add("de/uniks/stp25/fonts/style.css");
-                        traderNameLabel.getStyleClass().add("labels");
-                        traderNameLabel.setStyle("-fx-font-size: 13px");
-                    }
-                },
-                error -> System.err.println("Error fetching partner name: " + error.getMessage()
-                )));
-
+        // Ressourcenanzeige bauen
         resourcesToExchangeContainer.getChildren().clear();
         addResourceIfPresent("grain", convertedResources.grain(), style);
         addResourceIfPresent("lumber", convertedResources.lumber(), style);
@@ -111,54 +120,54 @@ public class TradeOfferPopUpComponent extends VBox {
         addResourceIfPresent("ore", convertedResources.ore(), style);
         addResourceIfPresent("brick", convertedResources.brick(), style);
 
-
-        tradeTitelLabel.setText("Offer from ");
-        tradeTitelLabel.getStylesheets().add("de/uniks/stp25/fonts/style.css");
-        tradeTitelLabel.getStyleClass().add("labels");
-        tradeTitelLabel.setStyle("-fx-font-size: 13px");
-        tradeTitelLabel.setAlignment(Pos.CENTER);
-
-
+        // Hintergrundhöhe anpassen, wenn Ressourcen dynamisch hinzugefügt wurden
+        Platform.runLater(() -> {
+            double vboxHeight = contentVBox.getHeight();
+            backgroundImageView.setFitHeight(vboxHeight + 22); // Puffer für unteren Rand, anpassen falls nötig
+        });
     }
 
     private void addResourceIfPresent(String resourceType, int count, String style) {
         if (count == 0) return;
 
-        HBox resourceBox = new HBox(5); // 5px spacing between elements
+        HBox resourceBox = new HBox(10);
         resourceBox.setAlignment(Pos.CENTER_RIGHT);
-        Label resourceLabel = new Label();
 
-        if (count < 0) {
-            resourceLabel.setText(String.valueOf(count));
-            resourceLabel.getStyleClass().addAll("labels", "resource-label-minus");
-        } else if (count > 0) {
-            resourceLabel.setText("+" + count);
-            resourceLabel.getStyleClass().addAll("labels", "resource-label-plus");
-        }
+        // Count-Label (+1/-1, farbig)
+        Label resourceLabel = new Label(
+                (count > 0 ? "+" : "") + count
+        );
+        resourceLabel.setStyle("-fx-font-size: 21px; -fx-font-weight: bold;" +
+                (count > 0 ? "-fx-text-fill: #24B600;" : "-fx-text-fill: #D74C4C;"));
+        HBox.setMargin(resourceLabel, new Insets(0, 12, 0, 0)); // Mehr Abstand zur Karte
 
-        resourceLabel.getStylesheets().add("de/uniks/stp25/fonts/style.css");
-        resourceLabel.getStyleClass().add("labels");
+        // Resource-Karten-Background
+        String cardBgPath = "/de/uniks/stp25/icons/trading/resourceBackground.jpg";
+        ImageView cardBackground = new ImageView(
+                Objects.requireNonNull(getClass().getResource(cardBgPath)).toExternalForm()
+        );
+        cardBackground.setFitWidth(54);
+        cardBackground.setFitHeight(62);
+        cardBackground.setPreserveRatio(false);
 
+        // Resource-Icon (je nach style)
         String styleFolder = style.equals("twoD") ? "twoD" : "threeD";
         String imagePath = String.format("/de/uniks/stp25/icons/inGame/%s/resources/%s.png", styleFolder, resourceType);
-
-        Image image = new Image(Objects.requireNonNull(getClass().getResourceAsStream(imagePath)));
-        ImageView resourceImage = new ImageView(image);
-
-        resourceImage.setFitHeight(50);
-        resourceImage.setFitWidth(50);
+        ImageView resourceImage = new ImageView(
+                Objects.requireNonNull(getClass().getResource(imagePath)).toExternalForm()
+        );
+        resourceImage.setFitWidth(32);
+        resourceImage.setFitHeight(32);
         resourceImage.setPreserveRatio(true);
 
-        resourceBox.getChildren().addAll(resourceLabel, resourceImage);
+        StackPane cardPane = new StackPane(cardBackground, resourceImage);
+        cardPane.setPrefSize(54, 62);
+
+        resourceBox.getChildren().addAll(resourceLabel, cardPane);
         resourcesToExchangeContainer.getChildren().add(resourceBox);
     }
 
-
     public void onAcceptButtonClick(MouseEvent event) {
-        System.out.println("Accept button clicked");
-        System.out.println("Offered Resources: " + offeredResources);
-        System.out.println("My Resources: " + myResources);
-
         if (myResources == null || offeredResources == null) {
             return;
         }
@@ -188,13 +197,8 @@ public class TradeOfferPopUpComponent extends VBox {
         }
 
         if (!enough) {
-            System.err.println("Nicht genügend Ressourcen: " + missing);
-
             Label errorLabel = new Label("Nicht genügend Ressourcen: " + missing);
-            errorLabel.getStylesheets().add("de/uniks/stp25/fonts/style.css");
-            errorLabel.getStyleClass().add("labels");
             errorLabel.setStyle("-fx-text-fill: red; -fx-font-size: 13px;");
-
 
             PopOver popOver = new PopOver(errorLabel);
             popOver.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
@@ -203,49 +207,28 @@ public class TradeOfferPopUpComponent extends VBox {
             popOver.setHeaderAlwaysVisible(false);
             popOver.show(acceptButton);
             new Thread(() -> {
-                try {
-                    Thread.sleep(2000);
-                } catch (InterruptedException ignored) {
-                }
+                try { Thread.sleep(2000); } catch (InterruptedException ignored) {}
                 Platform.runLater(popOver::hide);
             }).start();
             return;
         }
 
         disposables.add(pioneersApi.postMove(gameId, "offer", null, null, convertedResources, this.partnerId).subscribe(
-                response -> {
-                    if (response.isSuccessful()) {
-                        Platform.runLater(
-                                () -> System.out.println("Trade accepted successfully: " + response.body())
-                        );
-                    } else {
-                        Platform.runLater(
-                                () -> System.err.println("Failed to accept trade: " + response.errorBody())
-                        );
-                    }
-                }, throwable -> System.err.println("Error sending trade offer: " + throwable.getMessage())));
+                response -> Platform.runLater(() -> System.out.println("Trade accepted: " + response.body())),
+                throwable -> System.err.println("Error sending trade offer: " + throwable.getMessage())
+        ));
 
         ((StackPane) this.getParent()).getChildren().remove(this);
     }
 
     public void onDenyButtonClick(MouseEvent event) {
-        System.out.println("Deny button clicked");
         disposables.add(pioneersApi.postMove(gameId, "accept", null, null, null, this.partnerId).subscribe(
-                response -> {
-                    if (response.isSuccessful()) {
-                        Platform.runLater(
-                                () -> System.out.println("Trade denied successfully: " + response.body())
-                        );
-                    } else {
-                        Platform.runLater(
-                                () -> System.err.println("Failed to deny trade: " + response.errorBody())
-                        );
-                    }
-                }, throwable -> System.err.println("Error denying trade: " + throwable.getMessage())));
+                response -> Platform.runLater(() -> System.out.println("Trade denied: " + response.body())),
+                throwable -> System.err.println("Error denying trade: " + throwable.getMessage())
+        ));
 
         ((StackPane) this.getParent()).getChildren().remove(this);
     }
-
 
     ResourceDto convertOfferedResources(ResourceDto offeredResources) {
         return new ResourceDto(
