@@ -205,6 +205,18 @@ public class RobberComponent extends StackPane {
         lumberMC.setText("0");
         totalDrops.setText("dropped: 0");
 
+        brick = new Image(BRICK_2D_PATH);
+        lumber = new Image(LUMBER_2D_PATH);
+        grain = new Image(GRAIN_2D_PATH);
+        wool = new Image(WOOL_2D_PATH);
+        ore = new Image(ORE_2D_PATH);
+
+        brickImage.setImage(brick);
+        lumberImage.setImage(lumber);
+        grainImage.setImage(grain);
+        woolImage.setImage(wool);
+        oreImage.setImage(ore);
+
         woolP.setOnMouseClicked(event -> {
             if (woolCount < 0) {
                 woolCount += 1;
