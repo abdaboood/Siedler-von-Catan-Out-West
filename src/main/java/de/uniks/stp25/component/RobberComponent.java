@@ -8,6 +8,7 @@ import de.uniks.stp25.api.dto.*;
 import de.uniks.stp25.hex.record.HexSidePair;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.storage.Location;
+import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.util.InGameImageRepository;
 import de.uniks.stp25.ws.EventListener;
 import javafx.application.Platform;
@@ -465,7 +466,11 @@ public class RobberComponent extends StackPane {
                         System.out.println("Am in");
                         Platform.runLater(() -> {
                             name.setText(user.name());
-                            avatar.setImage(new Image(user.avatar()));
+                            try {
+                                avatar.setImage(new Image(user.avatar()));
+                            } catch (Exception e) {
+                                avatar.setImage(new Image(QUESTION_PATH));
+                            }
                             avatar.setVisible(true);
                             name.setVisible(true);
 
