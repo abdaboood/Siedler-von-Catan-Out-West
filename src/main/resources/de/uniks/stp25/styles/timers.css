@@ -1,0 +1,20 @@
+
+.progress-bar .track {
+    -fx-background-color: black;
+    -fx-background-radius: 4;
+}
+
+.progress-indicator {
+    -fx-background-color: transparent; /* Hintergrund transparent */
+    -fx-font-family: "Ravie", cursive; /* Schriftart Ravie */
+    -fx-font-size: 14px; /* optional, anpassen */
+    -fx-text-fill: black; /* Textfarbe, wenn Text sichtbar */
+}
+
+.progress-indicator .background {
+    -fx-background-color: transparent; /* Hintergrundring transparent */
+}
+
+.progress-indicator .track {
+    -fx-background-color: black; /* Track transparent */
+}
