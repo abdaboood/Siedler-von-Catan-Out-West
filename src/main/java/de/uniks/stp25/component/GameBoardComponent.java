@@ -31,7 +31,6 @@ import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.scene.shape.Line;
-import javafx.scene.shape.Polygon;
 import javafx.scene.shape.StrokeLineCap;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
@@ -787,24 +786,13 @@ public class GameBoardComponent extends Pane {
     }
 
     public void updateBoardVisualStyle(String style) {
-//        System.out.println("🎨 GameBoardComponent: Wechsle Visual Style von " + this.currentStyle + " zu " + style);
-
-        // 1. Style ändern
         this.currentStyle = style;
-
-        // 2. WICHTIG: Image-Cache leeren damit neue Style-Images geladen werden
         imageCache.clear();
-//        System.out.println("🗑️ Image-Cache geleert für Style-Wechsel");
-
-        // 3. Board neu rendern mit neuem Style
         if (state == ComponentState.READY) {
-//            System.out.println("🔄 Rendere Board neu mit Style: " + style);
             redrawBoard();
         } else {
             System.out.println("⏳ Board nicht bereit, Style wird bei nächstem Render angewendet");
         }
-
-//        System.out.println("✅ Style-Update abgeschlossen!");
     }
 
     public void redrawBoardBackground(String style) {
@@ -820,23 +808,14 @@ public class GameBoardComponent extends Pane {
 
     //todo make sure to clean up
 
-    /**
-     * Rendert alle Häfen aus dem GameBoardModel
-     */
     private void renderHarbors(GameBoardModel model, double scale) {
-        System.out.println("🏢 Rendering " + model.getHarborsByHexCoords().size() + " harbors...");
-
         for (Map.Entry<Hex, HarborDto> entry : model.getHarborsByHexCoords().entrySet()) {
             renderHarborShape(entry.getKey(), entry.getValue(), scale);
         }
     }
 
-    /**
-     * Rendert einen einzelnen Hafen als Stern-Shape mit typ-spezifischer Farbe
-     */
     private void renderHarborShape(Hex hex, HarborDto harbor, double scale) {
         Point center = hexLayout.hexToPixel(hex);
-
         Point harborPosition = calculateHarborPosition(center, harbor.side(), scale);
         try {
             // Harbor-Image erstellen
@@ -854,12 +833,12 @@ public class GameBoardComponent extends Pane {
     private Point calculateHarborPosition(Point tileCenter, double side, double scale) {
         // Side repräsentiert die Position um das Hex (0-5)
         // Konvertiere zu Radians für trigonometrische Berechnung
-        double angleRadians = Math.toRadians(side * 30 + 300);
+        double angleRadians = Math.toRadians(side * 30 + 285);
 
         // Offset-Distanz vom Tile-Center (Harbor ist außerhalb des Tiles)
-//        double offsetDistance = TileConfig.BASE_HEX_RADIUS_PX * scale * 1; // 1.4x Radius = außerhalb
+        double offsetDistance = TileConfig.BASE_HEX_RADIUS_PX * scale * 1.2; // 1.4x Radius = außerhalb
 
-        double offsetDistance = 1;
+//        double offsetDistance = 1;
         // Neue Position berechnen
         double harborX = tileCenter.getX() + Math.cos(angleRadians) * offsetDistance;
         double harborY = tileCenter.getY() + Math.sin(angleRadians) * offsetDistance;
@@ -867,60 +846,60 @@ public class GameBoardComponent extends Pane {
         return new Point(harborX, harborY);
     }
 
-    /**
-     * Erstellt einen Stern als Polygon für den Harbor
-     */
-    private Polygon createHarborStar(Point position, double scale) {
-        double radius = 20 * scale; // Stern-Größe
-        double innerRadius = radius * 0.5; // Innerer Radius für Stern-Form
+//    /**
+//     * Erstellt einen Stern als Polygon für den Harbor
+//     */
+//    private Polygon createHarborStar(Point position, double scale) {
+//        double radius = 20 * scale; // Stern-Größe
+//        double innerRadius = radius * 0.5; // Innerer Radius für Stern-Form
+//
+//        Polygon star = new Polygon();
+//
+//        // 5-zackiger Stern (10 Punkte: 5 äußere + 5 innere)
+//        for (int i = 0; i < 10; i++) {
+//            double angle = Math.toRadians(i * 36 - 90); // -90° um nach oben zu zeigen
+//            double currentRadius = (i % 2 == 0) ? radius : innerRadius;
+//
+//            double x = position.getX() + Math.cos(angle) * currentRadius;
+//            double y = position.getY() + Math.sin(angle) * currentRadius;
+//
+//            star.getPoints().addAll(x, y);
+//        }
+//
+//        return star;
+//    }
+//
+//    /**
+//     * Gibt die Farbe für einen Harbor-Typ zurück
+//     */
+//    private Color getHarborColor(String harborType) {
+//        return switch (harborType.toLowerCase()) {
+//            case "generic" -> Color.LIGHTGRAY;
+//            case "wheat", "grain" -> Color.GOLD;
+//            case "ore" -> Color.DARKGRAY;
+//            case "brick" -> Color.ORANGERED;
+//            case "lumber", "wood" -> Color.SADDLEBROWN;
+//            case "wool", "sheep" -> Color.LIGHTGREEN;
+//            default -> Color.PURPLE; // Unbekannte Typen
+//        };
+//    }
 
-        Polygon star = new Polygon();
 
-        // 5-zackiger Stern (10 Punkte: 5 äußere + 5 innere)
-        for (int i = 0; i < 10; i++) {
-            double angle = Math.toRadians(i * 36 - 90); // -90° um nach oben zu zeigen
-            double currentRadius = (i % 2 == 0) ? radius : innerRadius;
-
-            double x = position.getX() + Math.cos(angle) * currentRadius;
-            double y = position.getY() + Math.sin(angle) * currentRadius;
-
-            star.getPoints().addAll(x, y);
-        }
-
-        return star;
-    }
-
-    /**
-     * Gibt die Farbe für einen Harbor-Typ zurück
-     */
-    private Color getHarborColor(String harborType) {
-        return switch (harborType.toLowerCase()) {
-            case "generic" -> Color.LIGHTGRAY;
-            case "wheat", "grain" -> Color.GOLD;
-            case "ore" -> Color.DARKGRAY;
-            case "brick" -> Color.ORANGERED;
-            case "lumber", "wood" -> Color.SADDLEBROWN;
-            case "wool", "sheep" -> Color.LIGHTGREEN;
-            default -> Color.PURPLE; // Unbekannte Typen
-        };
-    }
-
-
-
-    /**
-     * Debug-Info für Harbor (später entfernen)
-     */
-    private void renderHarborDebugInfo(Point harborPosition, HarborDto harbor, double scale) {
-        // Text mit Harbor-Info
-        Text debugText = new Text(harborPosition.getX() + 25 * scale, harborPosition.getY(),
-                harbor.type().substring(0, Math.min(4, harbor.type().length())));
-        debugText.setFill(Color.WHITE);
-        debugText.setFont(Font.font(10 * scale));
-        debugText.setStroke(Color.BLACK);
-        debugText.setStrokeWidth(0.5);
-
-        this.getChildren().add(debugText);
-    }
+//
+//    /**
+//     * Debug-Info für Harbor (später entfernen)
+//     */
+//    private void renderHarborDebugInfo(Point harborPosition, HarborDto harbor, double scale) {
+//        // Text mit Harbor-Info
+//        Text debugText = new Text(harborPosition.getX() + 25 * scale, harborPosition.getY(),
+//                harbor.type().substring(0, Math.min(4, harbor.type().length())));
+//        debugText.setFill(Color.WHITE);
+//        debugText.setFont(Font.font(10 * scale));
+//        debugText.setStroke(Color.BLACK);
+//        debugText.setStrokeWidth(0.5);
+//
+//        this.getChildren().add(debugText);
+//    }
 
     /**
      * Fallback-Rendering für Häfen (wenn Stern-Rendering fehlschlägt)
@@ -947,15 +926,46 @@ public class GameBoardComponent extends Pane {
     }
 
     private ImageView createHarborImageView(double side, Point position, double scale) {
-        ImageView imageView = new ImageView(getCachedHarborImage((int)side));
+        ImageView imageView = new ImageView(getCachedHarborImage((int) side));
 
-        double harborSize = 80 * scale;
+        double harborSize = 100 * scale;
         imageView.setFitHeight(harborSize);
         imageView.setFitWidth(harborSize);
         imageView.setPreserveRatio(true);
+        double offsetX = scale;
+        double offsetY = scale;
+        switch ((int) side) {
+            case 1 -> {
+                offsetX *= 5;
+                offsetY *= 10;
+            }
+            case 3 -> {
+                offsetX *= 20;
+                offsetY *= 10;
+            }
+            case 5 -> {
+                offsetX *= 25;
+                offsetY *= 20;
+            }
+            case 7 -> {
+                offsetX *= -5;
+                offsetY *= 33;
+            }
+            case 9 -> {
+                offsetX *= -25;
+                offsetY *= 35;
+            }
+            case 11 -> {
+                offsetX *= -25;
+                offsetY *= 22;
+            }
 
-        imageView.setLayoutX(position.getX() - harborSize / 2);
-        imageView.setLayoutY(position.getY() - harborSize / 2);
+
+        }
+        ;
+
+        imageView.setLayoutX(position.getX() + offsetX - harborSize / 2);
+        imageView.setLayoutY(position.getY() + offsetY - harborSize / 2);
 
         return imageView;
     }
