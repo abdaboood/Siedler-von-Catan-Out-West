@@ -1,5 +1,6 @@
 package de.uniks.stp25.service;
 
+import de.uniks.stp25.api.GamesApi;
 import de.uniks.stp25.api.PioneersApi;
 import de.uniks.stp25.api.dto.*;
 import de.uniks.stp25.hex.Hex;
@@ -26,9 +27,12 @@ public class GameBoardService {
     private final GameBoardModel gameBoardModel;
     private final EventListener eventListener;
     private final PublishSubject<Boolean> boardUpdateSubject = PublishSubject.create();
+    private final boolean dummyMode = false;
+    @Inject
+    GamesApi gamesApi;
+    private int mapRadius = 2;
     private String gameId;
     private boolean isLoading = false;
-    private boolean dummyMode = false;
     private Map<Hex, TileDto> tilesByHexCoords;
     private Map<Set<Hex>, BuildingDto> settlementsByVertexId;
     private Map<Set<Hex>, BuildingDto> roadsByEdgeId;
@@ -71,7 +75,7 @@ public class GameBoardService {
                         MapDto map = response.body();
                         System.out.println("map = " + map);
                         gameBoardModel.initializeBoard(map, Collections.emptyList());
-
+                        loadGameSettingsAndSubscribe();
                         startWebSocketAfterLoad();
 
                         return true;
@@ -328,7 +332,7 @@ public class GameBoardService {
                 }
             }
         }
-        return null; // Sollte nie passieren
+        return null;
     }
 
     public boolean isSettlementPlacementAllowed(Set<Hex> targetVertexId) {
@@ -572,5 +576,51 @@ public class GameBoardService {
         return true;
     }
 
+    public void loadGameSettingsAndSubscribe() {
+        if (gameId == null || gameId.isEmpty()) {
+            System.out.println("GameId ist null - kann Game Settings nicht laden");
+            return;
+        }
+
+        // REST API Call für initial load
+        gamesApi.getGame(gameId)
+                .subscribeOn(Schedulers.io())
+                .subscribe(
+                        response -> {
+                            if (response.isSuccessful() && response.body() != null) {
+                                GameDto gameDto = response.body();
+                                this.mapRadius = gameDto.settings().mapRadius();
+
+                                // WebSocket für Updates starten
+                                startGameUpdatesWebSocket();
+                            } else {
+                                System.out.println("❌ Fehler beim Laden der Game Settings");
+                            }
+                        },
+                        error -> System.out.println("❌ API Fehler: " + error.getMessage())
+                );
+    }
+
+    private void startGameUpdatesWebSocket() {
+        try {
+            String pattern = "games." + gameId + ".updated";
+
+            eventListener.listen(pattern, GameDto.class)
+                    .subscribe(event -> {
+                        GameDto updatedGame = event.data();
+                        if (updatedGame != null && updatedGame.settings() != null) {
+                            this.mapRadius = updatedGame.settings().mapRadius();
+                            System.out.println("🔄 MapRadius über WebSocket aktualisiert: " + mapRadius);
+                        }
+                    }, error -> System.out.println("❌ WebSocket Fehler: " + error.getMessage()));
+
+        } catch (Exception e) {
+            System.out.println("❌ WebSocket Verbindung fehlgeschlagen: " + e.getMessage());
+        }
+    }
+
+    public int getMapRadius() {
+        return mapRadius;
+    }
 
 }
