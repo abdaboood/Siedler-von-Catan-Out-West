@@ -1,7 +1,5 @@
 package de.uniks.stp25.component;
 
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.PioneersApi;
 import de.uniks.stp25.api.UsersApi;
@@ -9,14 +7,11 @@ import de.uniks.stp25.api.dto.*;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.util.InGameImageRepository;
-import io.reactivex.rxjava3.core.Observable;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.subjects.BehaviorSubject;
-import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
-import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
@@ -24,13 +19,10 @@ import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Text;
-import javafx.util.Duration;
 import org.fulib.fx.annotation.controller.Component;
-import org.fulib.fx.annotation.controller.SubComponent;
 import org.fulib.fx.annotation.event.OnDestroy;
 import org.fulib.fx.annotation.event.OnInit;
 import org.fulib.fx.annotation.event.OnRender;
@@ -40,7 +32,7 @@ import javax.inject.Inject;
 import javax.inject.Provider;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
+import java.util.concurrent.atomic.AtomicInteger;
 
 @Component(view = "DomesticTrade.fxml")
 public class DomesticTradeComponent extends VBox {
@@ -117,8 +109,14 @@ public class DomesticTradeComponent extends VBox {
         disposables.add(pioneersApi.getPlayers(tokenStorage.getGameId()).subscribe(response -> {
             if (response.isSuccessful()) {
                 List<PlayerDto> playerList = response.body();
+
+                // show every user except me
+                List<PlayerDto> filteredPlayers = playerList.stream()
+                        .filter(p -> !p.userId().equals(tokenStorage.getUserId()))
+                        .toList();
+
                 Platform.runLater(() -> {
-                    players.setAll(playerList);
+                    players.setAll(filteredPlayers);
                 });
             } else {
                 System.err.println(response.code());
@@ -174,12 +172,42 @@ public class DomesticTradeComponent extends VBox {
 
     public void sendOffer() {
 
+        AtomicInteger brick = new AtomicInteger();
+        AtomicInteger grain = new AtomicInteger();
+        AtomicInteger ore = new AtomicInteger();
+        AtomicInteger lumber = new AtomicInteger();
+        AtomicInteger wool = new AtomicInteger();
+
+        // get own resources TODO: Api für Ressourcen
+        Disposable sub = pioneersApi.getPlayer(tokenStorage.getGameId(), tokenStorage.getUserId()).subscribe(response -> {
+            if (response.isSuccessful()) {
+                ResourceDto resourceDto = response.body().resources();
+                brick.set(resourceDto.brick());
+                grain.set(resourceDto.grain());
+                ore.set(resourceDto.ore());
+                lumber.set(resourceDto.lumber());
+                wool.set(resourceDto.wool());
+
+            } else {
+                System.out.println("Nope");
+                System.out.println(response);
+            }
+        });
+        disposables.add(sub);
+
+
         //TODO:
         // Popup wenn man nicht genug ressourcen hat
         // popup wenn andere Probleme von Server
         for (PlayerDto player : chosenPlayers) {
-            if (!player.userId().equals(tokenStorage.getUserId())) {
-                Disposable sub = pioneersApi.postMove(tokenStorage.getGameId(), "build", null, null, new ResourceCountDto((grainCount.getValue() * -1), (brickCount.getValue() * -1), (oreCount.getValue() * -1), (lumberCount.getValue() * -1), (woolCount.getValue() * -1)), player.userId()).subscribe(response -> {
+            if (!player.userId().equals(tokenStorage.getUserId())
+                    && (brick.get() >= (brickCount.getValue() * -1))
+                    && (grain.get() >= (grainCount.getValue() * -1))
+                    && (ore.get() >= (oreCount.getValue() * -1))
+                    && (lumber.get() >= (lumberCount.getValue() * -1))
+                    && (wool.get() >= (woolCount.getValue() * -1))) {
+
+                Disposable sub2 = pioneersApi.postMove(tokenStorage.getGameId(), "build", null, null, new ResourceCountDto((grainCount.getValue() * -1), (brickCount.getValue() * -1), (oreCount.getValue() * -1), (lumberCount.getValue() * -1), (woolCount.getValue() * -1)), player.userId()).subscribe(response -> {
                     if (response.isSuccessful()) {
                         System.out.println("Angebot");
                     } else {
@@ -187,7 +215,9 @@ public class DomesticTradeComponent extends VBox {
                         System.out.println(response);
                     }
                 });
-                disposables.add(sub);
+                disposables.add(sub2);
+            } else {
+                System.out.println("JUNGE");
             }
         }
 
