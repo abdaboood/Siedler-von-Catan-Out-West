@@ -75,6 +75,32 @@ public class RobberComponent extends StackPane {
     @FXML
     private Button confirmButton;
 
+    @FXML
+    private ImageView playerAvatar1;
+    @FXML
+    private ImageView playerAvatar2;
+    @FXML
+    private ImageView playerAvatar3;
+    @FXML
+    private ImageView playerAvatar4;
+    @FXML
+    private ImageView playerAvatar5;
+    @FXML
+    private ImageView playerAvatar6;
+
+    @FXML
+    private Label playerName1;
+    @FXML
+    private Label playerName2;
+    @FXML
+    private Label playerName3;
+    @FXML
+    private Label playerName4;
+    @FXML
+    private Label playerName5;
+    @FXML
+    private Label playerName6;
+
     @Inject
     PioneersApi pioneersApi;
     @Inject
@@ -93,7 +119,6 @@ public class RobberComponent extends StackPane {
     private int woolCount, grainCount, oreCount, brickCount, lumberCount;
 
     public final ObservableList<PlayerDto> allPlayers = FXCollections.observableArrayList();
-    public final ObservableList<UserDto> playersCanBeRobbed = FXCollections.observableArrayList();
     public final ObservableList<String> playersIDsCanBeRobbed = FXCollections.observableArrayList();
 
     public String action;
@@ -111,6 +136,7 @@ public class RobberComponent extends StackPane {
     private ResourceDto playerResources;
     private int hasToDrop;
     private boolean dropNumber;
+    private String selectedTargetId;
 
 
     @Inject
@@ -345,96 +371,85 @@ public class RobberComponent extends StackPane {
 
                 if (buildingPos.equals(List.of(locX, locY, locZ))) {
                     nearbyBuildings.add(building);
-                    ownerBuildings.add(building.owner());
+                    if (!building.owner().equals(currentUserId) || !ownerBuildings.contains(building.owner())) {
+                        ownerBuildings.add(building.owner());
+                    }
                     continue;
                 }
 
                 Integer expectedSide = hexSideMap.get(buildingPos);
                 if (expectedSide != null && expectedSide == side) {
                     nearbyBuildings.add(building);
-                    ownerBuildings.add(building.owner());
+                    if (!building.owner().equals(currentUserId) || !ownerBuildings.contains(building.owner())) {
+                        ownerBuildings.add(building.owner());
+                    }
                 }
             }
 
             playersIDsCanBeRobbed.setAll(ownerBuildings);
-            buildings.setAll(nearbyBuildings);
             System.out.println("playersIDsCanBeRobbed = " + playersIDsCanBeRobbed);
+            buildings.setAll(nearbyBuildings);
             System.out.println("buildings = " + buildings);
         });
 
-        Map<String, ImageView> avatarMap = new HashMap<>();
-
-        int count = 1;
-        for (String ownerId : playersIDsCanBeRobbed) {
-            System.out.println("ownerId = " + ownerId);
-            int finalCount = count;
-            subscriber.subscribe(usersApi.getUser(tokenStorage.getAccessToken(), ownerId), response -> {
-                if (response.isSuccessful()) {
-                    UserDto player = response.body();
-                    assert response.body() != null;
-                    StackPane playerContainer = new StackPane();
-                    VBox vBox = new VBox();
-                    ImageView playerAvatar = new ImageView(new Image(player.avatar()));
-                    String id = "player" + finalCount;
-                    playerAvatar.setId(id);
-                    avatarMap.put(id, playerAvatar);
-
-                    Label playerName = new Label(player.name());
-                    vBox.alignmentProperty().setValue(Pos.CENTER);
-                    vBox.getChildren().addAll(playerName, playerAvatar);
-                    playerContainer.getChildren().add(vBox);
-                    setAlignment(playerAvatar, Pos.CENTER);
-
-                    System.out.println("playername = " + player.name());
-                    System.out.println("playeravatar = " + player.avatar());
-
-                    robbingContainer.getChildren().add(playerContainer);
-
-                }
-            });
-            count++;
-        }
-
-        System.out.println("playersCanBeRobbed = " + playersCanBeRobbed);
-
-
-        System.out.println("here 1");
-
         this.setVisible(true);
-        location.setVisible(true);
         robbingContainer.setVisible(true);
         dropContainer.setVisible(false);
 
-        for (Map.Entry<String, ImageView> entry : avatarMap.entrySet()) {
-            System.out.println("here 2");
-            entry.getValue().setOnMouseClicked(event -> {
-                System.out.println(entry.getKey() + " wurde geklickt!");
+        List<ImageView> avatars = List.of(playerAvatar1, playerAvatar2, playerAvatar3, playerAvatar4, playerAvatar5, playerAvatar6);
+        List<Label> names = List.of(playerName1, playerName2, playerName3, playerName4, playerName5, playerName6);
 
-                String targetId = null;
+        for (int i = 0; i < avatars.size(); i++) {
+            ImageView avatar = avatars.get(i);
+            Label name = names.get(i);
 
-                RobberDto rob = new RobberDto(locX, locY, locZ, targetId);
+            if (i < playersIDsCanBeRobbed.size()) {
+                String playerId = playersIDsCanBeRobbed.get(i);
 
-                subscriber.subscribe(
-                        pioneersApi.postMove(gameId, "rob", null, rob, null, null),
-                        response -> {
-                            if (response.isSuccessful()) {
-                                assert response.body() != null;
-                                currentRobber = response.body().robber();
-                                currentRobberTile = location.getTile();
-                                updateGameState();
-                            } else {
-                                //in case of a failure broadcast the servers an error message
-                                String errorMessage = Objects.requireNonNull(response.errorBody()).string();
-                                JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
-                                String message = error.get("message").getAsString();
+                subscriber.subscribe(usersApi.getUser(tokenStorage.getAccessToken(), playerId), response -> {
+                    if (response.isSuccessful() && response.body() != null) {
+                        UserDto user = response.body();
+                        System.out.println("Am in");
+                        Platform.runLater(() -> {
+                            name.setText(user.name());
+                            avatar.setImage(new Image(user.avatar()));
+                            avatar.setVisible(true);
+                            name.setVisible(true);
 
-                                Label label = new Label(message);
-                                label.getStylesheets().add("de/uniks/stp25/fonts/style.css");
-                                label.getStyleClass().add("errorMessage");
-                            }
-                        }, Throwable::printStackTrace);
-            });
+                            avatar.setOnMouseClicked(e -> {
+                                System.out.println(" Würde gelkickt");
+                                selectedTargetId = playerId;
+                                robPlayer();
+                            });
+                        });
+                    }
+                }, Throwable::printStackTrace);
+            }
         }
+    }
+
+    public void robPlayer() {
+        RobberDto rob = new RobberDto(locX, locY, locZ, selectedTargetId);
+
+        subscriber.subscribe(
+                pioneersApi.postMove(gameId, "rob", null, rob, null, null),
+                response -> {
+                    if (response.isSuccessful()) {
+                        assert response.body() != null;
+                        currentRobber = response.body().robber();
+                        currentRobberTile = location.getTile();
+                        updateGameState();
+                    } else {
+                        //in case of a failure broadcast the servers an error message
+                        String errorMessage = Objects.requireNonNull(response.errorBody()).string();
+                        JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
+                        String message = error.get("message").getAsString();
+
+                        Label label = new Label(message);
+                        label.getStylesheets().add("de/uniks/stp25/fonts/style.css");
+                        label.getStyleClass().add("errorMessage");
+                    }
+                }, Throwable::printStackTrace);
     }
 
     private void updateLocation() {
