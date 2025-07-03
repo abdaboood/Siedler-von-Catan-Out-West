@@ -22,18 +22,18 @@ public class SoundService {
 
     private void preloadAll() {
         for (SoundEffect effect : SoundEffect.values()) {
-            // 1. Resource im JAR/Classpath finden
+            // Locate the resource on the classpath
             URL res = getClass().getResource("/sounds/" + effect.getFilename());
             if (res == null) {
                 System.err.println("Sound not found: " + effect.getFilename());
                 continue;
             }
-            // 2. In eine URI-String umwandeln
+            // Convert it to a URI string
             String source = res.toExternalForm();
-            // 3. Dem Provider übergeben
+            // Pass it to the MediaProvider
             MediaPlayer mp = mediaProvider.getMediaPlayer(source);
             if (mp != null) {
-                mp.setVolume(0.3);  // z.B. 30 %
+                mp.setVolume(0.3);  // e.g., set volume to 30%
                 clips.put(effect, mp);
             }
         }
@@ -42,8 +42,9 @@ public class SoundService {
 
     public void play(SoundEffect effect) {
         MediaPlayer mp = clips.get(effect);
+        // Only play if not in test mode
         if (mp != null && !mediaProvider.isTest()) {
-            mp.stop();   // Reset auf Anfang
+            mp.stop();   // Reset to start
             mp.play();
         }
     }
