@@ -35,7 +35,6 @@ import javax.inject.Inject;
 import javax.inject.Provider;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicInteger;
 
 @Component(view = "DomesticTrade.fxml")
 public class DomesticTradeComponent extends VBox {
