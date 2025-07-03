@@ -15,13 +15,16 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
+import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
 import javafx.scene.text.Text;
+import org.controlsfx.control.PopOver;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.event.OnDestroy;
 import org.fulib.fx.annotation.event.OnInit;
@@ -67,6 +70,13 @@ public class DomesticTradeComponent extends VBox {
     public Text receiveWoolText;
     @FXML
     public StackPane resourceContainer;
+    @FXML
+    public ImageView tradeButton;
+    @FXML
+    public StackPane tradeButtonContainer;
+    @FXML
+    ListView<PlayerDto> tradeUserList;
+
     @Inject
     App app;
     @Inject
@@ -75,15 +85,15 @@ public class DomesticTradeComponent extends VBox {
     public InGameImageRepository imageRepository;
     @Inject
     public UsersApi usersApi;
-    private UserDto ownUser;
     @Inject
     PioneersApi pioneersApi;
-    @FXML
-    ListView<PlayerDto> tradeUserList;
     public ObservableList<PlayerDto> players = FXCollections.observableArrayList();
     @Inject
     Provider<TradeUserComponent> tradeUserComponentProvider;
+
     public ArrayList<PlayerDto> chosenPlayers = new ArrayList<>();
+    private final List<ListCell<PlayerDto>> styledCells = new ArrayList<>();
+
 
     private final BehaviorSubject<Integer> brickCount = BehaviorSubject.createDefault(0);
     private final BehaviorSubject<Integer> grainCount = BehaviorSubject.createDefault(0);
@@ -153,16 +163,19 @@ public class DomesticTradeComponent extends VBox {
             cell.setOnMouseClicked(event -> {
 
                 // save chosen player
-                //TODO: ausgewählte Spieler hervorheben
                 PlayerDto player = cell.getItem();
                 if (!chosenPlayers.contains(player)) {
                     chosenPlayers.add(player);
                     cell.setStyle(cell.getStyle() + "; -fx-effect: dropshadow(gaussian, deepskyblue, 10, 0.5, 0, 0);");
+                    styledCells.add(cell);
                 } else {
                     chosenPlayers.remove(player);
                     cell.setStyle("");
+                    styledCells.remove(cell);
                 }
 
+                tradeButtonContainer.setVisible(!chosenPlayers.isEmpty());
+                tradeButtonContainer.setDisable(chosenPlayers.isEmpty());
             });
 
             return cell;
@@ -172,55 +185,64 @@ public class DomesticTradeComponent extends VBox {
 
     public void sendOffer() {
 
-//        AtomicInteger brick = new AtomicInteger();
-//        AtomicInteger grain = new AtomicInteger();
-//        AtomicInteger ore = new AtomicInteger();
-//        AtomicInteger lumber = new AtomicInteger();
-//        AtomicInteger wool = new AtomicInteger();
-//
-//        // get own resources TODO: Api für Ressourcen
-//        Disposable sub = pioneersApi.getPlayer(tokenStorage.getGameId(), tokenStorage.getUserId()).subscribe(response -> {
-//            if (response.isSuccessful()) {
-//                ResourceDto resourceDto = response.body().resources();
-//                brick.set(resourceDto.brick());
-//                grain.set(resourceDto.grain());
-//                ore.set(resourceDto.ore());
-//                lumber.set(resourceDto.lumber());
-//                wool.set(resourceDto.wool());
-//
-//            } else {
-//                System.out.println("Nope");
-//                System.out.println(response);
-//            }
-//        });
-//        disposables.add(sub);
+        // get own resources
+        Disposable sub = pioneersApi.getPlayer(tokenStorage.getGameId(), tokenStorage.getUserId()).subscribe(response -> {
+            if (response.isSuccessful()) {
+                ResourceDto resourceDto = response.body().resources();
 
+                // check if user has enough resource to trade
+                if (resourceDto.brick() >= (brickCount.getValue() * -1)
+                        && resourceDto.grain() >= (grainCount.getValue() * -1)
+                        && resourceDto.ore() >= (oreCount.getValue() * -1)
+                        && resourceDto.lumber() >= (lumberCount.getValue() * -1)
+                        && resourceDto.wool() >= (woolCount.getValue() * -1)) {
 
-        //TODO:
-        // Popup wenn man nicht genug ressourcen hat
-        // popup wenn andere Probleme von Server
-        for (PlayerDto player : chosenPlayers) {
-            if (!player.userId().equals(tokenStorage.getUserId())) {
-
-                Disposable sub2 = pioneersApi.postMove(tokenStorage.getGameId(), "build", null, null, new ResourceCountDto((grainCount.getValue() * -1), (brickCount.getValue() * -1), (oreCount.getValue() * -1), (lumberCount.getValue() * -1), (woolCount.getValue() * -1)), player.userId()).subscribe(response -> {
-                    if (response.isSuccessful()) {
-                        System.out.println("Angebot");
-                    } else {
-                        System.out.println("Nope");
-                        System.out.println(response);
+                    System.out.println("Anzahl geschafft");
+                    // send initial tradeOffer to chosenPlayer
+                    System.out.println(chosenPlayers.size());
+                    System.out.println(chosenPlayers);
+                    for (PlayerDto player : chosenPlayers) {
+                        //TODO: probleme hier -> er schafft die if schleife nicht
+                        System.out.println("Ist nicht leer");
+                        if (!player.userId().equals(tokenStorage.getUserId())) {
+                            System.out.println("postMove geschafft");
+                            Disposable sub2 = pioneersApi.postMove(tokenStorage.getGameId(), "build", null, null, new ResourceCountDto((grainCount.getValue() * -1), (brickCount.getValue() * -1), (oreCount.getValue() * -1), (lumberCount.getValue() * -1), (woolCount.getValue() * -1)), player.userId()).subscribe(response2 -> {
+                                if (response2.isSuccessful()) {
+                                    PopOver pop = new PopOver(new Label("Initial Trade started"));
+                                    pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
+                                    Platform.runLater(() -> pop.show(tradeButton));
+                                } else {
+                                    System.out.println(response2.message());
+                                    Label label = new Label(response2.message());
+                                    label.setTextFill(Color.RED);
+                                    PopOver pop = new PopOver(label);
+                                    pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
+                                    Platform.runLater(() -> pop.show(tradeButton));
+                                }
+                            });
+                            disposables.add(sub2);
+                        } else {
+                            System.out.println("Genau hier stimmt was nicht");
+                        }
                     }
-                });
-                disposables.add(sub2);
-            } else {
-                System.out.println("JUNGE");
+                } else {
+                    System.out.println("You don't have enough Resources");
+                    Label label = new Label("You don't have enough Resources");
+                    label.setTextFill(Color.RED);
+                    PopOver pop = new PopOver(label);
+                    pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
+                    Platform.runLater(() -> pop.show(tradeButton));
+                }
             }
-        }
+        });
+        disposables.add(sub);
+
 
         //TODO:
         // buttons anzeigen bei ausgewählten spielern
 
         // resetStatus for next trade
-        resetStatus();
+        //resetStatus();
 
     }
 
@@ -243,6 +265,20 @@ public class DomesticTradeComponent extends VBox {
             parent.getChildren().remove(this);
         }
         resetStatus();
+
+    }
+
+    private void resetStatus() {
+        brickCount.onNext(0);
+        grainCount.onNext(0);
+        oreCount.onNext(0);
+        lumberCount.onNext(0);
+        woolCount.onNext(0);
+        chosenPlayers.clear();
+        for (ListCell<PlayerDto> cell : styledCells) {
+            cell.setStyle("");
+        }
+        styledCells.clear();
 
     }
 
@@ -369,16 +405,6 @@ public class DomesticTradeComponent extends VBox {
             }
         }));
         disposables.add(sub);
-    }
-
-    private void resetStatus() {
-        brickCount.onNext(0);
-        grainCount.onNext(0);
-        oreCount.onNext(0);
-        lumberCount.onNext(0);
-        woolCount.onNext(0);
-        chosenPlayers.clear();
-
     }
 
 

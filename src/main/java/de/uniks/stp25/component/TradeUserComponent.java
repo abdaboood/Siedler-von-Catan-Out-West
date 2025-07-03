@@ -143,18 +143,11 @@ public class TradeUserComponent extends VBox implements ReusableItemComponent<Pl
                         }
                     }
                 }));
+            } else if (event.data().action().equals("accept") && event.data().userId().equals(tokenStorage.getUserId())) {
+                offerStatus.setImage(imageRepository.TRADE_STATUS);
+
             }
         });
-    }
-
-    public ResourceCountDto getPrefOffer(ResourceCountDto previousOffer) {
-        int brickCount = previousOffer.brick() * -1;
-        int grainCount = previousOffer.grain() * -1;
-        int oreCount = previousOffer.ore() * -1;
-        int lumberCount = previousOffer.lumber() * -1;
-        int woolCount = previousOffer.wool() * -1;
-        return new ResourceCountDto(grainCount, brickCount, oreCount, lumberCount, woolCount);
-
     }
 
     public void acceptOffer(ResourceCountDto offer, String id) {
