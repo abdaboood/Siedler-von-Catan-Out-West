@@ -73,7 +73,6 @@ public class GameBoardService {
                 .map(response -> {
                     if (response.isSuccessful() && response.body() != null) {
                         MapDto map = response.body();
-                        System.out.println("map = " + map);
                         gameBoardModel.initializeBoard(map, Collections.emptyList());
                         loadGameSettingsAndSubscribe();
                         startWebSocketAfterLoad();
