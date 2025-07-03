@@ -2,6 +2,7 @@ package de.uniks.stp25.controller;
 
 
 import de.uniks.stp25.App;
+import de.uniks.stp25.api.GameMembersApi;
 import de.uniks.stp25.api.PioneersApi;
 import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.api.dto.*;
@@ -27,6 +28,7 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.*;
+import javafx.scene.paint.Color;
 import javafx.scene.text.Text;
 import javafx.util.Duration;
 import org.controlsfx.control.PopOver;
@@ -93,6 +95,8 @@ public class InGameScreenController {
     public StackPane dropResourcesPopup;
     @FXML
     public ImageView tradeWindowButton;
+    @FXML
+    public ImageView newMessageImageView;
     @SubComponent
     @Inject
     public MusicSettingComponent musicSettingComponent;
@@ -235,9 +239,22 @@ public class InGameScreenController {
         groupChatComponent.chatButton = this.chatButton;
         groupChatComponent.rootPane.setVisible(false);
         groupChatComponent.rootPane.setDisable(true);
+        newMessageImageView.setVisible(false);
+        newMessageImageView.setDisable(true);
+
+        subscriber.subscribe(eventListener.listen("games." + gameDto._id() + ".messages.*.*", Message.class), event -> {
+            if(event.suffix().equals("created") && !event.data().sender().equals(tokenStorage.getUserId())
+                    && !groupChatComponent.rootPane.isVisible()) {
+                newMessageImageView.setVisible(true);
+                chatButton.setStyle("-fx-background-color: "+ Color.GOLDENROD);
+            }
+        });
     }
 
     public void onChatButtonClicked() {
+        newMessageImageView.setVisible(false);
+        chatButton.setStyle("-fx-background-color: white");
+
         groupChatComponent.rootPane.setVisible(true);
         groupChatComponent.rootPane.setDisable(false);
 
