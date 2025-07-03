@@ -14,6 +14,7 @@ import de.uniks.stp25.util.InGameImageRepository;
 import de.uniks.stp25.ws.EventListener;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
+import javafx.scene.effect.Glow;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.AnchorPane;
@@ -102,7 +103,7 @@ public class BuildingComponent extends VBox implements ReusableItemComponent<Str
     Image bankImage;
     Image barImage;
     Image trackImage;
-    String color;
+    Glow glow = new Glow();
 
     HexSidePair lastClickedLocation;
 
@@ -139,23 +140,25 @@ public class BuildingComponent extends VBox implements ReusableItemComponent<Str
 
     @OnRender
     public void onRender() {
+        glow.setLevel(1);
+
         barColor.setOnMouseClicked(event -> {
             tokenStorage.setBuildingType("settlement");
-            barColor.setStyle("-fx-background-color: white");
-            bankColor.setStyle("-fx-background-color: " + color);
-            trackColor.setStyle("-fx-background-color: " + color);
+            barColor.setEffect(glow);
+            bankColor.setEffect(null);
+            trackColor.setEffect(null);
         });
         bankColor.setOnMouseClicked(event -> {
             tokenStorage.setBuildingType("city");
-            barColor.setStyle("-fx-background-color: " + color);
-            bankColor.setStyle("-fx-background-color: white");
-            trackColor.setStyle("-fx-background-color: " + color);
+            barColor.setEffect(null);
+            bankColor.setEffect(glow);
+            trackColor.setEffect(null);
         });
         trackColor.setOnMouseClicked(event -> {
             tokenStorage.setBuildingType("road");
-            barColor.setStyle("-fx-background-color: " + color);
-            bankColor.setStyle("-fx-background-color: " + color);
-            trackColor.setStyle("-fx-background-color: white");
+            barColor.setEffect(null);
+            bankColor.setEffect(null);
+            trackColor.setEffect(glow);
         });
     }
 
@@ -198,7 +201,6 @@ public class BuildingComponent extends VBox implements ReusableItemComponent<Str
         subscriber.subscribe(pioneersApi.getPlayer(tokenStorage.getGameId(), tokenStorage.getUserId()), response -> {
             if (response.isSuccessful()) {
                 currentPlayer = Objects.requireNonNull(response.body()).userId();
-                color = response.body().color();
                 bankColor.setStyle("-fx-background-color: " + response.body().color());
                 barColor.setStyle("-fx-background-color: " + response.body().color());
                 trackColor.setStyle("-fx-background-color: " + response.body().color());
