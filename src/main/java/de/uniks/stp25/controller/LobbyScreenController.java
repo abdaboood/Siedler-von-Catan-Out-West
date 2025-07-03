@@ -8,6 +8,8 @@ import de.uniks.stp25.api.dto.Member;
 import de.uniks.stp25.component.*;
 import de.uniks.stp25.service.GameService;
 import de.uniks.stp25.service.TokenStorage;
+import de.uniks.stp25.service.sound.SoundService;
+import de.uniks.stp25.service.sound.enums.SoundEffect;
 import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.util.InGameImageRepository;
 import de.uniks.stp25.ws.EventListener;
@@ -125,6 +127,8 @@ public class LobbyScreenController {
     private final PopOver popOver;
 
     //_________________________________ ownUserContainer____________________________________
+    @Inject
+    SoundService soundService;
 
     @Inject
     public LobbyScreenController() {
@@ -311,6 +315,7 @@ public class LobbyScreenController {
     }
 
     private void startPioneers() {
+        soundService.play(SoundEffect.START_GAME);
         app.show("/inGameScreen", Map.of("gameId", currentGameId, "gameDto", gameDto, "style", InGameImageRepository.TWO_D_STYLE));
     }
 

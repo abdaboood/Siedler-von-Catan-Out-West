@@ -7,6 +7,8 @@ import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.api.dto.*;
 import de.uniks.stp25.component.*;
 import de.uniks.stp25.service.TokenStorage;
+import de.uniks.stp25.service.sound.SoundService;
+import de.uniks.stp25.service.sound.enums.SoundEffect;
 import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.util.InGameImageRepository;
 import de.uniks.stp25.ws.EventListener;
@@ -171,6 +173,8 @@ public class InGameScreenController {
     @SubComponent
     @Inject
     TradeOfferPopUpComponent tradeOfferPopUpComponent;
+    @Inject
+    SoundService soundService;
 
     @Inject
     public InGameScreenController() {
@@ -625,6 +629,7 @@ public class InGameScreenController {
                 String currentPlayer = stateDtoResponse.body().expectedMoves().getFirst().players().getFirst();
                 if (currentMove.equals("build") && tokenStorage.getUserId().equals(currentPlayer)) {
                     subscriber.subscribe(pioneersApi.postMove(this.currentGameId, currentMove, null), response -> {
+                        soundService.play(SoundEffect.SKIP_ACTION);
                     }, Throwable::printStackTrace);
                 }
             }

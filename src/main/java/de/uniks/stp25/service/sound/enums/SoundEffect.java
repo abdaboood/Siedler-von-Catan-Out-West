@@ -3,23 +3,24 @@ package de.uniks.stp25.service.sound.enums;
 public enum SoundEffect {
     // WelcomeScreen
     LOGIN("ui/login_click.mp3"),
-    SIGNUP("ui/signup_click.wav"),
+    SIGNUP("ui/signup_click.mp3"),
     // AuthScreen
-    RETURN("ui/return_click.wav"),
+    RETURN("ui/return_click.mp3"),
+    LOGOUT("ui/logout_click.mp3"),
     // MainScreen
-    CREATE_GAME("ui/create_game.wav"),
-    JOIN_GAME("ui/join_game.wav"),
+    CREATE_GAME("ui/create_game.mp3"),
+    JOIN_GAME("ui/join_game.mp3"),
     // LobbyScreen
-    START_GAME("ui/start.wav"),
-    KICK("ui/kick.wav"),
-    LEAVE("ui/leave.wav"),
+    START_GAME("ui/start_game.mp3"),
+    KICK("ui/kick.mp3"),
+    LEAVE("ui/leave.mp3"),
     // InGame
-    DICE_ROLL("game/dice_roll.wav"),
-    BUILD_PLACE("game/build_place.wav"),
-    ROBBER_ACTIVATE("game/robber_activate.wav"),
-    SKIP_ACTION("game/skip_action.wav"),
+    DICE_ROLL("ui/dice_roll.mp3"),
+    BUILD_PLACE("ui/build_place.mp3"),
+    ROBBER_ACTIVATE("ui/robber_activate.mp3"),
+    SKIP_ACTION("ui/skip_action.mp3"),
     // Bonus
-    TIMER_END("bonus/timer_end.wav");
+    TIMER_END("ui/timer_end.mp3");
 
     private final String filename;
 

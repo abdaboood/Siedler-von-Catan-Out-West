@@ -4,6 +4,8 @@ import de.uniks.stp25.App;
 import de.uniks.stp25.controller.MainScreenController;
 import de.uniks.stp25.service.AuthService;
 import de.uniks.stp25.service.TokenStorage;
+import de.uniks.stp25.service.sound.SoundService;
+import de.uniks.stp25.service.sound.enums.SoundEffect;
 import de.uniks.stp25.util.Constants;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
@@ -34,6 +36,8 @@ public class LogoutComponent extends StackPane {
     App app;
     @Inject
     AuthService authService;
+    @Inject
+    SoundService soundService;
     public MainScreenController mainController;
 
 
@@ -54,11 +58,16 @@ public class LogoutComponent extends StackPane {
             if (forget) {
                 tokenStorage.removeRefreshToken();
             }
+            soundService.play(SoundEffect.LOGOUT);
             app.show("/welcomeScreen");
         } else {
             authService.logout(
                     forget,
-                    () -> Platform.runLater(() -> app.show("/welcomeScreen")),
+                    () -> Platform.runLater(
+                            () -> {
+                                soundService.play(SoundEffect.LOGOUT);
+                                app.show("/welcomeScreen");
+                            }),
                     error -> Platform.runLater(() -> System.out.println("Error"))
             );
         }

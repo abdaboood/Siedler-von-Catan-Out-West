@@ -9,14 +9,16 @@ import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.Member;
 import de.uniks.stp25.api.dto.User;
 import de.uniks.stp25.service.TokenStorage;
+import de.uniks.stp25.service.sound.SoundService;
+import de.uniks.stp25.service.sound.enums.SoundEffect;
 import io.reactivex.rxjava3.core.Observable;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import javafx.scene.control.Button;
 import javafx.util.StringConverter;
 import org.fulib.fx.annotation.controller.Component;
 import retrofit2.Response;
@@ -57,9 +59,12 @@ public class LeaveLobbyPopupComponent extends StackPane {
     public GameDto gameDto;
     public String currentGameId;
     public String currentUserId;
+    @Inject
+    SoundService soundService;
 
     @Inject
-    public LeaveLobbyPopupComponent() {}
+    public LeaveLobbyPopupComponent() {
+    }
 
     @FXML
     private void initialize() {
@@ -148,7 +153,6 @@ public class LeaveLobbyPopupComponent extends StackPane {
     }
 
 
-
     @FXML
     public void onLeaveAsHostClicked() {
         Member selected = memberComboBox.getValue();
@@ -222,8 +226,10 @@ public class LeaveLobbyPopupComponent extends StackPane {
     }
 
     private void goToMainScreen() {
+        soundService.play(SoundEffect.LEAVE);
         app.show("/mainScreen");
     }
+
     public void setGameDto(GameDto gameDto) {
         this.gameDto = gameDto;
         this.currentUserId = tokenStorage.getUserId();

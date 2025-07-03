@@ -8,6 +8,8 @@ import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.UserDto;
 import de.uniks.stp25.service.GameService;
 import de.uniks.stp25.service.TokenStorage;
+import de.uniks.stp25.service.sound.SoundService;
+import de.uniks.stp25.service.sound.enums.SoundEffect;
 import io.reactivex.rxjava3.disposables.Disposable;
 import jakarta.websocket.OnClose;
 import javafx.application.Platform;
@@ -47,6 +49,8 @@ public class JoinGameComponent extends StackPane {
     App app;
     @Inject
     public GameService gameService;
+    @Inject
+    SoundService soundService;
 
 
     @Inject
@@ -95,6 +99,7 @@ public class JoinGameComponent extends StackPane {
         app.setGroupMemberList(groupMemberList);
 
         // opens the LobbyScreen of the joined game
+        soundService.play(SoundEffect.JOIN_GAME);
         app.show("/lobbyScreen", Map.of("activeGame", Objects.requireNonNull(gameDto)));
     }
 

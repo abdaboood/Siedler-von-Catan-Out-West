@@ -127,7 +127,6 @@ public class AuthScreenController {
                         .owner(app.stage())
                         .show();
                 soundService.play(SoundEffect.LOGIN);
-
                 app.show("/mainScreen");
             }
         }));

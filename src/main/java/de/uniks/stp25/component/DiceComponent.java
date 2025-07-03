@@ -6,6 +6,8 @@ import de.uniks.stp25.api.dto.ExpectedMoveDto;
 import de.uniks.stp25.api.dto.MoveDto;
 import de.uniks.stp25.service.ResourceService;
 import de.uniks.stp25.service.TokenStorage;
+import de.uniks.stp25.service.sound.SoundService;
+import de.uniks.stp25.service.sound.enums.SoundEffect;
 import de.uniks.stp25.ws.EventListener;
 import jakarta.websocket.OnClose;
 import javafx.animation.AnimationTimer;
@@ -48,6 +50,8 @@ public class DiceComponent extends StackPane implements ReusableItemComponent<St
     TokenStorage tokenStorage;
     @Inject
     public EventListener eventListener;
+    @Inject
+    SoundService soundService;
     AnimationTimer animationTimer;
     double x = 10;
     double y = 80;
@@ -127,6 +131,8 @@ public class DiceComponent extends StackPane implements ReusableItemComponent<St
         diceTwoImageView.setY(y + 200);
 
         animationTimer.start();
+        soundService.play(SoundEffect.DICE_ROLL);
+
     }
 
     public void rollDice() {
@@ -136,6 +142,7 @@ public class DiceComponent extends StackPane implements ReusableItemComponent<St
             CreateBuildingDto buildingDto = new CreateBuildingDto(0, 0, 0, 0, "settlement");
             subscriber.subscribe(pioneersApi.postMove(this.gameId, currentMove.action(), buildingDto), response -> {
                 if (response.isSuccessful()) {
+
                     updateState();
                 }
             }, Throwable::printStackTrace);

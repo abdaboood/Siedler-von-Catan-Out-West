@@ -8,6 +8,8 @@ import de.uniks.stp25.api.GamesApi;
 import de.uniks.stp25.api.dto.GameSettingsDto;
 import de.uniks.stp25.service.GameService;
 import de.uniks.stp25.service.TokenStorage;
+import de.uniks.stp25.service.sound.SoundService;
+import de.uniks.stp25.service.sound.enums.SoundEffect;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import io.reactivex.rxjava3.disposables.Disposable;
 import jakarta.websocket.OnClose;
@@ -65,6 +67,8 @@ public class GameListCreateGameComponent extends StackPane {
     int mapRadius = 2;
     int victoryPoints = 10;
     public GameSettingsDto gameSettings = new GameSettingsDto(mapRadius, victoryPoints);
+    @Inject
+    SoundService soundService;
 
 
     @Inject
@@ -128,6 +132,7 @@ public class GameListCreateGameComponent extends StackPane {
                         app.setGroupMemberList(groupMemberList);
 
                         // opens the LobbyScreen of the created game
+                        soundService.play(SoundEffect.CREATE_GAME);
                         app.show("/lobbyScreen", Map.of("activeGame", Objects.requireNonNull(response.body())));
                     });
                 } else {

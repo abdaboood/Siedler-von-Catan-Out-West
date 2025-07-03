@@ -1,6 +1,8 @@
 package de.uniks.stp25.component;
 
 import de.uniks.stp25.App;
+import de.uniks.stp25.service.sound.SoundService;
+import de.uniks.stp25.service.sound.enums.SoundEffect;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.image.ImageView;
@@ -21,6 +23,8 @@ public class LeaveGamePopUpComponent extends StackPane {
 
     @Inject
     public App app;
+    @Inject
+    SoundService soundService;
 
     Runnable onClose;
 
@@ -35,6 +39,7 @@ public class LeaveGamePopUpComponent extends StackPane {
     @FXML
     public void onYesButtonClicked() {
         if (onClose != null) onClose.run();
+        soundService.play(SoundEffect.LEAVE);
         app.show("/mainScreen");
     }
 

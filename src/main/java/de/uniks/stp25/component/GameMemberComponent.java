@@ -9,6 +9,8 @@ import de.uniks.stp25.api.GameMembersApi;
 import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.api.dto.Member;
 import de.uniks.stp25.service.TokenStorage;
+import de.uniks.stp25.service.sound.SoundService;
+import de.uniks.stp25.service.sound.enums.SoundEffect;
 import de.uniks.stp25.ws.EventListener;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
@@ -54,6 +56,8 @@ public class GameMemberComponent extends HBox implements ReusableItemComponent<M
     public UsersApi usersApi;
     @Inject
     App app;
+    @Inject
+    SoundService soundService;
 
     @Inject
     public GameMemberComponent() {
@@ -68,6 +72,8 @@ public class GameMemberComponent extends HBox implements ReusableItemComponent<M
                             JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
                             String message = error.get("message").getAsString();
                             System.err.println(message);
+                        } else {
+                            soundService.play(SoundEffect.KICK);
                         }
                     }, Throwable::printStackTrace
             );
