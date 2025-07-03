@@ -172,40 +172,35 @@ public class DomesticTradeComponent extends VBox {
 
     public void sendOffer() {
 
-        AtomicInteger brick = new AtomicInteger();
-        AtomicInteger grain = new AtomicInteger();
-        AtomicInteger ore = new AtomicInteger();
-        AtomicInteger lumber = new AtomicInteger();
-        AtomicInteger wool = new AtomicInteger();
-
-        // get own resources TODO: Api für Ressourcen
-        Disposable sub = pioneersApi.getPlayer(tokenStorage.getGameId(), tokenStorage.getUserId()).subscribe(response -> {
-            if (response.isSuccessful()) {
-                ResourceDto resourceDto = response.body().resources();
-                brick.set(resourceDto.brick());
-                grain.set(resourceDto.grain());
-                ore.set(resourceDto.ore());
-                lumber.set(resourceDto.lumber());
-                wool.set(resourceDto.wool());
-
-            } else {
-                System.out.println("Nope");
-                System.out.println(response);
-            }
-        });
-        disposables.add(sub);
+//        AtomicInteger brick = new AtomicInteger();
+//        AtomicInteger grain = new AtomicInteger();
+//        AtomicInteger ore = new AtomicInteger();
+//        AtomicInteger lumber = new AtomicInteger();
+//        AtomicInteger wool = new AtomicInteger();
+//
+//        // get own resources TODO: Api für Ressourcen
+//        Disposable sub = pioneersApi.getPlayer(tokenStorage.getGameId(), tokenStorage.getUserId()).subscribe(response -> {
+//            if (response.isSuccessful()) {
+//                ResourceDto resourceDto = response.body().resources();
+//                brick.set(resourceDto.brick());
+//                grain.set(resourceDto.grain());
+//                ore.set(resourceDto.ore());
+//                lumber.set(resourceDto.lumber());
+//                wool.set(resourceDto.wool());
+//
+//            } else {
+//                System.out.println("Nope");
+//                System.out.println(response);
+//            }
+//        });
+//        disposables.add(sub);
 
 
         //TODO:
         // Popup wenn man nicht genug ressourcen hat
         // popup wenn andere Probleme von Server
         for (PlayerDto player : chosenPlayers) {
-            if (!player.userId().equals(tokenStorage.getUserId())
-                    && (brick.get() >= (brickCount.getValue() * -1))
-                    && (grain.get() >= (grainCount.getValue() * -1))
-                    && (ore.get() >= (oreCount.getValue() * -1))
-                    && (lumber.get() >= (lumberCount.getValue() * -1))
-                    && (wool.get() >= (woolCount.getValue() * -1))) {
+            if (!player.userId().equals(tokenStorage.getUserId())) {
 
                 Disposable sub2 = pioneersApi.postMove(tokenStorage.getGameId(), "build", null, null, new ResourceCountDto((grainCount.getValue() * -1), (brickCount.getValue() * -1), (oreCount.getValue() * -1), (lumberCount.getValue() * -1), (woolCount.getValue() * -1)), player.userId()).subscribe(response -> {
                     if (response.isSuccessful()) {
