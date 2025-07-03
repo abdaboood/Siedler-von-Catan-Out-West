@@ -245,7 +245,6 @@ public class InGameScreenController {
             if (event.suffix().equals("created") && !event.data().sender().equals(tokenStorage.getUserId())
                     && !groupChatComponent.rootPane.isVisible()) {
                 newMessageImageView.setVisible(true);
-                chatButton.setStyle("-fx-background-color: " + Color.GOLDENROD);
             }
         });
     }
