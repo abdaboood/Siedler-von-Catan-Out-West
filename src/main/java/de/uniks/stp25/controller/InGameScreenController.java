@@ -219,28 +219,33 @@ public class InGameScreenController {
         }
     }
 
-    public void dropEvent(ExpectedMoveDto nextMove){
-        if(nextMove.action().equals("drop")) {
-            robberComponent.updateGameState();
-            dropResourcesPopup.setVisible(true);
+    int count = 1;
+    public void dropEvent(ExpectedMoveDto nextMove) {
+        if (nextMove.action().equals("drop")) {
+            if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
+                System.out.println("ich wurde aufgerufen3");
+                if(count == 1){
+                    count = 2;
+                    dropResourcesPopup.getChildren().clear();
+                    dropResourcesPopup.getChildren().add(robberComponent);
+                    dropResourcesPopup.setVisible(true);
+                }
+                robberComponent.updateGameState();
+            }
         } else {
+            count = 1;
             dropResourcesPopup.setVisible(false);
         }
     }
 
+
     @OnRender
-    public void addRobPopup(){
-        robberComponent.toFront();
-        robberComponent.requestFocus();
-        robResourcesPopup.getChildren().add(robberComponent);
+    public void addRobPopup() {
         robResourcesPopup.setVisible(false);
     }
 
     @OnRender
     public void addDropPopup() {
-        robberComponent.toFront();
-        robberComponent.requestFocus();
-        dropResourcesPopup.getChildren().add(robberComponent);
         dropResourcesPopup.setVisible(false);
     }
 
@@ -284,11 +289,19 @@ public class InGameScreenController {
             // Hier haben wir die volle Kontrolle über den Ablauf
             robberComponent.setLocation(location);
             Platform.runLater(() -> {
+                System.out.println(robberComponent.isVisible());
                 robResourcesPopup.setVisible(robberComponent.isVisible());
                 robResourcesPopup.getChildren().clear();
                 robResourcesPopup.getChildren().add(robberComponent);
+                System.out.println("ich wurde aufgerufen5");
+
             });
         });
+//        robberComponent.setRobberPopupListener(() -> {
+//            Platform.runLater(() -> {
+//                robResourcesPopup.setVisible(false); // Popup schließen
+//            });
+//        });
     }
 
     @OnRender
@@ -588,6 +601,7 @@ public class InGameScreenController {
         ownResourcesComponent.setImages(style);
         buildingComponent.setImages(style);
         inGamePlayerList.setStyle(style);
+        robberComponent.setResourcesImages(style);
 
         // TODO reload all images changed by 2D/3D
     }
