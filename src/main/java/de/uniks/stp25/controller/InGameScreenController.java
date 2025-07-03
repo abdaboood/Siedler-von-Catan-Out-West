@@ -27,7 +27,6 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.*;
-import javafx.scene.paint.Color;
 import javafx.scene.text.Text;
 import javafx.util.Duration;
 import org.controlsfx.control.PopOver;
@@ -473,10 +472,7 @@ public class InGameScreenController {
             case "build" -> {
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
                     messageText.setText("You may place a building or end your turn");
-                    //show build-popUp
-                    buildingComponent.root.setVisible(true);
                 } else {
-                    buildingComponent.root.setVisible(false);
                     disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst()).subscribe(response -> {
                         if (response.isSuccessful()) {
                             String userName = Objects.requireNonNull(response.body()).name();
