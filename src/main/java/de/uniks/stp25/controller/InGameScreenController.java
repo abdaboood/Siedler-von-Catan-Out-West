@@ -228,14 +228,6 @@ public class InGameScreenController {
         }
     }
 
-    public void robEvent(ExpectedMoveDto nextMove){
-        if(nextMove.action().equals("rob")){
-            robResourcesPopup.setVisible(location.isVisible());
-        }else {
-            robResourcesPopup.setVisible(false);
-        }
-    }
-
     @OnRender
     public void addRobPopup(){
         robberComponent.toFront();
@@ -293,6 +285,8 @@ public class InGameScreenController {
             robberComponent.setLocation(location);
             Platform.runLater(() -> {
                 robResourcesPopup.setVisible(robberComponent.isVisible());
+                robResourcesPopup.getChildren().clear();
+                robResourcesPopup.getChildren().add(robberComponent);
             });
         });
     }
@@ -378,7 +372,6 @@ public class InGameScreenController {
             ExpectedMoveDto nextMove = event.data().expectedMoves().getFirst();
             updateGameMessage(nextMove);
             dropEvent(nextMove);
-            robEvent(nextMove);
 
         });
     }

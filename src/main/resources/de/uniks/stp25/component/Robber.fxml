@@ -26,6 +26,6 @@
               <Label fx:id="woolMC" layoutX="97.0" layoutY="334.0" prefHeight="6.0" prefWidth="28.0" textFill="RED" />
           </children>
       </AnchorPane>
-      <HBox fx:id="robbingContainer" prefHeight="100.0" prefWidth="200.0" StackPane.alignment="CENTER" />
+      <HBox fx:id="robbingContainer" prefHeight="100.0" prefWidth="200.0" style="-fx-background-color: #946a27;" StackPane.alignment="CENTER" />
    </children>
 </fx:root>
