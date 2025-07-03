@@ -178,23 +178,23 @@ public class RobberComponent extends StackPane {
         this.setVisible(false);
     }
 
-//    public interface RobberPopupListener {
-//        void onPopupClosed();
-//    }
-//
-//    private RobberPopupListener popupListener;
-//
-//    public void setRobberPopupListener(RobberPopupListener listener) {
-//        this.popupListener = listener;
-//    }
-//
-//    public void closePopup() {
-//        // Hier können Sie die Logik hinzufügen, um das Popup zu schließen
-//        if (popupListener != null) {
-//            popupListener.onPopupClosed(); // Benachrichtigen Sie den Listener
-//        }
-//        this.setVisible(false); // Setzen Sie die Sichtbarkeit des Räubers auf false
-//    }
+    public interface RobberPopupListener {
+        void onPopupClosed();
+    }
+
+    private RobberPopupListener popupListener;
+
+    public void setRobberPopupListener(RobberPopupListener listener) {
+        this.popupListener = listener;
+    }
+
+    public void closePopup() {
+        // Hier können Sie die Logik hinzufügen, um das Popup zu schließen
+        if (popupListener != null) {
+            popupListener.onPopupClosed(); // Benachrichtigen Sie den Listener
+        }
+        this.setVisible(false); // Setzen Sie die Sichtbarkeit des Räubers auf false
+    }
 
     @OnRender
     public void render() {
@@ -306,9 +306,7 @@ public class RobberComponent extends StackPane {
                                 placeRobberPhase();
                                 break;
                             default:
-                                this.setVisible(false);
-                                dropContainer.setVisible(false); // Beide Container ausblenden
-                                robbingContainer.setVisible(false);
+                                closePopup();
                         }
                     }
                 }, Throwable::printStackTrace);
@@ -322,7 +320,7 @@ public class RobberComponent extends StackPane {
             );
             subscriber.subscribe(pioneersApi.postMove(gameId, "drop", null, null, dropResources, null), response -> {
                 if (response.isSuccessful()) {
-                    this.setVisible(false);
+                    closePopup();
                     robbingContainer.setVisible(false);
                     dropContainer.setVisible(false);
                     woolCount = 0;
@@ -495,7 +493,7 @@ public class RobberComponent extends StackPane {
                 response -> {
                     if (response.isSuccessful()) {
                         assert response.body() != null;
-                        this.setVisible(false);
+                        closePopup();
                         robbingContainer.setVisible(false);
                         dropContainer.setVisible(false);
                     } else {
@@ -537,7 +535,7 @@ public class RobberComponent extends StackPane {
             grain = new Image(GRAIN_3D_PATH);
             wool = new Image(WOOL_3D_PATH);
             ore = new Image(ORE_3D_PATH);
-            }
+        }
         brickImage.setImage(brick);
         lumberImage.setImage(lumber);
         grainImage.setImage(grain);

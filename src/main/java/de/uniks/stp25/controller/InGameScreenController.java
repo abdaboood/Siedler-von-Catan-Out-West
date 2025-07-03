@@ -297,11 +297,11 @@ public class InGameScreenController {
 
             });
         });
-//        robberComponent.setRobberPopupListener(() -> {
-//            Platform.runLater(() -> {
-//                robResourcesPopup.setVisible(false); // Popup schließen
-//            });
-//        });
+        robberComponent.setRobberPopupListener(() -> {
+            Platform.runLater(() -> {
+                robResourcesPopup.setVisible(false); // Popup schließen
+            });
+        });
     }
 
     @OnRender
