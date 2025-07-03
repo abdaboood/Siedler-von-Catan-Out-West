@@ -740,17 +740,20 @@ public class InGameScreenController {
     }
 
     public void getOfferResources(Consumer<ResourceDto> callback) {
-        disposables.add(pioneersApi.getMoves(currentGameId, tokenStorage.getUserId()).subscribe(
+        disposables.add(pioneersApi.getMoves(currentGameId, null).subscribe(
                 response -> {
-                    assert response.body() != null;
-                    partnerId = response.body().getLast().partner();
-                    ResourceDto aa = new ResourceDto(response.body().getLast().resources().unknown(),
-                            response.body().getLast().resources().grain(),
-                            response.body().getLast().resources().brick(),
-                            response.body().getLast().resources().ore(),
-                            response.body().getLast().resources().lumber(),
-                            response.body().getLast().resources().wool());
-                    callback.accept(aa);
+                    if (response.body() != null) {
+                        partnerId = response.body().getLast().partner();
+                        ResourceDto aa = new ResourceDto(response.body().getLast().resources().unknown(),
+                                response.body().getLast().resources().grain(),
+                                response.body().getLast().resources().brick(),
+                                response.body().getLast().resources().ore(),
+                                response.body().getLast().resources().lumber(),
+                                response.body().getLast().resources().wool());
+                        callback.accept(aa);
+                    } else {
+                        System.err.println("Failed to load moves: " + response.message());
+                    }
                 }
         ));
     }

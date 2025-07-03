@@ -42,7 +42,9 @@ public class TradeOfferPopUpComponent extends VBox {
     String userId;
     ResourceDto myResources;
     ResourceDto offeredResources;
+    ResourceDto convertedResources;
     String partnerId;
+
 
     @Inject
     TokenStorage tokenStorage;
@@ -70,22 +72,21 @@ public class TradeOfferPopUpComponent extends VBox {
 
     public void init(ResourceDto offeredResource, String style, String partnerId) {
         this.partnerId = partnerId;
-        System.out.println(offeredResource);
         this.offeredResources = offeredResource;
         this.userId = tokenStorage.getUserId();
         this.gameId = tokenStorage.getGameId();
 
         disposables.add(pioneersApi.getPlayer(gameId, userId)
                 .subscribe(player -> {
-                            assert player.body() != null;
-                            myResources = new ResourceDto(player.body().resources().unknown(),
-                                    player.body().resources().grain(),
-                                    player.body().resources().brick(),
-                                    player.body().resources().ore(),
-                                    player.body().resources().lumber(),
-                                    player.body().resources().wool()
-                            );
-                            System.out.println("myResources erst geladen: " + myResources);
+                            if (player.isSuccessful() && player.body() != null) {
+                                myResources = new ResourceDto(player.body().resources().unknown(),
+                                        player.body().resources().grain(),
+                                        player.body().resources().brick(),
+                                        player.body().resources().ore(),
+                                        player.body().resources().lumber(),
+                                        player.body().resources().wool()
+                                );
+                            }
                         },
                         error -> System.err.println("Error fetching player resources: " + error.getMessage())));
 
@@ -96,8 +97,6 @@ public class TradeOfferPopUpComponent extends VBox {
                         traderNameLabel.getStylesheets().add("de/uniks/stp25/fonts/style.css");
                         traderNameLabel.getStyleClass().add("labels");
                         traderNameLabel.setStyle("-fx-font-size: 13px");
-                    } else {
-                        System.err.println("Error fetching partner name: " + user.errorBody());
                     }
                 },
                 error -> System.err.println("Error fetching partner name: " + error.getMessage()
@@ -116,6 +115,8 @@ public class TradeOfferPopUpComponent extends VBox {
         tradeTitelLabel.getStyleClass().add("labels");
         tradeTitelLabel.setStyle("-fx-font-size: 13px");
         tradeTitelLabel.setAlignment(Pos.CENTER);
+
+        convertedResources = convertOfferedResources(offeredResource);
     }
 
     private void addResourceIfPresent(String resourceType, int count, String style) {
@@ -155,23 +156,23 @@ public class TradeOfferPopUpComponent extends VBox {
         StringBuilder missing = new StringBuilder();
         boolean enough = true;
 
-        if (offeredResources.grain() < 0 && myResources.grain() < Math.abs(offeredResources.grain())) {
+        if (convertedResources.grain() < 0 && myResources.grain() < Math.abs(convertedResources.grain())) {
             missing.append("Grain ");
             enough = false;
         }
-        if (offeredResources.lumber() < 0 && myResources.lumber() < Math.abs(offeredResources.lumber())) {
+        if (convertedResources.lumber() < 0 && myResources.lumber() < Math.abs(convertedResources.lumber())) {
             missing.append("Lumber ");
             enough = false;
         }
-        if (offeredResources.wool() < 0 && myResources.wool() < Math.abs(offeredResources.wool())) {
+        if (convertedResources.wool() < 0 && myResources.wool() < Math.abs(convertedResources.wool())) {
             missing.append("Wool ");
             enough = false;
         }
-        if (offeredResources.ore() < 0 && myResources.ore() < Math.abs(offeredResources.ore())) {
+        if (convertedResources.ore() < 0 && myResources.ore() < Math.abs(convertedResources.ore())) {
             missing.append("Ore ");
             enough = false;
         }
-        if (offeredResources.brick() < 0 && myResources.brick() < Math.abs(offeredResources.brick())) {
+        if (convertedResources.brick() < 0 && myResources.brick() < Math.abs(convertedResources.brick())) {
             missing.append("Brick ");
             enough = false;
         }
@@ -190,9 +191,7 @@ public class TradeOfferPopUpComponent extends VBox {
             popOver.setDetachable(false);
             popOver.setAutoHide(true);
             popOver.setHeaderAlwaysVisible(false);
-
             popOver.show(acceptButton);
-
             new Thread(() -> {
                 try {
                     Thread.sleep(2000);
@@ -200,11 +199,10 @@ public class TradeOfferPopUpComponent extends VBox {
                 }
                 Platform.runLater(popOver::hide);
             }).start();
-
             return;
         }
 
-        disposables.add(pioneersApi.postMove(gameId, "offer", null, null, convertOfferedResources(offeredResources), this.partnerId).subscribe(
+        disposables.add(pioneersApi.postMove(gameId, "offer", null, null, convertedResources, this.partnerId).subscribe(
                 response -> {
                     if (response.isSuccessful()) {
                         Platform.runLater(
@@ -237,6 +235,7 @@ public class TradeOfferPopUpComponent extends VBox {
 
         ((StackPane) this.getParent()).getChildren().remove(this);
     }
+
 
     ResourceDto convertOfferedResources(ResourceDto offeredResources) {
         return new ResourceDto(

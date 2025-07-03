@@ -138,6 +138,10 @@ public class OwnUserComponent extends VBox implements ReusableItemComponent<Memb
         this.memberID = memberMe.userId();
         this.readyStatus = memberMe.ready();
 
+        System.out.println("gameId: " + gameId);
+        System.out.println("memberID: " + memberID);
+        System.out.println("Access Token: " + tokenStorage.getAccessToken());
+
         // First REST load: member status
         disposables.add(gameMembersApi.getMember(gameId, tokenStorage.getUserId(), null).subscribe(response -> {
             if (response.isSuccessful() && response.body() != null) {
