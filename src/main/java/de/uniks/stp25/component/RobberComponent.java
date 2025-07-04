@@ -15,10 +15,12 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
+import javafx.scene.effect.DropShadow;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.StackPane;
+import javafx.scene.paint.Color;
 import org.controlsfx.control.PopOver;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.event.OnDestroy;
@@ -52,12 +54,6 @@ public class RobberComponent extends StackPane {
     public StackPane playerCon2;
     @FXML
     public StackPane playerCon3;
-    @FXML
-    public StackPane playerCon4;
-    @FXML
-    public StackPane playerCon5;
-    @FXML
-    public StackPane playerCon6;
     @FXML
     private StackPane rootPane;
     @FXML
@@ -105,12 +101,7 @@ public class RobberComponent extends StackPane {
     private ImageView playerAvatar2;
     @FXML
     private ImageView playerAvatar3;
-    @FXML
-    private ImageView playerAvatar4;
-    @FXML
-    private ImageView playerAvatar5;
-    @FXML
-    private ImageView playerAvatar6;
+
 
     @FXML
     private Label playerName1;
@@ -118,12 +109,6 @@ public class RobberComponent extends StackPane {
     private Label playerName2;
     @FXML
     private Label playerName3;
-    @FXML
-    private Label playerName4;
-    @FXML
-    private Label playerName5;
-    @FXML
-    private Label playerName6;
 
     @FXML
     private Label lumberC;
@@ -178,6 +163,7 @@ public class RobberComponent extends StackPane {
     private Image wool;
     private Image ore;
     private int totalRes;
+    private ResourceDto resources;
 
 
     @Inject
@@ -208,6 +194,14 @@ public class RobberComponent extends StackPane {
 
     @OnRender
     public void render() {
+        DropShadow shadow = new DropShadow();
+        shadow.setOffsetX(2);
+        shadow.setOffsetY(2);
+        shadow.setRadius(5);
+        shadow.setColor(Color.rgb(0, 0, 0, 0.5)); // halbtransparentes Schwarz
+
+        confirmButton.setEffect(shadow);
+
         woolMC.setText("0");
         grainMC.setText("0");
         oreMC.setText("0");
@@ -237,30 +231,35 @@ public class RobberComponent extends StackPane {
             if (grainCount < 0) {
                 grainCount += 1;
                 grainMC.setText(String.valueOf(grainCount));
+                updateResourceLabels();
             }
         });
         oreP.setOnMouseClicked(event -> {
             if (oreCount < 0) {
                 oreCount += 1;
                 oreMC.setText(String.valueOf(oreCount));
+                updateResourceLabels();
             }
         });
         brickP.setOnMouseClicked(event -> {
             if (brickCount < 0) {
                 brickCount += 1;
                 brickMC.setText(String.valueOf(brickCount));
+                updateResourceLabels();
             }
         });
         lumberP.setOnMouseClicked(event -> {
             if (lumberCount < 0) {
                 lumberCount += 1;
                 lumberMC.setText(String.valueOf(lumberCount));
+                updateResourceLabels();
             }
         });
         woolM.setOnMouseClicked(event -> {
             if (woolCount > -playerResources.wool() && totalDropped() < hasToDrop) {
                 woolCount -= 1;
                 woolMC.setText(String.valueOf(woolCount));
+                updateResourceLabels();
             }
         });
 
@@ -268,6 +267,7 @@ public class RobberComponent extends StackPane {
             if (grainCount > -playerResources.grain() && totalDropped() < hasToDrop) {
                 grainCount -= 1;
                 grainMC.setText(String.valueOf(grainCount));
+                updateResourceLabels();
             }
         });
 
@@ -275,6 +275,7 @@ public class RobberComponent extends StackPane {
             if (oreCount > -playerResources.ore() && totalDropped() < hasToDrop) {
                 oreCount -= 1;
                 oreMC.setText(String.valueOf(oreCount));
+                updateResourceLabels();
             }
         });
 
@@ -282,6 +283,7 @@ public class RobberComponent extends StackPane {
             if (lumberCount > -playerResources.lumber() && totalDropped() < hasToDrop) {
                 lumberCount -= 1;
                 lumberMC.setText(String.valueOf(lumberCount));
+                updateResourceLabels();
             }
         });
 
@@ -289,13 +291,13 @@ public class RobberComponent extends StackPane {
             if (brickCount > -playerResources.brick() && totalDropped() < hasToDrop) {
                 brickCount -= 1;
                 brickMC.setText(String.valueOf(brickCount));
+                updateResourceLabels();
             }
         });
     }
 
     public void setLocation(HexSidePair lastClickedLocation) {
         this.lastClickedLocation = lastClickedLocation;
-        System.out.println("lastClickedLocation = " + lastClickedLocation + " step1");
         updateGameState();
     }
 
@@ -315,7 +317,6 @@ public class RobberComponent extends StackPane {
                                 playerHasToDropCards();
                                 break;
                             case "rob":
-                                System.out.println("step2");
                                 placeRobberPhase();
                                 break;
                             default:
@@ -380,13 +381,7 @@ public class RobberComponent extends StackPane {
                 if (total > 7) {
                     this.setVisible(true);
                     totalDrops.setText("You have " + totalRes + " cards. Discard " + hasToDrop + " cards");
-
-                    lumberC.setText(String.valueOf(playerResources.lumber()));
-                    brickC.setText(String.valueOf(playerResources.brick()));
-                    grainC.setText(String.valueOf(playerResources.grain()));
-                    woolC.setText(String.valueOf(playerResources.wool()));
-                    oreC.setText(String.valueOf(playerResources.ore()));
-
+                    setResources();
                     dropContainer.setVisible(true);
                     robbingContainer.setVisible(false);
                     setupDropCardUI();
@@ -440,20 +435,16 @@ public class RobberComponent extends StackPane {
 
                 if (buildingPos.equals(List.of(locX, locY, locZ))) {
                     nearbyBuildings.add(building);
-                    System.out.println("nearbyBuildings  = " + nearbyBuildings + " step4");
                     if (!building.owner().equals(currentUserId) && !ownerBuildings.contains(building.owner())) {
                         ownerBuildings.add(building.owner());
-                        System.out.println("ownerBuildings = " + ownerBuildings + " step5");
                     }
                 }
 
                 Integer expectedSide = hexSideMap.get(buildingPos);
                 if (expectedSide != null && expectedSide == side) {
                     nearbyBuildings.add(building);
-                    System.out.println("nearbyBuildings = " + nearbyBuildings + " step6");
                     if (!building.owner().equals(currentUserId) && !ownerBuildings.contains(building.owner())) {
                         ownerBuildings.add(building.owner());
-                        System.out.println("ownerBuildings = " + ownerBuildings + " step7");
                     }
                 }
             }
@@ -467,14 +458,13 @@ public class RobberComponent extends StackPane {
             robPlayer();
         } else {
 
-            List<ImageView> avatars = List.of(playerAvatar1, playerAvatar2, playerAvatar3, playerAvatar4, playerAvatar5, playerAvatar6);
-            List<Label> names = List.of(playerName1, playerName2, playerName3, playerName4, playerName5, playerName6);
+            List<ImageView> avatars = List.of(playerAvatar1, playerAvatar2, playerAvatar3);
+            List<Label> names = List.of(playerName1, playerName2, playerName3);
 
             for (int i = 0; i < avatars.size(); i++) {
                 ImageView avatar = avatars.get(i);
                 Label name = names.get(i);
                 if (i < playersIDsCanBeRobbed.size()) {
-                    System.out.println("playersIDsCanBeRobbed = " + playersIDsCanBeRobbed.size() + " step8");
                     String playerId = playersIDsCanBeRobbed.get(i);
 
                     subscriber.subscribe(usersApi.getUser(tokenStorage.getAccessToken(), playerId), response -> {
@@ -515,7 +505,6 @@ public class RobberComponent extends StackPane {
     }
 
     public void robPlayer() {
-        System.out.println("finish");
         RobberDto rob = new RobberDto(locX, locY, locZ, selectedTargetId);
 
         subscriber.subscribe(
@@ -541,7 +530,6 @@ public class RobberComponent extends StackPane {
 
     private void updateLocation() {
         if (lastClickedLocation != null) {
-            System.out.println("step3");
             locX = lastClickedLocation.hex().q;
             locY = lastClickedLocation.hex().s;
             locZ = lastClickedLocation.hex().r;
@@ -551,6 +539,24 @@ public class RobberComponent extends StackPane {
     private int totalDropped() {
         return -1 * (woolCount + grainCount + oreCount + brickCount + lumberCount);
     }
+
+    public void setResources() {
+        lumberC.setText(String.valueOf(playerResources.lumber()));
+        brickC.setText(String.valueOf(playerResources.brick()));
+        grainC.setText(String.valueOf(playerResources.grain()));
+        woolC.setText(String.valueOf(playerResources.wool()));
+        oreC.setText(String.valueOf(playerResources.ore()));
+    }
+
+    private void updateResourceLabels() {
+        woolC.setText(String.valueOf(playerResources.wool() + woolCount));
+        grainC.setText(String.valueOf(playerResources.grain() + grainCount));
+        oreC.setText(String.valueOf(playerResources.ore() + oreCount));
+        brickC.setText(String.valueOf(playerResources.brick() + brickCount));
+        lumberC.setText(String.valueOf(playerResources.lumber() + lumberCount));
+    }
+
+
 
     public void setResourcesImages(String style) {
         if (style.equals(InGameImageRepository.TWO_D_STYLE)) {

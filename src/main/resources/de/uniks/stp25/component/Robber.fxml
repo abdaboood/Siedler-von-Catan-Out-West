@@ -5,7 +5,8 @@
 <?import javafx.scene.image.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.text.*?>
-<fx:root fx:id="rootPane" prefHeight="534.0" prefWidth="829.0" type="StackPane" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.RobberComponent">
+
+<fx:root fx:id="rootPane" prefHeight="534.0" prefWidth="829.0" type="StackPane" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.RobberComponent">
     <AnchorPane fx:id="dropContainer" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="531.0" prefWidth="828.0" style="-fx-background-color: #d4b979; -fx-border-color: black; -fx-border-width: 3;">
         <StackPane layoutX="660.0" layoutY="150.0" prefHeight="300.0" prefWidth="150.0">
             <Label fx:id="oreMC" alignment="CENTER" prefHeight="19.0" prefWidth="117.0" textFill="RED" StackPane.alignment="TOP_CENTER">
@@ -159,74 +160,50 @@
         </ImageView>
         <Text layoutX="155.0" layoutY="106.0" strokeType="OUTSIDE" strokeWidth="0.0" text="You placed the robber. Now choose a player with a settlement or city adjacent to this tile to steal 1 random resource card from." wrappingWidth="530.2000274658203">
             <font>
-                <Font name="Ravie" size="32.0" />
+                <Font name="Ravie" size="25.0" />
             </font>
         </Text>
-        <StackPane fx:id="playerCon1" layoutX="117.0" layoutY="331.0">
-            <ImageView fitHeight="115.0" fitWidth="75.0">
+        <StackPane fx:id="playerCon1" layoutX="119.0" layoutY="259.0" prefHeight="200.0" prefWidth="150.0">
+            <ImageView fitHeight="200.0" fitWidth="150.0">
                 <Image url="@../icons/R3_icons/backgroundPics/tradePlayer_background.png" />
             </ImageView>
-            <Label fx:id="playerName1" StackPane.alignment="BOTTOM_CENTER">
+            <Label fx:id="playerName1" alignment="TOP_CENTER" prefHeight="26.0" prefWidth="91.0" StackPane.alignment="BOTTOM_CENTER">
                 <StackPane.margin>
-                    <Insets bottom="5.0" />
+                    <Insets bottom="7.0" />
                 </StackPane.margin>
+            <font>
+               <Font name="Ravie" size="11.0" />
+            </font>
             </Label>
-            <ImageView fx:id="playerAvatar1" fitHeight="66.0" fitWidth="55.0" pickOnBounds="true" preserveRatio="true" />
+            <ImageView fx:id="playerAvatar1" fitHeight="118.0" fitWidth="115.0" pickOnBounds="true" preserveRatio="true" />
         </StackPane>
-        <StackPane fx:id="playerCon2" layoutX="205.0" layoutY="331.0">
-            <ImageView fitHeight="115.0" fitWidth="75.0">
+        <StackPane fx:id="playerCon2" layoutX="314.0" layoutY="259.0" prefHeight="200.0" prefWidth="150.0">
+            <ImageView fitHeight="200.0" fitWidth="150.0">
                 <Image url="@../icons/R3_icons/backgroundPics/tradePlayer_background.png" />
             </ImageView>
-            <Label fx:id="playerName2" StackPane.alignment="BOTTOM_CENTER">
+            <Label fx:id="playerName2" alignment="TOP_CENTER" prefHeight="21.0" prefWidth="95.0" StackPane.alignment="BOTTOM_CENTER">
                 <StackPane.margin>
-                    <Insets bottom="5.0" />
+                    <Insets bottom="7.0" />
                 </StackPane.margin>
+            <font>
+               <Font name="Ravie" size="11.0" />
+            </font>
             </Label>
-            <ImageView fx:id="playerAvatar2" fitHeight="66.0" fitWidth="55.0" pickOnBounds="true" preserveRatio="true" />
+            <ImageView fx:id="playerAvatar2" fitHeight="118.0" fitWidth="115.0" pickOnBounds="true" preserveRatio="true" />
         </StackPane>
-        <StackPane fx:id="playerCon3" layoutX="299.0" layoutY="331.0">
-            <ImageView fitHeight="115.0" fitWidth="75.0">
+        <StackPane fx:id="playerCon3" layoutX="510.0" layoutY="259.0" prefHeight="200.0" prefWidth="150.0">
+            <ImageView fitHeight="200.0" fitWidth="150.0">
                 <Image url="@../icons/R3_icons/backgroundPics/tradePlayer_background.png" />
             </ImageView>
-            <Label fx:id="playerName3" StackPane.alignment="BOTTOM_CENTER">
+            <Label fx:id="playerName3" alignment="TOP_CENTER" prefHeight="22.0" prefWidth="91.0" StackPane.alignment="BOTTOM_CENTER">
                 <StackPane.margin>
-                    <Insets bottom="5.0" />
+                    <Insets bottom="7.0" />
                 </StackPane.margin>
+            <font>
+               <Font name="Ravie" size="11.0" />
+            </font>
             </Label>
-            <ImageView fx:id="playerAvatar3" fitHeight="66.0" fitWidth="55.0" pickOnBounds="true" preserveRatio="true" />
-        </StackPane>
-        <StackPane fx:id="playerCon4" layoutX="389.0" layoutY="331.0">
-            <ImageView fitHeight="115.0" fitWidth="75.0">
-                <Image url="@../icons/R3_icons/backgroundPics/tradePlayer_background.png" />
-            </ImageView>
-            <Label fx:id="playerName4" StackPane.alignment="BOTTOM_CENTER">
-                <StackPane.margin>
-                    <Insets bottom="5.0" />
-                </StackPane.margin>
-            </Label>
-            <ImageView fx:id="playerAvatar4" fitHeight="66.0" fitWidth="55.0" pickOnBounds="true" preserveRatio="true" />
-        </StackPane>
-        <StackPane fx:id="playerCon5" layoutX="485.0" layoutY="331.0">
-            <ImageView fitHeight="115.0" fitWidth="75.0">
-                <Image url="@../icons/R3_icons/backgroundPics/tradePlayer_background.png" />
-            </ImageView>
-            <Label fx:id="playerName5" StackPane.alignment="BOTTOM_CENTER">
-                <StackPane.margin>
-                    <Insets bottom="5.0" />
-                </StackPane.margin>
-            </Label>
-            <ImageView fx:id="playerAvatar5" fitHeight="66.0" fitWidth="55.0" pickOnBounds="true" preserveRatio="true" />
-        </StackPane>
-        <StackPane fx:id="playerCon6" layoutX="578.0" layoutY="331.0">
-            <ImageView fitHeight="115.0" fitWidth="75.0">
-                <Image url="@../icons/R3_icons/backgroundPics/tradePlayer_background.png" />
-            </ImageView>
-            <Label fx:id="playerName6" StackPane.alignment="BOTTOM_CENTER">
-                <StackPane.margin>
-                    <Insets bottom="5.0" />
-                </StackPane.margin>
-            </Label>
-            <ImageView fx:id="playerAvatar6" fitHeight="66.0" fitWidth="55.0" pickOnBounds="true" preserveRatio="true" />
+            <ImageView fx:id="playerAvatar3" fitHeight="118.0" fitWidth="115.0" pickOnBounds="true" preserveRatio="true" />
         </StackPane>
     </AnchorPane>
 </fx:root>
