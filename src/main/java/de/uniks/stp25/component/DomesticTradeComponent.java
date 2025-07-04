@@ -215,7 +215,7 @@ public class DomesticTradeComponent extends VBox {
                         System.out.println("Ist nicht leer");
                         if (!player.userId().equals(tokenStorage.getUserId())) {
                             System.out.println("postMove geschafft");
-                            Disposable sub2 = pioneersApi.postMove(tokenStorage.getGameId(), "build", null, null, new ResourceCountDto((grainCount.getValue() * -1), (brickCount.getValue() * -1), (oreCount.getValue() * -1), (lumberCount.getValue() * -1), (woolCount.getValue() * -1)), player.userId()).subscribe(response2 -> {
+                            Disposable sub2 = pioneersApi.postMove(tokenStorage.getGameId(), "build", null, null, new ResourceCountDto((grainCount.getValue() * -1), (brickCount.getValue() * -1), (oreCount.getValue() * -1), (lumberCount.getValue() * -1), (woolCount.getValue() * -1)), null).subscribe(response2 -> {
                                 if (response2.isSuccessful()) {
                                     PopOver pop = new PopOver(new Label("Initial Trade started"));
                                     pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
