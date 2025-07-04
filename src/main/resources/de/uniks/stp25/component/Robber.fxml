@@ -5,12 +5,13 @@
 <?import javafx.scene.image.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.text.*?>
-
-<fx:root fx:id="rootPane" prefHeight="534.0" prefWidth="829.0" type="StackPane" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.RobberComponent">
+<fx:root fx:id="rootPane" prefHeight="534.0" prefWidth="829.0" type="StackPane" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.RobberComponent">
     <AnchorPane fx:id="dropContainer" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="531.0" prefWidth="828.0" style="-fx-background-color: #d4b979; -fx-border-color: black; -fx-border-width: 3;">
-        <Button fx:id="confirmButton" layoutX="329.0" layoutY="79.0" mnemonicParsing="false" text="confirmButton" />
         <StackPane layoutX="660.0" layoutY="150.0" prefHeight="300.0" prefWidth="150.0">
-            <Label fx:id="oreMC" prefHeight="6.0" prefWidth="28.0" textFill="RED" StackPane.alignment="TOP_CENTER" />
+            <Label fx:id="oreMC" alignment="CENTER" prefHeight="19.0" prefWidth="117.0" textFill="RED" StackPane.alignment="TOP_CENTER">
+            <font>
+               <Font name="Ravie" size="15.0" />
+            </font></Label>
             <ImageView fitHeight="200.0" fitWidth="150.0">
                 <Image url="@../icons/R3_icons/backgroundPics/resourceBackground.png" />
             </ImageView>
@@ -27,9 +28,13 @@
                 </StackPane.margin>
                 <Image url="@../icons/R3_icons/icon/coin.png" />
             </ImageView>
+         <Label fx:id="oreC" alignment="CENTER" layoutX="27.0" layoutY="10.0" prefHeight="19.0" prefWidth="117.0" StackPane.alignment="BOTTOM_CENTER">
+            <font>
+               <Font name="Ravie" size="15.0" />
+            </font>
+         </Label>
         </StackPane>
         <StackPane layoutX="500.0" layoutY="150.0" prefHeight="300.0" prefWidth="150.0">
-            <Label fx:id="woolMC" prefHeight="6.0" prefWidth="28.0" textFill="RED" StackPane.alignment="TOP_CENTER" />
             <ImageView fitHeight="200.0" fitWidth="150.0">
                 <Image url="@../icons/R3_icons/backgroundPics/resourceBackground.png" />
             </ImageView>
@@ -46,9 +51,21 @@
                 </StackPane.margin>
                 <Image url="@../icons/R3_icons/icon/coin.png" />
             </ImageView>
+            <Label fx:id="woolMC" alignment="CENTER" contentDisplay="CENTER" prefHeight="19.0" prefWidth="127.0" textFill="RED" StackPane.alignment="TOP_CENTER">
+            <font>
+               <Font name="Ravie" size="15.0" />
+            </font></Label>
+         <Label fx:id="woolC" alignment="CENTER" prefHeight="19.0" prefWidth="117.0" StackPane.alignment="BOTTOM_CENTER">
+            <font>
+               <Font name="Ravie" size="15.0" />
+            </font>
+         </Label>
         </StackPane>
         <StackPane layoutX="340.0" layoutY="150.0" prefHeight="300.0" prefWidth="150.0">
-            <Label fx:id="grainMC" prefHeight="6.0" prefWidth="28.0" textFill="#ff0101" StackPane.alignment="TOP_CENTER" />
+            <Label fx:id="grainMC" alignment="CENTER" prefHeight="18.0" prefWidth="135.0" textFill="#ff0101" StackPane.alignment="TOP_CENTER">
+            <font>
+               <Font name="Ravie" size="15.0" />
+            </font></Label>
             <ImageView fitHeight="200.0" fitWidth="150.0">
                 <Image url="@../icons/R3_icons/backgroundPics/resourceBackground.png" />
             </ImageView>
@@ -65,9 +82,17 @@
                 </StackPane.margin>
                 <Image url="@../icons/R3_icons/icon/coin.png" />
             </ImageView>
+         <Label fx:id="grainC" alignment="CENTER" prefHeight="19.0" prefWidth="117.0" StackPane.alignment="BOTTOM_CENTER">
+            <font>
+               <Font name="Ravie" size="15.0" />
+            </font>
+         </Label>
         </StackPane>
         <StackPane layoutX="180.0" layoutY="150.0" prefHeight="300.0" prefWidth="150.0">
-            <Label fx:id="brickMC" prefHeight="6.0" prefWidth="28.0" textFill="RED" StackPane.alignment="TOP_CENTER" />
+            <Label fx:id="brickMC" alignment="CENTER" prefHeight="18.0" prefWidth="132.0" textFill="RED" StackPane.alignment="TOP_CENTER">
+            <font>
+               <Font name="Ravie" size="15.0" />
+            </font></Label>
             <ImageView fitHeight="200.0" fitWidth="150.0">
                 <Image url="@../icons/R3_icons/backgroundPics/resourceBackground.png" />
             </ImageView>
@@ -84,9 +109,14 @@
                 </StackPane.margin>
                 <Image url="@../icons/R3_icons/icon/coin.png" />
             </ImageView>
+         <Label fx:id="brickC" alignment="CENTER" prefHeight="19.0" prefWidth="150.0" StackPane.alignment="BOTTOM_RIGHT">
+            <font>
+               <Font name="Ravie" size="15.0" />
+            </font>
+         </Label>
         </StackPane>
         <StackPane layoutX="20.0" layoutY="150.0" prefHeight="300.0" prefWidth="150.0">
-            <Label fx:id="lumberMC" prefHeight="6.0" prefWidth="28.0" textFill="RED" StackPane.alignment="TOP_CENTER">
+            <Label fx:id="lumberMC" alignment="CENTER" prefHeight="19.0" prefWidth="128.0" textFill="RED" StackPane.alignment="TOP_CENTER">
                 <font>
                     <Font name="Ravie" size="15.0" />
                 </font>
@@ -107,8 +137,21 @@
                 </StackPane.margin>
                 <Image url="@../icons/R3_icons/icon/coin.png" />
             </ImageView>
+         <Label fx:id="lumberC" alignment="CENTER" prefHeight="19.0" prefWidth="134.0" StackPane.alignment="BOTTOM_CENTER">
+            <font>
+               <Font name="Ravie" size="15.0" />
+            </font>
+         </Label>
         </StackPane>
-        <Label fx:id="totalDrops" layoutX="347.0" layoutY="14.0" styleClass="building" stylesheets="@../fonts/style.css" />
+        <Label fx:id="totalDrops" alignment="CENTER" layoutX="7.0" layoutY="14.0" prefHeight="45.0" prefWidth="808.0" styleClass="building" stylesheets="@../fonts/style.css">
+         <font>
+            <Font size="18.0" />
+         </font></Label>
+      <ImageView fx:id="confirmButton" fitHeight="75.0" fitWidth="68.0" layoutX="742.0" layoutY="29.0">
+         <image>
+            <Image url="@../icons/R3_icons/icon/delete.png" />
+         </image>
+      </ImageView>
     </AnchorPane>
     <AnchorPane fx:id="robbingContainer" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="534.0" prefWidth="799.0">
         <ImageView fitHeight="539.0" fitWidth="808.0" layoutX="1.0" layoutY="1.0">

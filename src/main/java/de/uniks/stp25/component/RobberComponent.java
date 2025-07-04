@@ -14,7 +14,6 @@ import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
-import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -98,7 +97,7 @@ public class RobberComponent extends StackPane {
     @FXML
     private ImageView lumberM;
     @FXML
-    private Button confirmButton;
+    private ImageView confirmButton;
 
     @FXML
     private ImageView playerAvatar1;
@@ -125,6 +124,17 @@ public class RobberComponent extends StackPane {
     private Label playerName5;
     @FXML
     private Label playerName6;
+
+    @FXML
+    private Label lumberC;
+    @FXML
+    private Label brickC;
+    @FXML
+    private Label grainC;
+    @FXML
+    private Label woolC;
+    @FXML
+    private Label oreC;
 
     @Inject
     PioneersApi pioneersApi;
@@ -370,6 +380,13 @@ public class RobberComponent extends StackPane {
                 if (total > 7) {
                     this.setVisible(true);
                     totalDrops.setText("You have " + totalRes + " cards. Discard " + hasToDrop + " cards");
+
+                    lumberC.setText(String.valueOf(playerResources.lumber()));
+                    brickC.setText(String.valueOf(playerResources.brick()));
+                    grainC.setText(String.valueOf(playerResources.grain()));
+                    woolC.setText(String.valueOf(playerResources.wool()));
+                    oreC.setText(String.valueOf(playerResources.ore()));
+
                     dropContainer.setVisible(true);
                     robbingContainer.setVisible(false);
                     setupDropCardUI();
