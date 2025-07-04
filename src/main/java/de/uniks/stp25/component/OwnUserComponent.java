@@ -90,9 +90,6 @@ public class OwnUserComponent extends VBox implements ReusableItemComponent<Memb
         readyButton.getStyleClass().add("labels");
         readyButton.setStyle("-fx-font-size: 25px;");
         readyButton.setOnMouseClicked(this::handleReadyClick);
-
-//        meAvatar.fitWidthProperty().bind(widthProperty().multiply(0.6));
-//        meAvatar.fitHeightProperty().bind(heightProperty().multiply(0.3));
     }
 
     private void applyPickedColor(Color color) {
@@ -115,14 +112,10 @@ public class OwnUserComponent extends VBox implements ReusableItemComponent<Memb
             readyButton.setText("Ready");
             readyButton.setTextFill(Color.GREEN);
             readyButton.lookup(".label").setStyle("-fx-text-fill: green;");
-//            readyButton.getStyleClass().add("ready");
-//            readyButton.getStyleClass().remove("notReady");
         } else {
             readyButton.setText("Not Ready");
             readyButton.setTextFill(Color.RED);
             readyButton.lookup(".label").setStyle("-fx-text-fill: red;");
-//            readyButton.getStyleClass().add("notReady");
-//            readyButton.getStyleClass().remove("ready");
         }
 
         disposables.add(gameMembersApi.patchMember(memberID, gameId, isReady, null).subscribe(patchResponse -> {
@@ -137,10 +130,6 @@ public class OwnUserComponent extends VBox implements ReusableItemComponent<Memb
         this.gameId = memberMe.gameId();
         this.memberID = memberMe.userId();
         this.readyStatus = memberMe.ready();
-
-        System.out.println("gameId: " + gameId);
-        System.out.println("memberID: " + memberID);
-        System.out.println("Access Token: " + tokenStorage.getAccessToken());
 
         // First REST load: member status
         disposables.add(gameMembersApi.getMember(gameId, tokenStorage.getUserId(), null).subscribe(response -> {
