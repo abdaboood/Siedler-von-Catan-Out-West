@@ -20,7 +20,7 @@
             </ImageView>
             <TextFlow prefHeight="200.0" prefWidth="200.0" textAlignment="CENTER">
                <children>
-                  <Text fx:id="victoryPointPlayerNameLabel" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="contrast-text" text="Player Name" />
+                  <Text fx:id="victoryPointPlayerNameLabel" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="contrast-text-12" text="Player Name" />
                </children>
                <padding>
                   <Insets bottom="2.0" left="2.0" right="2.0" top="2.0" />
