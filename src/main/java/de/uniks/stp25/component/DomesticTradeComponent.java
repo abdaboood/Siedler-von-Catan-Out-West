@@ -15,11 +15,13 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
@@ -75,6 +77,8 @@ public class DomesticTradeComponent extends VBox {
     public StackPane tradeButtonContainer;
     @FXML
     ListView<PlayerDto> tradeUserList;
+    @FXML
+    public Button closeDomesticTrade;
 
     @Inject
     App app;
@@ -142,8 +146,12 @@ public class DomesticTradeComponent extends VBox {
         domesticTradeBackground.fitHeightProperty().bind(resourceContainer.heightProperty());
         domesticTradeBackground.setImage(imageRepository.DOMESTIC_BANNER);
 
+        // set style
         tradeUserList.getStylesheets().add("de/uniks/stp25/styles/styles.css");
         tradeUserList.getStyleClass().add("inGameMembers-list");
+
+        closeDomesticTrade.getStylesheets().add("de/uniks/stp25/styles/styles.css");
+        closeDomesticTrade.getStyleClass().add("close-trade-button");
 
         //TODO: lösche diese zeile:
         System.out.println(tokenStorage.getGameId() + " " + tokenStorage.getAccessToken());
@@ -179,6 +187,8 @@ public class DomesticTradeComponent extends VBox {
 
             return cell;
         });
+
+        closeDomesticTrade.setOnMouseClicked(this::leaveTradeMenu);
 
     }
 
@@ -245,7 +255,7 @@ public class DomesticTradeComponent extends VBox {
 
     }
 
-    public void leaveTradeMenu() {
+    public void leaveTradeMenu(MouseEvent event) {
         node1.setEffect(null);
         node2.setEffect(null);
         node2.setDisable(false);

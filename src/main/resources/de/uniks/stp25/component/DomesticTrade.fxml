@@ -12,43 +12,60 @@
 <?import javafx.scene.text.Font?>
 <?import javafx.scene.text.Text?>
 
-<fx:root alignment="TOP_CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="350.0" minWidth="600.0" prefHeight="482.0" prefWidth="600.0" style="-fx-background-color: transparent;" type="VBox" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.DomesticTradeComponent">
+<fx:root alignment="TOP_CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="350.0" minWidth="600.0" prefHeight="482.0" prefWidth="600.0" style="-fx-background-color: transparent;" stylesheets="@../fonts/style.css" type="VBox" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.DomesticTradeComponent">
    <children>
       <StackPane fx:id="resourceContainer" minHeight="-Infinity" minWidth="-Infinity" prefHeight="360.0" prefWidth="600.0">
          <children>
             <ImageView fx:id="domesticTradeBackground" fitHeight="150.0" fitWidth="200.0" pickOnBounds="true" />
             <VBox minHeight="-Infinity" minWidth="-Infinity" prefHeight="360.0" prefWidth="600.0">
                <children>
-                  <HBox alignment="CENTER" prefHeight="100.0" prefWidth="200.0">
+                  <HBox alignment="CENTER" prefHeight="100.0" prefWidth="600.0" spacing="10.0">
                      <children>
-                        <StackPane prefHeight="70.0" prefWidth="78.0">
+                        <StackPane prefHeight="95.0" prefWidth="602.0">
                            <children>
-                              <ImageView fitHeight="111.0" fitWidth="95.0" pickOnBounds="true" preserveRatio="true">
-                                 <image>
-                                    <Image url="@../icons/trading/tradeBackground.jpg" />
-                                 </image>
-                              </ImageView>
-                              <ImageView fx:id="ownAvatar" fitHeight="64.0" fitWidth="44.0" pickOnBounds="true" preserveRatio="true" />
+                              <StackPane maxHeight="-Infinity" maxWidth="-Infinity" prefHeight="95.0" prefWidth="99.0" StackPane.alignment="CENTER_LEFT">
+                                 <children>
+                                    <ImageView fitHeight="111.0" fitWidth="95.0" pickOnBounds="true" preserveRatio="true">
+                                       <image>
+                                          <Image url="@../icons/trading/tradeBackground.jpg" />
+                                       </image>
+                                    </ImageView>
+                                    <ImageView fx:id="ownAvatar" fitHeight="64.0" fitWidth="44.0" pickOnBounds="true" preserveRatio="true" />
+                                 </children>
+                              </StackPane>
+                              <Text fill="RED" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="trade-text" text="You Give" wrappingWidth="149.3505859375">
+                                 <font>
+                                    <Font name="System Bold" size="26.0" />
+                                 </font>
+                                 <StackPane.margin>
+                                    <Insets left="20.0" />
+                                 </StackPane.margin>
+                              </Text>
+      
+                              <Button fx:id="closeDomesticTrade" mnemonicParsing="false" text="x" StackPane.alignment="TOP_RIGHT">
+                                 <font>
+                                    <Font size="31.0" />
+                                 </font>
+                              </Button>
                            </children>
+                           <HBox.margin>
+                              <Insets left="20.0" right="40.0" />
+                           </HBox.margin>
                         </StackPane>
-                        <Text fill="RED" strokeType="OUTSIDE" strokeWidth="0.0" text="You Give">
-                           <font>
-                              <Font name="System Bold" size="26.0" />
-                           </font></Text>
-                        <Button mnemonicParsing="false" onMouseClicked="#leaveTradeMenu" text="x">
-                           <font>
-                              <Font size="31.0" />
-                           </font></Button>
                      </children>
+                     <VBox.margin>
+                        <Insets top="10.0" />
+                     </VBox.margin>
                   </HBox>
                   <HBox alignment="CENTER" prefHeight="181.0" prefWidth="600.0">
                      <children>
                         <VBox alignment="CENTER" prefHeight="200.0" prefWidth="100.0">
                            <children>
-                              <Text fx:id="giveBrickText" fill="RED" strokeType="OUTSIDE" strokeWidth="0.0" text="Text">
+                              <Text fx:id="giveBrickText" fill="RED" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="trade-text" text="Text">
                                  <font>
                                     <Font name="System Bold" size="13.0" />
-                                 </font></Text>
+                                 </font>
+                              </Text>
                               <ImageView fitHeight="25.0" fitWidth="22.0" onMouseClicked="#giveBrick" pickOnBounds="true" preserveRatio="true">
                                  <image>
                                     <Image url="@../icons/trading/coin.png" />
@@ -73,18 +90,20 @@
                                     <Image url="@../icons/trading/coin.png" />
                                  </image>
                               </ImageView>
-                              <Text fx:id="receiveBrickText" fill="#2bff00" strokeType="OUTSIDE" strokeWidth="0.0" text="Text">
+                              <Text fx:id="receiveBrickText" fill="#2bff00" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="trade-text" text="Text">
                                  <font>
                                     <Font name="System Bold Italic" size="13.0" />
-                                 </font></Text>
+                                 </font>
+                              </Text>
                            </children>
                         </VBox>
                         <VBox alignment="CENTER" prefHeight="200.0" prefWidth="100.0">
                            <children>
-                              <Text fx:id="giveGrainText" fill="RED" strokeType="OUTSIDE" strokeWidth="0.0" text="Text">
+                              <Text fx:id="giveGrainText" fill="RED" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="trade-text" text="Text">
                                  <font>
                                     <Font name="System Bold Italic" size="13.0" />
-                                 </font></Text>
+                                 </font>
+                              </Text>
                               <ImageView fitHeight="25.0" fitWidth="22.0" onMouseClicked="#giveGrain" pickOnBounds="true" preserveRatio="true">
                                  <image>
                                     <Image url="@../icons/trading/coin.png" />
@@ -109,18 +128,20 @@
                                     <Image url="@../icons/trading/coin.png" />
                                  </image>
                               </ImageView>
-                              <Text fx:id="receiveGrainText" fill="#2bff00" strokeType="OUTSIDE" strokeWidth="0.0" text="Text">
+                              <Text fx:id="receiveGrainText" fill="#2bff00" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="trade-text" text="Text">
                                  <font>
                                     <Font name="System Bold" size="13.0" />
-                                 </font></Text>
+                                 </font>
+                              </Text>
                            </children>
                         </VBox>
                         <VBox alignment="CENTER" prefHeight="200.0" prefWidth="100.0">
                            <children>
-                              <Text fx:id="giveOreText" fill="RED" strokeType="OUTSIDE" strokeWidth="0.0" text="Text">
+                              <Text fx:id="giveOreText" fill="RED" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="trade-text" text="Text">
                                  <font>
                                     <Font name="System Bold" size="13.0" />
-                                 </font></Text>
+                                 </font>
+                              </Text>
                               <ImageView fitHeight="25.0" fitWidth="22.0" onMouseClicked="#giveOre" pickOnBounds="true" preserveRatio="true">
                                  <image>
                                     <Image url="@../icons/trading/coin.png" />
@@ -145,18 +166,20 @@
                                     <Image url="@../icons/trading/coin.png" />
                                  </image>
                               </ImageView>
-                              <Text fx:id="receiveOreText" fill="#2bff00" strokeType="OUTSIDE" strokeWidth="0.0" text="Text">
+                              <Text fx:id="receiveOreText" fill="#2bff00" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="trade-text" text="Text">
                                  <font>
                                     <Font name="System Bold Italic" size="13.0" />
-                                 </font></Text>
+                                 </font>
+                              </Text>
                            </children>
                         </VBox>
                         <VBox alignment="CENTER" prefHeight="200.0" prefWidth="100.0">
                            <children>
-                              <Text fx:id="giveLumberText" fill="RED" strokeType="OUTSIDE" strokeWidth="0.0" text="Text">
+                              <Text fx:id="giveLumberText" fill="RED" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="trade-text" text="Text">
                                  <font>
                                     <Font name="System Bold Italic" size="13.0" />
-                                 </font></Text>
+                                 </font>
+                              </Text>
                               <ImageView fitHeight="25.0" fitWidth="22.0" onMouseClicked="#giveLumber" pickOnBounds="true" preserveRatio="true">
                                  <image>
                                     <Image url="@../icons/trading/coin.png" />
@@ -181,18 +204,20 @@
                                     <Image url="@../icons/trading/coin.png" />
                                  </image>
                               </ImageView>
-                              <Text fx:id="receiveLumberText" fill="#2bff00" strokeType="OUTSIDE" strokeWidth="0.0" text="Text">
+                              <Text fx:id="receiveLumberText" fill="#2bff00" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="trade-text" text="Text">
                                  <font>
                                     <Font name="System Bold" size="13.0" />
-                                 </font></Text>
+                                 </font>
+                              </Text>
                            </children>
                         </VBox>
                         <VBox alignment="CENTER" prefHeight="200.0" prefWidth="100.0">
                            <children>
-                              <Text fx:id="giveWoolText" fill="RED" strokeType="OUTSIDE" strokeWidth="0.0" text="Text">
+                              <Text fx:id="giveWoolText" fill="RED" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="trade-text" text="Text">
                                  <font>
                                     <Font name="System Bold" size="13.0" />
-                                 </font></Text>
+                                 </font>
+                              </Text>
                               <ImageView fitHeight="25.0" fitWidth="22.0" onMouseClicked="#giveWool" pickOnBounds="true" preserveRatio="true">
                                  <image>
                                     <Image url="@../icons/trading/coin.png" />
@@ -217,59 +242,67 @@
                                     <Image url="@../icons/trading/coin.png" />
                                  </image>
                               </ImageView>
-                              <Text fx:id="receiveWoolText" fill="#2bff00" strokeType="OUTSIDE" strokeWidth="0.0" text="Text">
+                              <Text fx:id="receiveWoolText" fill="#2bff00" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="trade-text" text="Text">
                                  <font>
                                     <Font name="System Bold Italic" size="13.0" />
-                                 </font></Text>
+                                 </font>
+                              </Text>
                            </children>
                         </VBox>
                      </children>
                   </HBox>
                   <HBox alignment="CENTER" prefHeight="110.0" prefWidth="654.0">
                      <children>
-                        <VBox prefHeight="200.0" prefWidth="100.0">
+                        <StackPane prefHeight="118.0" prefWidth="616.0">
                            <children>
-                              <StackPane prefHeight="150.0" prefWidth="200.0">
+                              <Text fill="#2bff00" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="trade-text" text="You Receive" wrappingWidth="210.60888671875" StackPane.alignment="TOP_CENTER">
+                                 <font>
+                                    <Font name="System Bold" size="26.0" />
+                                 </font>
+                                 <StackPane.margin>
+                                    <Insets left="10.0" top="30.0" />
+                                 </StackPane.margin>
+                              </Text>
+                              <VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="118.0" prefWidth="103.0" StackPane.alignment="CENTER_LEFT">
                                  <children>
-                                    <ImageView fitHeight="59.0" fitWidth="81.0" onMouseClicked="#backToTradeMenu" pickOnBounds="true">
-                                       <image>
-                                          <Image url="@../icons/trading/button.png" />
-                                       </image>
-                                       <cursor>
-                                          <Cursor fx:constant="HAND" />
-                                       </cursor>
-                                    </ImageView>
-                                    <Text strokeType="OUTSIDE" strokeWidth="0.0" text="return">
-                                       <font>
-                                          <Font name="System Bold" size="13.0" />
-                                       </font>
-                                    </Text>
+                                    <StackPane prefHeight="150.0" prefWidth="200.0">
+                                       <children>
+                                          <ImageView fitHeight="59.0" fitWidth="81.0" onMouseClicked="#backToTradeMenu" pickOnBounds="true">
+                                             <image>
+                                                <Image url="@../icons/trading/button.png" />
+                                             </image>
+                                             <cursor>
+                                                <Cursor fx:constant="HAND" />
+                                             </cursor>
+                                          </ImageView>
+                                          <Text disable="true" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="trade-text" text="return">
+                                             <font>
+                                                <Font name="System Bold" size="10.0" />
+                                             </font>
+                                          </Text>
+                                       </children>
+                                    </StackPane>
+                                    <StackPane fx:id="tradeButtonContainer" prefHeight="150.0" prefWidth="200.0">
+                                       <children>
+                                          <ImageView fx:id="tradeButton" fitHeight="59.0" fitWidth="81.0" onMouseClicked="#sendOffer" pickOnBounds="true" rotate="180.0">
+                                             <image>
+                                                <Image url="@../icons/trading/button.png" />
+                                             </image>
+                                             <cursor>
+                                                <Cursor fx:constant="HAND" />
+                                             </cursor>
+                                          </ImageView>
+                                          <Text disable="true" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="trade-text" text="trade">
+                                             <font>
+                                                <Font name="System Bold" size="10.0" />
+                                             </font>
+                                          </Text>
+                                       </children>
+                                    </StackPane>
                                  </children>
-                              </StackPane>
-                              <StackPane fx:id="tradeButtonContainer" prefHeight="150.0" prefWidth="200.0">
-                                 <children>
-                                    <ImageView fx:id="tradeButton" fitHeight="59.0" fitWidth="81.0" onMouseClicked="#sendOffer" pickOnBounds="true" rotate="180.0">
-                                       <image>
-                                          <Image url="@../icons/trading/button.png" />
-                                       </image>
-                                       <cursor>
-                                          <Cursor fx:constant="HAND" />
-                                       </cursor>
-                                    </ImageView>
-                                    <Text strokeType="OUTSIDE" strokeWidth="0.0" text="trade">
-                                       <font>
-                                          <Font name="System Bold" size="13.0" />
-                                       </font>
-                                    </Text>
-                                 </children>
-                              </StackPane>
+                              </VBox>
                            </children>
-                        </VBox>
-                        <Text fill="#2bff00" strokeType="OUTSIDE" strokeWidth="0.0" text="You Receive" wrappingWidth="143.60888671875">
-                           <font>
-                              <Font name="System Bold" size="26.0" />
-                           </font>
-                        </Text>
+                        </StackPane>
                      </children>
                   </HBox>
                </children>
