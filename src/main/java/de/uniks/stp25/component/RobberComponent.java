@@ -15,12 +15,10 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
-import javafx.scene.effect.DropShadow;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.StackPane;
-import javafx.scene.paint.Color;
 import org.controlsfx.control.PopOver;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.event.OnDestroy;
@@ -194,20 +192,11 @@ public class RobberComponent extends StackPane {
 
     @OnRender
     public void render() {
-        DropShadow shadow = new DropShadow();
-        shadow.setOffsetX(2);
-        shadow.setOffsetY(2);
-        shadow.setRadius(5);
-        shadow.setColor(Color.rgb(0, 0, 0, 0.5)); // halbtransparentes Schwarz
-
-        confirmButton.setEffect(shadow);
-
         woolMC.setText("0");
         grainMC.setText("0");
         oreMC.setText("0");
         brickMC.setText("0");
         lumberMC.setText("0");
-        totalDrops.setText("dropped: 0");
 
         brick = new Image(BRICK_2D_PATH);
         lumber = new Image(LUMBER_2D_PATH);
@@ -477,21 +466,15 @@ public class RobberComponent extends StackPane {
                                 } catch (Exception e) {
                                     avatar.setImage(new Image(QUESTION_PATH));
                                 }
-                                avatar.setVisible(true);
-                                name.setVisible(true);
-
                                 this.setVisible(true);
                                 robbingContainer.setVisible(true);
                                 dropContainer.setVisible(false);
 
+                                avatar.setVisible(true);
+                                name.setVisible(true);
+
                                 avatar.setOnMouseClicked(e -> {
-                                    // Reset all avatars and names
-                                    Platform.runLater(() -> {
-                                        for (int j = 0; j < avatars.size(); j++) {
-                                            avatars.get(j).setImage(null);
-                                            names.get(j).setText("");
-                                        }
-                                    });
+                                    Platform.runLater(() -> resetAvatars(avatars, names));
                                     selectedTargetId = playerId;
                                     robPlayer();
 
@@ -557,7 +540,6 @@ public class RobberComponent extends StackPane {
     }
 
 
-
     public void setResourcesImages(String style) {
         if (style.equals(InGameImageRepository.TWO_D_STYLE)) {
             brick = new Image(BRICK_2D_PATH);
@@ -579,6 +561,19 @@ public class RobberComponent extends StackPane {
         woolImage.setImage(wool);
         oreImage.setImage(ore);
 
+    }
+
+    private void resetAvatars(List<ImageView> avatars, List<Label> names) {
+        for (int i = 0; i < avatars.size(); i++) {
+            avatars.get(i).setImage(null);
+            avatars.get(i).setVisible(false);
+            avatars.get(i).setManaged(false);
+            avatars.get(i).setOpacity(0);
+            names.get(i).setText("");
+            names.get(i).setVisible(false);
+            names.get(i).setManaged(false);
+            names.get(i).setOpacity(0);
+        }
     }
 
 
