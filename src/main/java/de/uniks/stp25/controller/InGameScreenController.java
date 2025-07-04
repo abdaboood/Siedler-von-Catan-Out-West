@@ -170,6 +170,7 @@ public class InGameScreenController {
 
     boolean turnOrderSet = false;
     boolean foundingPhaseOver = false;
+    boolean rolledSeven = false;
     private boolean playerListVisible = false;
     private final ObservableList<PlayerDto> allPlayers = FXCollections.observableArrayList();
     private String lastLongestRoadOwnerId;
@@ -220,11 +221,11 @@ public class InGameScreenController {
     }
 
     int count = 1;
+
     public void dropEvent(ExpectedMoveDto nextMove) {
         if (nextMove.action().equals("drop")) {
             if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
-                System.out.println("ich wurde aufgerufen3");
-                if(count == 1){
+                if (count == 1) {
                     count = 2;
                     dropResourcesPopup.getChildren().clear();
                     dropResourcesPopup.getChildren().add(robberComponent);
@@ -289,11 +290,9 @@ public class InGameScreenController {
             // Hier haben wir die volle Kontrolle über den Ablauf
             robberComponent.setLocation(location);
             Platform.runLater(() -> {
-                System.out.println(robberComponent.isVisible());
                 robResourcesPopup.setVisible(robberComponent.isVisible());
                 robResourcesPopup.getChildren().clear();
                 robResourcesPopup.getChildren().add(robberComponent);
-                System.out.println("ich wurde aufgerufen5");
 
             });
         });
@@ -476,6 +475,7 @@ public class InGameScreenController {
                 }
             }
             case "build" -> {
+                rolledSeven = false;
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
                     messageText.setText("You may place a building or end your turn");
                 } else {
@@ -488,20 +488,28 @@ public class InGameScreenController {
                 }
             }
             case "drop" -> {
+                if (!rolledSeven) {
+                    rolledSeven = true;
+                    Platform.runLater(() -> showBanner(inGameImageRepository.ROBBER_ACTIVATED));
+                }
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
-                    messageText.setText("You may drop Resources");
+                    messageText.setText("Drop Your Resources");
                 } else {
                     disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst()).subscribe(response -> {
                         if (response.isSuccessful()) {
                             String userName = Objects.requireNonNull(response.body()).name();
-                            messageText.setText(userName + " is dropping resources");
+                            messageText.setText(userName + " is dropping his resources");
                         }
                     }));
                 }
             }
             case "rob" -> {
+                if (!rolledSeven) {
+                    rolledSeven = true;
+                    Platform.runLater(() -> showBanner(inGameImageRepository.ROBBER_ACTIVATED));
+                }
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
-                    messageText.setText("You may rob player");
+                    messageText.setText("Rob A Player");
                 } else {
                     disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst()).subscribe(response -> {
                         if (response.isSuccessful()) {
