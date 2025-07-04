@@ -5,6 +5,7 @@ import de.uniks.stp25.api.GameMembersApi;
 import de.uniks.stp25.api.GamesApi;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.Member;
+import de.uniks.stp25.api.dto.Message;
 import de.uniks.stp25.component.*;
 import de.uniks.stp25.service.GameService;
 import de.uniks.stp25.service.TokenStorage;
@@ -80,6 +81,8 @@ public class LobbyScreenController {
     public ImageView sad;
     @FXML
     public ImageView happy;
+    @FXML
+    public ImageView newMessageImageView;
 
     @Inject
     App app;
@@ -276,6 +279,14 @@ public class LobbyScreenController {
         groupChatComponent.box = this.hb;
         groupChatComponent.rootPane.setVisible(false);
         groupChatComponent.rootPane.setDisable(true);
+        newMessageImageView.setVisible(false);
+
+        subscriber.subscribe(eventListener.listen("games." + gameDto._id() + ".messages.*.*", Message.class), event -> {
+            if (event.suffix().equals("created") && !event.data().sender().equals(tokenStorage.getUserId())
+                    && !groupChatComponent.rootPane.isVisible()) {
+                newMessageImageView.setVisible(true);
+            }
+        });
     }
 
     @OnRender
@@ -332,6 +343,7 @@ public class LobbyScreenController {
     public void onChatButtonClicked() {
         groupChatComponent.rootPane.setVisible(true);
         groupChatComponent.rootPane.setDisable(false);
+        newMessageImageView.setVisible(false);
 
         chatButton.setDisable(true);
         chatButton.setVisible(false);
