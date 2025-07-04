@@ -65,7 +65,7 @@ public class DiceComponent extends StackPane implements ReusableItemComponent<St
     String gameId;
     ExpectedMoveDto currentMove;
     String currentPlayer;
-    private InGamePlayerList inGamePlayerList;
+    public InGamePlayerList inGamePlayerList;
 
 
     @Inject
@@ -150,7 +150,7 @@ public class DiceComponent extends StackPane implements ReusableItemComponent<St
     }
 
     //get the current move and the player in turn
-    private void updateState() {
+    public void updateState() {
         subscriber.subscribe(pioneersApi.getState(this.gameId), response -> {
             if (response.isSuccessful()) {
                 //if action is founding-roll the first player on the players list in expectedMove is the player in turn
@@ -193,7 +193,7 @@ public class DiceComponent extends StackPane implements ReusableItemComponent<St
     }
 
 
-    private void setDiceImages(int roll) {
+    public void setDiceImages(int roll) {
         List<Image> images = ResourceService.loadDice(roll);
 
         if (images != null && images.size() == 2) {
