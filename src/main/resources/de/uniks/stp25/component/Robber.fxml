@@ -167,7 +167,7 @@
             <ImageView fitHeight="200.0" fitWidth="150.0">
                 <Image url="@../icons/R3_icons/backgroundPics/tradePlayer_background.png" />
             </ImageView>
-            <Label fx:id="playerName1" alignment="TOP_CENTER" prefHeight="26.0" prefWidth="91.0" StackPane.alignment="BOTTOM_CENTER">
+            <Label fx:id="playerName1" alignment="TOP_CENTER" prefHeight="21.0" prefWidth="95.0" StackPane.alignment="BOTTOM_CENTER">
                 <StackPane.margin>
                     <Insets bottom="7.0" />
                 </StackPane.margin>
@@ -195,7 +195,7 @@
             <ImageView fitHeight="200.0" fitWidth="150.0">
                 <Image url="@../icons/R3_icons/backgroundPics/tradePlayer_background.png" />
             </ImageView>
-            <Label fx:id="playerName3" alignment="TOP_CENTER" prefHeight="22.0" prefWidth="91.0" StackPane.alignment="BOTTOM_CENTER">
+            <Label fx:id="playerName3" alignment="TOP_CENTER" prefHeight="21.0" prefWidth="95.0" StackPane.alignment="BOTTOM_CENTER">
                 <StackPane.margin>
                     <Insets bottom="7.0" />
                 </StackPane.margin>
