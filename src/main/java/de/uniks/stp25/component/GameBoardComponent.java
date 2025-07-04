@@ -1,8 +1,10 @@
 package de.uniks.stp25.component;
 
 import de.uniks.stp25.App;
+import de.uniks.stp25.Main;
 import de.uniks.stp25.api.PioneersApi;
 import de.uniks.stp25.api.dto.BuildingDto;
+import de.uniks.stp25.api.dto.HarborDto;
 import de.uniks.stp25.api.dto.TileDto;
 import de.uniks.stp25.hex.Hex;
 import de.uniks.stp25.hex.Layout;
@@ -77,8 +79,8 @@ public class GameBoardComponent extends Pane {
     private ComponentState state = ComponentState.UNINITIALIZED;
     private String currentStyle = InGameImageRepository.TWO_D_STYLE;
     private Layout hexLayout;
-    private Hex lastClickedHex = null;
-    private int lastClickedSide = -1;
+    private final Hex lastClickedHex = null;
+    private final int lastClickedSide = -1;
     private HexSidePair lastClickedLocation = null;
 
     @Inject
@@ -168,6 +170,7 @@ public class GameBoardComponent extends Pane {
         renderTiles(model, layoutParams.scale());
         renderBuildings(model, layoutParams.scale());
         renderRobber(model.getRobberPosition(), layoutParams.scale());
+        renderHarbors(model, layoutParams.scale());
     }
 
     private void renderTiles(GameBoardModel model, double scale) {
@@ -791,24 +794,13 @@ public class GameBoardComponent extends Pane {
     }
 
     public void updateBoardVisualStyle(String style) {
-//        System.out.println("🎨 GameBoardComponent: Wechsle Visual Style von " + this.currentStyle + " zu " + style);
-
-        // 1. Style ändern
         this.currentStyle = style;
-
-        // 2. WICHTIG: Image-Cache leeren damit neue Style-Images geladen werden
         imageCache.clear();
-//        System.out.println("🗑️ Image-Cache geleert für Style-Wechsel");
-
-        // 3. Board neu rendern mit neuem Style
         if (state == ComponentState.READY) {
-//            System.out.println("🔄 Rendere Board neu mit Style: " + style);
             redrawBoard();
         } else {
             System.out.println("⏳ Board nicht bereit, Style wird bei nächstem Render angewendet");
         }
-
-//        System.out.println("✅ Style-Update abgeschlossen!");
     }
 
     public void redrawBoardBackground(String style) {
@@ -821,4 +813,107 @@ public class GameBoardComponent extends Pane {
         );
         gameBoardRoot.setBackground(new Background(backgroundImage));
     }
+
+
+    private void renderHarbors(GameBoardModel model, double scale) {
+        for (Map.Entry<Hex, HarborDto> entry : model.getHarborsByHexCoords().entrySet()) {
+            renderHarborShape(entry.getKey(), entry.getValue(), scale);
+        }
+    }
+
+    private void renderHarborShape(Hex hex, HarborDto harbor, double scale) {
+        Point center = hexLayout.hexToPixel(hex);
+        Point harborPosition = calculateHarborPosition(center, harbor.side(), scale);
+        try {
+            // Harbor-Image erstellen
+            ImageView harborImage = createHarborImageView(harbor, harborPosition, scale);
+            this.getChildren().add(harborImage);
+        } catch (Exception e) {
+            System.err.println("❌ Harbor-Image failed, using fallback: " + e.getMessage());
+            renderFallbackHarbor(harborPosition, scale);
+        }
+    }
+
+    private Point calculateHarborPosition(Point tileCenter, double side, double scale) {
+        // Side repräsentiert die Position um das Hex (0-5)
+        // Konvertiere zu Radians für trigonometrische Berechnung
+        double angleRadians = Math.toRadians(side * 30 + 285);
+
+        // Offset-Distanz vom Tile-Center (Harbor ist außerhalb des Tiles)
+        double offsetDistance = TileConfig.BASE_HEX_RADIUS_PX * scale * 1.2; // 1.4x Radius = außerhalb
+
+//        double offsetDistance = 1;
+        // Neue Position berechnen
+        double harborX = tileCenter.getX() + Math.cos(angleRadians) * offsetDistance;
+        double harborY = tileCenter.getY() + Math.sin(angleRadians) * offsetDistance;
+
+        return new Point(harborX, harborY);
+    }
+
+
+    private void renderFallbackHarbor(Point center, double scale) {
+        Circle fallbackCircle = new Circle(center.getX(), center.getY(), 15 * scale);
+        fallbackCircle.setFill(Color.CYAN);
+        fallbackCircle.setStroke(Color.BLUE);
+        fallbackCircle.setStrokeWidth(2.0 * scale);
+
+        this.getChildren().add(fallbackCircle);
+    }
+
+    private Image getCachedHarborImage(int side, String type) {
+        String actualType = (type == null) ? "default" : type;
+        String cacheKey = "harbor_" + side + "_" + actualType;
+        return imageCache.computeIfAbsent(cacheKey, key -> {
+            // Direkte Image-Erstellung (wie bei anderen Images im Projekt)
+            String imagePath = "icons/ingame/harbor/" + side + "_" + actualType + ".png";
+            return new Image(Objects.requireNonNull(
+                    Main.class.getResourceAsStream(imagePath)
+            ));
+        });
+    }
+
+    private ImageView createHarborImageView(HarborDto harbor, Point position, double scale) {
+        ImageView imageView = new ImageView(getCachedHarborImage((int) harbor.side(), harbor.type()));
+
+        double harborSize = 100 * scale;
+        imageView.setFitHeight(harborSize);
+        imageView.setFitWidth(harborSize);
+        imageView.setPreserveRatio(true);
+        double offsetX = scale;
+        double offsetY = scale;
+        switch ((int) harbor.side()) {
+            case 1 -> {
+                offsetX *= 5;
+                offsetY *= 10;
+            }
+            case 3 -> {
+                offsetX *= 20;
+                offsetY *= 10;
+            }
+            case 5 -> {
+                offsetX *= 25;
+                offsetY *= 20;
+            }
+            case 7 -> {
+                offsetX *= -5;
+                offsetY *= 33;
+            }
+            case 9 -> {
+                offsetX *= -25;
+                offsetY *= 35;
+            }
+            case 11 -> {
+                offsetX *= -25;
+                offsetY *= 22;
+            }
+
+
+        }
+
+        imageView.setLayoutX(position.getX() + offsetX - harborSize / 2);
+        imageView.setLayoutY(position.getY() + offsetY - harborSize / 2);
+
+        return imageView;
+    }
+
 }

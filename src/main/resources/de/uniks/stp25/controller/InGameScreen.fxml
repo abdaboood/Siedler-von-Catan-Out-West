@@ -73,44 +73,41 @@
                               <Insets />
                            </VBox.margin>
                         </Button>
-                        <StackPane fx:id="longestRoadPane" alignment="TOP_LEFT" prefHeight="80.0" prefWidth="300.0" visible="false" VBox.vgrow="NEVER">
-                           <children>
-                              <ImageView fitHeight="144.0" fitWidth="109.0" pickOnBounds="true" preserveRatio="true">
-                                 <StackPane.margin>
-                                    <Insets />
-                                 </StackPane.margin>
-                                 <image>
-                                    <Image url="@../icons/inGame/longestRoad/longestRoadBackground.png" />
-                                 </image>
-                              </ImageView>
-                              <ImageView fx:id="longestRoadOwnerAvatar" fitHeight="75.0" fitWidth="67.0" pickOnBounds="true" preserveRatio="true">
-                                 <StackPane.margin>
-                                    <Insets left="15.0" top="28.0" />
-                                 </StackPane.margin>
-                              </ImageView>
-                              <Label fx:id="longestRoadOwnerName" prefHeight="17.0" prefWidth="47.0" styleClass="longestRoad" stylesheets="@../fonts/style.css">
-                                 <StackPane.margin>
-                                    <Insets left="26.0" top="105.0" />
-                                 </StackPane.margin>
-                                 <font>
-                                    <Font size="7.0" />
-                                 </font>
-                              </Label>
-                              <ImageView fitHeight="65.0" fitWidth="73.0" pickOnBounds="true" preserveRatio="true">
-                                 <StackPane.margin>
-                                    <Insets left="44.0" top="55.0" />
-                                 </StackPane.margin>
-                                 <image>
-                                    <Image url="@../icons/inGame/longestRoad/longestRoad.png" />
-                                 </image>
-                              </ImageView>
-                           </children>
-                           <VBox.margin>
-                              <Insets />
-                           </VBox.margin>
-                        </StackPane>
                         <StackPane fx:id="leftPopupContainer" alignment="BOTTOM_LEFT" maxWidth="300.0" prefWidth="300.0" VBox.vgrow="ALWAYS">
                            <children>
+                              <StackPane fx:id="longestRoadPane" alignment="TOP_LEFT" prefHeight="80.0" prefWidth="300.0" visible="false">
+                                 <children>
+                                    <ImageView fitHeight="144.0" fitWidth="109.0" pickOnBounds="true" preserveRatio="true">
+                                       <StackPane.margin>
+                                          <Insets />
+                                       </StackPane.margin>
+                                       <image>
+                                          <Image url="@../icons/inGame/longestRoad/longestRoadBackground.png" />
+                                       </image>
+                                    </ImageView>
+                                    <ImageView fx:id="longestRoadOwnerAvatar" fitHeight="75.0" fitWidth="67.0" pickOnBounds="true" preserveRatio="true">
+                                       <StackPane.margin>
+                                          <Insets left="15.0" top="28.0" />
+                                       </StackPane.margin>
+                                    </ImageView>
+                                    <Label fx:id="longestRoadOwnerName" prefHeight="17.0" prefWidth="47.0" styleClass="longestRoad" stylesheets="@../fonts/style.css">
+                                       <StackPane.margin>
+                                          <Insets left="26.0" top="105.0" />
+                                       </StackPane.margin>
+                                       <font>
+                                          <Font size="7.0" />
+                                       </font>
+                                    </Label>
+                                    <ImageView fitHeight="65.0" fitWidth="73.0" pickOnBounds="true" preserveRatio="true">
+                                       <StackPane.margin>
+                                          <Insets left="44.0" top="55.0" />
+                                       </StackPane.margin>
+                                       <image>
+                                          <Image url="@../icons/inGame/longestRoad/longestRoad.png" />
+                                       </image>
+                                    </ImageView>
+                                 </children>
+                              </StackPane>
                               <VBox alignment="BOTTOM_LEFT" StackPane.alignment="BOTTOM_LEFT" VBox.vgrow="ALWAYS">
                                  <children>
                                     <HBox prefHeight="72.0">
