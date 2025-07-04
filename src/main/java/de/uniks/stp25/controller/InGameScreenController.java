@@ -92,6 +92,8 @@ public class InGameScreenController {
     public StackPane dropResourcesPopup;
     @FXML
     public ImageView tradeWindowButton;
+    @FXML
+    public ImageView newMessageImageView;
     @SubComponent
     @Inject
     public MusicSettingComponent musicSettingComponent;
@@ -236,9 +238,21 @@ public class InGameScreenController {
         groupChatComponent.chatButton = this.chatButton;
         groupChatComponent.rootPane.setVisible(false);
         groupChatComponent.rootPane.setDisable(true);
+        newMessageImageView.setVisible(false);
+        newMessageImageView.setDisable(true);
+
+        subscriber.subscribe(eventListener.listen("games." + gameDto._id() + ".messages.*.*", Message.class), event -> {
+            if (event.suffix().equals("created") && !event.data().sender().equals(tokenStorage.getUserId())
+                    && !groupChatComponent.rootPane.isVisible()) {
+                newMessageImageView.setVisible(true);
+            }
+        });
     }
 
     public void onChatButtonClicked() {
+        newMessageImageView.setVisible(false);
+        chatButton.setStyle("-fx-background-color: white");
+
         groupChatComponent.rootPane.setVisible(true);
         groupChatComponent.rootPane.setDisable(false);
 
@@ -464,6 +478,9 @@ public class InGameScreenController {
     private void updateGameMessage(ExpectedMoveDto nextMove) {
         switch (nextMove.action()) {
             case "founding-roll" -> {
+                //hide build-popUp
+                buildingComponent.root.setVisible(false);
+
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
                     messageText.setText("make your founding roll");
                 } else {
@@ -482,7 +499,10 @@ public class InGameScreenController {
                 }
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
                     messageText.setText("place a bar on the board");
+                    //show build-popUp
+                    buildingComponent.root.setVisible(true);
                 } else {
+                    buildingComponent.root.setVisible(false);
                     disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst()).subscribe(response -> {
                         if (response.isSuccessful()) {
                             String userName = Objects.requireNonNull(response.body()).name();
@@ -494,7 +514,10 @@ public class InGameScreenController {
             case "founding-road-1" -> {
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
                     messageText.setText("Place a road on the board");
+                    //show build-popUp
+                    buildingComponent.root.setVisible(true);
                 } else {
+                    buildingComponent.root.setVisible(false);
                     disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst()).subscribe(response -> {
                         if (response.isSuccessful()) {
                             String userName = Objects.requireNonNull(response.body()).name();
@@ -506,7 +529,10 @@ public class InGameScreenController {
             case "founding-road-2" -> {
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
                     messageText.setText("Place a road on the board");
+                    //show build-popUp
+                    buildingComponent.root.setVisible(true);
                 } else {
+                    buildingComponent.root.setVisible(false);
                     disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst()).subscribe(response -> {
                         if (response.isSuccessful()) {
                             String userName = Objects.requireNonNull(response.body()).name();
@@ -518,7 +544,10 @@ public class InGameScreenController {
             case "founding-settlement-2" -> {
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
                     messageText.setText("Place a bar on the board");
+                    //show build-popUp
+                    buildingComponent.root.setVisible(true);
                 } else {
+                    buildingComponent.root.setVisible(false);
                     disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst()).subscribe(response -> {
                         if (response.isSuccessful()) {
                             String userName = Objects.requireNonNull(response.body()).name();
@@ -528,6 +557,10 @@ public class InGameScreenController {
                 }
             }
             case "roll" -> {
+                //hide build-popUp
+                buildingComponent.root.setVisible(false);
+
+
                 if (!foundingPhaseOver) {
                     foundingPhaseOver = true;
                     Platform.runLater(() -> showBanner(inGameImageRepository.FOUNDING_PHASE_OVER_BANNER));
@@ -556,6 +589,9 @@ public class InGameScreenController {
                 }
             }
             case "drop" -> {
+                //hide build-popUp
+                buildingComponent.root.setVisible(false);
+
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
                     messageText.setText("You may drop Resources");
                 } else {
@@ -568,6 +604,9 @@ public class InGameScreenController {
                 }
             }
             case "rob" -> {
+                //hide build-popUp
+                buildingComponent.root.setVisible(false);
+
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
                     messageText.setText("You may rob player");
                 } else {
