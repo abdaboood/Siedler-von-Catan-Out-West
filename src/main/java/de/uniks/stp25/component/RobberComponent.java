@@ -8,7 +8,6 @@ import de.uniks.stp25.api.dto.*;
 import de.uniks.stp25.hex.record.HexSidePair;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.storage.Location;
-import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.util.InGameImageRepository;
 import de.uniks.stp25.ws.EventListener;
 import javafx.application.Platform;
@@ -191,11 +190,10 @@ public class RobberComponent extends StackPane {
     }
 
     public void closePopup() {
-        // Hier können Sie die Logik hinzufügen, um das Popup zu schließen
         if (popupListener != null) {
-            popupListener.onPopupClosed(); // Benachrichtigen Sie den Listener
+            popupListener.onPopupClosed();
         }
-        this.setVisible(false); // Setzen Sie die Sichtbarkeit des Räubers auf false
+        this.setVisible(false);
     }
 
     @OnRender
@@ -271,8 +269,6 @@ public class RobberComponent extends StackPane {
         });
 
         lumberM.setOnMouseClicked(event -> {
-            System.out.println(totalDropped());
-            System.out.println(totalRes);
             if (lumberCount > -playerResources.lumber() && totalDropped() < hasToDrop) {
                 lumberCount -= 1;
                 lumberMC.setText(String.valueOf(lumberCount));
@@ -289,6 +285,7 @@ public class RobberComponent extends StackPane {
 
     public void setLocation(HexSidePair lastClickedLocation) {
         this.lastClickedLocation = lastClickedLocation;
+        System.out.println("lastClickedLocation = " + lastClickedLocation + " step1");
         updateGameState();
     }
 
@@ -305,10 +302,10 @@ public class RobberComponent extends StackPane {
                     if (move.players().getFirst().equals(tokenStorage.getUserId())) {
                         switch (move.action()) {
                             case "drop":
-                                System.out.println("ich wurde aufgerufen1");
-                                playerHasToDropCards(); // Überprüfen, ob der Spieler Karten abwerfen muss
+                                playerHasToDropCards();
                                 break;
                             case "rob":
+                                System.out.println("step2");
                                 placeRobberPhase();
                                 break;
                             default:
@@ -426,17 +423,20 @@ public class RobberComponent extends StackPane {
 
                 if (buildingPos.equals(List.of(locX, locY, locZ))) {
                     nearbyBuildings.add(building);
+                    System.out.println("nearbyBuildings  = " + nearbyBuildings + " step4");
                     if (!building.owner().equals(currentUserId) && !ownerBuildings.contains(building.owner())) {
                         ownerBuildings.add(building.owner());
+                        System.out.println("ownerBuildings = " + ownerBuildings + " step5");
                     }
-                    continue;
                 }
 
                 Integer expectedSide = hexSideMap.get(buildingPos);
                 if (expectedSide != null && expectedSide == side) {
                     nearbyBuildings.add(building);
+                    System.out.println("nearbyBuildings = " + nearbyBuildings + " step6");
                     if (!building.owner().equals(currentUserId) && !ownerBuildings.contains(building.owner())) {
                         ownerBuildings.add(building.owner());
+                        System.out.println("ownerBuildings = " + ownerBuildings + " step7");
                     }
                 }
             }
@@ -445,58 +445,60 @@ public class RobberComponent extends StackPane {
             buildings.setAll(nearbyBuildings);
         });
 
-        if (buildings.isEmpty()) {
+        if (playersIDsCanBeRobbed.isEmpty()) {
             selectedTargetId = null;
             robPlayer();
-        }
+        } else {
 
-        List<ImageView> avatars = List.of(playerAvatar1, playerAvatar2, playerAvatar3, playerAvatar4, playerAvatar5, playerAvatar6);
-        List<Label> names = List.of(playerName1, playerName2, playerName3, playerName4, playerName5, playerName6);
+            List<ImageView> avatars = List.of(playerAvatar1, playerAvatar2, playerAvatar3, playerAvatar4, playerAvatar5, playerAvatar6);
+            List<Label> names = List.of(playerName1, playerName2, playerName3, playerName4, playerName5, playerName6);
 
-        for (int i = 0; i < avatars.size(); i++) {
-            ImageView avatar = avatars.get(i);
-            Label name = names.get(i);
+            for (int i = 0; i < avatars.size(); i++) {
+                ImageView avatar = avatars.get(i);
+                Label name = names.get(i);
+                if (i < playersIDsCanBeRobbed.size()) {
+                    System.out.println("playersIDsCanBeRobbed = " + playersIDsCanBeRobbed.size() + " step8");
+                    String playerId = playersIDsCanBeRobbed.get(i);
 
-            if (i < playersIDsCanBeRobbed.size()) {
-                String playerId = playersIDsCanBeRobbed.get(i);
+                    subscriber.subscribe(usersApi.getUser(tokenStorage.getAccessToken(), playerId), response -> {
+                        if (response.isSuccessful() && response.body() != null) {
+                            UserDto user = response.body();
+                            Platform.runLater(() -> {
+                                name.setText(user.name());
+                                try {
+                                    avatar.setImage(new Image(user.avatar()));
+                                } catch (Exception e) {
+                                    avatar.setImage(new Image(QUESTION_PATH));
+                                }
+                                avatar.setVisible(true);
+                                name.setVisible(true);
 
-                subscriber.subscribe(usersApi.getUser(tokenStorage.getAccessToken(), playerId), response -> {
-                    if (response.isSuccessful() && response.body() != null) {
-                        UserDto user = response.body();
-                        System.out.println("Am in");
-                        Platform.runLater(() -> {
-                            name.setText(user.name());
-                            try {
-                                avatar.setImage(new Image(user.avatar()));
-                            } catch (Exception e) {
-                                avatar.setImage(new Image(QUESTION_PATH));
-                            }
-                            avatar.setVisible(true);
-                            name.setVisible(true);
+                                this.setVisible(true);
+                                robbingContainer.setVisible(true);
+                                dropContainer.setVisible(false);
 
-                            avatar.setOnMouseClicked(e -> {
-                                // Reset all avatars and names
-                                Platform.runLater(() -> {
-                                    for (int j = 0; j < avatars.size(); j++) {
-                                        avatars.get(j).setImage(null);
-                                        names.get(j).setText("");
-                                    }
+                                avatar.setOnMouseClicked(e -> {
+                                    // Reset all avatars and names
+                                    Platform.runLater(() -> {
+                                        for (int j = 0; j < avatars.size(); j++) {
+                                            avatars.get(j).setImage(null);
+                                            names.get(j).setText("");
+                                        }
+                                    });
+                                    selectedTargetId = playerId;
+                                    robPlayer();
+
                                 });
-                                selectedTargetId = playerId;
-                                robPlayer();
-
                             });
-                        });
-                    }
-                }, Throwable::printStackTrace);
+                        }
+                    }, Throwable::printStackTrace);
+                }
             }
         }
     }
 
     public void robPlayer() {
-        this.setVisible(true);
-        robbingContainer.setVisible(true);
-        dropContainer.setVisible(false);
+        System.out.println("finish");
         RobberDto rob = new RobberDto(locX, locY, locZ, selectedTargetId);
 
         subscriber.subscribe(
@@ -522,6 +524,7 @@ public class RobberComponent extends StackPane {
 
     private void updateLocation() {
         if (lastClickedLocation != null) {
+            System.out.println("step3");
             locX = lastClickedLocation.hex().q;
             locY = lastClickedLocation.hex().s;
             locZ = lastClickedLocation.hex().r;
