@@ -10,14 +10,10 @@ import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.util.ComponentState;
 import de.uniks.stp25.util.InGameImageRepository;
 import io.reactivex.rxjava3.core.Observable;
+import io.reactivex.rxjava3.functions.Consumer;
 import javafx.application.Platform;
-import javafx.beans.InvalidationListener;
 import org.fulib.fx.controller.Subscriber;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Nested;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
@@ -29,13 +25,12 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.HashMap;
 import java.util.Map;
-import io.reactivex.rxjava3.functions.Consumer;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
+@SuppressWarnings("ALL")
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
 @DisplayName("GameBoardComponent Tests")
@@ -44,20 +39,29 @@ public class GameBoardComponentTest {
     private GameBoardComponent component;
 
     // Dependencies
-    @Mock private App mockApp;
-    @Mock private TokenStorage mockTokenStorage;
-    @Mock private PioneersApi mockPioneersApi;
-    @Mock private Subscriber mockSubscriber;
-    @Mock private GameBoardService mockGameBoardService;
-    @Mock private InGameImageRepository mockImageRepository;
-    @Mock private GameBoardModel mockGameBoardModel;
-    @Mock private TileDto mockTileDto;
+    @Mock
+    private App mockApp;
+    @Mock
+    private TokenStorage mockTokenStorage;
+    @Mock
+    private PioneersApi mockPioneersApi;
+    @Mock
+    private Subscriber mockSubscriber;
+    @Mock
+    private GameBoardService mockGameBoardService;
+    @Mock
+    private InGameImageRepository mockImageRepository;
+    @Mock
+    private GameBoardModel mockGameBoardModel;
+    @Mock
+    private TileDto mockTileDto;
 
     @BeforeAll
     static void initJavaFX() {
         // Initialize JavaFX Toolkit for headless testing
         try {
-            Platform.startup(() -> {});
+            Platform.startup(() -> {
+            });
         } catch (IllegalStateException e) {
             // Platform already initialized
         }
@@ -94,9 +98,6 @@ public class GameBoardComponentTest {
         return tileMap;
     }
 
-    private Map<Hex, TileDto> createEmptyTileMap() {
-        return new HashMap<>();
-    }
     private void setupSuccessfulMocks() {
         Map<Hex, TileDto> mockTileMap = createMockTileMap();
 
@@ -107,6 +108,38 @@ public class GameBoardComponentTest {
 
         // Zusätzliche TileDto Mocks für Validierung
         when(mockTileDto.type()).thenReturn("HILLS");
+    }
+
+    // Helper methods for reflection-based testing
+    private ComponentState getComponentState() throws Exception {
+        Field stateField = GameBoardComponent.class.getDeclaredField("state");
+        stateField.setAccessible(true);
+        return (ComponentState) stateField.get(component);
+    }
+
+    private void setComponentState(ComponentState state) throws Exception {
+        Field stateField = GameBoardComponent.class.getDeclaredField("state");
+        stateField.setAccessible(true);
+        stateField.set(component, state);
+    }
+
+    private Object getDependency(String fieldName) throws Exception {
+        Field field = GameBoardComponent.class.getDeclaredField(fieldName);
+        field.setAccessible(true);
+        return field.get(component);
+    }
+
+    private void invokeRedrawBoard() throws Exception {
+        // Use reflection to call private redrawBoard method
+        Method method = GameBoardComponent.class.getDeclaredMethod("redrawBoard");
+        method.setAccessible(true);
+        method.invoke(component);
+    }
+
+    private void setComponentDimensions() {
+        // Mock the component's size for testing
+        component.setPrefWidth(800.0);
+        component.setPrefHeight(600.0);
     }
 
     @Nested
@@ -546,6 +579,7 @@ public class GameBoardComponentTest {
             assertEquals(ComponentState.READY, getComponentState());
             verify(mockGameBoardService, atLeastOnce()).getGameBoardModel();
         }
+
         @Test
         @DisplayName("service exceptions are caught and handled")
         void testServiceIntegration_ServiceExceptionsAreCaughtAndHandled() throws Exception {
@@ -622,7 +656,7 @@ public class GameBoardComponentTest {
             // Arrange
             setComponentState(ComponentState.READY);
             // Simulate size change by setting dimensions > 0
-            setComponentDimensions(800.0, 600.0);
+            setComponentDimensions();
             when(mockGameBoardService.getGameBoardModel()).thenReturn(mockGameBoardModel);
             when(mockGameBoardModel.getTilesByHexCoords()).thenReturn(createMockTileMap());
 
@@ -638,7 +672,7 @@ public class GameBoardComponentTest {
         void testSizeChange_IsIgnoredWhenNotReady() throws Exception {
             // Arrange
             setComponentState(ComponentState.LOADING);
-            setComponentDimensions(800.0, 600.0);
+            setComponentDimensions();
 
             // Act
             invokeRedrawBoard();
@@ -668,7 +702,7 @@ public class GameBoardComponentTest {
         void testSizeChanges_TriggerRedrawInReadyState() throws Exception {
             // Arrange
             setComponentState(ComponentState.READY);
-            setComponentDimensions(800.0, 600.0);
+            setComponentDimensions();
             when(mockGameBoardService.getGameBoardModel()).thenReturn(mockGameBoardModel);
             when(mockGameBoardModel.getTilesByHexCoords()).thenReturn(createMockTileMap());
 
@@ -684,7 +718,7 @@ public class GameBoardComponentTest {
         void testSizeChanges_IgnoredInNonReadyStates() throws Exception {
             // Arrange
             setComponentState(ComponentState.UNINITIALIZED);
-            setComponentDimensions(800.0, 600.0);
+            setComponentDimensions();
 
             // Act
             invokeRedrawBoard();
@@ -706,37 +740,5 @@ public class GameBoardComponentTest {
             // Assert
             assertEquals(ComponentState.LOADING, getComponentState());
         }
-    }
-
-    // Helper methods for reflection-based testing
-    private ComponentState getComponentState() throws Exception {
-        Field stateField = GameBoardComponent.class.getDeclaredField("state");
-        stateField.setAccessible(true);
-        return (ComponentState) stateField.get(component);
-    }
-
-    private void setComponentState(ComponentState state) throws Exception {
-        Field stateField = GameBoardComponent.class.getDeclaredField("state");
-        stateField.setAccessible(true);
-        stateField.set(component, state);
-    }
-
-    private Object getDependency(String fieldName) throws Exception {
-        Field field = GameBoardComponent.class.getDeclaredField(fieldName);
-        field.setAccessible(true);
-        return field.get(component);
-    }
-
-    private void invokeRedrawBoard() throws Exception {
-        // Use reflection to call private redrawBoard method
-        Method method = GameBoardComponent.class.getDeclaredMethod("redrawBoard");
-        method.setAccessible(true);
-        method.invoke(component);
-    }
-
-    private void setComponentDimensions(double width, double height) {
-        // Mock the component's size for testing
-        component.setPrefWidth(width);
-        component.setPrefHeight(height);
     }
 }
