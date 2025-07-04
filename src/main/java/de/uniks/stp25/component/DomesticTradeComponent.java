@@ -96,6 +96,7 @@ public class DomesticTradeComponent extends VBox {
 
     public ArrayList<PlayerDto> chosenPlayers = new ArrayList<>();
     private final List<ListCell<PlayerDto>> styledCells = new ArrayList<>();
+    public PlayerDto chosenPlayer;
 
 
     private final BehaviorSubject<Integer> brickCount = BehaviorSubject.createDefault(0);
@@ -153,9 +154,6 @@ public class DomesticTradeComponent extends VBox {
         closeDomesticTrade.getStylesheets().add("de/uniks/stp25/styles/styles.css");
         closeDomesticTrade.getStyleClass().add("close-trade-button");
 
-        //TODO: lösche diese zeile:
-        System.out.println(tokenStorage.getGameId() + " " + tokenStorage.getAccessToken());
-
         // set AvatarImage
         if (tokenStorage.getAvatar() != null) {
             ownAvatar.setImage(new Image(tokenStorage.getAvatar()));
@@ -169,70 +167,78 @@ public class DomesticTradeComponent extends VBox {
             ListCell<PlayerDto> cell = new ComponentListCell<>(app, () -> tradeUserComponentProvider.get());
             cell.setOnMouseClicked(event -> {
 
-                // save chosen player
-                PlayerDto player = cell.getItem();
-                if (!chosenPlayers.contains(player)) {
-                    chosenPlayers.add(player);
+                if (chosenPlayer != null) {
+                    // reset chosenPlayer
+                    if (chosenPlayer.equals(cell.getItem())) {
+                        cell.setStyle("");
+                        chosenPlayer = null;
+                    } else {
+                        // change chosenPlayer
+                        for (ListCell<PlayerDto> styledCell : styledCells) {
+                            styledCell.setStyle("");
+                        }
+                        chosenPlayer = cell.getItem();
+                        cell.setStyle(cell.getStyle() + "; -fx-effect: dropshadow(gaussian, deepskyblue, 10, 0.5, 0, 0);");
+                        styledCells.add(cell);
+                    }
+                } else {
+                    // set initial chosenPlayer
+                    chosenPlayer = cell.getItem();
                     cell.setStyle(cell.getStyle() + "; -fx-effect: dropshadow(gaussian, deepskyblue, 10, 0.5, 0, 0);");
                     styledCells.add(cell);
-                } else {
-                    chosenPlayers.remove(player);
-                    cell.setStyle("");
-                    styledCells.remove(cell);
                 }
-
-                tradeButtonContainer.setVisible(!chosenPlayers.isEmpty());
-                tradeButtonContainer.setDisable(chosenPlayers.isEmpty());
             });
-
             return cell;
         });
 
         closeDomesticTrade.setOnMouseClicked(this::leaveTradeMenu);
-
     }
 
     public void sendOffer() {
 
-        // get own resources
         Disposable sub = pioneersApi.getPlayer(tokenStorage.getGameId(), tokenStorage.getUserId()).subscribe(response -> {
             if (response.isSuccessful()) {
-                ResourceDto resourceDto = response.body().resources();
 
                 // check if user has enough resource to trade
+                ResourceDto resourceDto = response.body().resources();
                 if (resourceDto.brick() >= (brickCount.getValue() * -1)
                         && resourceDto.grain() >= (grainCount.getValue() * -1)
                         && resourceDto.ore() >= (oreCount.getValue() * -1)
                         && resourceDto.lumber() >= (lumberCount.getValue() * -1)
                         && resourceDto.wool() >= (woolCount.getValue() * -1)) {
 
-                    System.out.println("Anzahl geschafft");
                     // send initial tradeOffer to chosenPlayer
-                    System.out.println(chosenPlayers.size());
-                    System.out.println(chosenPlayers);
-                    for (PlayerDto player : chosenPlayers) {
-                        //TODO: probleme hier -> er schafft die if schleife nicht
-                        System.out.println("Ist nicht leer");
-                        if (!player.userId().equals(tokenStorage.getUserId())) {
-                            System.out.println("postMove geschafft");
-                            Disposable sub2 = pioneersApi.postMove(tokenStorage.getGameId(), "build", null, null, new ResourceCountDto((grainCount.getValue() * -1), (brickCount.getValue() * -1), (oreCount.getValue() * -1), (lumberCount.getValue() * -1), (woolCount.getValue() * -1)), null).subscribe(response2 -> {
-                                if (response2.isSuccessful()) {
-                                    PopOver pop = new PopOver(new Label("Initial Trade started"));
-                                    pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
-                                    Platform.runLater(() -> pop.show(tradeButton));
-                                } else {
-                                    System.out.println(response2.message());
-                                    Label label = new Label(response2.message());
-                                    label.setTextFill(Color.RED);
-                                    PopOver pop = new PopOver(label);
-                                    pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
-                                    Platform.runLater(() -> pop.show(tradeButton));
-                                }
-                            });
-                            disposables.add(sub2);
-                        } else {
-                            System.out.println("Genau hier stimmt was nicht");
-                        }
+                    if (chosenPlayer != null) {
+                        Disposable sub2 = pioneersApi.postMove(tokenStorage.getGameId(), "build", null, null, new ResourceCountDto((grainCount.getValue() * -1), (brickCount.getValue() * -1), (oreCount.getValue() * -1), (lumberCount.getValue() * -1), (woolCount.getValue() * -1)), chosenPlayer.userId()).subscribe(response2 -> {
+                            if (response2.isSuccessful()) {
+                                PopOver pop = new PopOver(new Label("Initial Trade started"));
+                                pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
+                                Platform.runLater(() -> pop.show(tradeButton));
+                            } else {
+                                Label label = new Label(response2.message());
+                                label.setTextFill(Color.RED);
+                                PopOver pop = new PopOver(label);
+                                pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
+                                Platform.runLater(() -> pop.show(tradeButton));
+                            }
+                        });
+                        disposables.add(sub2);
+                    } else {
+                        // send initial tradeOffer to every Player
+                        Disposable sub3 = pioneersApi.postMove(tokenStorage.getGameId(), "build", null, null, new ResourceCountDto((grainCount.getValue() * -1), (brickCount.getValue() * -1), (oreCount.getValue() * -1), (lumberCount.getValue() * -1), (woolCount.getValue() * -1)), null).subscribe(response3 -> {
+                            if (response3.isSuccessful()) {
+                                PopOver pop = new PopOver(new Label("Initial Trade started"));
+                                pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
+                                Platform.runLater(() -> pop.show(tradeButton));
+                            } else {
+                                Label label = new Label(response3.message());
+                                label.setTextFill(Color.RED);
+                                PopOver pop = new PopOver(label);
+                                pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
+                                Platform.runLater(() -> pop.show(tradeButton));
+                            }
+                        });
+                        disposables.add(sub3);
                     }
                 } else {
                     System.out.println("You don't have enough Resources");
@@ -245,10 +251,6 @@ public class DomesticTradeComponent extends VBox {
             }
         });
         disposables.add(sub);
-
-
-        //TODO:
-        // buttons anzeigen bei ausgewählten spielern
 
         // resetStatus for next trade
         //resetStatus();
@@ -283,7 +285,7 @@ public class DomesticTradeComponent extends VBox {
         oreCount.onNext(0);
         lumberCount.onNext(0);
         woolCount.onNext(0);
-        chosenPlayers.clear();
+        chosenPlayer = null;
         for (ListCell<PlayerDto> cell : styledCells) {
             cell.setStyle("");
         }
@@ -348,6 +350,7 @@ public class DomesticTradeComponent extends VBox {
                 giveBrickText.setText("");
                 receiveBrickText.setText("");
             }
+            updateTradeButtonVisibility();
         }));
         disposables.add(sub);
     }
@@ -364,6 +367,7 @@ public class DomesticTradeComponent extends VBox {
                 giveGrainText.setText("");
                 receiveGrainText.setText("");
             }
+            updateTradeButtonVisibility();
         }));
         disposables.add(sub);
     }
@@ -380,6 +384,7 @@ public class DomesticTradeComponent extends VBox {
                 giveOreText.setText("");
                 receiveOreText.setText("");
             }
+            updateTradeButtonVisibility();
         }));
         disposables.add(sub);
     }
@@ -396,6 +401,7 @@ public class DomesticTradeComponent extends VBox {
                 giveLumberText.setText("");
                 receiveLumberText.setText("");
             }
+            updateTradeButtonVisibility();
         }));
         disposables.add(sub);
     }
@@ -412,8 +418,31 @@ public class DomesticTradeComponent extends VBox {
                 giveWoolText.setText("");
                 receiveWoolText.setText("");
             }
+            updateTradeButtonVisibility();
         }));
         disposables.add(sub);
+    }
+
+    private void updateTradeButtonVisibility() {
+        int[] values = {
+                grainCount.getValue() * -1,
+                brickCount.getValue() * -1,
+                oreCount.getValue() * -1,
+                lumberCount.getValue() * -1,
+                woolCount.getValue() * -1
+        };
+
+        boolean hasPositive = false;
+        boolean hasNegative = false;
+
+        for (int v : values) {
+            if (v > 0) hasPositive = true;
+            if (v < 0) hasNegative = true;
+            if (hasPositive && hasNegative) break;
+        }
+
+        tradeButtonContainer.setVisible(hasNegative && hasPositive);
+        tradeButtonContainer.setDisable(!(hasNegative && hasPositive));
     }
 
 

@@ -265,9 +265,9 @@
                               </Text>
                               <VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="118.0" prefWidth="103.0" StackPane.alignment="CENTER_LEFT">
                                  <children>
-                                    <StackPane prefHeight="150.0" prefWidth="200.0">
+                                    <StackPane prefHeight="48.0" prefWidth="95.0">
                                        <children>
-                                          <ImageView fitHeight="59.0" fitWidth="81.0" onMouseClicked="#backToTradeMenu" pickOnBounds="true">
+                                          <ImageView fitHeight="45.0" fitWidth="81.0" onMouseClicked="#backToTradeMenu" pickOnBounds="true">
                                              <image>
                                                 <Image url="@../icons/trading/button.png" />
                                              </image>
@@ -284,7 +284,7 @@
                                     </StackPane>
                                     <StackPane fx:id="tradeButtonContainer" prefHeight="150.0" prefWidth="200.0">
                                        <children>
-                                          <ImageView fx:id="tradeButton" fitHeight="59.0" fitWidth="81.0" onMouseClicked="#sendOffer" pickOnBounds="true" rotate="180.0">
+                                          <ImageView fx:id="tradeButton" fitHeight="45.0" fitWidth="81.0" onMouseClicked="#sendOffer" pickOnBounds="true" rotate="180.0">
                                              <image>
                                                 <Image url="@../icons/trading/button.png" />
                                              </image>
