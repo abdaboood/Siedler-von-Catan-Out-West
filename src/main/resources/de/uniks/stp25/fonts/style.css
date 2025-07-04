@@ -258,8 +258,16 @@
     -fx-border-radius: 25;
 }
 
-.contrast-text {
+.contrast-text-14 {
     -fx-font-family: "Ravie";
+    -fx-font-size: 14;
+    -fx-text-fill: black;
+    -fx-effect: dropshadow(gaussian, lightgray, 3, 0.4, 0, 0);
+}
+
+.contrast-text-12{
+    -fx-font-family: "Ravie";
+    -fx-font-size: 12;
     -fx-text-fill: black;
     -fx-effect: dropshadow(gaussian, lightgray, 3, 0.4, 0, 0);
 }
