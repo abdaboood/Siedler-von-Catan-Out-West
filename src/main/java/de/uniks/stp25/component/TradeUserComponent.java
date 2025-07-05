@@ -140,6 +140,7 @@ public class TradeUserComponent extends VBox implements ReusableItemComponent<Pl
                                 isTradeValid = false;
                                 currentValidOffer = null;
                                 currentOfferPartnerId = event.data().userId();
+                                // TODO: rufe postMove mit accept und ressourcen=null auf
                                 //rejectOffer(event.data().userId());
                             }
                         }
@@ -177,8 +178,6 @@ public class TradeUserComponent extends VBox implements ReusableItemComponent<Pl
         isTradeValid = false;
         currentValidOffer = null;
         currentOfferPartnerId = null;
-
-        //TODO: sende an alle anderen ein reject !!!!!!!
 
     }
 
