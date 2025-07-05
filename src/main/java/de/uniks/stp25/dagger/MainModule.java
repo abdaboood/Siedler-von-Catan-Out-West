@@ -7,9 +7,7 @@ import dagger.Module;
 import dagger.Provides;
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.AuthenticationApi;
-import de.uniks.stp25.api.PioneersApi;
 import de.uniks.stp25.api.UsersApi;
-import de.uniks.stp25.component.BuildingComponent;
 import de.uniks.stp25.component.MusicSettingComponent;
 import de.uniks.stp25.service.*;
 import de.uniks.stp25.storage.UserSettings;
@@ -103,7 +101,7 @@ public class MainModule {
     @Provides
     @Singleton
     public UserSettings provideUserSettings() {
-        return new UserSettings();
+        return new PersistenceService().loadUserSettings();
     }
 
     @Provides

@@ -4,7 +4,9 @@ import de.uniks.stp25.App;
 import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.controller.MainScreenController;
 import de.uniks.stp25.service.AuthService;
+import de.uniks.stp25.service.PersistenceService;
 import de.uniks.stp25.service.TokenStorage;
+import de.uniks.stp25.storage.UserSettings;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
@@ -34,6 +36,14 @@ public class MainScreenSettingsComponent extends StackPane {
     @FXML
     public Button discardButton;
     @FXML
+    public CheckBox rollTimeEnabledCheckBox;
+    @FXML
+    public Slider rollTimeSettingsSlider;
+    @FXML
+    public CheckBox buildTimeEnabledCheckbox;
+    @FXML
+    public Slider buildTimeSettingsSlider;
+    @FXML
     ImageView avatarPreview;
     @FXML
     TextField stVisiblePasswordField;
@@ -57,6 +67,10 @@ public class MainScreenSettingsComponent extends StackPane {
     Subscriber subscriber;
     @Inject
     UsersApi usersApi;
+    @Inject
+    UserSettings userSettings;
+    @Inject
+    PersistenceService persistenceService;
 
     public MainScreenController mainController;
     public StackPane parentPane;
@@ -75,11 +89,25 @@ public class MainScreenSettingsComponent extends StackPane {
 
         applyButton.setOnAction(this::applyChanges);
         discardButton.setOnAction(this::discardChanges);
-    }
-
-    @OnRender
-    public void renderAvatarSelector() {
         avatarPreview.setOnMouseClicked(this::openAvatarSelector);
+
+        // enable/disable timer
+        rollTimeSettingsSlider.setDisable(!userSettings.isRollTimeIsEnabled());
+        rollTimeEnabledCheckBox.setSelected(userSettings.isRollTimeIsEnabled());
+        rollTimeSettingsSlider.disableProperty().bind(rollTimeEnabledCheckBox.selectedProperty().not());
+
+        buildTimeSettingsSlider.setDisable(!userSettings.isBuildTimeIsEnabled());
+        buildTimeEnabledCheckbox.setSelected(userSettings.isBuildTimeIsEnabled());
+        buildTimeSettingsSlider.disableProperty().bind(buildTimeEnabledCheckbox.selectedProperty().not());
+
+        // apply userSettings
+        rollTimeSettingsSlider.setMin(userSettings.MIN_ROLL_TIME);
+        rollTimeSettingsSlider.setMax(userSettings.MAX_ROLL_TIME);
+        rollTimeSettingsSlider.setValue(userSettings.getRollTime());
+
+        buildTimeSettingsSlider.setMin(userSettings.MIN_BUILD_TIME);
+        buildTimeSettingsSlider.setMax(userSettings.MAX_BUILD_TIME);
+        buildTimeSettingsSlider.setValue(userSettings.getBuildTime());
     }
 
     private void openAvatarSelector(MouseEvent mouseEvent) {
@@ -122,7 +150,6 @@ public class MainScreenSettingsComponent extends StackPane {
         System.out.println(errorMessage);
 
         if (errorMessage.isEmpty()) {
-            System.out.println("Valid entries");
             disposables.add(usersApi.patchUser(tokenStorage.getUserId(), username, null, avatar, firstPassword).subscribe(response -> {
 
             }, throwable -> {
@@ -140,6 +167,20 @@ public class MainScreenSettingsComponent extends StackPane {
         } else {
             createLabel(errorMessage, applyButton);
         }
+
+        updateUserSettings();
+    }
+
+    private void updateUserSettings() {
+        // update settings
+        userSettings.setRollTimeIsEnabled(rollTimeEnabledCheckBox.isSelected());
+        userSettings.setRollTime((int) rollTimeSettingsSlider.getValue());
+
+        userSettings.setBuildTimeIsEnabled(buildTimeEnabledCheckbox.isSelected());
+        userSettings.setBuildTime((int) buildTimeSettingsSlider.getValue());
+
+        // save in local file
+        persistenceService.saveUserSettings(userSettings);
     }
 
     private void createLabel(String result, Button button) {
