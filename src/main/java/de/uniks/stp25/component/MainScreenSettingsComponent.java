@@ -20,6 +20,7 @@ import javafx.util.Pair;
 import org.controlsfx.control.PopOver;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.event.OnDestroy;
+import org.fulib.fx.annotation.event.OnInit;
 import org.fulib.fx.annotation.event.OnRender;
 import org.fulib.fx.controller.Subscriber;
 
@@ -67,18 +68,24 @@ public class MainScreenSettingsComponent extends StackPane {
     Subscriber subscriber;
     @Inject
     UsersApi usersApi;
-    @Inject
-    UserSettings userSettings;
-    @Inject
-    PersistenceService persistenceService;
 
     public MainScreenController mainController;
     public StackPane parentPane;
     private String avatar;
     private final CompositeDisposable disposables = new CompositeDisposable();
+    private UserSettings userSettings;
+    private PersistenceService persistenceService;
+
 
     @Inject
     public MainScreenSettingsComponent() {
+        // Default constructor
+    }
+
+    @OnInit
+    public void init() {
+        userSettings = tokenStorage.getUserSettings();
+        persistenceService = tokenStorage.getPersistenceService();
     }
 
     @OnRender
@@ -92,21 +99,25 @@ public class MainScreenSettingsComponent extends StackPane {
         avatarPreview.setOnMouseClicked(this::openAvatarSelector);
 
         // enable/disable timer
-        rollTimeSettingsSlider.setDisable(!userSettings.isRollTimeIsEnabled());
-        rollTimeEnabledCheckBox.setSelected(userSettings.isRollTimeIsEnabled());
         rollTimeSettingsSlider.disableProperty().bind(rollTimeEnabledCheckBox.selectedProperty().not());
-
-        buildTimeSettingsSlider.setDisable(!userSettings.isBuildTimeIsEnabled());
-        buildTimeEnabledCheckbox.setSelected(userSettings.isBuildTimeIsEnabled());
         buildTimeSettingsSlider.disableProperty().bind(buildTimeEnabledCheckbox.selectedProperty().not());
 
-        // apply userSettings
+        // apply static user settings
         rollTimeSettingsSlider.setMin(userSettings.MIN_ROLL_TIME);
         rollTimeSettingsSlider.setMax(userSettings.MAX_ROLL_TIME);
-        rollTimeSettingsSlider.setValue(userSettings.getRollTime());
 
         buildTimeSettingsSlider.setMin(userSettings.MIN_BUILD_TIME);
         buildTimeSettingsSlider.setMax(userSettings.MAX_BUILD_TIME);
+
+        // apply dynamic user settings
+        applyDynamicUserSettings();
+    }
+
+    private void applyDynamicUserSettings() {
+        rollTimeEnabledCheckBox.setSelected(userSettings.isRollTimeIsEnabled());
+        buildTimeEnabledCheckbox.setSelected(userSettings.isBuildTimeIsEnabled());
+
+        rollTimeSettingsSlider.setValue(userSettings.getRollTime());
         buildTimeSettingsSlider.setValue(userSettings.getBuildTime());
     }
 
@@ -209,6 +220,15 @@ public class MainScreenSettingsComponent extends StackPane {
     }
 
     public void discardChanges(ActionEvent actionEvent) {
+        // clear unused values
+        applyDynamicUserSettings();
+        firstPasswordField.clear();
+        ndVisiblePasswordField.clear();
+        secondPasswordField.clear();
+        stVisiblePasswordField.clear();
+        usernameField.clear();
+        avatarPreview.setImage(new Image(tokenStorage.getAvatar()));
+
         if (mainController != null) {
             mainController.applyGlobalBlur(false);
         }

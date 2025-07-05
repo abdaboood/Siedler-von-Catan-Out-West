@@ -97,16 +97,4 @@ public class MainModule {
     public AvatarService provideAvatarService() {
         return new AvatarService();
     }
-
-    @Provides
-    @Singleton
-    public UserSettings provideUserSettings() {
-        return new PersistenceService().loadUserSettings();
-    }
-
-    @Provides
-    @Singleton
-    public PersistenceService providePersistenceService() {
-        return new PersistenceService();
-    }
 }

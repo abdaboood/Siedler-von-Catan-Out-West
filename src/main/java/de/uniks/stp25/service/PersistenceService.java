@@ -7,21 +7,21 @@ import javax.inject.Inject;
 import javax.inject.Singleton;
 import java.io.File;
 
-@Singleton
 public class PersistenceService {
 
     // ------ Constants ------ //
 
-    private static final String USER_SETTING_FILE_NAME = "user_settings.json";
+    private final String USER_SETTING_FILE_NAME;
     private static final String APP_NAME = "blackfoot_out_west";
     private final File USER_SETTINGS_FILE;
     private final ObjectMapper objectMapper;
 
     // ------ Constructor ------ //
 
-    @Inject
-    public PersistenceService() {
+    public PersistenceService(String userId) {
         objectMapper = new ObjectMapper();
+        USER_SETTING_FILE_NAME = userId + "_settings.json";
+
         USER_SETTINGS_FILE = getUserSettingsFile();
     }
 
