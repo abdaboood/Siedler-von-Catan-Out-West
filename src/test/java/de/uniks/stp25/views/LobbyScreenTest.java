@@ -165,6 +165,7 @@ public class LobbyScreenTest extends ApplicationTest {
 
         //----------------------change ready-status----------------------//
         ToggleSwitch ready = lookup("#readyButton").queryAs(ToggleSwitch.class);
+        ready.setDisable(false);
 
         assertEquals("Not Ready", ready.getText());
         assertFalse(ready.isSelected());
