@@ -101,7 +101,7 @@ public class MainModule {
 
     @Provides
     @Singleton
-    public SoundService provideSoundService(MediaProvider mediaProvider) {
-        return new SoundService(mediaProvider);
+    public SoundService provideSoundService() {
+        return new SoundService();
     }
 }

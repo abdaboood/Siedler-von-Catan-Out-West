@@ -6,6 +6,8 @@ import de.uniks.stp25.api.MessagesApi;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.Message;
 import de.uniks.stp25.service.TokenStorage;
+import de.uniks.stp25.service.sound.SoundService;
+import de.uniks.stp25.service.sound.enums.SoundEffect;
 import de.uniks.stp25.ws.EventListener;
 import jakarta.websocket.OnClose;
 import javafx.application.Platform;
@@ -62,12 +64,15 @@ public class GroupChatComponent extends StackPane implements ReusableItemCompone
     public ImageView exitImageView;
     public Button sendButton;
     @Inject
+    SoundService soundService;
+    @Inject
     App app;
 
     public final ObservableList<Message> messages = FXCollections.observableArrayList();
     public final ObservableList<String> members = FXCollections.observableArrayList();
 
     public GameDto gameDto;
+
 
     @Inject
     public GroupChatComponent() {
@@ -122,7 +127,13 @@ public class GroupChatComponent extends StackPane implements ReusableItemCompone
 
 
     public void sendMessage() {
-        subscriber.subscribe(messagesApi.createMessageGames(this.gameDto._id(), messageField.getText()), message -> Platform.runLater(() -> chatList.scrollTo(messages.size() - 1)), throwable -> System.err.println("GroupChatComponent/createMessage: " + throwable.getMessage()));
+        subscriber.subscribe(messagesApi.createMessageGames(this.gameDto._id(), messageField.getText()),
+                message ->
+                        Platform.runLater(() -> {
+                            soundService.play(SoundEffect.SEND_MESSAGE);
+                            chatList.scrollTo(messages.size() - 1);
+                        }),
+                throwable -> System.err.println("GroupChatComponent/createMessage: " + throwable.getMessage()));
         messageField.clear();
     }
 

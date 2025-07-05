@@ -73,7 +73,7 @@ public class GameMemberComponent extends HBox implements ReusableItemComponent<M
                             String message = error.get("message").getAsString();
                             System.err.println(message);
                         } else {
-                            soundService.play(SoundEffect.KICK);
+                            soundService.play(SoundEffect.KICK_MEMBER);
                         }
                     }, Throwable::printStackTrace
             );
