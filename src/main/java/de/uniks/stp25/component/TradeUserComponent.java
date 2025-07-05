@@ -72,7 +72,9 @@ public class TradeUserComponent extends VBox implements ReusableItemComponent<Pl
             if (isTradeValid && currentValidOffer != null && currentOfferPartnerId != null) {
                 acceptOffer(currentValidOffer, currentOfferPartnerId);
             }
-            //TODO: sobald ein angebot angenommen wurde, mach für alle anderen abgelehnt, falls sie ein angebot bekommen haben
+
+            //TODO: wenn alle ablehnen dann accept mit null
+            // auch wenn einzelner Trade derjenige ablehnt auch accept mit null
         });
     }
 
@@ -138,20 +140,21 @@ public class TradeUserComponent extends VBox implements ReusableItemComponent<Pl
                                 isTradeValid = false;
                                 currentValidOffer = null;
                                 currentOfferPartnerId = event.data().userId();
-                                rejectOffer(event.data().userId());
+                                //rejectOffer(event.data().userId());
                             }
                         }
                     }
                 }));
-            } else if (event.data().action().equals("accept")
-                    && event.data().userId().equals(tokenStorage.getUserId())
-                    && event.data().partner().equals(playerDto.userId())) {
-                // reset offerStatus
-                offerStatus.setImage(imageRepository.TRADE_STATUS);
-                isTradeValid = false;
-                currentValidOffer = null;
-                currentOfferPartnerId = null;
-            }
+                }
+//            } else if (event.data().action().equals("accept")
+//                    && event.data().userId().equals(tokenStorage.getUserId())
+//                    && event.data().partner().equals(playerDto.userId())) {
+//                // reset offerStatus
+//                offerStatus.setImage(imageRepository.TRADE_STATUS);
+//                isTradeValid = false;
+//                currentValidOffer = null;
+//                currentOfferPartnerId = null;
+//            }
         });
     }
     // hole alle spieler
@@ -168,6 +171,12 @@ public class TradeUserComponent extends VBox implements ReusableItemComponent<Pl
             }
         });
         disposables.add(sub);
+
+        // reset trade Status
+        offerStatus.setImage(imageRepository.TRADE_STATUS);
+        isTradeValid = false;
+        currentValidOffer = null;
+        currentOfferPartnerId = null;
 
         //TODO: sende an alle anderen ein reject !!!!!!!
 
