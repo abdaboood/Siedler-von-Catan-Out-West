@@ -12,6 +12,7 @@ import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.component.BuildingComponent;
 import de.uniks.stp25.component.MusicSettingComponent;
 import de.uniks.stp25.service.*;
+import de.uniks.stp25.storage.UserSettings;
 import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.util.DefaultMediaProvider;
 import de.uniks.stp25.util.InGameImageRepository;
@@ -97,5 +98,17 @@ public class MainModule {
     @Singleton
     public AvatarService provideAvatarService() {
         return new AvatarService();
+    }
+
+    @Provides
+    @Singleton
+    public UserSettings provideUserSettings() {
+        return new UserSettings();
+    }
+
+    @Provides
+    @Singleton
+    public PersistenceService providePersistenceService() {
+        return new PersistenceService();
     }
 }
