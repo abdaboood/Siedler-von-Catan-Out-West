@@ -230,7 +230,7 @@ public class TradeOfferPopUpComponent extends VBox {
 
     public void onDenyButtonClick(MouseEvent event) {
         disposables.add(
-                pioneersApi.postMove(gameId, "accept", null, null, null, partnerId)
+                pioneersApi.postMove(gameId, "offer", null, null, null, partnerId)
                         .subscribe(
                                 resp -> Platform.runLater(() ->
                                         tradeMessage = resp.message()),
