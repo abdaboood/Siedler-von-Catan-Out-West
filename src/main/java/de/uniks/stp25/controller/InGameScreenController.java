@@ -15,8 +15,6 @@ import javafx.animation.*;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
-import javafx.event.ActionEvent;
-import javafx.event.EventHandler;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -52,6 +50,7 @@ import java.util.function.Consumer;
 @Title("Out West - InGame")
 public class InGameScreenController {
     private final CompositeDisposable disposables = new CompositeDisposable();
+    private final ObservableList<PlayerDto> allPlayers = FXCollections.observableArrayList();
     @FXML
     public StackPane root;
     @FXML
@@ -94,6 +93,8 @@ public class InGameScreenController {
     public StackPane dropResourcesPopup;
     @FXML
     public ImageView tradeWindowButton;
+    @FXML
+    public ImageView newMessageImageView;
     @SubComponent
     @Inject
     public MusicSettingComponent musicSettingComponent;
@@ -117,13 +118,13 @@ public class InGameScreenController {
     public InGamePlayerList inGamePlayerList;
     public PauseTransition delay;
     @FXML
+    public Button vicoryPointDisplayButton;
+    @FXML
     StackPane longestRoadPane;
     @FXML
     ImageView longestRoadOwnerAvatar;
     @FXML
     Label longestRoadOwnerName;
-    @FXML
-    public Button vicoryPointDisplayButton;
     @FXML
     VBox mainContent;
     @FXML
@@ -143,7 +144,6 @@ public class InGameScreenController {
     @SubComponent
     @Inject
     TradeMenuComponent tradeMenuComponent;
-
     @Inject
     App app;
     @Inject
@@ -163,15 +163,18 @@ public class InGameScreenController {
     VictoryPointMainComponent victoryPointMainComponent;
     boolean turnOrderSet = false;
     boolean foundingPhaseOver = false;
-    private boolean playerListVisible = false;
-    private final ObservableList<PlayerDto> allPlayers = FXCollections.observableArrayList();
-    private String lastLongestRoadOwnerId;
-    private PlayerDto longestRoadPlayer;
-
     String partnerId;
     @SubComponent
     @Inject
     TradeOfferPopUpComponent tradeOfferPopUpComponent;
+    private boolean playerListVisible = false;
+    private String lastLongestRoadOwnerId;
+    private PlayerDto longestRoadPlayer;
+    /// karim
+    private Pane mapWrapper;
+    private double zoomLevel = 1.0;
+    private double lastMouseX, lastMouseY;
+    private boolean isPanning = false;
 
     @Inject
     public InGameScreenController() {
@@ -236,9 +239,21 @@ public class InGameScreenController {
         groupChatComponent.chatButton = this.chatButton;
         groupChatComponent.rootPane.setVisible(false);
         groupChatComponent.rootPane.setDisable(true);
+        newMessageImageView.setVisible(false);
+        newMessageImageView.setDisable(true);
+
+        subscriber.subscribe(eventListener.listen("games." + gameDto._id() + ".messages.*.*", Message.class), event -> {
+            if (event.suffix().equals("created") && !event.data().sender().equals(tokenStorage.getUserId())
+                    && !groupChatComponent.rootPane.isVisible()) {
+                newMessageImageView.setVisible(true);
+            }
+        });
     }
 
     public void onChatButtonClicked() {
+        newMessageImageView.setVisible(false);
+        chatButton.setStyle("-fx-background-color: white");
+
         groupChatComponent.rootPane.setVisible(true);
         groupChatComponent.rootPane.setDisable(false);
 
@@ -251,20 +266,134 @@ public class InGameScreenController {
         mapComponentContainer.getChildren().clear();
 
         gameBoardComponent.gameId = this.currentGameId;
+        gameBoardComponent.init();
 
-        gameBoardComponent.init(); // Ensure this is called when gameId is set
+        mapWrapper = new Pane();
+        mapWrapper.getChildren().add(gameBoardComponent);
 
-        mapComponentContainer.getChildren().add(gameBoardComponent);
+        mapComponentContainer.getChildren().add(mapWrapper);
 
-        VBox.setVgrow(gameBoardComponent, Priority.ALWAYS);
+        VBox.setVgrow(mapWrapper, Priority.ALWAYS);
+
+        mapWrapper.setMaxWidth(Double.MAX_VALUE);
+        mapWrapper.setMaxHeight(Double.MAX_VALUE);
+        mapWrapper.setMinWidth(0);
+        mapWrapper.setMinHeight(0);
+        mapWrapper.prefWidthProperty().bind(mapComponentContainer.widthProperty());
+        mapWrapper.prefHeightProperty().bind(mapComponentContainer.heightProperty());
+
+        mapWrapper.setStyle("-fx-background-color: transparent;");
+
+        // GameBoardComponent Größe an Wrapper binden
         gameBoardComponent.setMaxWidth(Double.MAX_VALUE);
         gameBoardComponent.setMaxHeight(Double.MAX_VALUE);
-
-        gameBoardComponent.prefWidthProperty().bind(mapComponentContainer.widthProperty());
-        gameBoardComponent.prefHeightProperty().bind(mapComponentContainer.heightProperty());
+        gameBoardComponent.prefWidthProperty().bind(mapWrapper.widthProperty());
+        gameBoardComponent.prefHeightProperty().bind(mapWrapper.heightProperty());
 
         gameBoardComponent.redrawBoardBackground(style);
+
+        setupZoomAndPan();
     }
+
+    private void setupZoomAndPan() {
+
+        mapWrapper.setOnScroll(e -> {
+
+            double zoomFactor = e.getDeltaY() > 0 ? 1.1 : 0.9;
+            double newZoom = zoomLevel * zoomFactor;
+
+            double containerWidth = mapComponentContainer.getWidth();
+            double containerHeight = mapComponentContainer.getHeight();
+            double mapWidth = gameBoardComponent.getWidth();
+            double mapHeight = gameBoardComponent.getHeight();
+
+            double minZoom = Math.max(containerWidth / mapWidth, containerHeight / mapHeight);
+            double maxZoom = 6.0;
+
+            if (newZoom >= minZoom && newZoom <= maxZoom) {
+                // Maus-Position relativ zum mapWrapper
+                double mouseX = e.getX();
+                double mouseY = e.getY();
+
+                // Aktueller Zoom-Faktor
+                double oldZoom = zoomLevel;
+
+                // Punkt vor Zoom in ursprüngliche Koordinaten umrechnen
+                double pointX = (mouseX - mapWrapper.getTranslateX()) / oldZoom;
+                double pointY = (mouseY - mapWrapper.getTranslateY()) / oldZoom;
+
+                // Zoom setzen
+                mapWrapper.setScaleX(newZoom);
+                mapWrapper.setScaleY(newZoom);
+                zoomLevel = newZoom;
+
+                // Neue Translation berechnen
+                double newTranslateX = mouseX - pointX * newZoom;
+                double newTranslateY = mouseY - pointY * newZoom;
+
+                // Pan-Limits anwenden
+                double scaledMapWidth = gameBoardComponent.getWidth() * newZoom;
+                double scaledMapHeight = gameBoardComponent.getHeight() * newZoom;
+                double maxPanX = Math.max(0, (scaledMapWidth - containerWidth) / 2);
+                double maxPanY = Math.max(0, (scaledMapHeight - containerHeight) / 2);
+
+                newTranslateX = Math.max(-maxPanX, Math.min(maxPanX, newTranslateX));
+                newTranslateY = Math.max(-maxPanY, Math.min(maxPanY, newTranslateY));
+
+                mapWrapper.setTranslateX(newTranslateX);
+                mapWrapper.setTranslateY(newTranslateY);
+            }
+        });
+
+        mapWrapper.setOnMousePressed(e -> {
+            if (e.isPrimaryButtonDown()) {
+                lastMouseX = e.getX();
+                lastMouseY = e.getY();
+                isPanning = true;
+            }
+        });
+
+        double panSensitivity = 1.1;
+
+        mapWrapper.setOnMouseDragged(e -> {
+            if (isPanning) {
+                double deltaX = e.getX() - lastMouseX;
+                double deltaY = e.getY() - lastMouseY;
+
+                deltaX *= panSensitivity;
+                deltaY *= panSensitivity;
+
+                double newTranslateX = mapWrapper.getTranslateX() + deltaX;
+                double newTranslateY = mapWrapper.getTranslateY() + deltaY;
+
+                double scaledMapWidth = gameBoardComponent.getWidth() * zoomLevel;
+                double scaledMapHeight = gameBoardComponent.getHeight() * zoomLevel;
+                double containerWidth = mapComponentContainer.getWidth();
+                double containerHeight = mapComponentContainer.getHeight();
+
+                double maxPanX = Math.max(0, (scaledMapWidth - containerWidth) / 2);
+                double maxPanY = Math.max(0, (scaledMapHeight - containerHeight) / 2);
+
+                if (newTranslateX >= -maxPanX && newTranslateX <= maxPanX) {
+                    mapWrapper.setTranslateX(newTranslateX);
+                }
+                if (newTranslateY >= -maxPanY && newTranslateY <= maxPanY) {
+                    mapWrapper.setTranslateY(newTranslateY);
+                }
+
+                lastMouseX = e.getX();
+                lastMouseY = e.getY();
+
+            }
+        });
+
+        mapWrapper.setOnMouseReleased(e -> {
+            if (isPanning) {
+                isPanning = false;
+            }
+        });
+    }
+
 
     @OnRender
     public void renderDiceComponent() {
@@ -310,22 +439,18 @@ public class InGameScreenController {
         rightPopupContainer.getChildren().add(buildingComponent);
         buildingComponent.setItem(this.currentGameId);
         buildingComponent.root.setVisible(false);
-        buildButton.setOnMouseClicked(event -> {
-            buildingComponent.root.setVisible(!buildingComponent.root.isVisible());
-        });
+        buildButton.setOnMouseClicked(event -> buildingComponent.root.setVisible(!buildingComponent.root.isVisible()));
         // NOTE: rightPopupContainer has a maximum size of 300. This should not be changed, as it concerns the layout
     }
 
     @OnRender
     public void renderVictoryPoints() {
         // creates a VictoryPointMainComponent
-        victoryPointMainComponent = app.initAndRender(victoryPointMainComponentProvider.get(),
-                Map.of("gameId", currentGameId, "parentController", this),
-                subscriber);
+        victoryPointMainComponent = app.initAndRender(victoryPointMainComponentProvider.get(), Map.of("gameId", currentGameId, "parentController", this), subscriber);
         root.getChildren().add(victoryPointMainComponent);
         victoryPointMainComponent.setVisibility(false);
 
-        // sets button to display the VictoryPointMainComponent
+        // sets the button to display the VictoryPointMainComponent
         vicoryPointDisplayButton.setOnAction(event -> {
             victoryPointMainComponent.setVisibility(true);
             applyGlobalBlur(true);
@@ -354,6 +479,9 @@ public class InGameScreenController {
     private void updateGameMessage(ExpectedMoveDto nextMove) {
         switch (nextMove.action()) {
             case "founding-roll" -> {
+                //hide build-popUp
+                buildingComponent.root.setVisible(false);
+
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
                     messageText.setText("make your founding roll");
                 } else {
@@ -368,13 +496,14 @@ public class InGameScreenController {
             case "founding-settlement-1" -> {
                 if (!turnOrderSet) {
                     turnOrderSet = true;
-                    Platform.runLater(() -> {
-                        showBanner(inGameImageRepository.TURN_ORDER_SET_BANNER);
-                    });
+                    Platform.runLater(() -> showBanner(inGameImageRepository.TURN_ORDER_SET_BANNER));
                 }
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
                     messageText.setText("place a bar on the board");
+                    //show build-popUp
+                    buildingComponent.root.setVisible(true);
                 } else {
+                    buildingComponent.root.setVisible(false);
                     disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst()).subscribe(response -> {
                         if (response.isSuccessful()) {
                             String userName = Objects.requireNonNull(response.body()).name();
@@ -386,7 +515,10 @@ public class InGameScreenController {
             case "founding-road-1" -> {
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
                     messageText.setText("Place a road on the board");
+                    //show build-popUp
+                    buildingComponent.root.setVisible(true);
                 } else {
+                    buildingComponent.root.setVisible(false);
                     disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst()).subscribe(response -> {
                         if (response.isSuccessful()) {
                             String userName = Objects.requireNonNull(response.body()).name();
@@ -398,7 +530,10 @@ public class InGameScreenController {
             case "founding-road-2" -> {
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
                     messageText.setText("Place a road on the board");
+                    //show build-popUp
+                    buildingComponent.root.setVisible(true);
                 } else {
+                    buildingComponent.root.setVisible(false);
                     disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst()).subscribe(response -> {
                         if (response.isSuccessful()) {
                             String userName = Objects.requireNonNull(response.body()).name();
@@ -410,7 +545,10 @@ public class InGameScreenController {
             case "founding-settlement-2" -> {
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
                     messageText.setText("Place a bar on the board");
+                    //show build-popUp
+                    buildingComponent.root.setVisible(true);
                 } else {
+                    buildingComponent.root.setVisible(false);
                     disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst()).subscribe(response -> {
                         if (response.isSuccessful()) {
                             String userName = Objects.requireNonNull(response.body()).name();
@@ -420,11 +558,13 @@ public class InGameScreenController {
                 }
             }
             case "roll" -> {
+                //hide build-popUp
+                buildingComponent.root.setVisible(false);
+
+
                 if (!foundingPhaseOver) {
                     foundingPhaseOver = true;
-                    Platform.runLater(() -> {
-                        showBanner(inGameImageRepository.FOUNDING_PHASE_OVER_BANNER);
-                    });
+                    Platform.runLater(() -> showBanner(inGameImageRepository.FOUNDING_PHASE_OVER_BANNER));
                 }
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
                     messageText.setText("Roll your dice");
@@ -450,6 +590,9 @@ public class InGameScreenController {
                 }
             }
             case "drop" -> {
+                //hide build-popUp
+                buildingComponent.root.setVisible(false);
+
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
                     messageText.setText("You may drop Resources");
                 } else {
@@ -462,6 +605,9 @@ public class InGameScreenController {
                 }
             }
             case "rob" -> {
+                //hide build-popUp
+                buildingComponent.root.setVisible(false);
+
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
                     messageText.setText("You may rob player");
                 } else {
@@ -498,9 +644,7 @@ public class InGameScreenController {
             fadeOut.setFromValue(1);
             fadeOut.setToValue(0);
             fadeOut.setInterpolator(Interpolator.EASE_OUT);
-            fadeOut.setOnFinished(e -> {
-                root.getChildren().remove(banner);
-            });
+            fadeOut.setOnFinished(e -> root.getChildren().remove(banner));
             fadeOut.play();
         });
 
@@ -524,20 +668,12 @@ public class InGameScreenController {
         mainContent.setEffect(blur);
         mainContent.setDisable(true);
 
-        Timeline timeline = new Timeline(
-                new KeyFrame(Duration.ZERO, new KeyValue(blur.radiusProperty(), minBlur)),
-                new KeyFrame(Duration.seconds(fadingDuration), new KeyValue(blur.radiusProperty(), maxBlur)),
-                new KeyFrame(Duration.seconds(fadingDuration + blurDuration), new KeyValue(blur.radiusProperty(), maxBlur)),
-                new KeyFrame(Duration.seconds(fadingDuration * 2 + blurDuration), new KeyValue(blur.radiusProperty(), minBlur))
-        );
+        Timeline timeline = new Timeline(new KeyFrame(Duration.ZERO, new KeyValue(blur.radiusProperty(), minBlur)), new KeyFrame(Duration.seconds(fadingDuration), new KeyValue(blur.radiusProperty(), maxBlur)), new KeyFrame(Duration.seconds(fadingDuration + blurDuration), new KeyValue(blur.radiusProperty(), maxBlur)), new KeyFrame(Duration.seconds(fadingDuration * 2 + blurDuration), new KeyValue(blur.radiusProperty(), minBlur)));
         timeline.play();
-        timeline.setOnFinished(new EventHandler<ActionEvent>() {
-            @Override
-            public void handle(ActionEvent event) {
-                backgroundView.setEffect(null);
-                mainContent.setEffect(null);
-                mainContent.setDisable(false);
-            }
+        timeline.setOnFinished(event -> {
+            backgroundView.setEffect(null);
+            mainContent.setEffect(null);
+            mainContent.setDisable(false);
         });
     }
 
@@ -567,13 +703,7 @@ public class InGameScreenController {
     }
 
     private void reloadBackground() {
-        BackgroundImage backgroundImage = new BackgroundImage(
-                inGameImageRepository.getBackground(style),
-                BackgroundRepeat.NO_REPEAT,
-                BackgroundRepeat.NO_REPEAT,
-                BackgroundPosition.CENTER,
-                new BackgroundSize(1.0, 1.0, true, true, false, false)
-        );
+        BackgroundImage backgroundImage = new BackgroundImage(inGameImageRepository.getBackground(style), BackgroundRepeat.NO_REPEAT, BackgroundRepeat.NO_REPEAT, BackgroundPosition.CENTER, new BackgroundSize(1.0, 1.0, true, true, false, false));
         root.setBackground(new Background(backgroundImage));
     }
 
@@ -583,7 +713,7 @@ public class InGameScreenController {
         disposables.dispose();
     }
 
-    public void onLeaveButtonClicked(MouseEvent mouseEvent) {
+    public void onLeaveButtonClicked() {
         leaveGamePopUpComponent.setOnClose(() -> {
             root.getChildren().remove(leaveGamePopUpComponent);
             mainContent.setDisable(false);
@@ -610,8 +740,7 @@ public class InGameScreenController {
     public void skipButtonEffekt() {
         skipButton.setStyle("-fx-opacity: 0.5");
         subscriber.subscribe(eventListener.listen("games." + this.currentGameId + ".state.*", StateDto.class), event -> {
-            if (event.data().expectedMoves().getFirst().action().equals("build")
-                    && event.data().expectedMoves().getFirst().players().getFirst().equals(tokenStorage.getUserId())) {
+            if (event.data().expectedMoves().getFirst().action().equals("build") && event.data().expectedMoves().getFirst().players().getFirst().equals(tokenStorage.getUserId())) {
                 skipButton.setStyle("-fx-opacity: 1");
             } else {
                 skipButton.setStyle("-fx-opacity: 0.5");
@@ -679,18 +808,15 @@ public class InGameScreenController {
     public void setupLongestRoadListener() {
         String gameId = gameDto._id();
         // Get all players in the game
-        subscriber.subscribe(eventListener.listen("games." + gameId + ".players.*.*", PlayerDto.class), event -> {
-            Platform.runLater(() -> {
-                switch (event.suffix()) {
-                    case "created" -> allPlayers.add(event.data());
-                    case "updated" -> {
+        subscriber.subscribe(eventListener.listen("games." + gameId + ".players.*.*", PlayerDto.class), event -> Platform.runLater(() -> {
+            switch (event.suffix()) {
+                case "created" -> allPlayers.add(event.data());
+                case "updated" ->
                         allPlayers.replaceAll(p -> p.userId().equals(event.data().userId()) ? event.data() : p);
-                    }
-                    case "deleted" -> allPlayers.removeIf(p -> p.userId().equals(event.data().userId()));
-                }
-                updateLongestRoadWinner();
-            });
-        });
+                case "deleted" -> allPlayers.removeIf(p -> p.userId().equals(event.data().userId()));
+            }
+            updateLongestRoadWinner();
+        }));
     }
 
     //_______________________________TradeOfferPopUpController______________________________________
@@ -706,6 +832,7 @@ public class InGameScreenController {
 
     @OnRender
     public void renderTradeOfferPopUp() {
+
         // initial check
         disposables.add(
                 pioneersApi.getState(currentGameId).subscribe(
@@ -725,6 +852,7 @@ public class InGameScreenController {
                 event -> {
                     ExpectedMoveDto nextMove = event.data().expectedMoves().getFirst();
                     handleExpectedMove(nextMove);
+
                 }
         );
     }
@@ -770,9 +898,7 @@ public class InGameScreenController {
 //_______________________________TradeOfferPopUpController______________________________________
 
     private void updateLongestRoadWinner() {
-        Optional<PlayerDto> maybeWinner = allPlayers.stream()
-                .filter(p -> p.longestRoad() >= 4)
-                .max(Comparator.comparingDouble(PlayerDto::longestRoad));
+        Optional<PlayerDto> maybeWinner = allPlayers.stream().filter(p -> p.longestRoad() >= 4).max(Comparator.comparingDouble(PlayerDto::longestRoad));
         if (maybeWinner.isEmpty()) {
             return;
         }
@@ -790,34 +916,31 @@ public class InGameScreenController {
             });
             return;
         }*/
-        subscriber.subscribe(
-                usersApi.getUser(tokenStorage.getAccessToken(), longestRoadPlayer.userId()),
-                response -> {
-                    if (response.isSuccessful() && response.body() != null) {
-                        UserDto user = response.body();
-                        Platform.runLater(() -> {
-                            //
-                            // Needed to avoid showing the longest-road banner multiple times for the same player
-                            if (longestRoadPlayer.userId().equals(lastLongestRoadOwnerId)) {
-                                return;
-                            }
-                            showBanner(inGameImageRepository.LONGEST_ROAD_WIN_BANNER);
-
-                            if (Objects.nonNull(user.avatar())) {
-                                longestRoadOwnerAvatar.setImage(new Image(user.avatar()));
-                            } else {
-                                longestRoadOwnerAvatar.setImage(inGameImageRepository.DEFAULT);
-                            }
-
-                            longestRoadOwnerName.setText(user.name());
-                            longestRoadPane.setVisible(true);
-                            lastLongestRoadOwnerId = longestRoadPlayer.userId();
-                        });
-                    } else {
-                        System.err.println("Failed to load user info: " + response.code());
+        subscriber.subscribe(usersApi.getUser(tokenStorage.getAccessToken(), longestRoadPlayer.userId()), response -> {
+            if (response.isSuccessful() && response.body() != null) {
+                UserDto user = response.body();
+                Platform.runLater(() -> {
+                    //
+                    // Needed to avoid showing the longest-road banner multiple times for the same player
+                    if (longestRoadPlayer.userId().equals(lastLongestRoadOwnerId)) {
+                        return;
                     }
-                }
-        );
+                    showBanner(inGameImageRepository.LONGEST_ROAD_WIN_BANNER);
+
+                    if (Objects.nonNull(user.avatar())) {
+                        longestRoadOwnerAvatar.setImage(new Image(user.avatar()));
+                    } else {
+                        longestRoadOwnerAvatar.setImage(inGameImageRepository.DEFAULT);
+                    }
+
+                    longestRoadOwnerName.setText(user.name());
+                    longestRoadPane.setVisible(true);
+                    lastLongestRoadOwnerId = longestRoadPlayer.userId();
+                });
+            } else {
+                System.err.println("Failed to load user info: " + response.code());
+            }
+        });
 
     }
 }
