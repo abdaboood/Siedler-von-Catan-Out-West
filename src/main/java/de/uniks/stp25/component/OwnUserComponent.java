@@ -89,6 +89,8 @@ public class OwnUserComponent extends VBox implements ReusableItemComponent<Memb
         readyButton.getStylesheets().add("de/uniks/stp25/fonts/style.css");
         readyButton.getStyleClass().add("labels");
         readyButton.setStyle("-fx-font-size: 25px;");
+        //the ready-Button is disabled as long as the user has not picked a color
+        readyButton.setDisable(true);
         readyButton.setOnMouseClicked(this::handleReadyClick);
 
 //        meAvatar.fitWidthProperty().bind(widthProperty().multiply(0.6));
@@ -103,6 +105,9 @@ public class OwnUserComponent extends VBox implements ReusableItemComponent<Memb
                     if (patchResponse.isSuccessful() && patchResponse.body() != null) {
                         Platform.runLater(() -> updateMember(patchResponse.body()));
                         avatarBackGround.setStyle("-fx-background-color: " + hex + "; -fx-border-color: black; border-width: 3;");
+
+                        //now the user can set his status to ready
+                        readyButton.setDisable(false);
                     }
                 }, Throwable::printStackTrace));
             }
@@ -111,6 +116,7 @@ public class OwnUserComponent extends VBox implements ReusableItemComponent<Memb
 
     public void handleReadyClick(MouseEvent event) {
         boolean isReady = readyButton.isSelected();
+
         if (isReady) {
             readyButton.setText("Ready");
             readyButton.setTextFill(Color.GREEN);

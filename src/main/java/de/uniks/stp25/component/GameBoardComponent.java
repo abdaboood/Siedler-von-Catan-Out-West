@@ -857,7 +857,7 @@ public class GameBoardComponent extends Pane {
         String cacheKey = "harbor_" + side + "_" + actualType;
         return imageCache.computeIfAbsent(cacheKey, key -> {
             // Direkte Image-Erstellung (wie bei anderen Images im Projekt)
-            String imagePath = "icons/ingame/harbor/" + side + "_" + actualType + ".png";
+            String imagePath = "/de/uniks/stp25/icons/inGame/harbor/" + side + "_" + actualType + ".png";
             return new Image(Objects.requireNonNull(
                     Main.class.getResourceAsStream(imagePath)
             ));
