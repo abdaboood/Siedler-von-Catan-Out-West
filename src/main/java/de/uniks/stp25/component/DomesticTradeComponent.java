@@ -94,9 +94,8 @@ public class DomesticTradeComponent extends VBox {
     @Inject
     Provider<TradeUserComponent> tradeUserComponentProvider;
 
-    public ArrayList<PlayerDto> chosenPlayers = new ArrayList<>();
     private final List<ListCell<PlayerDto>> styledCells = new ArrayList<>();
-    public PlayerDto chosenPlayer;
+    private PlayerDto chosenPlayer;
 
 
     private final BehaviorSubject<Integer> brickCount = BehaviorSubject.createDefault(0);
@@ -252,7 +251,8 @@ public class DomesticTradeComponent extends VBox {
         });
         disposables.add(sub);
 
-        // resetStatus for next trade
+        //TODO: das hier noch nachschauen
+        //resetStatus for next trade
         //resetStatus();
 
     }

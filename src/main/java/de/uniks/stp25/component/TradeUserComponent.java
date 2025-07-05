@@ -9,7 +9,6 @@ import de.uniks.stp25.util.InGameImageRepository;
 import de.uniks.stp25.ws.EventListener;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import io.reactivex.rxjava3.disposables.Disposable;
-import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -24,7 +23,6 @@ import org.fulib.fx.controller.Subscriber;
 import org.jetbrains.annotations.NotNull;
 
 import javax.inject.Inject;
-import java.util.List;
 
 @Component(view = "TradeUserComponent.fxml")
 public class TradeUserComponent extends VBox implements ReusableItemComponent<PlayerDto> {
@@ -74,12 +72,14 @@ public class TradeUserComponent extends VBox implements ReusableItemComponent<Pl
             if (isTradeValid && currentValidOffer != null && currentOfferPartnerId != null) {
                 acceptOffer(currentValidOffer, currentOfferPartnerId);
             }
+            //TODO: sobald ein angebot angenommen wurde, mach für alle anderen abgelehnt, falls sie ein angebot bekommen haben
         });
     }
 
     @Override
     public void setItem(@NotNull PlayerDto playerDto) {
-        //this.player = playerDto;
+
+        // set userImage and name
         disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), playerDto.userId()).subscribe(response -> {
             if (response.isSuccessful()) {
                 assert response.body() != null;
@@ -90,7 +90,6 @@ public class TradeUserComponent extends VBox implements ReusableItemComponent<Pl
                 } else {
                     userAvatar.setImage(new Image(Constants.QUESTION_PATH));
                 }
-
             } else {
                 System.err.println(response.code());
             }
@@ -98,13 +97,15 @@ public class TradeUserComponent extends VBox implements ReusableItemComponent<Pl
             System.err.println(error.getMessage());
         }));
 
-
+        // look for tradeOffer
         //TODO: WebSockets Einbindung für TradeStatus und entsprechend das Pos/Neg-Bild anzeigen
         subscriber.subscribe(eventListener.listen("games." + tokenStorage.getGameId() + ".moves.*.created", MoveDto.class), event -> {
 
             // other player accepts the offer
-            if (event.data().action().equals("offer") &&
-                    event.data().partner().equals(tokenStorage.getUserId())) {
+            // check if the player is this component
+            if (event.data().action().equals("offer")
+                    && event.data().partner().equals(tokenStorage.getUserId())
+                    && event.data().userId().equals(playerDto.userId())) {
 
                 disposables.add(pioneersApi.getPlayer(tokenStorage.getGameId(), event.data().partner()).subscribe(response -> {
                     if (response.isSuccessful()) {
@@ -115,8 +116,8 @@ public class TradeUserComponent extends VBox implements ReusableItemComponent<Pl
                             ResourceCountDto r2 = response.body().previousTradeOffer();
 
                             //TODO: lösche diese Zeile
-                            System.out.println(r1);
-                            System.out.println(r2);
+                            System.out.println("r1 " + r1);
+                            System.out.println("r2 " + r2);
 
                             if (r1.brick() == r2.brick()
                                     && r1.grain() == r2.grain()
@@ -132,25 +133,32 @@ public class TradeUserComponent extends VBox implements ReusableItemComponent<Pl
 
                             } else {
 
-                                // if it is a different TradeOffer or a rejecting one then also reject
+                                // if it is a different TradeOffer or a rejecting one then automatically reject
                                 offerStatus.setImage(imageRepository.DECLINE_TRADE_STATUS);
-                                isTradeValid = true;
-                                currentValidOffer = new ResourceCountDto(0,0,0,0,0);
+                                isTradeValid = false;
+                                currentValidOffer = null;
                                 currentOfferPartnerId = event.data().userId();
                                 rejectOffer(event.data().userId());
-
                             }
                         }
                     }
                 }));
-            } else if (event.data().action().equals("accept") && event.data().userId().equals(tokenStorage.getUserId())) {
+            } else if (event.data().action().equals("accept")
+                    && event.data().userId().equals(tokenStorage.getUserId())
+                    && event.data().partner().equals(playerDto.userId())) {
+                // reset offerStatus
                 offerStatus.setImage(imageRepository.TRADE_STATUS);
-
+                isTradeValid = false;
+                currentValidOffer = null;
+                currentOfferPartnerId = null;
             }
         });
     }
+    // hole alle spieler
+    // schicke nacheinander außer den akzeptierten ein reject
 
     public void acceptOffer(ResourceCountDto offer, String id) {
+
         Disposable sub = pioneersApi.postMove(tokenStorage.getGameId(), "accept", null, null, new ResourceCountDto((offer.grain() * -1), (offer.brick() * -1), (offer.ore() * -1), (offer.lumber() * -1), (offer.wool() * -1)), id).subscribe(response -> {
             if (response.isSuccessful()) {
                 System.out.println("erfolgreicher Handel");
@@ -160,6 +168,9 @@ public class TradeUserComponent extends VBox implements ReusableItemComponent<Pl
             }
         });
         disposables.add(sub);
+
+        //TODO: sende an alle anderen ein reject !!!!!!!
+
     }
 
     public void rejectOffer(String id) {
