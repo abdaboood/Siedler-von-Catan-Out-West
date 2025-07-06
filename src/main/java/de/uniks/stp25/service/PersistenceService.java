@@ -3,8 +3,6 @@ package de.uniks.stp25.service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import de.uniks.stp25.storage.UserSettings;
 
-import javax.inject.Inject;
-import javax.inject.Singleton;
 import java.io.File;
 
 public class PersistenceService {
@@ -46,7 +44,10 @@ public class PersistenceService {
 
         // create folder if needed
         if (!configDir.exists()) {
-            configDir.mkdirs();
+            boolean success = configDir.mkdirs();
+            if (!success) {
+                throw new RuntimeException("Directory could not be created");
+            }
         }
 
         return new File(configDir, USER_SETTING_FILE_NAME);
@@ -64,7 +65,6 @@ public class PersistenceService {
         if (!USER_SETTINGS_FILE.exists()) {
             return new UserSettings();
         }
-
         try {
             return objectMapper.readValue(USER_SETTINGS_FILE, UserSettings.class);
         } catch (Exception e) {

@@ -49,7 +49,6 @@ public class UserSettings {
     @Inject
     public UserSettings() {
         // Default constructor
-        // TODO load userSettings from saveFile
     }
 
     // ------ Getter Methods ------ //
