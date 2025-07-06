@@ -3,17 +3,21 @@ package de.uniks.stp25.component;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import de.uniks.stp25.api.PioneersApi;
+import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.api.dto.*;
 import de.uniks.stp25.hex.record.HexSidePair;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.storage.Location;
+import de.uniks.stp25.util.InGameImageRepository;
 import de.uniks.stp25.ws.EventListener;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
-import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.StackPane;
 import org.controlsfx.control.PopOver;
 import org.fulib.fx.annotation.controller.Component;
@@ -25,12 +29,33 @@ import org.fulib.fx.controller.Subscriber;
 import javax.inject.Inject;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+
+import static de.uniks.stp25.util.Constants.*;
 
 @Component(view = "Robber.fxml")
 public class RobberComponent extends StackPane {
-
-
+    @FXML
+    public ImageView oreImage;
+    @FXML
+    public ImageView woolImage;
+    @FXML
+    public ImageView grainImage;
+    @FXML
+    public ImageView brickImage;
+    @FXML
+    public ImageView lumberImage;
+    @FXML
+    public StackPane playerCon1;
+    @FXML
+    public StackPane playerCon2;
+    @FXML
+    public StackPane playerCon3;
+    @FXML
+    private AnchorPane dropContainer;
+    @FXML
+    private AnchorPane robbingContainer;
     @FXML
     public Label lumberMC;
     @FXML
@@ -44,28 +69,53 @@ public class RobberComponent extends StackPane {
     @FXML
     public Label totalDrops;
     @FXML
-    private Button woolP;
+    private ImageView woolP;
     @FXML
-    private Button woolM;
+    private ImageView woolM;
     @FXML
-    private Button grainP;
+    private ImageView grainP;
     @FXML
-    private Button grainM;
+    private ImageView grainM;
     @FXML
-    private Button oreP;
+    private ImageView oreP;
     @FXML
-    private Button oreM;
+    private ImageView oreM;
     @FXML
-    private Button brickP;
+    private ImageView brickP;
     @FXML
-    private Button brickM;
+    private ImageView brickM;
     @FXML
-    private Button lumberP;
+    private ImageView lumberP;
     @FXML
-    private Button lumberM;
+    private ImageView lumberM;
     @FXML
-    private Button confirmButton;
+    private ImageView confirmButton;
 
+    @FXML
+    private ImageView playerAvatar1;
+    @FXML
+    private ImageView playerAvatar2;
+    @FXML
+    private ImageView playerAvatar3;
+
+
+    @FXML
+    private Label playerName1;
+    @FXML
+    private Label playerName2;
+    @FXML
+    private Label playerName3;
+
+    @FXML
+    private Label lumberC;
+    @FXML
+    private Label brickC;
+    @FXML
+    private Label grainC;
+    @FXML
+    private Label woolC;
+    @FXML
+    private Label oreC;
 
     @Inject
     PioneersApi pioneersApi;
@@ -79,26 +129,33 @@ public class RobberComponent extends StackPane {
     EventListener eventListener;
     @Inject
     Location location;
+    @Inject
+    UsersApi usersApi;
 
     private int woolCount, grainCount, oreCount, brickCount, lumberCount;
 
     public final ObservableList<PlayerDto> allPlayers = FXCollections.observableArrayList();
+    public final ObservableList<String> playersIDsCanBeRobbed = FXCollections.observableArrayList();
 
-    public String action;
     private String gameId;
     private String currentUserId;
-    private List<PlayerDto> playersToDropCards;
-    private TileDto currentRobberTile;
     private HexSidePair lastClickedLocation;
     private int locX;
     private int locY;
     private int locZ;
-    private RobberDto currentRobber;
-    private String demoPlayer;
-    private final List<BuildingDto> buildings = new ArrayList<>();
+    private final ObservableList<BuildingDto> buildings = FXCollections.observableArrayList();
     private ResourceDto playerResources;
     private int hasToDrop;
-    private boolean dropNumber;
+    private String selectedTargetId;
+    private Image brick;
+    private Image lumber;
+    private Image grain;
+    private Image wool;
+    private Image ore;
+    private int totalRes;
+
+    private List<ImageView> avatars;
+    private List<Label> names;
 
 
     @Inject
@@ -106,92 +163,153 @@ public class RobberComponent extends StackPane {
     }
 
     @OnInit
-    public void onInit(){
+    public void onInit() {
+        this.setVisible(false);
+    }
+
+    public interface RobberPopupListener {
+        void onPopupClosed();
+    }
+
+    private RobberPopupListener popupListener;
+
+    public void setRobberPopupListener(RobberPopupListener listener) {
+        this.popupListener = listener;
+    }
+
+    public void closePopup() {
+        if (popupListener != null) {
+            popupListener.onPopupClosed();
+        }
         this.setVisible(false);
     }
 
     @OnRender
     public void render() {
+        names = List.of(playerName1, playerName2, playerName3);
+        avatars = List.of(playerAvatar1, playerAvatar2, playerAvatar3);
         woolMC.setText("0");
         grainMC.setText("0");
         oreMC.setText("0");
         brickMC.setText("0");
         lumberMC.setText("0");
-        totalDrops.setText("dropped: 0");
+
+        playerName1.setVisible(false);
+        playerAvatar1.setVisible(false);
+        playerName2.setVisible(false);
+        playerAvatar2.setVisible(false);
+        playerName3.setVisible(false);
+        playerAvatar3.setVisible(false);
+
+        brick = new Image(BRICK_2D_PATH);
+        lumber = new Image(LUMBER_2D_PATH);
+        grain = new Image(GRAIN_2D_PATH);
+        wool = new Image(WOOL_2D_PATH);
+        ore = new Image(ORE_2D_PATH);
+
+        brickImage.setImage(brick);
+        lumberImage.setImage(lumber);
+        grainImage.setImage(grain);
+        woolImage.setImage(wool);
+        oreImage.setImage(ore);
 
         woolP.setOnMouseClicked(event -> {
             if (woolCount < 0) {
                 woolCount += 1;
                 woolMC.setText(String.valueOf(woolCount));
-                totalDrops.setText("dropped: " + hasToDrop +  " / " + totalDropped());
             }
         });
         grainP.setOnMouseClicked(event -> {
             if (grainCount < 0) {
                 grainCount += 1;
                 grainMC.setText(String.valueOf(grainCount));
-                totalDrops.setText("dropped: " + hasToDrop +  " / " +  totalDropped());
+                updateResourceLabels();
             }
         });
         oreP.setOnMouseClicked(event -> {
             if (oreCount < 0) {
                 oreCount += 1;
                 oreMC.setText(String.valueOf(oreCount));
-                totalDrops.setText("dropped: " + hasToDrop +  " / " +  totalDropped());
+                updateResourceLabels();
             }
         });
         brickP.setOnMouseClicked(event -> {
             if (brickCount < 0) {
                 brickCount += 1;
                 brickMC.setText(String.valueOf(brickCount));
-                totalDrops.setText("dropped: " + hasToDrop +  " / " +  totalDropped());
+                updateResourceLabels();
             }
         });
         lumberP.setOnMouseClicked(event -> {
             if (lumberCount < 0) {
                 lumberCount += 1;
                 lumberMC.setText(String.valueOf(lumberCount));
-                totalDrops.setText("dropped: " + hasToDrop +  " / " +  totalDropped());
+                updateResourceLabels();
             }
         });
         woolM.setOnMouseClicked(event -> {
-            if (woolCount > -playerResources.wool()) {
+            if (woolCount > -playerResources.wool() && totalDropped() < hasToDrop) {
                 woolCount -= 1;
                 woolMC.setText(String.valueOf(woolCount));
-                totalDrops.setText("dropped: " + hasToDrop +  " / " +  totalDropped());
+                updateResourceLabels();
             }
         });
 
         grainM.setOnMouseClicked(event -> {
-            if (grainCount > -playerResources.grain()) {
+            if (grainCount > -playerResources.grain() && totalDropped() < hasToDrop) {
                 grainCount -= 1;
                 grainMC.setText(String.valueOf(grainCount));
-                totalDrops.setText("dropped: " + hasToDrop +  " / " +  totalDropped());
+                updateResourceLabels();
             }
         });
 
         oreM.setOnMouseClicked(event -> {
-            if (oreCount > -playerResources.ore()) {
+            if (oreCount > -playerResources.ore() && totalDropped() < hasToDrop) {
                 oreCount -= 1;
                 oreMC.setText(String.valueOf(oreCount));
-                totalDrops.setText("dropped: " + hasToDrop +  " / " +  totalDropped());
+                updateResourceLabels();
             }
         });
 
         lumberM.setOnMouseClicked(event -> {
-            if (lumberCount > -playerResources.lumber()) {
+            if (lumberCount > -playerResources.lumber() && totalDropped() < hasToDrop) {
                 lumberCount -= 1;
                 lumberMC.setText(String.valueOf(lumberCount));
-                totalDrops.setText("dropped: " + hasToDrop +  " / " +  totalDropped());
+                updateResourceLabels();
             }
         });
 
         brickM.setOnMouseClicked(event -> {
-            if (brickCount > -playerResources.brick()) {
+            if (brickCount > -playerResources.brick() && totalDropped() < hasToDrop) {
                 brickCount -= 1;
                 brickMC.setText(String.valueOf(brickCount));
-                totalDrops.setText("dropped: " + hasToDrop +  " / " +  totalDropped());
+                updateResourceLabels();
             }
+        });
+
+        playerAvatar1.setOnMouseClicked(event -> {
+            playerAvatar1.setVisible(false);
+            playerAvatar1.setImage(null);
+            playerName1.setVisible(false);
+            playerName1.setText("");
+            selectedTargetId = playersIDsCanBeRobbed.getFirst();
+            robPlayer();
+        });
+        playerAvatar2.setOnMouseClicked(event -> {
+            playerAvatar2.setVisible(false);
+            playerAvatar2.setImage(null);
+            playerName2.setVisible(false);
+            playerName2.setText("");
+            selectedTargetId = playersIDsCanBeRobbed.get(1);
+            robPlayer();
+        });
+        playerAvatar3.setOnMouseClicked(event -> {
+            playerAvatar3.setVisible(false);
+            playerAvatar3.setImage(null);
+            playerName3.setVisible(false);
+            playerName3.setText("");
+            selectedTargetId = playersIDsCanBeRobbed.get(2);
+            robPlayer();
         });
     }
 
@@ -203,23 +321,24 @@ public class RobberComponent extends StackPane {
     public void updateGameState() {
         this.gameId = tokenStorage.getGameId();
         this.currentUserId = tokenStorage.getUserId();
-
         subscriber.subscribe(
                 pioneersApi.getState(gameId),
                 response -> {
                     if (!response.isSuccessful() || Objects.requireNonNull(response.body()).expectedMoves().isEmpty()) {
                         return;
                     }
-
                     ExpectedMoveDto move = response.body().expectedMoves().getFirst();
-                    switch (move.action()) {
-                        case "drop":
-                            playerHasToDropCards();
-                            break;
-                        case "rob":
-                            placeRobberPhase();
-                            break;
-                        default:
+                    if (move.players().getFirst().equals(tokenStorage.getUserId())) {
+                        switch (move.action()) {
+                            case "drop":
+                                playerHasToDropCards();
+                                break;
+                            case "rob":
+                                placeRobberPhase();
+                                break;
+                            default:
+                                closePopup();
+                        }
                     }
                 }, Throwable::printStackTrace);
     }
@@ -232,7 +351,10 @@ public class RobberComponent extends StackPane {
             );
             subscriber.subscribe(pioneersApi.postMove(gameId, "drop", null, null, dropResources, null), response -> {
                 if (response.isSuccessful()) {
-                    this.setVisible(false);
+                    closePopup();
+                    allPlayers.clear();
+                    robbingContainer.setVisible(false);
+                    dropContainer.setVisible(false);
                     woolCount = 0;
                     grainCount = 0;
                     oreCount = 0;
@@ -243,8 +365,6 @@ public class RobberComponent extends StackPane {
                     oreMC.setText("0");
                     brickMC.setText("0");
                     lumberMC.setText("0");
-                    dropNumber = false;
-                    updateGameState();
                 } else {
                     //in case of a failure broadcast the servers an error message
                     String errorMessage = Objects.requireNonNull(response.errorBody()).string();
@@ -255,7 +375,8 @@ public class RobberComponent extends StackPane {
                     label.getStyleClass().add("errorMessage");
                     PopOver popOver = new PopOver(label);
                     popOver.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
-                    Platform.runLater(() -> popOver.show(totalDrops));                }
+                    Platform.runLater(() -> popOver.show(totalDrops));
+                }
             }, Throwable::printStackTrace);
         });
     }
@@ -269,19 +390,19 @@ public class RobberComponent extends StackPane {
                         allPlayers.setAll(response.body());
                     }
                 }, Throwable::printStackTrace);
-
         subscriber.subscribe(pioneersApi.getPlayer(gameId, currentUserId), response -> {
             if (response.isSuccessful()) {
-                assert response.body() != null;
-                playerResources = response.body().resources(); // <== HIER
+                playerResources = Objects.requireNonNull(response.body()).resources();
                 int total = totalResources(response.body().resources());
                 if (total > 7) {
-                    if(!dropNumber){
-                        totalDrops.setText("dropped: " + hasToDrop + " / " + totalDropped());
-                        dropNumber = true;
-                    }
                     this.setVisible(true);
+                    totalDrops.setText("You have " + totalRes + " cards. Discard " + hasToDrop + " cards");
+                    setResources();
+                    dropContainer.setVisible(true);
+                    robbingContainer.setVisible(false);
                     setupDropCardUI();
+                } else {
+                    dropContainer.setVisible(false);
                 }
             }
         }, Throwable::printStackTrace);
@@ -290,6 +411,7 @@ public class RobberComponent extends StackPane {
 
     private int totalResources(ResourceDto res) {
         int i = res.brick() + res.lumber() + res.grain() + res.wool() + res.ore();
+        totalRes = i;
         hasToDrop = i / 2;
         return i;
     }
@@ -304,35 +426,106 @@ public class RobberComponent extends StackPane {
                         allPlayers.setAll(response.body());
                     }
                 }, Throwable::printStackTrace);
+        subscriber.subscribe(pioneersApi.getBuildings(gameId), buildingResponse -> {
+            if (!buildingResponse.isSuccessful() || buildingResponse.body() == null) return;
 
-        for (PlayerDto player : allPlayers) {
-            if (!player.userId().equals(currentUserId)) {
-                demoPlayer = player.userId();
-            }
-        }
+            List<BuildingDto> nearbyBuildings = new ArrayList<>();
+            List<String> ownerBuildings = new ArrayList<>();
 
-        subscriber.subscribe(pioneersApi.getBuildings(gameId), response -> {
-            if (response.isSuccessful()) {
-                assert response.body() != null;
-                for (BuildingDto building : response.body()) {
-                    if (building.owner().equals(demoPlayer)) {
-                        buildings.add(building);
+            Map<List<Integer>, Integer> hexSideMap = Map.of(
+                    List.of(locX, locY + 1, locZ - 1), 6, // left side 6
+                    List.of(locX - 1, locY, locZ + 1), 0, // left side 0
+                    List.of(locX + 1, locY, locZ - 1), 6, // right side 6
+                    List.of(locX, locY - 1, locZ + 1), 0  // right side 0
+            );
+
+            for (BuildingDto building : buildingResponse.body()) {
+                if (!building.type().equals("settlement") && !building.type().equals("city")) continue;
+
+                int bx = (int) building.x();
+                int by = (int) building.y();
+                int bz = (int) building.z();
+                int side = (int) building.side();
+
+                List<Integer> buildingPos = List.of(bx, by, bz);
+
+                if (buildingPos.equals(List.of(locX, locY, locZ))) {
+                    nearbyBuildings.add(building);
+                    if (!building.owner().equals(currentUserId) && !ownerBuildings.contains(building.owner())) {
+                        ownerBuildings.add(building.owner());
+                    }
+                }
+
+                Integer expectedSide = hexSideMap.get(buildingPos);
+                if (expectedSide != null && expectedSide == side) {
+                    nearbyBuildings.add(building);
+                    if (!building.owner().equals(currentUserId) && !ownerBuildings.contains(building.owner())) {
+                        ownerBuildings.add(building.owner());
                     }
                 }
             }
+
+            playersIDsCanBeRobbed.setAll(ownerBuildings);
+            buildings.setAll(nearbyBuildings);
         });
 
-        String targetId = demoPlayer;
+        if (playersIDsCanBeRobbed.isEmpty()) {
+            selectedTargetId = null;
+            robPlayer();
+        } else {
+            this.setVisible(true);
+            robbingContainer.setVisible(true);
+            dropContainer.setVisible(false);
+            for (int i = 0; i < 3; i++) {
+                if (i < playersIDsCanBeRobbed.size()) {
+                    String playerId = playersIDsCanBeRobbed.get(i);
 
-        RobberDto rob = new RobberDto(locX, locY, locZ, targetId);
+                    int index = i;
+                    subscriber.subscribe(usersApi.getUser(tokenStorage.getAccessToken(), playerId), response -> {
+                        if (response.isSuccessful() && response.body() != null) {
+                            UserDto user = response.body();
+                            Platform.runLater(() -> {
+                                names.get(index).setText(user.name());
+                                try {
+                                    avatars.get(index).setImage(new Image(user.avatar()));
+                                } catch (Exception e) {
+                                    avatars.get(index).setImage(new Image(QUESTION_PATH));
+                                }
+                                avatars.get(index).setVisible(true);
+                                names.get(index).setVisible(true);
+                            });
+                        }
+                    }, Throwable::printStackTrace);
+                }
+            }
+        }
+    }
+
+    public void robPlayer() {
+        RobberDto rob = new RobberDto(locX, locY, locZ, selectedTargetId);
+
         subscriber.subscribe(
                 pioneersApi.postMove(gameId, "rob", null, rob, null, null),
                 response -> {
                     if (response.isSuccessful()) {
-                        assert response.body() != null;
-                        currentRobber = response.body().robber();
-                        currentRobberTile = location.getTile();
-                        updateGameState();
+                        closePopup();
+                        allPlayers.clear();
+                        buildings.clear();
+                        playersIDsCanBeRobbed.clear();
+                        playerAvatar1.setVisible(false);
+                        playerAvatar2.setVisible(false);
+                        playerAvatar3.setVisible(false);
+                        playerName1.setVisible(false);
+                        playerName2.setVisible(false);
+                        playerName3.setVisible(false);
+                        playerAvatar1.setImage(null);
+                        playerAvatar2.setImage(null);
+                        playerAvatar3.setImage(null);
+                        playerName1.setText("");
+                        playerName2.setText("");
+                        playerName3.setText("");
+                        robbingContainer.setVisible(false);
+                        dropContainer.setVisible(false);
                     } else {
                         //in case of a failure broadcast the servers an error message
                         String errorMessage = Objects.requireNonNull(response.errorBody()).string();
@@ -358,9 +551,67 @@ public class RobberComponent extends StackPane {
         return -1 * (woolCount + grainCount + oreCount + brickCount + lumberCount);
     }
 
+    public void setResources() {
+        lumberC.setText(String.valueOf(playerResources.lumber()));
+        brickC.setText(String.valueOf(playerResources.brick()));
+        grainC.setText(String.valueOf(playerResources.grain()));
+        woolC.setText(String.valueOf(playerResources.wool()));
+        oreC.setText(String.valueOf(playerResources.ore()));
+    }
+
+    private void updateResourceLabels() {
+        woolC.setText(String.valueOf(playerResources.wool() + woolCount));
+        grainC.setText(String.valueOf(playerResources.grain() + grainCount));
+        oreC.setText(String.valueOf(playerResources.ore() + oreCount));
+        brickC.setText(String.valueOf(playerResources.brick() + brickCount));
+        lumberC.setText(String.valueOf(playerResources.lumber() + lumberCount));
+    }
+
+
+    public void setResourcesImages(String style) {
+        if (style.equals(InGameImageRepository.TWO_D_STYLE)) {
+            brick = new Image(BRICK_2D_PATH);
+            lumber = new Image(LUMBER_2D_PATH);
+            grain = new Image(GRAIN_2D_PATH);
+            wool = new Image(WOOL_2D_PATH);
+            ore = new Image(ORE_2D_PATH);
+
+        } else {
+            brick = new Image(BRICK_3D_PATH);
+            lumber = new Image(LUMBER_3D_PATH);
+            grain = new Image(GRAIN_3D_PATH);
+            wool = new Image(WOOL_3D_PATH);
+            ore = new Image(ORE_3D_PATH);
+        }
+        brickImage.setImage(brick);
+        lumberImage.setImage(lumber);
+        grainImage.setImage(grain);
+        woolImage.setImage(wool);
+        oreImage.setImage(ore);
+
+    }
+
     @OnDestroy
     public void onDestroy() {
-        subscriber.dispose();
-        wsSubscriber.dispose();
+        try {
+            if (subscriber != null) {
+                subscriber.dispose();
+                subscriber = null;
+            }
+
+            if (wsSubscriber != null) {
+                wsSubscriber.dispose();
+                wsSubscriber = null;
+            }
+        } catch (Exception e) {
+            System.err.println("Error during cleanup: " + e.getMessage());
+            e.printStackTrace();
+        }
+
+        allPlayers.clear();
+        playersIDsCanBeRobbed.clear();
+        playerResources = null;
+        selectedTargetId = null;
+        lastClickedLocation = null;
     }
 }

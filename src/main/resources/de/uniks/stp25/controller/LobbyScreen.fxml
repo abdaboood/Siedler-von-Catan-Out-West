@@ -129,11 +129,6 @@
                     </HBox.margin>
                     <VBox alignment="BOTTOM_RIGHT" prefHeight="200.0" prefWidth="100.0" StackPane.alignment="BOTTOM_RIGHT">
                         <StackPane prefHeight="454.0" prefWidth="343.0" VBox.vgrow="ALWAYS">
-                            <HBox fx:id="hb" alignment="TOP_RIGHT" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" onMouseClicked="#onChatButtonClicked" prefHeight="61.0" prefWidth="70.0" style="-fx-background-color: white; -fx-background-radius: 10; -fx-border-color: black; -fx-border-width: 3; -fx-border-radius: 10;" StackPane.alignment="TOP_RIGHT">
-                                <Button fx:id="chatButton" onMouseClicked="#onChatButtonClicked" prefHeight="70.0" prefWidth="74.0" styleClass="chat-button" stylesheets="@../styles/styles.css" HBox.hgrow="NEVER">
-
-                                </Button>
-                            </HBox>
                             <ImageView fitHeight="222.0" fitWidth="266.0" StackPane.alignment="BOTTOM_RIGHT">
                                 <Image url="@../icons/Lobby/StartButton.png" />
                             </ImageView>
@@ -175,6 +170,20 @@
                                     <Insets bottom="40.0" left="110.0" right="20.0" />
                                 </StackPane.margin>
                             </Button>
+                     <HBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="63.0" prefWidth="133.0" StackPane.alignment="TOP_RIGHT">
+                        <children>
+                           <ImageView fx:id="newMessageImageView" fitHeight="88.0" fitWidth="61.0" pickOnBounds="true" preserveRatio="true">
+                              <image>
+                                 <Image url="@../icons/inGame/inGamePics/newMessage.png" />
+                              </image>
+                           </ImageView>
+                                  <HBox fx:id="hb" alignment="TOP_RIGHT" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" onMouseClicked="#onChatButtonClicked" prefHeight="61.0" prefWidth="70.0" style="-fx-background-color: white; -fx-background-radius: 10; -fx-border-color: black; -fx-border-width: 3; -fx-border-radius: 10;">
+                                      <Button fx:id="chatButton" onMouseClicked="#onChatButtonClicked" prefHeight="70.0" prefWidth="74.0" styleClass="chat-button" stylesheets="@../styles/styles.css" HBox.hgrow="NEVER">
+
+                                </Button>
+                                  </HBox>
+                        </children>
+                     </HBox>
                         </StackPane>
                     </VBox>
                 </StackPane>
