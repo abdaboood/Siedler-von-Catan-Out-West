@@ -42,10 +42,7 @@ import org.fulib.fx.controller.Subscriber;
 
 import javax.inject.Inject;
 import javax.inject.Provider;
-import java.util.Comparator;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 import java.util.function.Consumer;
 
 import static de.uniks.stp25.service.sound.enums.SoundEffect.ROBBER_ACTIVATE;
@@ -510,16 +507,23 @@ public class InGameScreenController {
 
         disposables.add(pioneersApi.getState(currentGameId).subscribe(response -> {
             if (response.isSuccessful() && response.body() != null) {
-                ExpectedMoveDto nextMove = response.body().expectedMoves().getFirst();
-                updateGameMessage(nextMove);
+                //////HERE
+                List<ExpectedMoveDto> moves = response.body().expectedMoves();
+                if (!moves.isEmpty()) {
+                    ExpectedMoveDto nextMove = moves.get(0);
+                    updateGameMessage(nextMove);
+                }
             }
         }));
 
         subscriber.subscribe(eventListener.listen("games." + currentGameId + ".state.updated", StateDto.class), event -> {
-            ExpectedMoveDto nextMove = event.data().expectedMoves().getFirst();
-            updateGameMessage(nextMove);
-            dropEvent(nextMove);
+            List<ExpectedMoveDto> moves = event.data().expectedMoves();
+            if (!moves.isEmpty()) {
+                ExpectedMoveDto nextMove = moves.get(0);
+                updateGameMessage(nextMove);
+                dropEvent(nextMove);
 
+            }
         });
     }
 
@@ -807,10 +811,14 @@ public class InGameScreenController {
     public void skipButtonEffekt() {
         skipButton.setStyle("-fx-opacity: 0.5");
         subscriber.subscribe(eventListener.listen("games." + this.currentGameId + ".state.*", StateDto.class), event -> {
-            if (event.data().expectedMoves().getFirst().action().equals("build") && event.data().expectedMoves().getFirst().players().getFirst().equals(tokenStorage.getUserId())) {
-                skipButton.setStyle("-fx-opacity: 1");
-            } else {
-                skipButton.setStyle("-fx-opacity: 0.5");
+            List<ExpectedMoveDto> moves = event.data().expectedMoves();
+            if (!moves.isEmpty()) {
+                ExpectedMoveDto nextMove = moves.get(0);
+                if (nextMove.action().equals("build") && nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
+                    skipButton.setStyle("-fx-opacity: 1");
+                } else {
+                    skipButton.setStyle("-fx-opacity: 0.5");
+                }
             }
         });
     }
@@ -866,33 +874,6 @@ public class InGameScreenController {
         playerListVisible = false;
     }
 
-    @OnInit
-    public void init() {
-        String gameId = gameDto._id();
-        subscriber.subscribe(pioneersApi.getPlayers(gameId), response -> {
-            if (response.isSuccessful() && response.body() != null) {
-                allPlayers.setAll(response.body());
-            } else {
-                System.err.println("Failed to load players: " + response.code());
-            }
-        }, Throwable::printStackTrace);
-    }
-
-    @OnRender
-    public void setupLongestRoadListener() {
-        String gameId = gameDto._id();
-        // Get all players in the game
-        subscriber.subscribe(eventListener.listen("games." + gameId + ".players.*.*", PlayerDto.class), event -> Platform.runLater(() -> {
-            switch (event.suffix()) {
-                case "created" -> allPlayers.add(event.data());
-                case "updated" ->
-                        allPlayers.replaceAll(p -> p.userId().equals(event.data().userId()) ? event.data() : p);
-                case "deleted" -> allPlayers.removeIf(p -> p.userId().equals(event.data().userId()));
-            }
-            updateLongestRoadWinner();
-        }));
-    }
-
     //_______________________________TradeOfferPopUpController______________________________________
     public void handleExpectedMove(ExpectedMoveDto nextMove) {
         if ("offer".equals(nextMove.action())) {
@@ -912,8 +893,11 @@ public class InGameScreenController {
                 pioneersApi.getState(currentGameId).subscribe(
                         response -> {
                             if (response.isSuccessful() && response.body() != null) {
-                                ExpectedMoveDto nextMove = response.body().expectedMoves().getFirst();
-                                handleExpectedMove(nextMove);
+                                List<ExpectedMoveDto> moves = response.body().expectedMoves();
+                                if (moves != null && !moves.isEmpty()) {
+                                    ExpectedMoveDto nextMove = moves.getFirst();
+                                    handleExpectedMove(nextMove);
+                                }
                             }
                         },
                         err -> System.err.println("Error fetching initial state: " + err.getMessage())
@@ -924,9 +908,11 @@ public class InGameScreenController {
         subscriber.subscribe(
                 eventListener.listen("games." + currentGameId + ".state.updated", StateDto.class),
                 event -> {
-                    ExpectedMoveDto nextMove = event.data().expectedMoves().getFirst();
-                    handleExpectedMove(nextMove);
-
+                    List<ExpectedMoveDto> moves = event.data().expectedMoves();
+                    if (moves != null && !moves.isEmpty()) {
+                        ExpectedMoveDto nextMove = moves.getFirst();
+                        handleExpectedMove(nextMove);
+                    }
                 }
         );
     }
@@ -971,10 +957,48 @@ public class InGameScreenController {
                 )
         );
     }
-//_______________________________TradeOfferPopUpController______________________________________
+    //_______________________________TradeOfferPopUpController______________________________________
+
+
+    // __________________________________ShowLongestRoadWinner___________________________________
+    @OnInit
+    public void init() {
+        String gameId = gameDto._id();
+        subscriber.subscribe(pioneersApi.getPlayers(gameId), response -> {
+            if (response.isSuccessful() && response.body() != null) {
+                allPlayers.setAll(response.body());
+            } else {
+                System.err.println("Failed to load players: " + response.code());
+            }
+        }, Throwable::printStackTrace);
+    }
+
+    @OnRender
+    public void setupLongestRoadListener() {
+        String gameId = gameDto._id();
+        // Get all players in the game
+        subscriber.subscribe(eventListener.listen("games." + gameId + ".players.*.*", PlayerDto.class),
+                event -> Platform.runLater(() -> {
+                    switch (event.suffix()) {
+                        case "created" -> allPlayers.add(event.data());
+                        case "updated" -> {
+                            allPlayers.replaceAll(p -> p.userId().equals(event.data().userId()) ? event.data() : p);
+                        }
+                        case "deleted" -> allPlayers.removeIf(p -> p.userId().equals(event.data().userId()));
+                    }
+                    updateLongestRoadWinner();
+                    try {
+                        checkForGameWinner();
+                    } catch (InterruptedException e) {
+                        throw new RuntimeException(e);
+                    }
+                }));
+    }
 
     private void updateLongestRoadWinner() {
-        Optional<PlayerDto> maybeWinner = allPlayers.stream().filter(p -> p.longestRoad() >= 4).max(Comparator.comparingDouble(PlayerDto::longestRoad));
+        Optional<PlayerDto> maybeWinner = allPlayers.stream()
+                .filter(p -> p.longestRoad() >= 4)
+                .max(Comparator.comparingDouble(PlayerDto::longestRoad));
         if (maybeWinner.isEmpty()) {
             return;
         }
@@ -992,31 +1016,52 @@ public class InGameScreenController {
             });
             return;
         }*/
-        subscriber.subscribe(usersApi.getUser(tokenStorage.getAccessToken(), longestRoadPlayer.userId()), response -> {
-            if (response.isSuccessful() && response.body() != null) {
-                UserDto user = response.body();
-                Platform.runLater(() -> {
-                    //
-                    // Needed to avoid showing the longest-road banner multiple times for the same player
-                    if (longestRoadPlayer.userId().equals(lastLongestRoadOwnerId)) {
-                        return;
-                    }
-                    showBanner(inGameImageRepository.LONGEST_ROAD_WIN_BANNER);
+        subscriber.subscribe(
+                usersApi.getUser(tokenStorage.getAccessToken(), longestRoadPlayer.userId()),
+                response -> {
+                    if (response.isSuccessful() && response.body() != null) {
+                        UserDto user = response.body();
+                        Platform.runLater(() -> {
+                            // Needed to avoid showing the longest-road banner multiple times for the same player
+                            if (longestRoadPlayer.userId().equals(lastLongestRoadOwnerId)) {
+                                return;
+                            }
+                            showBanner(inGameImageRepository.LONGEST_ROAD_WIN_BANNER);
 
-                    if (Objects.nonNull(user.avatar())) {
-                        longestRoadOwnerAvatar.setImage(new Image(user.avatar()));
+                            try {
+                                longestRoadOwnerAvatar.setImage(new Image(user.avatar()));
+                            } catch (Exception e) {
+                                longestRoadOwnerAvatar.setImage(inGameImageRepository.DEFAULT);
+                            }
+
+                            longestRoadOwnerName.setText(user.name());
+                            longestRoadPane.setVisible(true);
+                            lastLongestRoadOwnerId = longestRoadPlayer.userId();
+                        });
                     } else {
-                        longestRoadOwnerAvatar.setImage(inGameImageRepository.DEFAULT);
+                        System.err.println("Failed to load user info: " + response.code());
                     }
-
-                    longestRoadOwnerName.setText(user.name());
-                    longestRoadPane.setVisible(true);
-                    lastLongestRoadOwnerId = longestRoadPlayer.userId();
-                });
-            } else {
-                System.err.println("Failed to load user info: " + response.code());
-            }
-        });
-
+                }
+        );
     }
+    // __________________________________ShowLongestRoadWinner___________________________________
+
+
+    // __________________________________GameWinnerListener___________________________________
+    private void checkForGameWinner() throws InterruptedException {
+        Optional<PlayerDto> maybeWinner = allPlayers.stream()
+                .filter(p -> p.victoryPoints() >= (double) gameDto.settings().victoryPoints())
+                .findFirst();
+        if (maybeWinner.isEmpty()) {
+            return;
+        }
+        showBanner(inGameImageRepository.GAME_OVER_BANNER);
+
+        // Wait 2 seconds before switching to GameOver screen
+        PauseTransition pause = new PauseTransition(Duration.seconds(2));
+        pause.setOnFinished(event -> app.show("/gameOverScreen", Map.of("gameDto", gameDto)));
+        pause.play();
+    }
+    // __________________________________GameWinnerListener___________________________________
+
 }

@@ -79,6 +79,16 @@
     -fx-background-color: rgba(215, 169, 100, 0.7);
 }
 
+.ranking-list {
+    -fx-background-color: transparent;
+}
+
+.ranking-list .scroll-bar {
+    -fx-opacity: 0;
+    -fx-pref-width: 0;
+    -fx-background-color: transparent;
+}
+
 .pane-color {
     -fx-background-color: transparent;
 }
@@ -183,10 +193,24 @@
     -fx-border-color: transparent;
 }
 
-
-
 .saloon-button:hover {
     -fx-background-image: url("/de/uniks/stp25/icons/joinOpenDoor.png");
+}
+
+.back-to-main-button {
+    -fx-background-color: transparent;
+    -fx-background-image: url("/de/uniks/stp25/icons/inGame/gameOverScreen/backToMainSign.png");
+    -fx-background-size: cover;
+    -fx-background-repeat: no-repeat;
+    -fx-background-position: center;
+    -fx-cursor: hand;
+    -fx-padding: 0;
+    -fx-border-color: transparent;
+}
+.back-to-main-button:hover {
+    -fx-scale-x: 1.02;
+    -fx-scale-y: 1.01;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.6), 10, 0, 0, 4);
 }
 
 .labels {
@@ -213,6 +237,26 @@
 
 .victory-point-button {
     -fx-background-image: url("/de/uniks/stp25/icons/victoryPoints/rank.png");
+    -fx-background-size: cover;
+    -fx-background-repeat: no-repeat;
+    -fx-background-position: center;
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+    -fx-border-color: transparent;
+}
+
+.game-over-screen-background {
+    -fx-background-image: url("/de/uniks/stp25/icons/inGame/gameOverScreen/endScreen.png");
+    -fx-background-size: cover;
+    -fx-background-repeat: no-repeat;
+    -fx-background-position: center;
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+    -fx-border-color: transparent;
+}
+
+.ranking-list-background {
+    -fx-background-image: url("/de/uniks/stp25/icons/inGame/gameOverScreen/rankingList.png");
     -fx-background-size: cover;
     -fx-background-repeat: no-repeat;
     -fx-background-position: center;

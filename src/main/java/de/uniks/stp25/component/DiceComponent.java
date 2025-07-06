@@ -163,20 +163,38 @@ public class DiceComponent extends StackPane implements ReusableItemComponent<St
             if (response.isSuccessful()) {
                 //if action is founding-roll the first player on the players list in expectedMove is the player in turn
                 //if action is roll then the players list in expectedMove only contains one player who is in turn
-                this.currentMove = Objects.requireNonNull(response.body()).expectedMoves().getFirst();
+                var gameState = Objects.requireNonNull(response.body());
+
+                if (gameState.expectedMoves() == null || gameState.expectedMoves().isEmpty()) {
+                    return;
+                }
+
+                this.currentMove = gameState.expectedMoves().getFirst();
+
+                if (currentMove.players() == null || currentMove.players().isEmpty()) {
+                    System.err.println("No players found in current move.");
+                    return;
+                }
+
                 this.currentPlayer = currentMove.players().getFirst();
-                //highlight activeplayer
+
+                // highlight active player
                 if (this.inGamePlayerList != null) {
                     Platform.runLater(() -> this.inGamePlayerList.setActivePlayer(this.currentPlayer));
                 }
 
-                if (tokenStorage.getUserId().equals(this.currentPlayer) && (currentMove.action().equals("founding-roll") | currentMove.action().equals("roll"))) {
+                boolean isMyTurn = tokenStorage.getUserId().equals(this.currentPlayer);
+                boolean isRollPhase = "founding-roll".equals(currentMove.action()) || "roll".equals(currentMove.action());
+
+                if (isMyTurn && isRollPhase) {
                     rollButton.setDisable(false);
                     rollButtonImageView.setStyle("-fx-opacity: 1");
                 } else {
                     rollButton.setDisable(true);
                     rollButtonImageView.setStyle("-fx-opacity: 0.5");
                 }
+            } else {
+                System.err.println("Failed to fetch game state: " + response.code());
             }
         }, Throwable::printStackTrace);
     }
