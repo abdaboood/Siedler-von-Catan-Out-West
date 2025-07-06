@@ -8,61 +8,58 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.text.Font?>
 
-<fx:root maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="150.0" prefWidth="600.0" type="HBox" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.RankedPlayerComponent">
-   <children>
-      <AnchorPane prefHeight="150.0" prefWidth="601.0">
-         <children>
-            <Label fx:id="playerRankingNumber" layoutY="49.0" prefHeight="52.0" prefWidth="44.0" styleClass="lobby-settings" stylesheets="@../fonts/style.css" AnchorPane.leftAnchor="15.0">
-               <font>
-                  <Font size="25.0" />
-               </font>
-            </Label>
-            <HBox fx:id="playerContainer" layoutX="47.0" layoutY="10.0" prefHeight="127.0" prefWidth="203.0" AnchorPane.leftAnchor="60.0">
-               <children>
-                  <ImageView fx:id="playerAvatar" fitHeight="76.0" fitWidth="75.0" pickOnBounds="true" preserveRatio="true">
-                     <HBox.margin>
-                        <Insets left="10.0" top="20.0" />
-                     </HBox.margin>
-                  </ImageView>
-                  <Label fx:id="playerName" prefHeight="35.0" prefWidth="97.0" styleClass="lobby-settings" stylesheets="@../fonts/style.css">
-                     <HBox.margin>
-                        <Insets left="5.0" top="40.0" />
-                     </HBox.margin>
-                     <font>
-                        <Font size="13.0" />
-                     </font>
-                  </Label>
-               </children>
-            </HBox>
-            <HBox layoutX="323.0" prefHeight="150.0" prefWidth="266.0" AnchorPane.rightAnchor="7.0">
-               <children>
-                  <ImageView fx:id="trophy2" fitHeight="153.0" fitWidth="75.0" pickOnBounds="true" preserveRatio="true" visible="false">
-                     <image>
-                        <Image url="@../icons/inGame/gameOverScreen/trophy.png" />
-                     </image>
-                     <HBox.margin>
-                        <Insets top="20.0" />
-                     </HBox.margin>
-                  </ImageView>
-                  <Label fx:id="playerFinalPoints" prefHeight="60.0" prefWidth="66.0" styleClass="lobby-settings" stylesheets="@../fonts/style.css">
-                     <HBox.margin>
-                        <Insets left="15.0" top="45.0" />
-                     </HBox.margin>
-                     <font>
-                        <Font size="25.0" />
-                     </font>
-                  </Label>
-                  <ImageView fx:id="trophy1" fitHeight="153.0" fitWidth="75.0" pickOnBounds="true" preserveRatio="true" visible="false">
-                     <image>
-                        <Image url="@../icons/inGame/gameOverScreen/trophy.png" />
-                     </image>
-                     <HBox.margin>
-                        <Insets top="20.0" />
-                     </HBox.margin>
-                  </ImageView>
-               </children>
-            </HBox>
-         </children>
-      </AnchorPane>
-   </children>
+<fx:root maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="150.0"
+         prefWidth="600.0" type="HBox" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+         fx:controller="de.uniks.stp25.component.RankedPlayerComponent">
+   <AnchorPane prefHeight="150.0" prefWidth="601.0">
+      <Label fx:id="playerRankingNumber" layoutY="49.0" prefHeight="52.0" prefWidth="44.0"
+             styleClass="lobby-settings" stylesheets="@../fonts/style.css" AnchorPane.leftAnchor="15.0">
+         <font>
+            <Font size="25.0"/>
+         </font>
+      </Label>
+      <HBox fx:id="playerContainer" layoutX="47.0" layoutY="10.0" prefHeight="127.0" prefWidth="203.0"
+            AnchorPane.leftAnchor="60.0">
+         <ImageView fx:id="playerAvatar" fitHeight="76.0" fitWidth="75.0" pickOnBounds="true"
+                    preserveRatio="true">
+            <HBox.margin>
+               <Insets left="10.0" top="20.0"/>
+            </HBox.margin>
+         </ImageView>
+         <Label fx:id="playerName" prefHeight="35.0" prefWidth="97.0" styleClass="lobby-settings"
+                stylesheets="@../fonts/style.css">
+            <HBox.margin>
+               <Insets left="5.0" top="40.0"/>
+            </HBox.margin>
+            <font>
+               <Font size="13.0"/>
+            </font>
+         </Label>
+      </HBox>
+      <HBox layoutX="323.0" prefHeight="150.0" prefWidth="266.0" AnchorPane.rightAnchor="7.0">
+         <ImageView fx:id="trophy2" fitHeight="153.0" fitWidth="75.0" pickOnBounds="true" preserveRatio="true"
+                    visible="false">
+            <HBox.margin>
+               <Insets top="20.0"/>
+            </HBox.margin>
+            <Image url="@../icons/inGame/gameOverScreen/trophy.png"/>
+         </ImageView>
+         <Label fx:id="playerFinalPoints" prefHeight="60.0" prefWidth="66.0" styleClass="lobby-settings"
+                stylesheets="@../fonts/style.css">
+            <HBox.margin>
+               <Insets left="15.0" top="45.0"/>
+            </HBox.margin>
+            <font>
+               <Font size="25.0"/>
+            </font>
+         </Label>
+         <ImageView fx:id="trophy1" fitHeight="153.0" fitWidth="75.0" pickOnBounds="true" preserveRatio="true"
+                    visible="false">
+            <HBox.margin>
+               <Insets top="20.0"/>
+            </HBox.margin>
+            <Image url="@../icons/inGame/gameOverScreen/trophy.png"/>
+         </ImageView>
+      </HBox>
+   </AnchorPane>
 </fx:root>

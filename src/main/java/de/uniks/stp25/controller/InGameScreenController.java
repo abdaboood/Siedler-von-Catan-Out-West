@@ -868,8 +868,11 @@ public class InGameScreenController {
                 pioneersApi.getState(currentGameId).subscribe(
                         response -> {
                             if (response.isSuccessful() && response.body() != null) {
-                                ExpectedMoveDto nextMove = response.body().expectedMoves().getFirst();
-                                handleExpectedMove(nextMove);
+                                List<ExpectedMoveDto> moves = response.body().expectedMoves();
+                                if (moves != null && !moves.isEmpty()) {
+                                    ExpectedMoveDto nextMove = moves.getFirst();
+                                    handleExpectedMove(nextMove);
+                                }
                             }
                         },
                         err -> System.err.println("Error fetching initial state: " + err.getMessage())
@@ -880,9 +883,11 @@ public class InGameScreenController {
         subscriber.subscribe(
                 eventListener.listen("games." + currentGameId + ".state.updated", StateDto.class),
                 event -> {
-                    ExpectedMoveDto nextMove = event.data().expectedMoves().getFirst();
-                    handleExpectedMove(nextMove);
-
+                    List<ExpectedMoveDto> moves = event.data().expectedMoves();
+                    if (moves != null && !moves.isEmpty()) {
+                        ExpectedMoveDto nextMove = moves.getFirst();
+                        handleExpectedMove(nextMove);
+                    }
                 }
         );
     }
