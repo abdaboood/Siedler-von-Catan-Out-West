@@ -8,6 +8,7 @@ import de.uniks.stp25.api.dto.*;
 import de.uniks.stp25.component.*;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.storage.UserSettings;
+import de.uniks.stp25.storage.Location;
 import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.util.InGameImageRepository;
 import de.uniks.stp25.util.PioneersTimer;
@@ -95,6 +96,8 @@ public class InGameScreenController {
     @FXML
     public StackPane dropResourcesPopup;
     @FXML
+    public StackPane robResourcesPopup;
+    @FXML
     public ImageView tradeWindowButton;
     @FXML
     public ImageView newMessageImageView;
@@ -139,7 +142,6 @@ public class InGameScreenController {
     @SubComponent
     @Inject
     public InGamePlayerList inGamePlayerList;
-    public PauseTransition delay;
     @SubComponent
     @Inject
     GameBoardComponent gameBoardComponent;
@@ -177,6 +179,8 @@ public class InGameScreenController {
     InGameImageRepository inGameImageRepository;
     @Inject
     Provider<VictoryPointMainComponent> victoryPointMainComponentProvider;
+    @Inject
+    Location location;
 
     // ------ Constants ------ //
 
@@ -188,6 +192,7 @@ public class InGameScreenController {
     VictoryPointMainComponent victoryPointMainComponent;
     boolean turnOrderSet = false;
     boolean foundingPhaseOver = false;
+    boolean rolledSeven = false;
     String partnerId;
     private boolean playerListVisible = false;
     private String lastLongestRoadOwnerId;
@@ -196,6 +201,8 @@ public class InGameScreenController {
     private double zoomLevel = 1.0;
     private double lastMouseX, lastMouseY;
     private boolean isPanning = false;
+    public PauseTransition delay;
+    int count = 1;
     private PioneersTimer rollTimer = null;
     private PioneersTimer buildTimer = null;
     private PioneersTimer currentTimer;
@@ -264,10 +271,12 @@ public class InGameScreenController {
     }
 
     @OnRender
+    public void addRobPopup() {
+        robResourcesPopup.setVisible(false);
+    }
+
+    @OnRender
     public void addDropPopup() {
-        robberComponent.toFront();
-        robberComponent.requestFocus();
-        dropResourcesPopup.getChildren().add(robberComponent);
         dropResourcesPopup.setVisible(false);
     }
 
@@ -321,6 +330,22 @@ public class InGameScreenController {
         gameBoardComponent.redrawBoardBackground(style);
 
         setupZoomAndPan();
+
+        gameBoardComponent.setHexClickListener(location -> {
+            // Hier haben wir die volle Kontrolle über den Ablauf
+            robberComponent.setLocation(location);
+            Platform.runLater(() -> {
+                robResourcesPopup.setVisible(robberComponent.isVisible());
+                robResourcesPopup.getChildren().clear();
+                robResourcesPopup.getChildren().add(robberComponent);
+
+            });
+        });
+        robberComponent.setRobberPopupListener(() -> {
+            Platform.runLater(() -> {
+                robResourcesPopup.setVisible(false); // Popup schließen
+            });
+        });
     }
 
     @OnRender
@@ -473,9 +498,17 @@ public class InGameScreenController {
 
     public void dropEvent(ExpectedMoveDto nextMove) {
         if (nextMove.action().equals("drop")) {
-            robberComponent.updateGameState();
-            dropResourcesPopup.setVisible(true);
+            if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
+                if (count == 1) {
+                    count = 2;
+                    dropResourcesPopup.getChildren().clear();
+                    dropResourcesPopup.getChildren().add(robberComponent);
+                    dropResourcesPopup.setVisible(true);
+                }
+                robberComponent.updateGameState();
+            }
         } else {
+            count = 1;
             dropResourcesPopup.setVisible(false);
         }
     }
@@ -725,6 +758,7 @@ public class InGameScreenController {
                 }
             }
             case "build" -> {
+                rolledSeven = false;
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
                     //show build timer
                     updateTimers(buildTimer);
@@ -740,16 +774,20 @@ public class InGameScreenController {
                 }
             }
             case "drop" -> {
+                if (!rolledSeven) {
+                    rolledSeven = true;
+                    Platform.runLater(() -> showBanner(inGameImageRepository.ROBBER_ACTIVATED));
+                }
                 //hide build-popUp
                 buildingComponent.root.setVisible(false);
 
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
-                    messageText.setText("You may drop Resources");
+                    messageText.setText("Drop Your Resources");
                 } else {
                     disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst()).subscribe(response -> {
                         if (response.isSuccessful()) {
                             String userName = Objects.requireNonNull(response.body()).name();
-                            messageText.setText(userName + " is dropping resources");
+                            messageText.setText(userName + " is dropping his resources");
                         }
                     }));
                 }
@@ -758,8 +796,12 @@ public class InGameScreenController {
                 //hide build-popUp
                 buildingComponent.root.setVisible(false);
 
+                if (!rolledSeven) {
+                    rolledSeven = true;
+                    Platform.runLater(() -> showBanner(inGameImageRepository.ROBBER_ACTIVATED));
+                }
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
-                    messageText.setText("You may rob player");
+                    messageText.setText("Rob A Player");
                 } else {
                     disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst()).subscribe(response -> {
                         if (response.isSuccessful()) {
@@ -852,6 +894,7 @@ public class InGameScreenController {
         style = InGameImageRepository.THREE_D_STYLE;
         reloadView();
         setDisabledProperty();
+
     }
 
     public void reloadView() {
@@ -861,6 +904,7 @@ public class InGameScreenController {
         ownResourcesComponent.setImages(style);
         buildingComponent.setImages(style);
         inGamePlayerList.setStyle(style);
+        robberComponent.setResourcesImages(style);
 
         // TODO reload all images changed by 2D/3D
     }
