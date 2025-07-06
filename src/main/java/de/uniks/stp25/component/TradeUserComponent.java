@@ -10,6 +10,8 @@ import de.uniks.stp25.ws.EventListener;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import io.reactivex.rxjava3.disposables.Disposable;
 import javafx.application.Platform;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
@@ -26,6 +28,9 @@ import org.fulib.fx.controller.Subscriber;
 import org.jetbrains.annotations.NotNull;
 
 import javax.inject.Inject;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
 
 @Component(view = "TradeUserComponent.fxml")
 public class TradeUserComponent extends VBox implements ReusableItemComponent<PlayerDto> {
@@ -51,11 +56,16 @@ public class TradeUserComponent extends VBox implements ReusableItemComponent<Pl
     EventListener eventListener;
     @Inject
     Subscriber subscriber;
+    @Inject
+    Subscriber subscriber2;
 
     private final CompositeDisposable disposables = new CompositeDisposable();
     private boolean isTradeValid = false;
     private ResourceCountDto currentValidOffer = null;
     private String currentOfferPartnerId = null;
+    private ObservableList<String> offeredPlayers = FXCollections.observableArrayList();
+    private HashSet<String> rejectedPlayers = new HashSet<>();
+    private boolean offeredPlayersSaved;
 
     @Inject
     public TradeUserComponent() {
@@ -93,7 +103,7 @@ public class TradeUserComponent extends VBox implements ReusableItemComponent<Pl
                     }
                 }
             } else {
-                System.err.println(response.code());
+                System.err.println(response.message());
             }
         }, error -> {
             System.err.println(error.getMessage());
@@ -126,6 +136,8 @@ public class TradeUserComponent extends VBox implements ReusableItemComponent<Pl
                                 offerStatus.setImage(imageRepository.ACCEPT_TRADE_STATUS);
                                 isTradeValid = true;
                                 currentValidOffer = r2;
+                                currentOfferPartnerId = event.data().userId();
+
 
                             } else {
 
@@ -133,8 +145,14 @@ public class TradeUserComponent extends VBox implements ReusableItemComponent<Pl
                                 offerStatus.setImage(imageRepository.DECLINE_TRADE_STATUS);
                                 isTradeValid = false;
                                 currentValidOffer = null;
+                                currentOfferPartnerId = event.data().userId();
+                                rejectedPlayers.add(event.data().partner());
+                                System.out.println(event.data().partner());
+                                if (rejectedPlayers.size() == offeredPlayers.size()) {
+                                    //rejectOffer(currentOfferPartnerId);
+                                    System.out.println("JAAAA");
+                                }
                             }
-                            currentOfferPartnerId = event.data().userId();
                         }
                     }
                 }));
@@ -159,41 +177,58 @@ public class TradeUserComponent extends VBox implements ReusableItemComponent<Pl
                     && (event.data().robber() == null)
                     && (event.data().resources() != null)) {
                 offerStatus.setImage(imageRepository.TRADE_STATUS);
+                rejectedPlayers.clear();
             }
         });
+
+//        //TODO: fehler hier
+//        subscriber2.subscribe(eventListener.listen("games." + tokenStorage.getGameId() + ".state.updated", StateDto.class), event -> {
+//            System.out.println("vor if-Schleife rej: " + rejectedPlayers.size());
+//            System.out.println(offeredPlayers.size());
+//            if (event.data() != null) {
+//                ExpectedMoveDto nextMove = event.data().expectedMoves().getFirst();
+//                if (nextMove.action().equals("offer") && !offeredPlayersSaved) {
+//                    offeredPlayers.clear();
+//                    offeredPlayers.setAll(nextMove.players());
+//                    offeredPlayersSaved = true;
+//                    System.out.println(offeredPlayers.size());
+//                    System.out.println("in if schleife rej: " + rejectedPlayers.size());
+//                }
+//            }
+//        });
+
+
     }
 
     public void acceptOffer(ResourceCountDto offer, String id) {
 
         Disposable sub = pioneersApi.postMove(tokenStorage.getGameId(), "accept", null, null, new ResourceCountDto((offer.grain() * -1), (offer.brick() * -1), (offer.ore() * -1), (offer.lumber() * -1), (offer.wool() * -1)), id).subscribe(response -> {
             if (response.isSuccessful()) {
-                PopOver pop = new PopOver(new Label("Trade was successful"));
-                pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
-                Platform.runLater(() -> pop.show(userContainer));
+                Platform.runLater(() -> {
+                    PopOver pop = new PopOver(new Label("Trade was successful"));
+                    pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
+                    pop.show(userContainer);
+                });
             } else {
-                System.err.println(response.code());
+                System.err.println(response.message());
             }
         }, error -> {
             System.err.println(error.getMessage());
         });
 
         disposables.add(sub);
-
-//        // reset trade Status
-//        offerStatus.setImage(imageRepository.TRADE_STATUS);
-//        isTradeValid = false;
-//        currentValidOffer = null;
-//        currentOfferPartnerId = null;
     }
 
     public void rejectOffer(String id) {
         Disposable sub = pioneersApi.postMove(tokenStorage.getGameId(), "accept", null, null, new ResourceCountDto(0, 0, 0, 0, 0), id).subscribe(response -> {
             if (response.isSuccessful()) {
-                PopOver pop = new PopOver(new Label("Trade was rejected"));
-                pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
-                Platform.runLater(() -> pop.show(userContainer));
+                Platform.runLater(() -> {
+                    PopOver pop = new PopOver(new Label("Trade was rejected"));
+                    pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
+                    pop.show(userContainer);
+                });
             } else {
-                System.err.println(response.code());
+                System.err.println(response.message());
             }
         }, error -> {
             System.err.println(error.getMessage());

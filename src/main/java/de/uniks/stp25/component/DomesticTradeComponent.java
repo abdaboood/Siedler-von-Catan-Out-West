@@ -132,7 +132,7 @@ public class DomesticTradeComponent extends VBox {
                     players.setAll(filteredPlayers);
                 });
             } else {
-                System.err.println(response.code());
+                System.err.println(response.message());
             }
         }, error -> {
             System.err.println(error.getMessage());
@@ -210,15 +210,19 @@ public class DomesticTradeComponent extends VBox {
                     if (chosenPlayer != null) {
                         Disposable sub2 = pioneersApi.postMove(tokenStorage.getGameId(), "build", null, null, new ResourceCountDto((grainCount.getValue() * -1), (brickCount.getValue() * -1), (oreCount.getValue() * -1), (lumberCount.getValue() * -1), (woolCount.getValue() * -1)), chosenPlayer.userId()).subscribe(response2 -> {
                             if (response2.isSuccessful()) {
-                                PopOver pop = new PopOver(new Label("Initial Trade started"));
-                                pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
-                                Platform.runLater(() -> pop.show(tradeButton));
+                                Platform.runLater(() -> {
+                                    PopOver pop = new PopOver(new Label("Initial Trade started"));
+                                    pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
+                                    pop.show(tradeButton);
+                                });
                             } else {
-                                Label label = new Label(response2.message());
-                                label.setTextFill(Color.RED);
-                                PopOver pop = new PopOver(label);
-                                pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
-                                Platform.runLater(() -> pop.show(tradeButton));
+                                Platform.runLater(() -> {
+                                    Label label = new Label(response2.message());
+                                    label.setTextFill(Color.RED);
+                                    PopOver pop = new PopOver(label);
+                                    pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
+                                    pop.show(tradeButton);
+                                });
                             }
                         });
                         disposables.add(sub2);
@@ -226,26 +230,31 @@ public class DomesticTradeComponent extends VBox {
                         // send initial tradeOffer to every Player
                         Disposable sub3 = pioneersApi.postMove(tokenStorage.getGameId(), "build", null, null, new ResourceCountDto((grainCount.getValue() * -1), (brickCount.getValue() * -1), (oreCount.getValue() * -1), (lumberCount.getValue() * -1), (woolCount.getValue() * -1)), null).subscribe(response3 -> {
                             if (response3.isSuccessful()) {
-                                PopOver pop = new PopOver(new Label("Initial Trade started"));
-                                pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
-                                Platform.runLater(() -> pop.show(tradeButton));
+                                Platform.runLater(() -> {
+                                    PopOver pop = new PopOver(new Label("Initial Trade started"));
+                                    pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
+                                    pop.show(tradeButton);
+                                });
                             } else {
-                                Label label = new Label(response3.message());
-                                label.setTextFill(Color.RED);
-                                PopOver pop = new PopOver(label);
-                                pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
-                                Platform.runLater(() -> pop.show(tradeButton));
+                                Platform.runLater(() -> {
+                                    Label label = new Label(response3.message());
+                                    label.setTextFill(Color.RED);
+                                    PopOver pop = new PopOver(label);
+                                    pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
+                                    pop.show(tradeButton);
+                                });
                             }
                         });
                         disposables.add(sub3);
                     }
                 } else {
-                    System.out.println("You don't have enough Resources");
-                    Label label = new Label("You don't have enough Resources");
-                    label.setTextFill(Color.RED);
-                    PopOver pop = new PopOver(label);
-                    pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
-                    Platform.runLater(() -> pop.show(tradeButton));
+                    Platform.runLater(() -> {
+                        Label label = new Label("You don't have enough Resources");
+                        label.setTextFill(Color.RED);
+                        PopOver pop = new PopOver(label);
+                        pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
+                        pop.show(tradeButton);
+                    });
                 }
             }
         });
