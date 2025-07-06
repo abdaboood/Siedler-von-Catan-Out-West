@@ -5,6 +5,7 @@ import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.Message;
 import de.uniks.stp25.service.TokenStorage;
+import de.uniks.stp25.service.sound.SoundService;
 import io.reactivex.rxjava3.subjects.PublishSubject;
 import jakarta.websocket.OnClose;
 import javafx.application.Platform;
@@ -26,6 +27,8 @@ import org.jetbrains.annotations.NotNull;
 
 import javax.inject.Inject;
 
+import static de.uniks.stp25.service.sound.enums.SoundEffect.DELETE_MESSAGE;
+
 @Component(view = "GroupChatMessages.fxml")
 public class GroupChatMessageComponent extends HBox implements ReusableItemComponent<Message> {
 
@@ -45,6 +48,8 @@ public class GroupChatMessageComponent extends HBox implements ReusableItemCompo
     public UsersApi usersApi;
     @Inject
     public MessagesApi messagesApi;
+    @Inject
+    SoundService soundService;
 
     Message message;
     public PublishSubject<String> senderName = PublishSubject.create();
@@ -95,6 +100,14 @@ public class GroupChatMessageComponent extends HBox implements ReusableItemCompo
                 response -> {
                     if (!response.isSuccessful()) {
                         System.err.println("Failed to delete message: " + response.message());
+                    } else {
+                        if (soundService != null) {
+                            try {
+                                soundService.play(DELETE_MESSAGE);
+                            } catch (Exception e) {
+                                System.err.println("Fehler beim Abspielen des Sounds: " + e);
+                            }
+                        }
                     }
                 },
                 throwable -> System.err.println("Error deleting message: " + throwable.getMessage()));

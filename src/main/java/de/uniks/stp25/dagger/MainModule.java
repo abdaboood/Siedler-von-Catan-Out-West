@@ -7,11 +7,10 @@ import dagger.Module;
 import dagger.Provides;
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.AuthenticationApi;
-import de.uniks.stp25.api.PioneersApi;
 import de.uniks.stp25.api.UsersApi;
-import de.uniks.stp25.component.BuildingComponent;
 import de.uniks.stp25.component.MusicSettingComponent;
 import de.uniks.stp25.service.*;
+import de.uniks.stp25.service.sound.SoundService;
 import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.util.DefaultMediaProvider;
 import de.uniks.stp25.util.InGameImageRepository;
@@ -34,6 +33,7 @@ public class MainModule {
                 .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
                 .setSerializationInclusion(JsonInclude.Include.NON_ABSENT);
     }
+
 
     @Provides
     @Singleton
@@ -97,5 +97,11 @@ public class MainModule {
     @Singleton
     public AvatarService provideAvatarService() {
         return new AvatarService();
+    }
+
+    @Provides
+    @Singleton
+    public SoundService provideSoundService() {
+        return new SoundService();
     }
 }

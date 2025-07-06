@@ -10,6 +10,7 @@ import de.uniks.stp25.api.dto.PlayerDto;
 import de.uniks.stp25.hex.record.HexSidePair;
 import de.uniks.stp25.service.GameBoardService;
 import de.uniks.stp25.service.TokenStorage;
+import de.uniks.stp25.service.sound.SoundService;
 import de.uniks.stp25.util.InGameImageRepository;
 import de.uniks.stp25.ws.EventListener;
 import javafx.fxml.FXML;
@@ -30,6 +31,7 @@ import org.jetbrains.annotations.NotNull;
 import javax.inject.Inject;
 import java.util.Objects;
 
+import static de.uniks.stp25.service.sound.enums.SoundEffect.BUILD_PLACE;
 import static de.uniks.stp25.util.Constants.*;
 
 @Component(view = "Building.fxml")
@@ -91,6 +93,8 @@ public class BuildingComponent extends VBox implements ReusableItemComponent<Str
     Subscriber subscriber3;
     @Inject
     EventListener eventListener;
+    @Inject
+    SoundService soundService;
     String gameId;
     String currentPlayer;
     String currentMoveId;
@@ -231,6 +235,13 @@ public class BuildingComponent extends VBox implements ReusableItemComponent<Str
     private void setCurrentMoveId(@NotNull String gameId, String action, CreateBuildingDto createBuildingDto) {
         subscriber.subscribe(pioneersApi.postMove(tokenStorage.getGameId(), action, createBuildingDto), response -> {
             if (response.isSuccessful()) {
+                if (soundService != null) {
+                    try {
+                        soundService.play(BUILD_PLACE);
+                    } catch (Exception e) {
+                        System.err.println("Fehler beim Abspielen des Sounds: " + e);
+                    }
+                }
                 currentBuilding = Objects.requireNonNull(response.body());
                 currentMoveId = currentBuilding._id();
                 tokenStorage.setErrorMessage(new Label(""));

@@ -6,6 +6,8 @@ import de.uniks.stp25.api.dto.ExpectedMoveDto;
 import de.uniks.stp25.api.dto.MoveDto;
 import de.uniks.stp25.service.ResourceService;
 import de.uniks.stp25.service.TokenStorage;
+import de.uniks.stp25.service.sound.SoundService;
+import de.uniks.stp25.service.sound.enums.SoundEffect;
 import de.uniks.stp25.ws.EventListener;
 import jakarta.websocket.OnClose;
 import javafx.animation.AnimationTimer;
@@ -30,6 +32,8 @@ import javax.inject.Inject;
 import java.util.List;
 import java.util.Objects;
 
+import static de.uniks.stp25.service.sound.enums.SoundEffect.DICE_ROLL;
+
 @Component(view = "DiceComponent.fxml")
 public class DiceComponent extends StackPane implements ReusableItemComponent<String> {
     @FXML
@@ -48,6 +52,8 @@ public class DiceComponent extends StackPane implements ReusableItemComponent<St
     TokenStorage tokenStorage;
     @Inject
     public EventListener eventListener;
+    @Inject
+    public SoundService soundService;
     AnimationTimer animationTimer;
     double x = 10;
     double y = 80;
@@ -127,6 +133,14 @@ public class DiceComponent extends StackPane implements ReusableItemComponent<St
         diceTwoImageView.setY(y + 200);
 
         animationTimer.start();
+        if (soundService != null) {
+            try {
+                soundService.play(DICE_ROLL);
+            } catch (Exception e) {
+                System.err.println("Fehler beim Abspielen des Sounds: " + e);
+            }
+        }
+
     }
 
     public void rollDice() {
@@ -136,6 +150,7 @@ public class DiceComponent extends StackPane implements ReusableItemComponent<St
             CreateBuildingDto buildingDto = new CreateBuildingDto(0, 0, 0, 0, "settlement");
             subscriber.subscribe(pioneersApi.postMove(this.gameId, currentMove.action(), buildingDto), response -> {
                 if (response.isSuccessful()) {
+
                     updateState();
                 }
             }, Throwable::printStackTrace);

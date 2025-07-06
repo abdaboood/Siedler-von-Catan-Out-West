@@ -4,6 +4,7 @@ import de.uniks.stp25.App;
 import de.uniks.stp25.controller.MainScreenController;
 import de.uniks.stp25.service.AuthService;
 import de.uniks.stp25.service.TokenStorage;
+import de.uniks.stp25.service.sound.SoundService;
 import de.uniks.stp25.util.Constants;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
@@ -16,6 +17,8 @@ import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.event.OnDestroy;
 
 import javax.inject.Inject;
+
+import static de.uniks.stp25.service.sound.enums.SoundEffect.LOGOUT;
 
 @Component(view = "Logout.fxml")
 public class LogoutComponent extends StackPane {
@@ -34,6 +37,8 @@ public class LogoutComponent extends StackPane {
     App app;
     @Inject
     AuthService authService;
+    @Inject
+    SoundService soundService;
     public MainScreenController mainController;
 
 
@@ -54,11 +59,28 @@ public class LogoutComponent extends StackPane {
             if (forget) {
                 tokenStorage.removeRefreshToken();
             }
+            if (soundService != null) {
+                try {
+                    soundService.play(LOGOUT);
+                } catch (Exception e) {
+                    System.err.println("Fehler beim Abspielen des Sounds: " + e);
+                }
+            }
             app.show("/welcomeScreen");
         } else {
             authService.logout(
                     forget,
-                    () -> Platform.runLater(() -> app.show("/welcomeScreen")),
+                    () -> Platform.runLater(
+                            () -> {
+                                if (soundService != null) {
+                                    try {
+                                        soundService.play(LOGOUT);
+                                    } catch (Exception e) {
+                                        System.err.println("Fehler beim Abspielen des Sounds: " + e);
+                                    }
+                                }
+                                app.show("/welcomeScreen");
+                            }),
                     error -> Platform.runLater(() -> System.out.println("Error"))
             );
         }
