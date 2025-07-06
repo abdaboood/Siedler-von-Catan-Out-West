@@ -7,10 +7,10 @@ import de.uniks.stp25.service.TokenStorage;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.HBox;
@@ -22,44 +22,46 @@ import org.fulib.fx.annotation.event.OnDestroy;
 import org.fulib.fx.controller.Subscriber;
 
 import javax.inject.Inject;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 @Component(view = "TradeOfferPopUp.fxml")
 public class TradeOfferPopUpComponent extends VBox {
 
     @FXML
+    StackPane popupStack;
+    @FXML
     Label traderNameLabel;
     @FXML
-    Label tradeTitelLabel;
+    VBox resourcesLeftBox;
+    @FXML
+    VBox resourcesRightBox;
     @FXML
     Button acceptButton;
     @FXML
     Button denyButton;
-    @FXML
-    VBox resourcesToExchangeContainer;
-
-    String gameId;
-    String userId;
-    ResourceDto myResources;
-    ResourceDto offeredResources;
-    String partnerId;
 
     @Inject
     TokenStorage tokenStorage;
     @Inject
     PioneersApi pioneersApi;
     @Inject
-    public Subscriber subscriber;
-    @Inject
     UsersApi usersApi;
+    @Inject
+    Subscriber subscriber;
 
-    private final CompositeDisposable disposables;
-
+    private final CompositeDisposable disposables = new CompositeDisposable();
+    private ResourceDto myResources;
+    private ResourceDto convertedResources;
+    private String gameId;
+    String userId;
+    private String partnerId;
+    String tradeMessage;
 
     @Inject
     public TradeOfferPopUpComponent() {
-        // Constructor for dependency injection
-        disposables = new CompositeDisposable();
+        super();
     }
 
     @FXML
@@ -70,182 +72,182 @@ public class TradeOfferPopUpComponent extends VBox {
 
     public void init(ResourceDto offeredResource, String style, String partnerId) {
         this.partnerId = partnerId;
-        System.out.println(offeredResource);
-        this.offeredResources = offeredResource;
         this.userId = tokenStorage.getUserId();
         this.gameId = tokenStorage.getGameId();
+        this.convertedResources = convertOfferedResources(offeredResource);
 
-        disposables.add(pioneersApi.getPlayer(gameId, userId)
-                .subscribe(player -> {
-                            assert player.body() != null;
-                            myResources = new ResourceDto(player.body().resources().unknown(),
-                                    player.body().resources().grain(),
-                                    player.body().resources().brick(),
-                                    player.body().resources().ore(),
-                                    player.body().resources().lumber(),
-                                    player.body().resources().wool()
-                            );
-                            System.out.println("myResources erst geladen: " + myResources);
+        // Load partner name for the offer
+        disposables.add(
+                usersApi.getUser(tokenStorage.getAccessToken(), partnerId).subscribe(
+                        resp -> {
+                            if (resp.isSuccessful() && resp.body() != null) {
+                                Platform.runLater(() ->
+                                        traderNameLabel.setText("Offer from " + resp.body().name())
+                                );
+                            }
                         },
-                        error -> System.err.println("Error fetching player resources: " + error.getMessage())));
+                        err -> System.err.println("Error fetching partner name: " + err.getMessage())
+                )
+        );
 
-        disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), partnerId).subscribe(
-                user -> {
-                    if (user.isSuccessful() && user.body() != null) {
-                        traderNameLabel.setText(user.body().name());
-                        traderNameLabel.getStylesheets().add("de/uniks/stp25/fonts/style.css");
-                        traderNameLabel.getStyleClass().add("labels");
-                        traderNameLabel.setStyle("-fx-font-size: 13px");
-                    } else {
-                        System.err.println("Error fetching partner name: " + user.errorBody());
-                    }
-                },
-                error -> System.err.println("Error fetching partner name: " + error.getMessage()
-                )));
+        // Load own resources for validation
+        disposables.add(
+                pioneersApi.getPlayer(gameId, userId).subscribe(
+                        resp -> {
+                            if (resp.isSuccessful() && resp.body() != null) {
+                                var r = resp.body().resources();
+                                myResources = new ResourceDto(
+                                        r.unknown(), r.grain(), r.brick(),
+                                        r.ore(), r.lumber(), r.wool()
+                                );
+                            }
+                        },
+                        err -> System.err.println("Error fetching player resources: " + err.getMessage())
+                )
+        );
 
-        resourcesToExchangeContainer.getChildren().clear();
-        addResourceIfPresent("grain", offeredResource.grain(), style);
-        addResourceIfPresent("lumber", offeredResource.lumber(), style);
-        addResourceIfPresent("wool", offeredResource.wool(), style);
-        addResourceIfPresent("ore", offeredResource.ore(), style);
-        addResourceIfPresent("brick", offeredResource.brick(), style);
+        // Set up the resource boxes
+        List<HBox> boxes = new ArrayList<>();
+        addIfPresent(boxes, "grain", convertedResources.grain(), style);
+        addIfPresent(boxes, "lumber", convertedResources.lumber(), style);
+        addIfPresent(boxes, "wool", convertedResources.wool(), style);
+        addIfPresent(boxes, "ore", convertedResources.ore(), style);
+        addIfPresent(boxes, "brick", convertedResources.brick(), style);
 
-
-        tradeTitelLabel.setText("Offer from ");
-        tradeTitelLabel.getStylesheets().add("de/uniks/stp25/fonts/style.css");
-        tradeTitelLabel.getStyleClass().add("labels");
-        tradeTitelLabel.setStyle("-fx-font-size: 13px");
-        tradeTitelLabel.setAlignment(Pos.CENTER);
-    }
-
-    private void addResourceIfPresent(String resourceType, int count, String style) {
-        if (count == 0) return;
-
-        HBox resourceBox = new HBox(5); // 5px spacing between elements
-        resourceBox.setAlignment(Pos.CENTER_RIGHT);
-        Label resourceLabel = new Label(String.valueOf(count));
-        resourceLabel.getStylesheets().add("de/uniks/stp25/fonts/style.css");
-        resourceLabel.getStyleClass().add("labels");
-
-
-        String styleFolder = style.equals("twoD") ? "twoD" : "threeD";
-        String imagePath = String.format("/de/uniks/stp25/icons/inGame/%s/resources/%s.png", styleFolder, resourceType);
-
-        Image image = new Image(Objects.requireNonNull(getClass().getResourceAsStream(imagePath)));
-        ImageView resourceImage = new ImageView(image);
-
-        resourceImage.setFitHeight(50);
-        resourceImage.setFitWidth(50);
-        resourceImage.setPreserveRatio(true);
-
-        resourceBox.getChildren().addAll(resourceLabel, resourceImage);
-        resourcesToExchangeContainer.getChildren().add(resourceBox);
-    }
-
-
-    public void onAcceptButtonClick(MouseEvent event) {
-        System.out.println("Accept button clicked");
-        System.out.println("Offered Resources: " + offeredResources);
-        System.out.println("My Resources: " + myResources);
-
-        if (myResources == null || offeredResources == null) {
-            return;
+        // Right Box: first three resources
+        resourcesRightBox.getChildren().clear();
+        for (int i = 0; i < boxes.size() && i < 3; i++) {
+            resourcesRightBox.getChildren().add(boxes.get(i));
         }
 
+        // Left Box: remaining resources
+        resourcesLeftBox.getChildren().clear();
+        if (boxes.size() > 3) {
+            resourcesLeftBox.getChildren().addAll(boxes.subList(3, boxes.size()));
+        }
+    }
+
+    private void addIfPresent(List<HBox> list,
+                              String resourceType, int count, String style) {
+        if (count == 0) return;
+
+        HBox hbox = new HBox(10);
+        hbox.setAlignment(Pos.CENTER_RIGHT);
+
+        Label lbl = new Label((count > 0 ? "+" : "") + count);
+        lbl.setStyle(
+                "-fx-font-size:21px;-fx-font-weight:bold;" +
+                        (count > 0 ? "-fx-text-fill:#24B600;" : "-fx-text-fill:#D74C4C;")
+        );
+        HBox.setMargin(lbl, new Insets(0, 12, 0, 0));
+
+        String bgPath = "/de/uniks/stp25/icons/trading/resourceBackground.jpg";
+        ImageView bg = new ImageView(
+                Objects.requireNonNull(getClass().getResource(bgPath)).toExternalForm()
+        );
+        bg.setFitWidth(54);
+        bg.setFitHeight(62);
+        bg.setPreserveRatio(false);
+
+        String folder = style.equals("twoD") ? "twoD" : "threeD";
+        String iconPath = String.format(
+                "/de/uniks/stp25/icons/inGame/%s/resources/%s.png",
+                folder, resourceType
+        );
+        ImageView icon = new ImageView(
+                Objects.requireNonNull(getClass().getResource(iconPath)).toExternalForm()
+        );
+        icon.setFitWidth(32);
+        icon.setFitHeight(32);
+        icon.setPreserveRatio(true);
+
+        StackPane card = new StackPane(bg, icon);
+        card.setPrefSize(54, 62);
+
+        hbox.getChildren().addAll(lbl, card);
+        list.add(hbox);
+    }
+
+    public void onAcceptButtonClick(MouseEvent event) {
+        if (myResources == null || convertedResources == null) return;
         StringBuilder missing = new StringBuilder();
         boolean enough = true;
 
-        if (offeredResources.grain() < 0 && myResources.grain() < Math.abs(offeredResources.grain())) {
+        if (convertedResources.grain() < 0 &&
+                myResources.grain() < Math.abs(convertedResources.grain())) {
             missing.append("Grain ");
             enough = false;
         }
-        if (offeredResources.lumber() < 0 && myResources.lumber() < Math.abs(offeredResources.lumber())) {
+        if (convertedResources.lumber() < 0 &&
+                myResources.lumber() < Math.abs(convertedResources.lumber())) {
             missing.append("Lumber ");
             enough = false;
         }
-        if (offeredResources.wool() < 0 && myResources.wool() < Math.abs(offeredResources.wool())) {
+        if (convertedResources.wool() < 0 &&
+                myResources.wool() < Math.abs(convertedResources.wool())) {
             missing.append("Wool ");
             enough = false;
         }
-        if (offeredResources.ore() < 0 && myResources.ore() < Math.abs(offeredResources.ore())) {
+        if (convertedResources.ore() < 0 &&
+                myResources.ore() < Math.abs(convertedResources.ore())) {
             missing.append("Ore ");
             enough = false;
         }
-        if (offeredResources.brick() < 0 && myResources.brick() < Math.abs(offeredResources.brick())) {
+        if (convertedResources.brick() < 0 &&
+                myResources.brick() < Math.abs(convertedResources.brick())) {
             missing.append("Brick ");
             enough = false;
         }
 
         if (!enough) {
-            System.err.println("Nicht genügend Ressourcen: " + missing);
-
-            Label errorLabel = new Label("Nicht genügend Ressourcen: " + missing);
-            errorLabel.getStylesheets().add("de/uniks/stp25/fonts/style.css");
-            errorLabel.getStyleClass().add("labels");
-            errorLabel.setStyle("-fx-text-fill: red; -fx-font-size: 13px;");
-
-
-            PopOver popOver = new PopOver(errorLabel);
-            popOver.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
-            popOver.setDetachable(false);
-            popOver.setAutoHide(true);
-            popOver.setHeaderAlwaysVisible(false);
-
-            popOver.show(acceptButton);
-
+            Label error = new Label("Nicht genügend Ressourcen: " + missing);
+            error.setStyle("-fx-text-fill: red; -fx-font-size:13px;");
+            PopOver po = new PopOver(error);
+            po.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
+            po.setDetachable(false);
+            po.setAutoHide(true);
+            po.show(acceptButton);
             new Thread(() -> {
                 try {
                     Thread.sleep(2000);
                 } catch (InterruptedException ignored) {
                 }
-                Platform.runLater(popOver::hide);
+                Platform.runLater(po::hide);
             }).start();
-
             return;
         }
 
-        disposables.add(pioneersApi.postMove(gameId, "offer", null, null, convertOfferedResources(offeredResources), this.partnerId).subscribe(
-                response -> {
-                    if (response.isSuccessful()) {
-                        Platform.runLater(
-                                () -> System.out.println("Trade accepted successfully: " + response.body())
-                        );
-                    } else {
-                        Platform.runLater(
-                                () -> System.err.println("Failed to accept trade: " + response.errorBody())
-                        );
-                    }
-                }, throwable -> System.err.println("Error sending trade offer: " + throwable.getMessage())));
-
+        disposables.add(
+                pioneersApi.postMove(gameId, "offer", null, null, convertedResources, partnerId)
+                        .subscribe(
+                                resp -> Platform.runLater(() ->
+                                        tradeMessage = resp.message()),
+                                err -> System.err.println("Error sending trade offer: " + err.getMessage())
+                        )
+        );
         ((StackPane) this.getParent()).getChildren().remove(this);
     }
 
     public void onDenyButtonClick(MouseEvent event) {
-        System.out.println("Deny button clicked");
-        disposables.add(pioneersApi.postMove(gameId, "accept", null, null, null, this.partnerId).subscribe(
-                response -> {
-                    if (response.isSuccessful()) {
-                        Platform.runLater(
-                                () -> System.out.println("Trade denied successfully: " + response.body())
-                        );
-                    } else {
-                        Platform.runLater(
-                                () -> System.err.println("Failed to deny trade: " + response.errorBody())
-                        );
-                    }
-                }, throwable -> System.err.println("Error denying trade: " + throwable.getMessage())));
-
+        disposables.add(
+                pioneersApi.postMove(gameId, "offer", null, null, new ResourceDto(0,0,0,0,0,0) , partnerId)
+                        .subscribe(
+                                resp -> Platform.runLater(() ->
+                                        tradeMessage = resp.message()),
+                                err -> System.err.println("Error denying trade: " + err.getMessage())
+                        )
+        );
         ((StackPane) this.getParent()).getChildren().remove(this);
     }
 
-    ResourceDto convertOfferedResources(ResourceDto offeredResources) {
+    private ResourceDto convertOfferedResources(ResourceDto r) {
         return new ResourceDto(
-                offeredResources.unknown() * -1,
-                offeredResources.grain() * -1,
-                offeredResources.brick() * -1,
-                offeredResources.ore() * -1,
-                offeredResources.lumber() * -1,
-                offeredResources.wool() * -1
+                r.unknown() * 1,
+                r.grain() * 1,
+                r.brick() * 1,
+                r.ore() * 1,
+                r.lumber() * 1,
+                r.wool() * 1
         );
     }
 

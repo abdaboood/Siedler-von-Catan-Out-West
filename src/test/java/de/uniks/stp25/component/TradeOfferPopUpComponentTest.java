@@ -6,6 +6,8 @@
 //import de.uniks.stp25.service.TokenStorage;
 //import io.reactivex.rxjava3.core.Observable;
 //import javafx.application.Platform;
+
+//import javafx.fxml.FXML;
 //import javafx.scene.control.Button;
 //import javafx.scene.control.Label;
 //import javafx.scene.layout.StackPane;
@@ -40,6 +42,16 @@
 //    private Button denyButton;
 //    private Label traderNameLabel;
 //    private Label tradeTitelLabel;
+//    @FXML
+//    TradeOfferPopUpComponent controller;
+//    @FXML
+//    Button acceptButton;
+//    @FXML
+//    Button denyButton;
+//    @FXML
+//    Label traderNameLabel;
+//    @FXML
+//    Label tradeTitelLabel;
 //
 //    @BeforeAll
 //    public static void initToolkit() {
