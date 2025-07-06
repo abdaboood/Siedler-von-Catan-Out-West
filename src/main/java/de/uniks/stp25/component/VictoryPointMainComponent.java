@@ -104,17 +104,20 @@ public class VictoryPointMainComponent extends StackPane {
     }
 
     private void addPlayer(PlayerDto player) {
+        // If the player has more victory points than the maximum, his points are set to the maximum victory points
+        int effectiveVP = (int) Math.min(player.victoryPoints(), maxVictoryPoints);
+
         // adds player to his new victory points
         Optional<Node> result = victoryPointContainer.getChildren().stream().filter(component -> {
             VictoryPointSubComponent pointComponent = (VictoryPointSubComponent) component;
-            return pointComponent.getVictoryPoints() == player.victoryPoints();
+            return pointComponent.getVictoryPoints() == effectiveVP;
         }).findFirst();
         if (result.isPresent()) {
             VictoryPointSubComponent oldComponent = (VictoryPointSubComponent) result.get();
             oldComponent.addPlayer(player.userId());
         } else {
             throw new RuntimeException("An error has occurred while updating players=" + player.userId() + " victory points. " +
-                    "No container for victoryPoints=" + player.victoryPoints() + " was found!" );
+                    "No container for victoryPoints=" + player.victoryPoints() + " was found!");
         }
     }
 
@@ -142,9 +145,10 @@ public class VictoryPointMainComponent extends StackPane {
 
     /**
      * sets the visibility of this component and all subcomponents
+     *
      * @param isVisible sets visibility true or false
      */
-    public void setVisibility (boolean isVisible) {
+    public void setVisibility(boolean isVisible) {
         this.setVisible(isVisible);
         this.setManaged(isVisible);
         inGameScreenController.applyGlobalBlur(isVisible);

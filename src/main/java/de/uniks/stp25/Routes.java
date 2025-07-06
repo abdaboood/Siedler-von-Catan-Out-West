@@ -39,6 +39,10 @@ public class Routes {
     @Inject
     public Provider<AvatarCardComponent> avatarCardComponent;
 
+    @Route("gameOverScreen")
+    @Inject
+    Provider<GameOverScreenController> gameOverScreenController;
+
 
     @Inject
     public Routes() {
