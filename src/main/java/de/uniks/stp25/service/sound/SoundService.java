@@ -1,6 +1,7 @@
 package de.uniks.stp25.service.sound;
 
 import de.uniks.stp25.service.sound.enums.SoundEffect;
+import de.uniks.stp25.util.Constants;
 import javafx.scene.media.AudioClip;
 
 import javax.inject.Inject;
@@ -19,6 +20,9 @@ public class SoundService {
     }
 
     private void preloadAll() {
+        if(Constants.isRunningInCI()) {
+            return;
+        }
         for (SoundEffect effect : SoundEffect.values()) {
             URL res = getClass().getResource("/sounds/" + effect.getFilename());
             if (res == null) {
@@ -33,16 +37,11 @@ public class SoundService {
 
     public void play(SoundEffect effect) {
 
-        try {
+        if (!Constants.isRunningInCI()) {
             AudioClip clip = clips.get(effect);
             if (clip != null) {
                 clip.play();
-
             }
-        } catch (Exception e) {
-            System.err.println("Error playing sound effect: " + effect.getFilename());
-            e.printStackTrace();
-            AudioClip clip = clips.get(null);
         }
     }
 }
