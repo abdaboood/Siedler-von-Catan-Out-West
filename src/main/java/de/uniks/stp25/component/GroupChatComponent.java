@@ -106,6 +106,9 @@ public class GroupChatComponent extends StackPane implements ReusableItemCompone
             switch (event.suffix()) {
                 case "created" -> {
                     if (messages.stream().noneMatch(m -> m._id().equals(event.data()._id()))) {
+                        if(!event.data().sender().equals(tokenStorage.getUserId())){
+                            soundService.play(SoundEffect.RECEIVE_MESSAGE);
+                        }
                         messages.add(event.data());
                     }
                     Platform.runLater(() -> chatList.scrollTo(messages.size() - 1));

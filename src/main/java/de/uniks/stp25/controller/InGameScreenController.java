@@ -50,6 +50,8 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Consumer;
 
+import static de.uniks.stp25.service.sound.enums.SoundEffect.ROBBER_ACTIVATE;
+
 @Controller(view = "InGameScreen.fxml")
 @Title("Out West - InGame")
 public class InGameScreenController {
@@ -660,7 +662,10 @@ public class InGameScreenController {
 
                 if (!rolledSeven) {
                     rolledSeven = true;
-                    Platform.runLater(() -> showBanner(inGameImageRepository.ROBBER_ACTIVATED));
+                    Platform.runLater(() -> {
+                            soundService.play(ROBBER_ACTIVATE);
+                            showBanner(inGameImageRepository.ROBBER_ACTIVATED);
+                    });
                 }
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
                     messageText.setText("Rob A Player");

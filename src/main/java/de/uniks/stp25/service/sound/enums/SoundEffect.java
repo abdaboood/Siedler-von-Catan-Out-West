@@ -5,7 +5,6 @@ public enum SoundEffect {
     LOGIN_SIGNUP("ui/login_signup.mp3"),
 
     // AuthScreen
-    RETURN("ui/return_click.mp3"),
     LOGOUT("ui/logout_click.mp3"),
     // MainScreen
     CREATE_GAME("ui/create_game.mp3"),
