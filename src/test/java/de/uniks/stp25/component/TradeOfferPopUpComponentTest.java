@@ -2,6 +2,7 @@ package de.uniks.stp25.component;
 
 import de.uniks.stp25.api.PioneersApi;
 import de.uniks.stp25.api.UsersApi;
+import de.uniks.stp25.api.dto.ResourceCountDto;
 import de.uniks.stp25.api.dto.ResourceDto;
 import de.uniks.stp25.service.TokenStorage;
 import io.reactivex.rxjava3.core.Observable;
@@ -84,9 +85,8 @@ public class TradeOfferPopUpComponentTest {
 
     @Test
     void convertOfferedResourcesNegatesAllValues() {
-        ResourceDto offered = new ResourceDto(1, 2, 3, 4, 5, 6);
-        ResourceDto converted = controller.convertOfferedResources(offered);
-        assertEquals(-1, converted.unknown());
+        ResourceCountDto offered = new ResourceCountDto(2, 3, 4, 5, 6);
+        ResourceCountDto converted = controller.convertOfferedResources(offered);
         assertEquals(-2, converted.grain());
         assertEquals(-3, converted.brick());
         assertEquals(-4, converted.ore());
@@ -96,9 +96,8 @@ public class TradeOfferPopUpComponentTest {
 
     @Test
     void convertOfferedResourcesInvertsNegativeToPositive() {
-        ResourceDto offered = new ResourceDto(-1, -2, -3, -4, -5, -6);
-        ResourceDto converted = controller.convertOfferedResources(offered);
-        assertEquals(1, converted.unknown());
+        ResourceCountDto offered = new ResourceCountDto(-2, -3, -4, -5, -6);
+        ResourceCountDto converted = controller.convertOfferedResources(offered);
         assertEquals(2, converted.grain());
         assertEquals(3, converted.brick());
         assertEquals(4, converted.ore());
