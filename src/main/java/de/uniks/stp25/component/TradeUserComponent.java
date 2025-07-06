@@ -139,12 +139,11 @@ public class TradeUserComponent extends VBox implements ReusableItemComponent<Pl
                     }
                 }));
 
-            } else if (event.data().action().equals("accept")
-                    && event.data().userId().equals(tokenStorage.getUserId())
-                    && event.data().partner().equals(playerDto.userId())) {
+            } else if (event.data().action().equals("accept")) {
 
                 ResourceCountDto r1 = event.data().resources();
                 // if one of these values is != 0, it means, trade was successful and everything has to reset
+                //TODO: Teste, was passiert wenn alle ablehnen -> resette tradestatus, bei neuem trade
                 if ((r1.brick() != 0)
                         && (r1.grain() != 0)
                         && (r1.ore() != 0)
@@ -155,6 +154,11 @@ public class TradeUserComponent extends VBox implements ReusableItemComponent<Pl
                     currentValidOffer = null;
                     currentOfferPartnerId = null;
                 }
+            } else if (event.data().action().equals("build")
+                    && (event.data().building() == null)
+                    && (event.data().robber() == null)
+                    && (event.data().resources() != null)) {
+                offerStatus.setImage(imageRepository.TRADE_STATUS);
             }
         });
     }
@@ -175,11 +179,11 @@ public class TradeUserComponent extends VBox implements ReusableItemComponent<Pl
 
         disposables.add(sub);
 
-        // reset trade Status
-        offerStatus.setImage(imageRepository.TRADE_STATUS);
-        isTradeValid = false;
-        currentValidOffer = null;
-        currentOfferPartnerId = null;
+//        // reset trade Status
+//        offerStatus.setImage(imageRepository.TRADE_STATUS);
+//        isTradeValid = false;
+//        currentValidOffer = null;
+//        currentOfferPartnerId = null;
     }
 
     public void rejectOffer(String id) {
