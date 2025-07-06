@@ -93,7 +93,13 @@ public class MessageComponent extends VBox implements ReusableItemComponent<Mess
         subscriber.subscribe(messagesApi.deleteMessage(group._id(), item._id()),
                 response -> {
                     if (response.isSuccessful()) {
-                        soundService.play(DELETE_MESSAGE);
+                        if (soundService != null) {
+                            try {
+                                soundService.play(DELETE_MESSAGE);
+                            } catch (Exception e) {
+                                System.err.println("Fehler beim Abspielen des Sounds: " + e);
+                            }
+                        }
                     } else {
                         System.err.println("Failed to delete message: " + response.message());
                     }

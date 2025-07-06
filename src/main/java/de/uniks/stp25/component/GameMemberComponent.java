@@ -10,7 +10,6 @@ import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.api.dto.Member;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.service.sound.SoundService;
-import de.uniks.stp25.service.sound.enums.SoundEffect;
 import de.uniks.stp25.ws.EventListener;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
@@ -27,6 +26,7 @@ import org.jetbrains.annotations.NotNull;
 import javax.inject.Inject;
 import java.util.Objects;
 
+import static de.uniks.stp25.service.sound.enums.SoundEffect.KICK_MEMBER;
 import static de.uniks.stp25.util.Constants.QUESTION_PATH;
 
 @Component(view = "GameMember.fxml")
@@ -57,7 +57,7 @@ public class GameMemberComponent extends HBox implements ReusableItemComponent<M
     @Inject
     App app;
     @Inject
-    SoundService soundService;
+    public SoundService soundService;
 
     @Inject
     public GameMemberComponent() {
@@ -67,14 +67,21 @@ public class GameMemberComponent extends HBox implements ReusableItemComponent<M
         if (userId != null) {
             gameMembersApi.deleteMember(gameId, userId).subscribe(
                     response -> {
-                        if (!response.isSuccessful()) {
+                        if (response.isSuccessful()) {
+                            if (soundService != null) {
+                                try {
+                                    soundService.play(KICK_MEMBER);
+                                } catch (Exception e) {
+                                    System.err.println("Fehler beim Abspielen des Sounds: " + e);
+                                }
+                            }
+                        } else {
                             String errorMessage = Objects.requireNonNull(response.errorBody()).string();
                             JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
                             String message = error.get("message").getAsString();
                             System.err.println(message);
-                        } else {
-                            soundService.play(SoundEffect.KICK_MEMBER);
                         }
+
                     }, Throwable::printStackTrace
             );
         }

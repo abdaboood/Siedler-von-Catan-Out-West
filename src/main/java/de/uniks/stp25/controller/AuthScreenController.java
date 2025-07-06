@@ -32,6 +32,8 @@ import org.fulib.fx.annotation.event.OnRender;
 
 import javax.inject.Inject;
 
+import static de.uniks.stp25.service.sound.enums.SoundEffect.LOGIN_SIGNUP;
+
 @Controller
 public class AuthScreenController {
     private final App app;
@@ -126,7 +128,13 @@ public class AuthScreenController {
                         .graphic(avatar)
                         .owner(app.stage())
                         .show();
-                soundService.play(SoundEffect.LOGIN_SIGNUP);
+                if (soundService != null) {
+                    try {
+                        soundService.play(LOGIN_SIGNUP);
+                    } catch (Exception e) {
+                        System.err.println("Fehler beim Abspielen des Sounds: " + e);
+                    }
+                }
                 app.show("/mainScreen");
             }
         }));

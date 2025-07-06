@@ -8,9 +8,7 @@ import de.uniks.stp25.api.dto.*;
 import de.uniks.stp25.component.*;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.service.sound.SoundService;
-import de.uniks.stp25.service.sound.enums.SoundEffect;
 import de.uniks.stp25.storage.Location;
-
 import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.util.InGameImageRepository;
 import de.uniks.stp25.ws.EventListener;
@@ -51,6 +49,7 @@ import java.util.Optional;
 import java.util.function.Consumer;
 
 import static de.uniks.stp25.service.sound.enums.SoundEffect.ROBBER_ACTIVATE;
+import static de.uniks.stp25.service.sound.enums.SoundEffect.SKIP_ACTION;
 
 @Controller(view = "InGameScreen.fxml")
 @Title("Out West - InGame")
@@ -664,8 +663,14 @@ public class InGameScreenController {
                 if (!rolledSeven) {
                     rolledSeven = true;
                     Platform.runLater(() -> {
-                            soundService.play(ROBBER_ACTIVATE);
-                            showBanner(inGameImageRepository.ROBBER_ACTIVATED);
+                        if (soundService != null) {
+                            try {
+                                soundService.play(ROBBER_ACTIVATE);
+                            } catch (Exception e) {
+                                System.err.println("Fehler beim Abspielen des Sounds: " + e);
+                            }
+                        }
+                        showBanner(inGameImageRepository.ROBBER_ACTIVATED);
                     });
                 }
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
@@ -817,7 +822,13 @@ public class InGameScreenController {
                 String currentPlayer = stateDtoResponse.body().expectedMoves().getFirst().players().getFirst();
                 if (currentMove.equals("build") && tokenStorage.getUserId().equals(currentPlayer)) {
                     subscriber.subscribe(pioneersApi.postMove(this.currentGameId, currentMove, null), response -> {
-                        soundService.play(SoundEffect.SKIP_ACTION);
+                        if (soundService != null) {
+                            try {
+                                soundService.play(SKIP_ACTION);
+                            } catch (Exception e) {
+                                System.err.println("Fehler beim Abspielen des Sounds: " + e);
+                            }
+                        }
                     }, Throwable::printStackTrace);
                 }
             }

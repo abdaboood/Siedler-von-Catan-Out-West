@@ -27,6 +27,8 @@ import javax.inject.Inject;
 import java.util.Map;
 import java.util.Objects;
 
+import static de.uniks.stp25.service.sound.enums.SoundEffect.CREATE_GAME;
+
 @Component(view = "GameListCreateGame.fxml")
 public class GameListCreateGameComponent extends StackPane {
     public final CompositeDisposable subscriptions = new CompositeDisposable();
@@ -132,7 +134,13 @@ public class GameListCreateGameComponent extends StackPane {
                         app.setGroupMemberList(groupMemberList);
 
                         // opens the LobbyScreen of the created game
-                        soundService.play(SoundEffect.CREATE_GAME);
+                        if (soundService != null) {
+                            try {
+                                soundService.play(CREATE_GAME);
+                            } catch (Exception e) {
+                                System.err.println("Fehler beim Abspielen des Sounds: " + e);
+                            }
+                        }
                         app.show("/lobbyScreen", Map.of("activeGame", Objects.requireNonNull(response.body())));
                     });
                 } else {

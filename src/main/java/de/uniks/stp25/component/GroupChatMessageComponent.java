@@ -101,7 +101,13 @@ public class GroupChatMessageComponent extends HBox implements ReusableItemCompo
                     if (!response.isSuccessful()) {
                         System.err.println("Failed to delete message: " + response.message());
                     } else {
-                        soundService.play(DELETE_MESSAGE);
+                        if (soundService != null) {
+                            try {
+                                soundService.play(DELETE_MESSAGE);
+                            } catch (Exception e) {
+                                System.err.println("Fehler beim Abspielen des Sounds: " + e);
+                            }
+                        }
                     }
                 },
                 throwable -> System.err.println("Error deleting message: " + throwable.getMessage()));

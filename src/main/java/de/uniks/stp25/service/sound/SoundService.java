@@ -20,7 +20,7 @@ public class SoundService {
     }
 
     private void preloadAll() {
-        if(Constants.isRunningInCI()) {
+        if (Constants.isRunningInCI()) {
             return;
         }
         for (SoundEffect effect : SoundEffect.values()) {
@@ -41,6 +41,8 @@ public class SoundService {
             if (clip != null) {
                 clip.play();
             }
+        } else {
+            return;
         }
     }
 }

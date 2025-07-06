@@ -32,6 +32,8 @@ import javax.inject.Inject;
 import java.util.List;
 import java.util.Objects;
 
+import static de.uniks.stp25.service.sound.enums.SoundEffect.DICE_ROLL;
+
 @Component(view = "DiceComponent.fxml")
 public class DiceComponent extends StackPane implements ReusableItemComponent<String> {
     @FXML
@@ -51,7 +53,7 @@ public class DiceComponent extends StackPane implements ReusableItemComponent<St
     @Inject
     public EventListener eventListener;
     @Inject
-    SoundService soundService;
+    public SoundService soundService;
     AnimationTimer animationTimer;
     double x = 10;
     double y = 80;
@@ -131,7 +133,13 @@ public class DiceComponent extends StackPane implements ReusableItemComponent<St
         diceTwoImageView.setY(y + 200);
 
         animationTimer.start();
-        soundService.play(SoundEffect.DICE_ROLL);
+        if (soundService != null) {
+            try {
+                soundService.play(DICE_ROLL);
+            } catch (Exception e) {
+                System.err.println("Fehler beim Abspielen des Sounds: " + e);
+            }
+        }
 
     }
 

@@ -10,7 +10,6 @@ import de.uniks.stp25.api.dto.Member;
 import de.uniks.stp25.api.dto.User;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.service.sound.SoundService;
-import de.uniks.stp25.service.sound.enums.SoundEffect;
 import io.reactivex.rxjava3.core.Observable;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
@@ -27,6 +26,8 @@ import javax.inject.Inject;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+
+import static de.uniks.stp25.service.sound.enums.SoundEffect.LEAVE;
 
 @Component(view = "LeaveLobbyPopup.fxml")
 public class LeaveLobbyPopupComponent extends StackPane {
@@ -60,7 +61,7 @@ public class LeaveLobbyPopupComponent extends StackPane {
     public String currentGameId;
     public String currentUserId;
     @Inject
-    SoundService soundService;
+    public SoundService soundService;
 
     @Inject
     public LeaveLobbyPopupComponent() {
@@ -226,7 +227,13 @@ public class LeaveLobbyPopupComponent extends StackPane {
     }
 
     private void goToMainScreen() {
-        soundService.play(SoundEffect.LEAVE);
+        if (soundService != null) {
+            try {
+                soundService.play(LEAVE);
+            } catch (Exception e) {
+                System.err.println("Fehler beim Abspielen des Sounds: " + e);
+            }
+        }
         app.show("/mainScreen");
     }
 

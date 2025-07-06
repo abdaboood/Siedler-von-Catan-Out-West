@@ -42,6 +42,8 @@ import javax.inject.Inject;
 import java.util.Map;
 import java.util.Objects;
 
+import static de.uniks.stp25.service.sound.enums.SoundEffect.START_GAME;
+
 @Controller(view = "LobbyScreen.fxml")
 @Title("Out West - LobbyScreen")
 public class LobbyScreenController {
@@ -326,7 +328,13 @@ public class LobbyScreenController {
     }
 
     private void startPioneers() {
-        soundService.play(SoundEffect.START_GAME);
+        if (soundService != null) {
+            try {
+                soundService.play(START_GAME);
+            } catch (Exception e) {
+                System.err.println("Fehler beim Abspielen des Sounds: " + e);
+            }
+        }
         app.show("/inGameScreen", Map.of("gameId", currentGameId, "gameDto", gameDto, "style", InGameImageRepository.TWO_D_STYLE));
     }
 
