@@ -17,6 +17,7 @@ import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
@@ -41,7 +42,6 @@ import org.fulib.fx.controller.Subscriber;
 import javax.inject.Inject;
 import javax.inject.Provider;
 import java.util.*;
-import javax.inject.Singleton;
 import java.util.function.Consumer;
 
 @Controller(view = "InGameScreen.fxml")
@@ -169,6 +169,7 @@ public class InGameScreenController {
     boolean foundingPhaseOver = false;
     boolean rolledSeven = false;
     String partnerId;
+    String owner;
     @SubComponent
     @Inject
     TradeOfferPopUpComponent tradeOfferPopUpComponent;
@@ -738,6 +739,7 @@ public class InGameScreenController {
         style = InGameImageRepository.THREE_D_STYLE;
         reloadView();
         setDisabledProperty();
+
     }
 
 
@@ -748,6 +750,7 @@ public class InGameScreenController {
         ownResourcesComponent.setImages(style);
         buildingComponent.setImages(style);
         inGamePlayerList.setStyle(style);
+        robberComponent.setResourcesImages(style);
 
         // TODO reload all images changed by 2D/3D
     }
@@ -847,65 +850,82 @@ public class InGameScreenController {
     }
 
     //_______________________________TradeOfferPopUpController______________________________________
+    public void handleExpectedMove(ExpectedMoveDto nextMove) {
+        if ("offer".equals(nextMove.action())) {
+            getOfferResources(resourceDto ->
+                    Platform.runLater(() -> showTradePopup(resourceDto))
+            );
+        } else {
+            Platform.runLater(this::hideTradePopup);
+        }
+    }
+
     @OnRender
     public void renderTradeOfferPopUp() {
-        disposables.add(pioneersApi.getState(currentGameId).subscribe(response -> {
-            if (response.isSuccessful() && response.body() != null) {
-                List<ExpectedMoveDto> moves = response.body().expectedMoves();
-                if (!moves.isEmpty()) {
-                    ExpectedMoveDto nextMove = moves.get(0);
-                    if ("offer".equals(nextMove.action())) {
-                        getOfferResources(resourceDto -> {
-                            Platform.runLater(() -> {
-                                if (!partnerId.equals(tokenStorage.getUserId())) return;
-                                tradeOfferPopUpComponent.init(resourceDto, style, partnerId);
-                                if (!rightPopupContainer.getChildren().contains(tradeOfferPopUpComponent)) {
-                                    rightPopupContainer.getChildren().add(tradeOfferPopUpComponent);
-                                }
-                                tradeOfferPopUpComponent.toFront();
-                            });
-                        });
-                    }
-                }
-            }
-        }));
 
+        // initial check
+        disposables.add(
+                pioneersApi.getState(currentGameId).subscribe(
+                        response -> {
+                            if (response.isSuccessful() && response.body() != null) {
+                                ExpectedMoveDto nextMove = response.body().expectedMoves().getFirst();
+                                handleExpectedMove(nextMove);
+                            }
+                        },
+                        err -> System.err.println("Error fetching initial state: " + err.getMessage())
+                )
+        );
+
+        // reactive updates
         subscriber.subscribe(
                 eventListener.listen("games." + currentGameId + ".state.updated", StateDto.class),
                 event -> {
-                    List<ExpectedMoveDto> moves = event.data().expectedMoves();
-                    if (!moves.isEmpty()) {
-                        ExpectedMoveDto nextMove = moves.get(0);
-                        if ("offer".equals(nextMove.action())) {
-                            getOfferResources(resourceDto -> {
-                                Platform.runLater(() -> {
-                                    if (!partnerId.equals(tokenStorage.getUserId())) return;
-                                    tradeOfferPopUpComponent.init(resourceDto, style, partnerId);
-                                    if (!rightPopupContainer.getChildren().contains(tradeOfferPopUpComponent)) {
-                                        rightPopupContainer.getChildren().add(tradeOfferPopUpComponent);
-                                    }
-                                    tradeOfferPopUpComponent.toFront();
-                                });
-                            });
-                        } else {
-                            if (rightPopupContainer.getChildren().contains(tradeOfferPopUpComponent) &&
-                                    tradeOfferPopUpComponent.isVisible()) {
-                                rightPopupContainer.getChildren().remove(tradeOfferPopUpComponent);
-                                tradeOfferPopUpComponent = null;
-                            }
-                        }
-                    }
+                    ExpectedMoveDto nextMove = event.data().expectedMoves().getFirst();
+                    handleExpectedMove(nextMove);
+
                 }
         );
     }
 
+    private void showTradePopup(ResourceDto resourceDto) {
+        if (Objects.isNull(partnerId) || partnerId.equals(tokenStorage.getUserId())) {
+
+            tradeOfferPopUpComponent.init(resourceDto, style, owner);
+            if (!rightPopupContainer.getChildren().contains(tradeOfferPopUpComponent)) {
+                rightPopupContainer.getChildren().add(tradeOfferPopUpComponent);
+                StackPane.setAlignment(tradeOfferPopUpComponent, Pos.BOTTOM_RIGHT);
+                StackPane.setMargin(tradeOfferPopUpComponent, new Insets(360, 10, 0, 0));
+            }
+            tradeOfferPopUpComponent.toFront();
+        }
+    }
+
+    private void hideTradePopup() {
+        if (rightPopupContainer.getChildren().remove(tradeOfferPopUpComponent)) {
+            tradeOfferPopUpComponent = null;
+        }
+    }
+
     public void getOfferResources(Consumer<ResourceDto> callback) {
-        disposables.add(pioneersApi.getMoves(currentGameId, tokenStorage.getUserId()).subscribe(response -> {
-            assert response.body() != null;
-            partnerId = response.body().getLast().partner();
-            ResourceDto aa = new ResourceDto(response.body().getLast().resources().unknown(), response.body().getLast().resources().grain(), response.body().getLast().resources().brick(), response.body().getLast().resources().ore(), response.body().getLast().resources().lumber(), response.body().getLast().resources().wool());
-            callback.accept(aa);
-        }));
+        disposables.add(
+                pioneersApi.getMoves(currentGameId, null).subscribe(
+                        response -> {
+                            if (response.body() != null) {
+                                partnerId = response.body().getLast().partner();
+                                owner = response.body().getLast().userId();
+                                var m = response.body().getLast().resources();
+                                ResourceDto dto = new ResourceDto(
+                                        m.unknown(), m.grain(), m.brick(),
+                                        m.ore(), m.lumber(), m.wool()
+                                );
+                                callback.accept(dto);
+                            } else {
+                                System.err.println("Failed to load moves: " + response.message());
+                            }
+                        },
+                        err -> System.err.println("Error fetching moves: " + err.getMessage())
+                )
+        );
     }
     //_______________________________TradeOfferPopUpController______________________________________
 

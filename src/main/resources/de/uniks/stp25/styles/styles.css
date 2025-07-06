@@ -218,6 +218,12 @@
     -fx-font-family: "Ravie";
     -fx-font-size: 13px;
 }
+.resource-label-minus {
+    -fx-text-fill: red;
+}
+.resource-label-plus {
+    -fx-text-fill: green;
+}
 
 .scroll-pane.transparent {
     -fx-background-color: transparent;
@@ -257,4 +263,52 @@
     -fx-background-color: transparent;
     -fx-padding: 0;
     -fx-border-color: transparent;
+}
+
+/* 9-Slice-Hintergrund */
+.trade-popup-bg {
+    -fx-border-image-source: url("/de/uniks/stp25/icons/trading/TradeOfferPopUpBackground.png");
+    -fx-border-image-slice: 36 28 18 36 fill;
+    -fx-border-image-width: 36 28 18 36;
+    -fx-border-image-repeat: stretch;
+    -fx-pref-width: 285px;
+}
+
+/* Innenabstände um Header, Body und Footer */
+.trade-popup-content {
+    -fx-padding: 22 28 18 36;
+}
+
+/* Titel oben */
+.trade-popup-title {
+    -fx-text-fill: black;
+    -fx-font-family: "Ravie";
+    -fx-font-size: 19px;
+    -fx-alignment: center;
+    -fx-max-width: Infinity;
+}
+
+/* Mittelteil mit Ressourcen */
+.trade-popup-body {
+    -fx-alignment: TOP_LEFT;
+    -fx-max-width: 180;
+}
+
+/* Footer-Buttons */
+.trade-popup-footer {
+    /* reicht meist nur für spacing */
+}
+
+.trade-popup-button {
+    -fx-background-color: transparent;
+    -fx-cursor: hand;
+}
+.trade-accept-button  {
+    -fx-graphic: url("/de/uniks/stp25/icons/trading/done.jpg");
+    -fx-background-radius: 10;
+
+}
+.trade-deny-button    {
+    -fx-graphic: url("/de/uniks/stp25/icons/trading/decline.png");
+    -fx-background-radius: 10;
 }
