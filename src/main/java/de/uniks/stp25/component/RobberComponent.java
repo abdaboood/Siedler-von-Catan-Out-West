@@ -351,6 +351,7 @@ public class RobberComponent extends StackPane {
             subscriber.subscribe(pioneersApi.postMove(gameId, "drop", null, null, dropResources, null), response -> {
                 if (response.isSuccessful()) {
                     closePopup();
+                    allPlayers.clear();
                     robbingContainer.setVisible(false);
                     dropContainer.setVisible(false);
                     woolCount = 0;
@@ -390,8 +391,7 @@ public class RobberComponent extends StackPane {
                 }, Throwable::printStackTrace);
         subscriber.subscribe(pioneersApi.getPlayer(gameId, currentUserId), response -> {
             if (response.isSuccessful()) {
-                assert response.body() != null;
-                playerResources = response.body().resources();
+                playerResources = Objects.requireNonNull(response.body()).resources();
                 int total = totalResources(response.body().resources());
                 if (total > 7) {
                     this.setVisible(true);
@@ -507,9 +507,10 @@ public class RobberComponent extends StackPane {
                 pioneersApi.postMove(gameId, "rob", null, rob, null, null),
                 response -> {
                     if (response.isSuccessful()) {
-                        assert response.body() != null;
                         closePopup();
-                        playersIDsCanBeRobbed.setAll("");
+                        allPlayers.clear();
+                        buildings.clear();
+                        playersIDsCanBeRobbed.clear();
                         playerAvatar1.setVisible(false);
                         playerAvatar2.setVisible(false);
                         playerAvatar3.setVisible(false);
@@ -591,7 +592,25 @@ public class RobberComponent extends StackPane {
 
     @OnDestroy
     public void onDestroy() {
-        subscriber.dispose();
-        wsSubscriber.dispose();
+        try {
+            if (subscriber != null) {
+                subscriber.dispose();
+                subscriber = null;
+            }
+
+            if (wsSubscriber != null) {
+                wsSubscriber.dispose();
+                wsSubscriber = null;
+            }
+        } catch (Exception e) {
+            System.err.println("Error during cleanup: " + e.getMessage());
+            e.printStackTrace();
+        }
+
+        allPlayers.clear();
+        playersIDsCanBeRobbed.clear();
+        playerResources = null;
+        selectedTargetId = null;
+        lastClickedLocation = null;
     }
 }
