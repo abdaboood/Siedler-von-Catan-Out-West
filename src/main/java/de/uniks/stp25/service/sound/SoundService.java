@@ -36,7 +36,6 @@ public class SoundService {
     }
 
     public void play(SoundEffect effect) {
-
         if (!Constants.isRunningInCI()) {
             AudioClip clip = clips.get(effect);
             if (clip != null) {
