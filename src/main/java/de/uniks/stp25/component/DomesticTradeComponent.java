@@ -1,5 +1,7 @@
 package de.uniks.stp25.component;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.PioneersApi;
 import de.uniks.stp25.api.UsersApi;
@@ -35,8 +37,10 @@ import org.fulib.fx.constructs.listview.ComponentListCell;
 
 import javax.inject.Inject;
 import javax.inject.Provider;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 @Component(view = "DomesticTrade.fxml")
 public class DomesticTradeComponent extends VBox {
@@ -96,6 +100,7 @@ public class DomesticTradeComponent extends VBox {
 
     private final List<ListCell<PlayerDto>> styledCells = new ArrayList<>();
     private PlayerDto chosenPlayer;
+    TradeMenuComponent tradeMenuComponent;
 
 
     private final BehaviorSubject<Integer> brickCount = BehaviorSubject.createDefault(0);
@@ -128,15 +133,11 @@ public class DomesticTradeComponent extends VBox {
                         .filter(p -> !p.userId().equals(tokenStorage.getUserId()))
                         .toList();
 
-                Platform.runLater(() -> {
-                    players.setAll(filteredPlayers);
-                });
+                Platform.runLater(() -> players.setAll(filteredPlayers));
             } else {
                 System.err.println(response.message());
             }
-        }, error -> {
-            System.err.println(error.getMessage());
-        }));
+        }, error -> System.err.println(error.getMessage())));
     }
 
 
@@ -217,12 +218,21 @@ public class DomesticTradeComponent extends VBox {
                                 });
                             } else {
                                 Platform.runLater(() -> {
-                                    Label label = new Label(response2.message());
+                                    String errorMessage;
+                                    try {
+                                        errorMessage = Objects.requireNonNull(response2.errorBody()).string();
+                                    } catch (IOException e) {
+                                        throw new RuntimeException(e);
+                                    }
+                                    JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
+                                    String message = error.get("message").getAsString();
+                                    Label label = new Label(message);
                                     label.setTextFill(Color.RED);
                                     PopOver pop = new PopOver(label);
                                     pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
                                     pop.show(tradeButton);
                                 });
+
                             }
                         });
                         disposables.add(sub2);
@@ -237,12 +247,21 @@ public class DomesticTradeComponent extends VBox {
                                 });
                             } else {
                                 Platform.runLater(() -> {
-                                    Label label = new Label(response3.message());
+                                    String errorMessage;
+                                    try {
+                                        errorMessage = Objects.requireNonNull(response3.errorBody()).string();
+                                    } catch (IOException e) {
+                                        throw new RuntimeException(e);
+                                    }
+                                    JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
+                                    String message = error.get("message").getAsString();
+                                    Label label = new Label(message);
                                     label.setTextFill(Color.RED);
                                     PopOver pop = new PopOver(label);
                                     pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
                                     pop.show(tradeButton);
                                 });
+
                             }
                         });
                         disposables.add(sub3);
@@ -259,11 +278,6 @@ public class DomesticTradeComponent extends VBox {
             }
         });
         disposables.add(sub);
-
-        //TODO: das hier noch nachschauen
-        //resetStatus for next trade
-        //resetStatus();
-
     }
 
     public void leaveTradeMenu(MouseEvent event) {
@@ -277,15 +291,16 @@ public class DomesticTradeComponent extends VBox {
     }
 
     public void backToTradeMenu() {
-        // TODO: Go back to Menu
-        node1.setEffect(null);
-        node2.setEffect(null);
-        node2.setDisable(false);
         if (this.getParent() instanceof StackPane parent) {
             parent.getChildren().remove(this);
+            if (tradeMenuComponent != null) {
+                if (!parent.getChildren().contains(tradeMenuComponent)) {
+                    parent.getChildren().add(tradeMenuComponent);
+                }
+                tradeMenuComponent.toFront();
+            }
         }
         resetStatus();
-
     }
 
     private void resetStatus() {
@@ -302,9 +317,10 @@ public class DomesticTradeComponent extends VBox {
 
     }
 
-    public void setRootNode(Node node1, Node node2) {
+    public void setRootNode(Node node1, Node node2, TradeMenuComponent tradeMenuComponent) {
         this.node1 = node1;
         this.node2 = node2;
+        this.tradeMenuComponent = tradeMenuComponent; // Speichere die Referenz
     }
 
     public void giveBrick() {

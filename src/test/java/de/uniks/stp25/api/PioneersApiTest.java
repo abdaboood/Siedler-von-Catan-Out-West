@@ -407,7 +407,7 @@ public class PioneersApiTest {
     void testPostMove_FullVersion_Success() {
         CreateBuildingDto building = new CreateBuildingDto(1, 2, -3, 4, "settlement");
         RobberDto robber = new RobberDto(1.0, 2.0, -3.0, "player1");
-        ResourceDto resources = new ResourceDto(1, 2, 3, 4, 5, 6);
+        ResourceCountDto resources = new ResourceCountDto(2, 3, 4, 5, 6);
 
         Observable<Response<MoveDto>> result = pioneersApi.postMove("game123", "build", building, robber, resources, "partner1");
 
@@ -421,7 +421,7 @@ public class PioneersApiTest {
     void testPostMove_FullVersion_WithValidParameters_ReturnsObservable() {
         CreateBuildingDto building = new CreateBuildingDto(0, 0, 0, 1, "road");
         RobberDto robber = new RobberDto(2.0, 1.0, -3.0, "player2");
-        ResourceDto resources = new ResourceDto(2, 1, 0, 3, 1, 4);
+        ResourceCountDto resources = new ResourceCountDto(1, 0, 3, 1, 4);
 
         Observable<Response<MoveDto>> result = pioneersApi.postMove("game456", "founding-settlement-1", building, robber, resources, "partner2");
 
@@ -579,7 +579,7 @@ public class PioneersApiTest {
     void testOverloadedMethods_BothPostMoveVersionsWork() {
         CreateBuildingDto building = new CreateBuildingDto(1, 1, -2, 0, "settlement");
         RobberDto robber = new RobberDto(1.0, 2.0, -3.0, "player1");
-        ResourceDto resources = new ResourceDto(1, 2, 3, 4, 5, 6);
+        ResourceCountDto resources = new ResourceCountDto(2, 3, 4, 5, 6);
 
         pioneersApi.postMove("game1", "build", building);
         pioneersApi.postMove("game2", "build", building, robber, resources, "partner");

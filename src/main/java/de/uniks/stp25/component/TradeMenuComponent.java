@@ -2,7 +2,6 @@ package de.uniks.stp25.component;
 
 import de.uniks.stp25.util.InGameImageRepository;
 import javafx.fxml.FXML;
-import javafx.scene.Group;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.image.ImageView;
@@ -51,7 +50,6 @@ public class TradeMenuComponent extends StackPane {
         tradeMenuBackground.setImage(imageRepository.TRADE_BANNER);
     }
 
-
     public void leaveTradeMenu() {
         node1.setEffect(null);
         node2.setEffect(null);
@@ -66,7 +64,8 @@ public class TradeMenuComponent extends StackPane {
         if (this.getParent() instanceof StackPane parent) {
             parent.getChildren().remove(this);
             parent.getChildren().add(domesticTradeComponent);
-            domesticTradeComponent.setRootNode(node1, node2);
+            domesticTradeComponent.setRootNode(node1, node2, this);
+            domesticTradeComponent.toFront();
         }
     }
 

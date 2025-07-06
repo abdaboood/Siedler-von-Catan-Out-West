@@ -9,45 +9,39 @@
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
-<fx:root alignment="TOP_CENTER" prefHeight="418" prefWidth="375.0" style="-fx-background-color: transparent;"
-         stylesheets="@../styles/styles.css" type="VBox" xmlns="http://javafx.com/javafx/21"
-         xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.TradeOfferPopUpComponent">
+<fx:root alignment="TOP_CENTER" prefHeight="418" prefWidth="375.0" style="-fx-background-color: transparent;" stylesheets="@../styles/styles.css" type="VBox" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.TradeOfferPopUpComponent">
 
     <!-- Hintergrund mit 9-Slice -->
     <StackPane fx:id="popupStack" alignment="TOP_CENTER" prefHeight="418" prefWidth="351.0">
         <ImageView fitHeight="418" fitWidth="375.0">
-            <Image url="@../icons/trading/TradeOfferPopUpBackground.png"/>
+            <Image url="@../icons/trading/TradeOfferPopUpBackground.png" />
         </ImageView>
 
         <!-- Overlay-Inhalt -->
         <AnchorPane prefHeight="418" prefWidth="295">
 
             <!-- 1) Titel -->
-            <Label fx:id="traderNameLabel" styleClass="trade-popup-title" text="Offer from …" AnchorPane.leftAnchor="0"
-                   AnchorPane.rightAnchor="0" AnchorPane.topAnchor="20"/>
+            <Label fx:id="traderNameLabel" styleClass="trade-popup-title" text="Offer from …" AnchorPane.leftAnchor="0" AnchorPane.rightAnchor="0" AnchorPane.topAnchor="20" />
 
             <!-- 2a) Linke Box für 4. & 5. Resource -->
-            <VBox fx:id="resourcesLeftBox" alignment="TOP_RIGHT" layoutX="38.0" prefHeight="200" prefWidth="122.0"
-                  spacing="11" AnchorPane.leftAnchor="38.0" AnchorPane.topAnchor="90"/>
+            <VBox fx:id="resourcesLeftBox" alignment="TOP_RIGHT" layoutX="38.0" prefHeight="200" prefWidth="122.0" spacing="11" AnchorPane.leftAnchor="38.0" AnchorPane.topAnchor="90" />
 
             <!-- 2b) Rechte Box für 1.–3. Resource -->
-            <VBox fx:id="resourcesRightBox" alignment="TOP_RIGHT" prefHeight="200" prefWidth="128.0" spacing="11"
-                  AnchorPane.rightAnchor="60" AnchorPane.topAnchor="90"/>
+            <VBox fx:id="resourcesRightBox" alignment="TOP_RIGHT" prefHeight="200" prefWidth="128.0" spacing="11" AnchorPane.rightAnchor="60" AnchorPane.topAnchor="90" />
 
             <!-- 3) Footer-Buttons -->
-            <HBox alignment="CENTER" layoutX="20.0" layoutY="283.0" prefHeight="70" prefWidth="254" spacing="38"
-                  AnchorPane.bottomAnchor="65.0" AnchorPane.leftAnchor="20.0" AnchorPane.rightAnchor="20.0">
+            <HBox alignment="CENTER" layoutX="20.0" layoutY="283.0" prefHeight="70" prefWidth="254" spacing="38" AnchorPane.bottomAnchor="65.0" AnchorPane.leftAnchor="20.0" AnchorPane.rightAnchor="20.0">
                 <Button fx:id="acceptButton" prefHeight="65" prefWidth="65" styleClass="trade-popup-button">
                     <graphic>
-                        <ImageView fitHeight="60" fitWidth="60" preserveRatio="true">
-                            <Image url="@../icons/trading/done.jpg"/>
+                        <ImageView fitHeight="49.0" fitWidth="50.0" preserveRatio="true">
+                            <Image url="@../icons/trading/done.png" />
                         </ImageView>
                     </graphic>
                 </Button>
                 <Button fx:id="denyButton" prefHeight="65" prefWidth="65" styleClass="trade-popup-button">
                     <graphic>
-                        <ImageView fitHeight="60" fitWidth="60" preserveRatio="true">
-                            <Image url="@../icons/trading/decline.png"/>
+                        <ImageView fitHeight="60.0" fitWidth="60.0" preserveRatio="true">
+                            <Image url="@../icons/trading/decline.png" />
                         </ImageView>
                     </graphic>
                 </Button>
