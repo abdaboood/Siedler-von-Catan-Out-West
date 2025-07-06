@@ -53,7 +53,7 @@
                      </children>
                   </HBox>
                </children></HBox>
-            <HBox prefHeight="100.0" prefWidth="200.0" VBox.vgrow="ALWAYS">
+            <HBox prefHeight="740.0" prefWidth="1560.0" VBox.vgrow="ALWAYS">
                <children>
                   <VBox alignment="BOTTOM_LEFT" maxWidth="300.0" prefWidth="300.0" spacing="10.0">
                      <children>
@@ -140,11 +140,12 @@
                   </VBox>
                   <VBox prefHeight="200.0" prefWidth="100.0" HBox.hgrow="ALWAYS">
                      <children>
+                        <VBox fx:id="inGameTimerContainer" prefHeight="30.0" />
                         <ScrollPane fitToHeight="true" fitToWidth="true" prefHeight="200.0" prefWidth="200.0" VBox.vgrow="ALWAYS">
                            <content>
-                              <VBox fx:id="mapComponentContainer" prefHeight="200.0" prefWidth="100.0" HBox.hgrow="ALWAYS" VBox.vgrow="ALWAYS">
+                              <VBox fx:id="mapComponentContainer" prefHeight="555.0" prefWidth="905.0" HBox.hgrow="ALWAYS" VBox.vgrow="ALWAYS">
                                  <children>
-                                    <ImageView fx:id="boardImage" fitHeight="593.0" fitWidth="935.0" pickOnBounds="true" preserveRatio="true" VBox.vgrow="ALWAYS" />
+                                    <ImageView fx:id="boardImage" fitHeight="580.0" fitWidth="936.0" pickOnBounds="true" preserveRatio="true" VBox.vgrow="ALWAYS" />
                                  </children></VBox>
                            </content>
                            <VBox.margin>

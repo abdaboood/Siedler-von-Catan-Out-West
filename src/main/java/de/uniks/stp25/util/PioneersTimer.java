@@ -42,7 +42,7 @@ public class PioneersTimer {
                     updateProgressIndicator();
                 })
         );
-        timeline.setCycleCount(timeToUpdate);
+        timeline.setCycleCount((int) (duration / timeToUpdate * 1000));
         timeline.setOnFinished(event -> action.run());
     }
 
