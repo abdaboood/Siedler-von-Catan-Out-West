@@ -9,14 +9,15 @@ import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.Member;
 import de.uniks.stp25.api.dto.User;
 import de.uniks.stp25.service.TokenStorage;
+import de.uniks.stp25.service.sound.SoundService;
 import io.reactivex.rxjava3.core.Observable;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import javafx.scene.control.Button;
 import javafx.util.StringConverter;
 import org.fulib.fx.annotation.controller.Component;
 import retrofit2.Response;
@@ -25,6 +26,8 @@ import javax.inject.Inject;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+
+import static de.uniks.stp25.service.sound.enums.SoundEffect.LEAVE;
 
 @Component(view = "LeaveLobbyPopup.fxml")
 public class LeaveLobbyPopupComponent extends StackPane {
@@ -57,9 +60,12 @@ public class LeaveLobbyPopupComponent extends StackPane {
     public GameDto gameDto;
     public String currentGameId;
     public String currentUserId;
+    @Inject
+    public SoundService soundService;
 
     @Inject
-    public LeaveLobbyPopupComponent() {}
+    public LeaveLobbyPopupComponent() {
+    }
 
     @FXML
     private void initialize() {
@@ -148,7 +154,6 @@ public class LeaveLobbyPopupComponent extends StackPane {
     }
 
 
-
     @FXML
     public void onLeaveAsHostClicked() {
         Member selected = memberComboBox.getValue();
@@ -222,8 +227,16 @@ public class LeaveLobbyPopupComponent extends StackPane {
     }
 
     private void goToMainScreen() {
+        if (soundService != null) {
+            try {
+                soundService.play(LEAVE);
+            } catch (Exception e) {
+                System.err.println("Fehler beim Abspielen des Sounds: " + e);
+            }
+        }
         app.show("/mainScreen");
     }
+
     public void setGameDto(GameDto gameDto) {
         this.gameDto = gameDto;
         this.currentUserId = tokenStorage.getUserId();

@@ -84,7 +84,7 @@ public class GameBoardComponentExtraTest {
         stateField.setAccessible(true);
         stateField.set(component, state);
     }
-    
+
     private ComponentState getComponentState() throws Exception {
         Field stateField = GameBoardComponent.class.getDeclaredField("state");
         stateField.setAccessible(true);
