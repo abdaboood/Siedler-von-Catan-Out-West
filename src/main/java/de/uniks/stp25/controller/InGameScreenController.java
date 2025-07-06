@@ -43,7 +43,6 @@ import javax.inject.Inject;
 import javax.inject.Provider;
 import java.util.Comparator;
 import java.util.Map;
-import javax.inject.Singleton;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -173,6 +172,7 @@ public class InGameScreenController {
     boolean foundingPhaseOver = false;
     boolean rolledSeven = false;
     String partnerId;
+    String owner;
     @SubComponent
     @Inject
     TradeOfferPopUpComponent tradeOfferPopUpComponent;
@@ -907,15 +907,16 @@ public class InGameScreenController {
     }
 
     private void showTradePopup(ResourceDto resourceDto) {
-        if (!partnerId.equals(tokenStorage.getUserId())) return;
+        if (Objects.isNull(partnerId) || partnerId.equals(tokenStorage.getUserId())) {
 
-        tradeOfferPopUpComponent.init(resourceDto, style, partnerId);
-        if (!rightPopupContainer.getChildren().contains(tradeOfferPopUpComponent)) {
-            rightPopupContainer.getChildren().add(tradeOfferPopUpComponent);
-            StackPane.setAlignment(tradeOfferPopUpComponent, Pos.BOTTOM_RIGHT);
-            StackPane.setMargin(tradeOfferPopUpComponent, new Insets(360, 10, 0, 0));
+            tradeOfferPopUpComponent.init(resourceDto, style, owner);
+            if (!rightPopupContainer.getChildren().contains(tradeOfferPopUpComponent)) {
+                rightPopupContainer.getChildren().add(tradeOfferPopUpComponent);
+                StackPane.setAlignment(tradeOfferPopUpComponent, Pos.BOTTOM_RIGHT);
+                StackPane.setMargin(tradeOfferPopUpComponent, new Insets(360, 10, 0, 0));
+            }
+            tradeOfferPopUpComponent.toFront();
         }
-        tradeOfferPopUpComponent.toFront();
     }
 
     private void hideTradePopup() {
@@ -930,6 +931,7 @@ public class InGameScreenController {
                         response -> {
                             if (response.body() != null) {
                                 partnerId = response.body().getLast().partner();
+                                owner = response.body().getLast().userId();
                                 var m = response.body().getLast().resources();
                                 ResourceDto dto = new ResourceDto(
                                         m.unknown(), m.grain(), m.brick(),
