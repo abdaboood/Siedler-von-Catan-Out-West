@@ -101,6 +101,8 @@ public class InGameImageRepository {
     public final Image FOUNDING_PHASE_OVER_BANNER = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/foundingPhaseOverBanner.png")).toString());
     public final Image TURN_ORDER_SET_BANNER = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/turnOrderSetBanner.png")).toString());
     public final Image LONGEST_ROAD_WIN_BANNER = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/longestRoad/longestRoadBanner.png")).toString());
+    public final Image GAME_OVER_BANNER = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/gameOverScreen/gameOverBanner.png")).toString());
+
 
     // trading images
     public final Image TRADE_BANNER = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/trading/trade_popup.jpg")).toString());
