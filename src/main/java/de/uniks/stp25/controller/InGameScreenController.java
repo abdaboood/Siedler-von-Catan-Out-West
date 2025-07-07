@@ -922,7 +922,7 @@ public class InGameScreenController {
     }
 
     private void showTradePopup(ResourceCountDto resourceDto) {
-        if (Objects.isNull(partnerId) || partnerId.equals(tokenStorage.getUserId())) {
+        if (!owner.equals(tokenStorage.getUserId()) && (Objects.isNull(partnerId) || partnerId.equals(tokenStorage.getUserId()))) {
 
             tradeOfferPopUpComponent.init(resourceDto, style, owner);
             if (!rightPopupContainer.getChildren().contains(tradeOfferPopUpComponent)) {
