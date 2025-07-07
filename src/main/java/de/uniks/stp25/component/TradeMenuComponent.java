@@ -2,12 +2,12 @@ package de.uniks.stp25.component;
 
 import de.uniks.stp25.util.InGameImageRepository;
 import javafx.fxml.FXML;
-import javafx.scene.Group;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
 import org.fulib.fx.annotation.controller.Component;
+import org.fulib.fx.annotation.controller.SubComponent;
 import org.fulib.fx.annotation.event.OnInit;
 import org.fulib.fx.annotation.event.OnRender;
 
@@ -18,6 +18,9 @@ public class TradeMenuComponent extends StackPane {
 
     @Inject
     InGameImageRepository imageRepository;
+    @SubComponent
+    @Inject
+    DomesticTradeComponent domesticTradeComponent;
     @FXML
     ImageView tradeMenuBackground;
     @FXML
@@ -47,7 +50,6 @@ public class TradeMenuComponent extends StackPane {
         tradeMenuBackground.setImage(imageRepository.TRADE_BANNER);
     }
 
-
     public void leaveTradeMenu() {
         node1.setEffect(null);
         node2.setEffect(null);
@@ -59,8 +61,12 @@ public class TradeMenuComponent extends StackPane {
     }
 
     public void openDomesticTrade() {
-
-        //TODO: Trading with player
+        if (this.getParent() instanceof StackPane parent) {
+            parent.getChildren().remove(this);
+            parent.getChildren().add(domesticTradeComponent);
+            domesticTradeComponent.setRootNode(node1, node2, this);
+            domesticTradeComponent.toFront();
+        }
     }
 
     public void openMaritimeTrade() {

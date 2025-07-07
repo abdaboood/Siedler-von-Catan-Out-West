@@ -2,6 +2,7 @@ package de.uniks.stp25.component;
 
 import de.uniks.stp25.api.PioneersApi;
 import de.uniks.stp25.api.UsersApi;
+import de.uniks.stp25.api.dto.ResourceCountDto;
 import de.uniks.stp25.api.dto.ResourceDto;
 import de.uniks.stp25.service.TokenStorage;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
@@ -53,7 +54,7 @@ public class TradeOfferPopUpComponent extends VBox {
 
     private final CompositeDisposable disposables = new CompositeDisposable();
     private ResourceDto myResources;
-    private ResourceDto convertedResources;
+    private ResourceCountDto convertedResources;
     private String gameId;
     String userId;
     private String partnerId;
@@ -70,7 +71,7 @@ public class TradeOfferPopUpComponent extends VBox {
         denyButton.setOnMouseClicked(this::onDenyButtonClick);
     }
 
-    public void init(ResourceDto offeredResource, String style, String partnerId) {
+    public void init(ResourceCountDto offeredResource, String style, String partnerId) {
         this.partnerId = partnerId;
         this.userId = tokenStorage.getUserId();
         this.gameId = tokenStorage.getGameId();
@@ -230,7 +231,7 @@ public class TradeOfferPopUpComponent extends VBox {
 
     public void onDenyButtonClick(MouseEvent event) {
         disposables.add(
-                pioneersApi.postMove(gameId, "offer", null, null, new ResourceDto(0,0,0,0,0,0) , partnerId)
+                pioneersApi.postMove(gameId, "offer", null, null, new ResourceCountDto(0,0,0,0,0) , partnerId)
                         .subscribe(
                                 resp -> Platform.runLater(() ->
                                         tradeMessage = resp.message()),
@@ -240,9 +241,8 @@ public class TradeOfferPopUpComponent extends VBox {
         ((StackPane) this.getParent()).getChildren().remove(this);
     }
 
-    private ResourceDto convertOfferedResources(ResourceDto r) {
-        return new ResourceDto(
-                r.unknown() * 1,
+    private ResourceCountDto convertOfferedResources(ResourceCountDto r) {
+        return new ResourceCountDto(
                 r.grain() * 1,
                 r.brick() * 1,
                 r.ore() * 1,

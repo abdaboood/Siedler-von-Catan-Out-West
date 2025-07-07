@@ -758,6 +758,10 @@ public class InGameScreenController {
         reloadView();
         setDisabledProperty();
 
+        //TODO: lösche diese Zeile
+        System.out.println(tokenStorage.getUserId());
+        System.out.println(tokenStorage.getAccessToken());
+        System.out.println(tokenStorage.getGameId());
     }
 
 
@@ -917,8 +921,8 @@ public class InGameScreenController {
         );
     }
 
-    private void showTradePopup(ResourceDto resourceDto) {
-        if (Objects.isNull(partnerId) || partnerId.equals(tokenStorage.getUserId())) {
+    private void showTradePopup(ResourceCountDto resourceDto) {
+        if (!owner.equals(tokenStorage.getUserId()) && (Objects.isNull(partnerId) || partnerId.equals(tokenStorage.getUserId()))) {
 
             tradeOfferPopUpComponent.init(resourceDto, style, owner);
             if (!rightPopupContainer.getChildren().contains(tradeOfferPopUpComponent)) {
@@ -936,7 +940,7 @@ public class InGameScreenController {
         }
     }
 
-    public void getOfferResources(Consumer<ResourceDto> callback) {
+    public void getOfferResources(Consumer<ResourceCountDto> callback) {
         disposables.add(
                 pioneersApi.getMoves(currentGameId, null).subscribe(
                         response -> {
@@ -944,8 +948,8 @@ public class InGameScreenController {
                                 partnerId = response.body().getLast().partner();
                                 owner = response.body().getLast().userId();
                                 var m = response.body().getLast().resources();
-                                ResourceDto dto = new ResourceDto(
-                                        m.unknown(), m.grain(), m.brick(),
+                                ResourceCountDto dto = new ResourceCountDto(
+                                        m.grain(), m.brick(),
                                         m.ore(), m.lumber(), m.wool()
                                 );
                                 callback.accept(dto);

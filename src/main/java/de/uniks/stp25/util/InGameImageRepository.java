@@ -107,6 +107,10 @@ public class InGameImageRepository {
 
     // trading images
     public final Image TRADE_BANNER = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/trading/trade_popup.jpg")).toString());
+    public final Image DOMESTIC_BANNER = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/trading/tradeScreen.png")).toString());
+    public final Image ACCEPT_TRADE_STATUS = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/trading/done.png")).toString());
+    public final Image DECLINE_TRADE_STATUS = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/trading/decline.png")).toString());
+    public final Image TRADE_STATUS = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/trading/trade.png")).toString());
 
     // victory points images
     public final Image VP_START = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/victoryPoints/start.png")).toString());

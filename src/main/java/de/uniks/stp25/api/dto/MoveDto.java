@@ -8,7 +8,7 @@ public record MoveDto(String createdAt,
                       int roll,
                       String building,
                       RobberDto robber,
-                      ResourceDto resources,
+                      ResourceCountDto resources,
                       String partner
 ) {
 }
