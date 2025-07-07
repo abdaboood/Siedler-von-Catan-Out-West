@@ -194,6 +194,9 @@ public class DomesticTradeComponent extends VBox {
         closeDomesticTrade.setOnMouseClicked(this::leaveTradeMenu);
     }
 
+    //TODO:
+    // invertiere die verschickten Werte bei mir und bei tradeOfferPopUp
+
     public void sendOffer() {
 
         Disposable sub = pioneersApi.getPlayer(tokenStorage.getGameId(), tokenStorage.getUserId()).subscribe(response -> {
@@ -291,6 +294,7 @@ public class DomesticTradeComponent extends VBox {
     }
 
     public void backToTradeMenu() {
+
         if (this.getParent() instanceof StackPane parent) {
             parent.getChildren().remove(this);
             if (tradeMenuComponent != null) {
