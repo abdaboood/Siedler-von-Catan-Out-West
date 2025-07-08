@@ -115,7 +115,7 @@ public class TradeUserComponent extends VBox implements ReusableItemComponent<Pl
 
                             // check if it is the same tradeOffer
                             ResourceCountDto r1 = event.data().resources();
-                            ResourceCountDto r2 = response.body().previousTradeOffer();
+                            ResourceCountDto r2 = getOffer(response.body().previousTradeOffer());
 
                             if (r1.brick() == r2.brick()
                                     && r1.grain() == r2.grain()
@@ -148,6 +148,10 @@ public class TradeUserComponent extends VBox implements ReusableItemComponent<Pl
 
             }
         });
+    }
+
+    public ResourceCountDto getOffer(ResourceCountDto offer) {
+        return new ResourceCountDto((offer.grain() * -1), (offer.brick() * -1), (offer.ore() * -1), (offer.lumber() * -1), (offer.wool() * -1));
     }
 
     public void acceptOffer(ResourceCountDto offer, String id) {

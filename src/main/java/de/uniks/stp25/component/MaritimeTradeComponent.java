@@ -20,7 +20,6 @@ import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.control.ListCell;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseEvent;
@@ -116,13 +115,13 @@ public class MaritimeTradeComponent extends StackPane {
     @OnInit
     public void init() {
         // update ressourceCount
-        //TODO: nur erlauben, von der selben ressource hochzuzählen
         updateBrick();
         updateGrain();
         updateOre();
         updateLumber();
         updateWool();
 
+        // get all harbors
         disposables.add(pioneersApi.getMap(tokenStorage.getGameId()).subscribe(response -> {
             if (response.isSuccessful()) {
                 MapDto mapDto = response.body();
@@ -134,6 +133,7 @@ public class MaritimeTradeComponent extends StackPane {
             }
         }, error -> System.err.println(error.getMessage())));
 
+        // get own buildings
         subscriber.subscribe(eventListener.listen("games." + tokenStorage.getGameId() + ".buildings.*.created", BuildingDto.class), event -> {
             if (event.data().owner().equals(tokenStorage.getUserId()) && !event.data().type().equals("road")) {
                 boolean alreadyExists = buildings.stream().anyMatch(b -> b._id().equals(event.data()._id()));
@@ -267,62 +267,72 @@ public class MaritimeTradeComponent extends StackPane {
     }
 
     public void giveBrick() {
-        if (brickCount.getValue() > -4) {
-            brickCount.onNext(brickCount.getValue() - 1);
+        Integer value = brickCount.getValue();
+        if (value != null && value > -4) {
+            brickCount.onNext(value - 1);
         }
     }
 
     public void receiveBrick() {
-        if (brickCount.getValue() < 1) {
-            brickCount.onNext(brickCount.getValue() + 1);
+        Integer value = brickCount.getValue();
+        if (value != null && value < 1) {
+            brickCount.onNext(value + 1);
         }
     }
 
     public void giveGrain() {
-        if (grainCount.getValue() > -4) {
-            grainCount.onNext(grainCount.getValue() - 1);
+        Integer value = grainCount.getValue();
+        if (value != null && value > -4) {
+            grainCount.onNext(value - 1);
         }
     }
 
     public void receiveGrain() {
-        if (grainCount.getValue() < 1) {
-            grainCount.onNext(grainCount.getValue() + 1);
+        Integer value = grainCount.getValue();
+        if (value != null && value < 1) {
+            grainCount.onNext(value + 1);
         }
     }
 
     public void giveOre() {
-        if (oreCount.getValue() > -4) {
-            oreCount.onNext(oreCount.getValue() - 1);
+        Integer value = oreCount.getValue();
+        if (value != null && value > -4) {
+            oreCount.onNext(value - 1);
         }
     }
 
     public void receiveOre() {
-        if (oreCount.getValue() < 1) {
-            oreCount.onNext(oreCount.getValue() + 1);
+        Integer value = oreCount.getValue();
+        if (value != null && value < 1) {
+            oreCount.onNext(value + 1);
         }
     }
 
     public void giveLumber() {
-        if (lumberCount.getValue() > -4) {
-            lumberCount.onNext(lumberCount.getValue() - 1);
+        Integer value = lumberCount.getValue();
+        if (value != null && value > -4) {
+            lumberCount.onNext(value - 1);
         }
     }
 
     public void receiveLumber() {
-        if (lumberCount.getValue() < 1) {
-            lumberCount.onNext(lumberCount.getValue() + 1);
+        Integer value = lumberCount.getValue();
+        if (value != null && value < 1) {
+            lumberCount.onNext(value + 1);
         }
     }
 
     public void giveWool() {
-        if (woolCount.getValue() > -4) {
-            woolCount.onNext(woolCount.getValue() - 1);
+        Integer value = woolCount.getValue();
+        if (value != null && value > -4) {
+            woolCount.onNext(value - 1);
         }
     }
 
     public void receiveWool() {
-        if (woolCount.getValue() < 1) {
-            woolCount.onNext(woolCount.getValue() + 1);
+        Integer value = woolCount.getValue();
+        if (value != null && value < 1) {
+            woolCount.onNext(value + 1);
         }
     }
 

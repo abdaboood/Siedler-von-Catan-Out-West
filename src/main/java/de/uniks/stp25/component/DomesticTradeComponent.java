@@ -212,7 +212,7 @@ public class DomesticTradeComponent extends VBox {
 
                     // send initial tradeOffer to chosenPlayer
                     if (chosenPlayer != null) {
-                        Disposable sub2 = pioneersApi.postMove(tokenStorage.getGameId(), "build", null, null, new ResourceCountDto((grainCount.getValue() * -1), (brickCount.getValue() * -1), (oreCount.getValue() * -1), (lumberCount.getValue() * -1), (woolCount.getValue() * -1)), chosenPlayer.userId()).subscribe(response2 -> {
+                        Disposable sub2 = pioneersApi.postMove(tokenStorage.getGameId(), "build", null, null, new ResourceCountDto(grainCount.getValue(), brickCount.getValue(), oreCount.getValue(), lumberCount.getValue(), woolCount.getValue()), chosenPlayer.userId()).subscribe(response2 -> {
                             if (response2.isSuccessful()) {
                                 Platform.runLater(() -> {
                                     PopOver pop = new PopOver(new Label("Initial Trade started"));
@@ -241,7 +241,7 @@ public class DomesticTradeComponent extends VBox {
                         disposables.add(sub2);
                     } else {
                         // send initial tradeOffer to every Player
-                        Disposable sub3 = pioneersApi.postMove(tokenStorage.getGameId(), "build", null, null, new ResourceCountDto((grainCount.getValue() * -1), (brickCount.getValue() * -1), (oreCount.getValue() * -1), (lumberCount.getValue() * -1), (woolCount.getValue() * -1)), null).subscribe(response3 -> {
+                        Disposable sub3 = pioneersApi.postMove(tokenStorage.getGameId(), "build", null, null, new ResourceCountDto(grainCount.getValue(), brickCount.getValue(), oreCount.getValue(), lumberCount.getValue(), woolCount.getValue()), null).subscribe(response3 -> {
                             if (response3.isSuccessful()) {
                                 Platform.runLater(() -> {
                                     PopOver pop = new PopOver(new Label("Initial Trade started"));
@@ -328,44 +328,75 @@ public class DomesticTradeComponent extends VBox {
     }
 
     public void giveBrick() {
-        brickCount.onNext(brickCount.getValue() - 1);
+        Integer value = brickCount.getValue();
+        if (value != null) {
+            brickCount.onNext(value - 1);
+        }
     }
 
     public void receiveBrick() {
-        brickCount.onNext(brickCount.getValue() + 1);
+        Integer value = brickCount.getValue();
+        if (value != null) {
+            brickCount.onNext(value + 1);
+        }
     }
 
     public void giveGrain() {
-        grainCount.onNext(grainCount.getValue() - 1);
+        Integer value = grainCount.getValue();
+        if (value != null) {
+            grainCount.onNext(value - 1);
+        }
     }
 
     public void receiveGrain() {
-        grainCount.onNext(grainCount.getValue() + 1);
+        Integer value = grainCount.getValue();
+        if (value != null) {
+            grainCount.onNext(value + 1);
+        }
     }
 
     public void giveOre() {
-        oreCount.onNext(oreCount.getValue() - 1);
+        Integer value = oreCount.getValue();
+        if (value != null) {
+            oreCount.onNext(value - 1);
+        }
     }
 
     public void receiveOre() {
-        oreCount.onNext(oreCount.getValue() + 1);
+        Integer value = oreCount.getValue();
+        if (value != null) {
+            oreCount.onNext(value + 1);
+        }
     }
 
     public void giveLumber() {
-        lumberCount.onNext(lumberCount.getValue() - 1);
+        Integer value = lumberCount.getValue();
+        if (value != null) {
+            lumberCount.onNext(value - 1);
+        }
     }
 
     public void receiveLumber() {
-        lumberCount.onNext(lumberCount.getValue() + 1);
+        Integer value = lumberCount.getValue();
+        if (value != null) {
+            lumberCount.onNext(value + 1);
+        }
     }
 
     public void giveWool() {
-        woolCount.onNext(woolCount.getValue() - 1);
+        Integer value = woolCount.getValue();
+        if (value != null) {
+            woolCount.onNext(value - 1);
+        }
     }
 
     public void receiveWool() {
-        woolCount.onNext(woolCount.getValue() + 1);
+        Integer value = woolCount.getValue();
+        if (value != null) {
+            woolCount.onNext(value + 1);
+        }
     }
+
 
     private void updateBrick() {
         Disposable sub = brickCount.subscribe(val -> Platform.runLater(() -> {

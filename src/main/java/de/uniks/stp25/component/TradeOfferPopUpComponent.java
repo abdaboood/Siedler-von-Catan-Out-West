@@ -231,7 +231,7 @@ public class TradeOfferPopUpComponent extends VBox {
 
     public void onDenyButtonClick(MouseEvent event) {
         disposables.add(
-                pioneersApi.postMove(gameId, "offer", null, null, new ResourceCountDto(0,0,0,0,0) , partnerId)
+                pioneersApi.postMove(gameId, "offer", null, null, new ResourceCountDto(0, 0, 0, 0, 0), partnerId)
                         .subscribe(
                                 resp -> Platform.runLater(() ->
                                         tradeMessage = resp.message()),
@@ -243,11 +243,11 @@ public class TradeOfferPopUpComponent extends VBox {
 
     private ResourceCountDto convertOfferedResources(ResourceCountDto r) {
         return new ResourceCountDto(
-                r.grain() * 1,
-                r.brick() * 1,
-                r.ore() * 1,
-                r.lumber() * 1,
-                r.wool() * 1
+                r.grain() * -1,
+                r.brick() * -1,
+                r.ore() * -1,
+                r.lumber() * -1,
+                r.wool() * -1
         );
     }
 
