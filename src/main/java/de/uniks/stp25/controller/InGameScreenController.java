@@ -1005,17 +1005,8 @@ public class InGameScreenController {
 
         longestRoadPlayer = maybeWinner.get();
 
-        // Do not delete!!! This is a placeholder for future logic to handle the case
-        // where the player with the longest road leaves the game
-        /*if (maybeWinner.isEmpty()) {
-            // in case the player with the longest road leaves the game
-            Platform.runLater(() -> {
-                longestRoadPane.setVisible(false);
-                longestRoadOwnerName.setText("");
-                longestRoadOwnerAvatar.setImage(null);
-            });
-            return;
-        }*/
+        // TODO implement logic to handle the case where the player with the longest road leaves the game
+
         subscriber.subscribe(
                 usersApi.getUser(tokenStorage.getAccessToken(), longestRoadPlayer.userId()),
                 response -> {
