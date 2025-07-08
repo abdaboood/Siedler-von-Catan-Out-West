@@ -26,6 +26,7 @@ import org.fulib.fx.annotation.event.OnRender;
 import org.fulib.fx.constructs.listview.ReusableItemComponent;
 import org.fulib.fx.controller.Subscriber;
 import org.jetbrains.annotations.NotNull;
+
 import javax.inject.Inject;
 
 @Component(view = "TradeUserComponent.fxml")
@@ -88,7 +89,7 @@ public class TradeUserComponent extends VBox implements ReusableItemComponent<Pl
                 if (response.body() != null) {
                     UserDto user = response.body();
                     userNameText.setText(user.name());
-                    if (!user.avatar().isEmpty()) {
+                    if (user.avatar() != null) {
                         userAvatar.setImage(new Image(user.avatar()));
                     } else {
                         userAvatar.setImage(new Image(Constants.QUESTION_PATH));

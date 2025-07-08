@@ -1,9 +1,12 @@
 package de.uniks.stp25.component;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import de.uniks.stp25.api.PioneersApi;
 import de.uniks.stp25.api.dto.*;
 import de.uniks.stp25.service.MaritimeTradeService;
 import de.uniks.stp25.service.TokenStorage;
+import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.util.InGameImageRepository;
 import de.uniks.stp25.ws.EventListener;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
@@ -13,14 +16,20 @@ import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
+import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseEvent;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
 import javafx.scene.text.Text;
+import org.controlsfx.control.PopOver;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.event.OnDestroy;
 import org.fulib.fx.annotation.event.OnInit;
@@ -28,7 +37,9 @@ import org.fulib.fx.annotation.event.OnRender;
 import org.fulib.fx.controller.Subscriber;
 
 import javax.inject.Inject;
+import java.io.IOException;
 import java.util.HashSet;
+import java.util.Objects;
 
 @Component(view = "MaritimeTrade.fxml")
 public class MaritimeTradeComponent extends StackPane {
@@ -83,10 +94,12 @@ public class MaritimeTradeComponent extends StackPane {
     Subscriber subscriber;
     @Inject
     PioneersApi pioneersApi;
+    private final String bankId = "684072366f72202b72406465";
 
     public ObservableList<BuildingDto> buildings = FXCollections.observableArrayList();
     public ObservableList<HarborDto> harbors = FXCollections.observableArrayList();
     public HashSet<String> validHarbors;
+    public HashSet<String> alreadyDisplayedHarbors = new HashSet<>();
 
     private final BehaviorSubject<Integer> brickCount = BehaviorSubject.createDefault(0);
     private final BehaviorSubject<Integer> grainCount = BehaviorSubject.createDefault(0);
@@ -128,20 +141,42 @@ public class MaritimeTradeComponent extends StackPane {
                     buildings.add(event.data());
                     validHarbors = maritimeTradeService.getValidHarbors(harbors, buildings);
                     for (String s : validHarbors) {
-                        //TODO: Erstelle für jeden neuen validen Hafen eine Hbox mit der Bild und der Wertigkeit
-                        if (s == null) {
-                            System.out.println("Null validHarbor");
-                        } else if (s.equals("grain")) {
-                            System.out.println("Grain validHarbor");
-                        } else if (s.equals("brick")) {
-                            System.out.println("Brick validHarbor");
-                        } else if (s.equals("ore")) {
-                            System.out.println("Ore validHarbor");
-                        } else if (s.equals("lumber")) {
-                            System.out.println("Lumber validHarbor");
-                        } else if (s.equals("wool")) {
-                            System.out.println("Wool validHarbor");
+                        // do not show the same resource again
+                        if (alreadyDisplayedHarbors.contains(s)) {
+                            continue;
                         }
+
+                        // show resource user can trade with
+                        ImageView resource = new ImageView();
+                        Text text = new Text("2:1");
+                        if (s == null) {
+                            resource.setImage(new Image(Constants.QUESTION_PATH));
+                            text.setText("3:1");
+                        } else {
+                            switch (s) {
+                                case "grain" -> resource.setImage(imageRepository.TWO_D_GRAIN);
+                                case "brick" -> resource.setImage(imageRepository.TWO_D_BRICK);
+                                case "ore" -> resource.setImage(imageRepository.TWO_D_ORE);
+                                case "lumber" -> resource.setImage(imageRepository.TWO_D_LUMBER);
+                                case "wool" -> resource.setImage(imageRepository.TWO_D_WOOL);
+                            }
+                        }
+                        resource.setFitHeight(30);
+                        resource.setFitWidth(30);
+                        resource.setPreserveRatio(true);
+                        text.getStyleClass().add("trade-text");
+
+                        HBox box = new HBox(10, resource, text);
+                        box.setPrefWidth(100);
+                        box.setPrefHeight(25);
+                        box.setMinWidth(100);
+                        box.setMinHeight(25);
+                        box.setMaxWidth(100);
+                        box.setMaxHeight(25);
+                        box.setAlignment(Pos.CENTER);
+                        Platform.runLater(() -> validResources.getChildren().add(box));
+                        alreadyDisplayedHarbors.add(s);
+
                     }
                 }
             }
@@ -150,9 +185,19 @@ public class MaritimeTradeComponent extends StackPane {
 
     @OnRender
     public void render() {
+        // set style
         maritimeTradeBackground.fitWidthProperty().bind(resourceContainer.widthProperty());
         maritimeTradeBackground.fitHeightProperty().bind(resourceContainer.heightProperty());
         maritimeTradeBackground.setImage(imageRepository.DOMESTIC_BANNER);
+
+        closeMaritimeTrade.getStylesheets().add("de/uniks/stp25/styles/styles.css");
+        closeMaritimeTrade.getStyleClass().add("close-trade-button");
+
+        if (tokenStorage.getAvatar() != null) {
+            ownAvatar.setImage(new Image(tokenStorage.getAvatar()));
+        } else {
+            ownAvatar.setImage(new Image(Constants.QUESTION_PATH));
+        }
 
         closeMaritimeTrade.setOnMouseClicked(this::leaveTradeMenu);
 
@@ -161,13 +206,32 @@ public class MaritimeTradeComponent extends StackPane {
 
     public void sendOffer() {
 
-        for (HarborDto harborDto : harbors) {
-            System.out.println("Harbor: " + harborDto);
-        }
-
-        for (BuildingDto buildingDto : buildings) {
-            System.out.println("Building: " + buildingDto);
-        }
+        Disposable sub = pioneersApi.postMove(tokenStorage.getGameId(), "build", null, null, new ResourceCountDto(grainCount.getValue(), brickCount.getValue(), oreCount.getValue(), lumberCount.getValue(),woolCount.getValue()), bankId).subscribe(response -> {
+            if (response.isSuccessful()) {
+                Platform.runLater(() -> {
+                    Label label = new Label("Trade was successful");
+                    label.setTextFill(Color.BLACK);
+                    PopOver pop = new PopOver(label);
+                    pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
+                    pop.show(tradeButton);
+                });
+            } Platform.runLater(() -> {
+                String errorMessage;
+                try {
+                    errorMessage = Objects.requireNonNull(response.errorBody()).string();
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
+                JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
+                String message = error.get("message").getAsString();
+                Label label = new Label(message);
+                label.setTextFill(Color.RED);
+                PopOver pop = new PopOver(label);
+                pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
+                pop.show(tradeButton);
+            });
+        });
+        disposables.add(sub);
 
     }
 
@@ -203,43 +267,63 @@ public class MaritimeTradeComponent extends StackPane {
     }
 
     public void giveBrick() {
-        brickCount.onNext(brickCount.getValue() - 1);
+        if (brickCount.getValue() > -4) {
+            brickCount.onNext(brickCount.getValue() - 1);
+        }
     }
 
     public void receiveBrick() {
-        brickCount.onNext(brickCount.getValue() + 1);
+        if (brickCount.getValue() < 1) {
+            brickCount.onNext(brickCount.getValue() + 1);
+        }
     }
 
     public void giveGrain() {
-        grainCount.onNext(grainCount.getValue() - 1);
+        if (grainCount.getValue() > -4) {
+            grainCount.onNext(grainCount.getValue() - 1);
+        }
     }
 
     public void receiveGrain() {
-        grainCount.onNext(grainCount.getValue() + 1);
+        if (grainCount.getValue() < 1) {
+            grainCount.onNext(grainCount.getValue() + 1);
+        }
     }
 
     public void giveOre() {
-        oreCount.onNext(oreCount.getValue() - 1);
+        if (oreCount.getValue() > -4) {
+            oreCount.onNext(oreCount.getValue() - 1);
+        }
     }
 
     public void receiveOre() {
-        oreCount.onNext(oreCount.getValue() + 1);
+        if (oreCount.getValue() < 1) {
+            oreCount.onNext(oreCount.getValue() + 1);
+        }
     }
 
     public void giveLumber() {
-        lumberCount.onNext(lumberCount.getValue() - 1);
+        if (lumberCount.getValue() > -4) {
+            lumberCount.onNext(lumberCount.getValue() - 1);
+        }
     }
 
     public void receiveLumber() {
-        lumberCount.onNext(lumberCount.getValue() + 1);
+        if (lumberCount.getValue() < 1) {
+            lumberCount.onNext(lumberCount.getValue() + 1);
+        }
     }
 
     public void giveWool() {
-        woolCount.onNext(woolCount.getValue() - 1);
+        if (woolCount.getValue() > -4) {
+            woolCount.onNext(woolCount.getValue() - 1);
+        }
     }
 
     public void receiveWool() {
-        woolCount.onNext(woolCount.getValue() + 1);
+        if (woolCount.getValue() < 1) {
+            woolCount.onNext(woolCount.getValue() + 1);
+        }
     }
 
     private void updateBrick() {
