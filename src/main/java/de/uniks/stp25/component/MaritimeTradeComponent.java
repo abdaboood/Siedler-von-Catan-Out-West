@@ -93,7 +93,7 @@ public class MaritimeTradeComponent extends StackPane {
     Subscriber subscriber;
     @Inject
     PioneersApi pioneersApi;
-    private final String bankId = "684072366f72202b72406465";
+    private final String BANK_ID = "684072366f72202b72406465";
 
     public ObservableList<BuildingDto> buildings = FXCollections.observableArrayList();
     public ObservableList<HarborDto> harbors = FXCollections.observableArrayList();
@@ -206,7 +206,7 @@ public class MaritimeTradeComponent extends StackPane {
 
     public void sendOffer() {
 
-        Disposable sub = pioneersApi.postMove(tokenStorage.getGameId(), "build", null, null, new ResourceCountDto(grainCount.getValue(), brickCount.getValue(), oreCount.getValue(), lumberCount.getValue(),woolCount.getValue()), bankId).subscribe(response -> {
+        Disposable sub = pioneersApi.postMove(tokenStorage.getGameId(), "build", null, null, new ResourceCountDto(grainCount.getValue(), brickCount.getValue(), oreCount.getValue(), lumberCount.getValue(), woolCount.getValue()), BANK_ID).subscribe(response -> {
             if (response.isSuccessful()) {
                 Platform.runLater(() -> {
                     Label label = new Label("Trade was successful");
@@ -215,7 +215,8 @@ public class MaritimeTradeComponent extends StackPane {
                     pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
                     pop.show(tradeButton);
                 });
-            } Platform.runLater(() -> {
+            }
+            Platform.runLater(() -> {
                 String errorMessage;
                 try {
                     errorMessage = Objects.requireNonNull(response.errorBody()).string();
@@ -422,25 +423,79 @@ public class MaritimeTradeComponent extends StackPane {
     }
 
     private void updateTradeButtonVisibility() {
-        int[] values = {
-                grainCount.getValue() * -1,
-                brickCount.getValue() * -1,
-                oreCount.getValue() * -1,
-                lumberCount.getValue() * -1,
-                woolCount.getValue() * -1
-        };
 
-        boolean hasPositive = false;
-        boolean hasNegative = false;
+        boolean tradeIsValid = false;
 
-        for (int v : values) {
-            if (v > 0) hasPositive = true;
-            if (v < 0) hasNegative = true;
-            if (hasPositive && hasNegative) break;
+        Integer brick = brickCount.getValue();
+        Integer grain = grainCount.getValue();
+        Integer ore = oreCount.getValue();
+        Integer lumber = lumberCount.getValue();
+        Integer wool = woolCount.getValue();
+
+        boolean oneIsOne_exceptBrick = (grain == 1 && ore == 0 && lumber == 0 && wool == 0)
+                || (ore == 1 && grain == 0 && lumber == 0 && wool == 0)
+                || (lumber == 1 && grain == 0 && ore == 0 && wool == 0)
+                || (wool == 1 && grain == 0 && ore == 0 && lumber == 0);
+
+        boolean oneIsOne_exceptGrain = (brick == 1 && ore == 0 && lumber == 0 && wool == 0)
+                || (ore == 1 && brick == 0 && lumber == 0 && wool == 0)
+                || (lumber == 1 && brick == 0 && ore == 0 && wool == 0)
+                || (wool == 1 && brick == 0 && ore == 0 && lumber == 0);
+
+        boolean oneIsOne_exceptOre = (brick == 1 && grain == 0 && lumber == 0 && wool == 0)
+                || (grain == 1 && brick == 0 && lumber == 0 && wool == 0)
+                || (lumber == 1 && brick == 0 && grain == 0 && wool == 0)
+                || (wool == 1 && brick == 0 && grain == 0 && lumber == 0);
+
+        boolean oneIsOne_exceptLumber = (brick == 1 && grain == 0 && ore == 0 && wool == 0)
+                || (grain == 1 && brick == 0 && ore == 0 && wool == 0)
+                || (ore == 1 && brick == 0 && grain == 0 && wool == 0)
+                || (wool == 1 && brick == 0 && grain == 0 && ore == 0);
+
+        boolean oneIsOne_exceptWool = (brick == 1 && grain == 0 && ore == 0 && lumber == 0)
+                || (grain == 1 && brick == 0 && ore == 0 && lumber == 0)
+                || (ore == 1 && brick == 0 && grain == 0 && lumber == 0)
+                || (lumber == 1 && brick == 0 && grain == 0 && ore == 0);
+
+        if (
+                ((brick == -2 && alreadyDisplayedHarbors.contains("brick")) ||
+                        (brick == -3 && alreadyDisplayedHarbors.contains(null)) ||
+                        (brick == -4)) &&
+                        oneIsOne_exceptBrick
+        ) {
+            tradeIsValid = true;
+        } else if (
+                ((grain == -2 && alreadyDisplayedHarbors.contains("grain")) ||
+                        (grain == -3 && alreadyDisplayedHarbors.contains(null)) ||
+                        (grain == -4)) &&
+                        oneIsOne_exceptGrain
+        ) {
+            tradeIsValid = true;
+        } else if (
+                ((ore == -2 && alreadyDisplayedHarbors.contains("ore")) ||
+                        (ore == -3 && alreadyDisplayedHarbors.contains(null)) ||
+                        (ore == -4)) &&
+                        oneIsOne_exceptOre
+        ) {
+            tradeIsValid = true;
+        } else if (
+                ((lumber == -2 && alreadyDisplayedHarbors.contains("lumber")) ||
+                        (lumber == -3 && alreadyDisplayedHarbors.contains(null)) ||
+                        (lumber == -4)) &&
+                        oneIsOne_exceptLumber
+        ) {
+            tradeIsValid = true;
+        } else if (
+                ((wool == -2 && alreadyDisplayedHarbors.contains("wool")) ||
+                        (wool == -3 && alreadyDisplayedHarbors.contains(null)) ||
+                        (wool == -4)) &&
+                        oneIsOne_exceptWool
+        ) {
+            tradeIsValid = true;
         }
 
-        tradeButtonContainer.setVisible(hasNegative && hasPositive);
-        tradeButtonContainer.setDisable(!(hasNegative && hasPositive));
+        tradeButtonContainer.setVisible(tradeIsValid);
+        tradeButtonContainer.setDisable(!tradeIsValid);
     }
 
     public void setRootNode(Node node1, Node node2, TradeMenuComponent tradeMenuComponent) {
