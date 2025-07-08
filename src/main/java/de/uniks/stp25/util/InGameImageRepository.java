@@ -102,9 +102,15 @@ public class InGameImageRepository {
     public final Image TURN_ORDER_SET_BANNER = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/turnOrderSetBanner.png")).toString());
     public final Image LONGEST_ROAD_WIN_BANNER = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/longestRoad/longestRoadBanner.png")).toString());
     public final Image ROBBER_ACTIVATED = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/R3_icons/backgroundPics/Banner1.png")).toString());
+    public final Image GAME_OVER_BANNER = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/gameOverScreen/gameOverBanner.png")).toString());
+
 
     // trading images
     public final Image TRADE_BANNER = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/trading/trade_popup.jpg")).toString());
+    public final Image DOMESTIC_BANNER = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/trading/tradeScreen.png")).toString());
+    public final Image ACCEPT_TRADE_STATUS = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/trading/done.png")).toString());
+    public final Image DECLINE_TRADE_STATUS = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/trading/decline.png")).toString());
+    public final Image TRADE_STATUS = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/trading/trade.png")).toString());
 
     // victory points images
     public final Image VP_START = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/victoryPoints/start.png")).toString());

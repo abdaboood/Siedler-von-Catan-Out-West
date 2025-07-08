@@ -464,7 +464,7 @@ public class CreateDtoTest {
             // Arrange
             String action = "build";
             RobberDto rob = new RobberDto(1.0, 2.0, -3.0, "player1");
-            ResourceDto resources = new ResourceDto(0, 2, 1, 0, 1, 0);
+            ResourceCountDto resources = new ResourceCountDto(2, 1, 0, 1, 0);
             String partner = "player2";
             CreateBuildingDto building = new CreateBuildingDto(0, 1, -1, 2, "settlement");
 
@@ -485,7 +485,7 @@ public class CreateDtoTest {
             // Arrange
             String action = "roll";
             RobberDto rob = null;
-            ResourceDto resources = null;
+            ResourceCountDto resources = null;
             String partner = null;
             CreateBuildingDto building = null;
 
@@ -506,7 +506,7 @@ public class CreateDtoTest {
             // Arrange
             String action = "trade";
             RobberDto rob = null;
-            ResourceDto resources = new ResourceDto(1, 0, 0, 2, 0, 0);
+            ResourceCountDto resources = new ResourceCountDto(0, 0, 2, 0, 0);
             String partner = "bank";
             CreateBuildingDto building = null;
 
@@ -527,7 +527,7 @@ public class CreateDtoTest {
             // Arrange
             String action = "rob";
             RobberDto rob = new RobberDto(2.0, -1.0, -1.0, "target_player");
-            ResourceDto resources = null;
+            ResourceCountDto resources = null;
             String partner = null;
             CreateBuildingDto building = null;
 
@@ -549,7 +549,7 @@ public class CreateDtoTest {
             // Arrange
             String action = "end_turn";
             RobberDto rob = null;
-            ResourceDto resources = null;
+            ResourceCountDto resources = null;
             String partner = null;
             CreateBuildingDto building = null;
 

@@ -6,6 +6,7 @@ import de.uniks.stp25.api.MessagesApi;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.Message;
 import de.uniks.stp25.service.TokenStorage;
+import de.uniks.stp25.service.sound.SoundService;
 import de.uniks.stp25.ws.EventListener;
 import jakarta.websocket.OnClose;
 import javafx.application.Platform;
@@ -31,6 +32,8 @@ import org.jetbrains.annotations.NotNull;
 import javax.inject.Inject;
 import javax.inject.Provider;
 import java.util.Objects;
+
+import static de.uniks.stp25.service.sound.enums.SoundEffect.*;
 
 @Component(view = "GruopChat.fxml")
 public class GroupChatComponent extends StackPane implements ReusableItemComponent<GameDto> {
@@ -62,12 +65,15 @@ public class GroupChatComponent extends StackPane implements ReusableItemCompone
     public ImageView exitImageView;
     public Button sendButton;
     @Inject
+    public SoundService soundService;
+    @Inject
     App app;
 
     public final ObservableList<Message> messages = FXCollections.observableArrayList();
     public final ObservableList<String> members = FXCollections.observableArrayList();
 
     public GameDto gameDto;
+
 
     @Inject
     public GroupChatComponent() {
@@ -101,6 +107,15 @@ public class GroupChatComponent extends StackPane implements ReusableItemCompone
             switch (event.suffix()) {
                 case "created" -> {
                     if (messages.stream().noneMatch(m -> m._id().equals(event.data()._id()))) {
+                        if (!event.data().sender().equals(tokenStorage.getUserId())) {
+                            if (soundService != null) {
+                                try {
+                                    soundService.play(RECEIVE_MESSAGE);
+                                } catch (Exception e) {
+                                    System.err.println("Fehler beim Abspielen des Sounds: " + e);
+                                }
+                            }
+                        }
                         messages.add(event.data());
                     }
                     Platform.runLater(() -> chatList.scrollTo(messages.size() - 1));
@@ -122,7 +137,19 @@ public class GroupChatComponent extends StackPane implements ReusableItemCompone
 
 
     public void sendMessage() {
-        subscriber.subscribe(messagesApi.createMessageGames(this.gameDto._id(), messageField.getText()), message -> Platform.runLater(() -> chatList.scrollTo(messages.size() - 1)), throwable -> System.err.println("GroupChatComponent/createMessage: " + throwable.getMessage()));
+        subscriber.subscribe(messagesApi.createMessageGames(this.gameDto._id(), messageField.getText()),
+                message ->
+                        Platform.runLater(() -> {
+                            if (soundService != null) {
+                                try {
+                                    soundService.play(SEND_MESSAGE);
+                                } catch (Exception e) {
+                                    System.err.println("Fehler beim Abspielen des Sounds: " + e);
+                                }
+                            }
+                            chatList.scrollTo(messages.size() - 1);
+                        }),
+                throwable -> System.err.println("GroupChatComponent/createMessage: " + throwable.getMessage()));
         messageField.clear();
     }
 

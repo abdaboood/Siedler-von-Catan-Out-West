@@ -9,6 +9,8 @@ import de.uniks.stp25.api.dto.Message;
 import de.uniks.stp25.component.*;
 import de.uniks.stp25.service.GameService;
 import de.uniks.stp25.service.TokenStorage;
+import de.uniks.stp25.service.sound.SoundService;
+import de.uniks.stp25.service.sound.enums.SoundEffect;
 import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.util.InGameImageRepository;
 import de.uniks.stp25.ws.EventListener;
@@ -39,6 +41,8 @@ import org.fulib.fx.controller.Subscriber;
 import javax.inject.Inject;
 import java.util.Map;
 import java.util.Objects;
+
+import static de.uniks.stp25.service.sound.enums.SoundEffect.START_GAME;
 
 @Controller(view = "LobbyScreen.fxml")
 @Title("Out West - LobbyScreen")
@@ -128,6 +132,8 @@ public class LobbyScreenController {
     private final PopOver popOver;
 
     //_________________________________ ownUserContainer____________________________________
+    @Inject
+    SoundService soundService;
 
     @Inject
     public LobbyScreenController() {
@@ -322,6 +328,13 @@ public class LobbyScreenController {
     }
 
     private void startPioneers() {
+        if (soundService != null) {
+            try {
+                soundService.play(START_GAME);
+            } catch (Exception e) {
+                System.err.println("Fehler beim Abspielen des Sounds: " + e);
+            }
+        }
         app.show("/inGameScreen", Map.of("gameId", currentGameId, "gameDto", gameDto, "style", InGameImageRepository.TWO_D_STYLE));
     }
 

@@ -7,6 +7,7 @@ import de.uniks.stp25.api.dto.Group;
 import de.uniks.stp25.api.dto.Message;
 import de.uniks.stp25.api.dto.User;
 import de.uniks.stp25.service.TokenStorage;
+import de.uniks.stp25.service.sound.SoundService;
 import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.ws.EventListener;
 import jakarta.websocket.OnClose;
@@ -33,6 +34,9 @@ import org.fulib.fx.controller.Subscriber;
 import javax.inject.Inject;
 import javax.inject.Provider;
 import java.util.List;
+
+import static de.uniks.stp25.service.sound.enums.SoundEffect.RECEIVE_MESSAGE;
+import static de.uniks.stp25.service.sound.enums.SoundEffect.SEND_MESSAGE_LOBBY;
 
 @Component(view = "Chat.fxml")
 public class ChatComponent extends StackPane {
@@ -64,6 +68,8 @@ public class ChatComponent extends StackPane {
     GroupsApi groupsApi;
     @Inject
     Provider<MessageComponent> messageComponentProvider;
+    @Inject
+    SoundService soundService;
     @Inject
     App app;
     /// / global fields
@@ -104,8 +110,17 @@ public class ChatComponent extends StackPane {
     public void sendMessage() {
         String messageBody = messageField.getText();
         subscriber.subscribe(messagesApi.createMessage(currentChatGroup._id(), messageBody), message ->
-                Platform.runLater(() -> chatList.scrollTo(messages.size() - 1))
-        );
+                Platform.runLater(() -> {
+                            if (soundService != null) {
+                                try {
+                                    soundService.play(SEND_MESSAGE_LOBBY);
+                                } catch (Exception e) {
+                                    System.err.println("Fehler beim Abspielen des Sounds: " + e);
+                                }
+                            }
+                            chatList.scrollTo(messages.size() - 1);
+                        }
+                ));
         messageField.clear();
     }
 
@@ -197,6 +212,15 @@ public class ChatComponent extends StackPane {
                 case "created" -> {
                     if (messages.stream().noneMatch(m -> m._id().equals(event.data()._id()))) {
                         messages.add(event.data());
+                        if (!event.data().sender().equals(tokenStorage.getUserId())) {
+                            if (soundService != null) {
+                                try {
+                                    soundService.play(RECEIVE_MESSAGE);
+                                } catch (Exception e) {
+                                    System.err.println("Fehler beim Abspielen des Sounds: " + e);
+                                }
+                            }
+                        }
                     }
                     Platform.runLater(() -> chatList.scrollTo(messages.size() - 1));
                 }

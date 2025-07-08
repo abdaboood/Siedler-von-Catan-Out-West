@@ -8,6 +8,7 @@ import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.UserDto;
 import de.uniks.stp25.service.GameService;
 import de.uniks.stp25.service.TokenStorage;
+import de.uniks.stp25.service.sound.SoundService;
 import io.reactivex.rxjava3.disposables.Disposable;
 import jakarta.websocket.OnClose;
 import javafx.application.Platform;
@@ -23,6 +24,8 @@ import org.fulib.fx.annotation.event.OnDestroy;
 import javax.inject.Inject;
 import java.util.Map;
 import java.util.Objects;
+
+import static de.uniks.stp25.service.sound.enums.SoundEffect.JOIN_GAME;
 
 @Component(view = "GameListJoinGame.fxml")
 public class JoinGameComponent extends StackPane {
@@ -47,6 +50,8 @@ public class JoinGameComponent extends StackPane {
     App app;
     @Inject
     public GameService gameService;
+    @Inject
+    SoundService soundService;
 
 
     @Inject
@@ -95,6 +100,13 @@ public class JoinGameComponent extends StackPane {
         app.setGroupMemberList(groupMemberList);
 
         // opens the LobbyScreen of the joined game
+        if (soundService != null) {
+            try {
+                soundService.play(JOIN_GAME);
+            } catch (Exception e) {
+                System.err.println("Fehler beim Abspielen des Sounds: " + e);
+            }
+        }
         app.show("/lobbyScreen", Map.of("activeGame", Objects.requireNonNull(gameDto)));
     }
 

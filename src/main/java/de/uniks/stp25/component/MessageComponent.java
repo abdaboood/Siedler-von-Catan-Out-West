@@ -4,6 +4,7 @@ import de.uniks.stp25.api.MessagesApi;
 import de.uniks.stp25.api.dto.Group;
 import de.uniks.stp25.api.dto.Message;
 import de.uniks.stp25.service.TokenStorage;
+import de.uniks.stp25.service.sound.SoundService;
 import jakarta.websocket.OnClose;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -25,6 +26,8 @@ import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Objects;
 
+import static de.uniks.stp25.service.sound.enums.SoundEffect.DELETE_MESSAGE;
+
 @Component(view = "Message.fxml")
 public class MessageComponent extends VBox implements ReusableItemComponent<Message> {
     @Inject
@@ -33,6 +36,9 @@ public class MessageComponent extends VBox implements ReusableItemComponent<Mess
     public MessagesApi messagesApi;
     @Inject
     public Subscriber subscriber;
+    @Inject
+    SoundService soundService;
+
     public String otherUserName;
     @FXML
     Button deleteMsgButton;
@@ -46,6 +52,7 @@ public class MessageComponent extends VBox implements ReusableItemComponent<Mess
     Text timeLabel;
     Message item;
     Group group;
+
 
     @Inject
     public MessageComponent() {
@@ -85,7 +92,15 @@ public class MessageComponent extends VBox implements ReusableItemComponent<Mess
     public void deleteMessage() {
         subscriber.subscribe(messagesApi.deleteMessage(group._id(), item._id()),
                 response -> {
-                    if (!response.isSuccessful()) {
+                    if (response.isSuccessful()) {
+                        if (soundService != null) {
+                            try {
+                                soundService.play(DELETE_MESSAGE);
+                            } catch (Exception e) {
+                                System.err.println("Fehler beim Abspielen des Sounds: " + e);
+                            }
+                        }
+                    } else {
                         System.err.println("Failed to delete message: " + response.message());
                     }
                 },

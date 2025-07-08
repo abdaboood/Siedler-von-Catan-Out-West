@@ -8,6 +8,7 @@ import de.uniks.stp25.api.dto.*;
 import de.uniks.stp25.component.*;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.storage.UserSettings;
+import de.uniks.stp25.service.sound.SoundService;
 import de.uniks.stp25.storage.Location;
 import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.util.InGameImageRepository;
@@ -48,7 +49,11 @@ import java.util.Comparator;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.*;
 import java.util.function.Consumer;
+
+import static de.uniks.stp25.service.sound.enums.SoundEffect.ROBBER_ACTIVATE;
+import static de.uniks.stp25.service.sound.enums.SoundEffect.SKIP_ACTION;
 
 @Controller(view = "InGameScreen.fxml")
 @Title("Out West - InGame")
@@ -182,6 +187,8 @@ public class InGameScreenController {
     Provider<VictoryPointMainComponent> victoryPointMainComponentProvider;
     @Inject
     Location location;
+    @Inject
+    SoundService soundService;
 
     // ------ Constants ------ //
 
@@ -195,6 +202,7 @@ public class InGameScreenController {
     boolean foundingPhaseOver = false;
     boolean rolledSeven = false;
     String partnerId;
+    String owner;
     private boolean playerListVisible = false;
     private String lastLongestRoadOwnerId;
     private PlayerDto longestRoadPlayer;
@@ -394,15 +402,22 @@ public class InGameScreenController {
 
         disposables.add(pioneersApi.getState(currentGameId).subscribe(response -> {
             if (response.isSuccessful() && response.body() != null) {
-                ExpectedMoveDto nextMove = response.body().expectedMoves().getFirst();
-                updateGameMessage(nextMove);
+                //////HERE
+                List<ExpectedMoveDto> moves = response.body().expectedMoves();
+                if (!moves.isEmpty()) {
+                    ExpectedMoveDto nextMove = moves.get(0);
+                    updateGameMessage(nextMove);
+                }
             }
         }));
 
         subscriber.subscribe(eventListener.listen("games." + currentGameId + ".state.updated", StateDto.class), event -> {
-            ExpectedMoveDto nextMove = event.data().expectedMoves().getFirst();
-            updateGameMessage(nextMove);
-            dropEvent(nextMove);
+            List<ExpectedMoveDto> moves = event.data().expectedMoves();
+            if (!moves.isEmpty()) {
+                ExpectedMoveDto nextMove = moves.get(0);
+                updateGameMessage(nextMove);
+                dropEvent(nextMove);
+            }
         });
     }
 
@@ -410,10 +425,14 @@ public class InGameScreenController {
     public void skipButtonEffekt() {
         skipButton.setStyle("-fx-opacity: 0.5");
         subscriber.subscribe(eventListener.listen("games." + this.currentGameId + ".state.*", StateDto.class), event -> {
-            if (event.data().expectedMoves().getFirst().action().equals("build") && event.data().expectedMoves().getFirst().players().getFirst().equals(tokenStorage.getUserId())) {
-                skipButton.setStyle("-fx-opacity: 1");
-            } else {
-                skipButton.setStyle("-fx-opacity: 0.5");
+            List<ExpectedMoveDto> moves = event.data().expectedMoves();
+            if (!moves.isEmpty()) {
+                ExpectedMoveDto nextMove = moves.get(0);
+                if (nextMove.action().equals("build") && nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
+                    skipButton.setStyle("-fx-opacity: 1");
+                } else {
+                    skipButton.setStyle("-fx-opacity: 0.5");
+                }
             }
         });
     }
@@ -422,53 +441,54 @@ public class InGameScreenController {
     public void setupLongestRoadListener() {
         String gameId = gameDto._id();
         // Get all players in the game
-        subscriber.subscribe(eventListener.listen("games." + gameId + ".players.*.*", PlayerDto.class), event -> Platform.runLater(() -> {
-            switch (event.suffix()) {
-                case "created" -> allPlayers.add(event.data());
-                case "updated" ->
-                        allPlayers.replaceAll(p -> p.userId().equals(event.data().userId()) ? event.data() : p);
-                case "deleted" -> allPlayers.removeIf(p -> p.userId().equals(event.data().userId()));
-            }
-            updateLongestRoadWinner();
-        }));
+        subscriber.subscribe(eventListener.listen("games." + gameId + ".players.*.*", PlayerDto.class),
+                event -> Platform.runLater(() -> {
+                    switch (event.suffix()) {
+                        case "created" -> allPlayers.add(event.data());
+                        case "updated" -> {
+                            allPlayers.replaceAll(p -> p.userId().equals(event.data().userId()) ? event.data() : p);
+                        }
+                        case "deleted" -> allPlayers.removeIf(p -> p.userId().equals(event.data().userId()));
+                    }
+                    updateLongestRoadWinner();
+                    try {
+                        checkForGameWinner();
+                    } catch (InterruptedException e) {
+                        throw new RuntimeException(e);
+                    }
+                }));
     }
 
     @OnRender
     public void renderTradeOfferPopUp() {
-        disposables.add(pioneersApi.getState(currentGameId).subscribe(response -> {
-            if (response.isSuccessful() && response.body() != null) {
-                ExpectedMoveDto nextMove = response.body().expectedMoves().getFirst();
-                if ("offer".equals(nextMove.action())) {
-                    getOfferResources(resourceDto -> Platform.runLater(() -> {
-                        if (!partnerId.equals(tokenStorage.getUserId())) return;
-                        tradeOfferPopUpComponent.init(resourceDto, style, partnerId);
-                        if (!rightPopupContainer.getChildren().contains(tradeOfferPopUpComponent)) {
-                            rightPopupContainer.getChildren().add(tradeOfferPopUpComponent);
-                        }
-                        tradeOfferPopUpComponent.toFront();
-                    }));
-                }
-            }
-        }));
 
-        subscriber.subscribe(eventListener.listen("games." + currentGameId + ".state.updated", StateDto.class), event -> {
-            ExpectedMoveDto nextMove = event.data().expectedMoves().getFirst();
-            if ("offer".equals(nextMove.action())) {
-                getOfferResources(resourceDto -> Platform.runLater(() -> {
-                    if (!partnerId.equals(tokenStorage.getUserId())) return;
-                    tradeOfferPopUpComponent.init(resourceDto, style, partnerId);
-                    if (!rightPopupContainer.getChildren().contains(tradeOfferPopUpComponent)) {
-                        rightPopupContainer.getChildren().add(tradeOfferPopUpComponent);
+        // initial check
+        disposables.add(
+                pioneersApi.getState(currentGameId).subscribe(
+                        response -> {
+                            if (response.isSuccessful() && response.body() != null) {
+                                List<ExpectedMoveDto> moves = response.body().expectedMoves();
+                                if (moves != null && !moves.isEmpty()) {
+                                    ExpectedMoveDto nextMove = moves.getFirst();
+                                    handleExpectedMove(nextMove);
+                                }
+                            }
+                        },
+                        err -> System.err.println("Error fetching initial state: " + err.getMessage())
+                )
+        );
+
+        // reactive updates
+        subscriber.subscribe(
+                eventListener.listen("games." + currentGameId + ".state.updated", StateDto.class),
+                event -> {
+                    List<ExpectedMoveDto> moves = event.data().expectedMoves();
+                    if (moves != null && !moves.isEmpty()) {
+                        ExpectedMoveDto nextMove = moves.getFirst();
+                        handleExpectedMove(nextMove);
                     }
-                    tradeOfferPopUpComponent.toFront();
-                }));
-            } else {
-                if (rightPopupContainer.getChildren().contains(tradeOfferPopUpComponent) && tradeOfferPopUpComponent.isVisible()) {
-                    rightPopupContainer.getChildren().remove(tradeOfferPopUpComponent);
-                    tradeOfferPopUpComponent = null;
                 }
-            }
-        });
+        );
     }
 
     @OnRender
@@ -802,7 +822,16 @@ public class InGameScreenController {
 
                 if (!rolledSeven) {
                     rolledSeven = true;
-                    Platform.runLater(() -> showBanner(inGameImageRepository.ROBBER_ACTIVATED));
+                    Platform.runLater(() -> {
+                        if (soundService != null) {
+                            try {
+                                soundService.play(ROBBER_ACTIVATE);
+                            } catch (Exception e) {
+                                System.err.println("Fehler beim Abspielen des Sounds: " + e);
+                            }
+                        }
+                        showBanner(inGameImageRepository.ROBBER_ACTIVATED);
+                    });
                 }
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
                     messageText.setText("Rob A Player");
@@ -899,6 +928,10 @@ public class InGameScreenController {
         reloadView();
         setDisabledProperty();
 
+        //TODO: lösche diese Zeile
+        System.out.println(tokenStorage.getUserId());
+        System.out.println(tokenStorage.getAccessToken());
+        System.out.println(tokenStorage.getGameId());
     }
 
     public void reloadView() {
@@ -948,6 +981,13 @@ public class InGameScreenController {
                 String currentPlayer = stateDtoResponse.body().expectedMoves().getFirst().players().getFirst();
                 if (currentMove.equals("build") && tokenStorage.getUserId().equals(currentPlayer)) {
                     subscriber.subscribe(pioneersApi.postMove(this.currentGameId, currentMove, null), response -> {
+                        if (soundService != null) {
+                            try {
+                                soundService.play(SKIP_ACTION);
+                            } catch (Exception e) {
+                                System.err.println("Fehler beim Abspielen des Sounds: " + e);
+                            }
+                        }
                     }, Throwable::printStackTrace);
                 }
             }
@@ -985,20 +1025,63 @@ public class InGameScreenController {
     }
 
     //_______________________________TradeOfferPopUpController______________________________________
-
-    public void getOfferResources(Consumer<ResourceDto> callback) {
-        disposables.add(pioneersApi.getMoves(currentGameId, tokenStorage.getUserId()).subscribe(response -> {
-            assert response.body() != null;
-            partnerId = response.body().getLast().partner();
-            ResourceDto aa = new ResourceDto(response.body().getLast().resources().unknown(), response.body().getLast().resources().grain(), response.body().getLast().resources().brick(), response.body().getLast().resources().ore(), response.body().getLast().resources().lumber(), response.body().getLast().resources().wool());
-            callback.accept(aa);
-        }));
+    public void handleExpectedMove(ExpectedMoveDto nextMove) {
+        if ("offer".equals(nextMove.action())) {
+            getOfferResources(resourceDto ->
+                    Platform.runLater(() -> showTradePopup(resourceDto))
+            );
+        } else {
+            Platform.runLater(this::hideTradePopup);
+        }
     }
 
+    private void showTradePopup(ResourceCountDto resourceDto) {
+        if (!owner.equals(tokenStorage.getUserId()) && (Objects.isNull(partnerId) || partnerId.equals(tokenStorage.getUserId()))) {
+
+            tradeOfferPopUpComponent.init(resourceDto, style, owner);
+            if (!rightPopupContainer.getChildren().contains(tradeOfferPopUpComponent)) {
+                rightPopupContainer.getChildren().add(tradeOfferPopUpComponent);
+                StackPane.setAlignment(tradeOfferPopUpComponent, Pos.BOTTOM_RIGHT);
+                StackPane.setMargin(tradeOfferPopUpComponent, new Insets(360, 10, 0, 0));
+            }
+            tradeOfferPopUpComponent.toFront();
+        }
+    }
+
+    private void hideTradePopup() {
+        if (rightPopupContainer.getChildren().remove(tradeOfferPopUpComponent)) {
+            tradeOfferPopUpComponent = null;
+        }
+    }
+
+    public void getOfferResources(Consumer<ResourceCountDto> callback) {
+        disposables.add(
+                pioneersApi.getMoves(currentGameId, null).subscribe(
+                        response -> {
+                            if (response.body() != null) {
+                                partnerId = response.body().getLast().partner();
+                                owner = response.body().getLast().userId();
+                                var m = response.body().getLast().resources();
+                                ResourceCountDto dto = new ResourceCountDto(
+                                        m.grain(), m.brick(),
+                                        m.ore(), m.lumber(), m.wool()
+                                );
+                                callback.accept(dto);
+                            } else {
+                                System.err.println("Failed to load moves: " + response.message());
+                            }
+                        },
+                        err -> System.err.println("Error fetching moves: " + err.getMessage())
+                )
+        );
+    }
     //_______________________________TradeOfferPopUpController______________________________________
 
+    // __________________________________ShowLongestRoadWinner___________________________________
     private void updateLongestRoadWinner() {
-        Optional<PlayerDto> maybeWinner = allPlayers.stream().filter(p -> p.longestRoad() >= 4).max(Comparator.comparingDouble(PlayerDto::longestRoad));
+        Optional<PlayerDto> maybeWinner = allPlayers.stream()
+                .filter(p -> p.longestRoad() >= 4)
+                .max(Comparator.comparingDouble(PlayerDto::longestRoad));
         if (maybeWinner.isEmpty()) {
             return;
         }
@@ -1016,33 +1099,52 @@ public class InGameScreenController {
             });
             return;
         }*/
-        subscriber.subscribe(usersApi.getUser(tokenStorage.getAccessToken(), longestRoadPlayer.userId()), response -> {
-            if (response.isSuccessful() && response.body() != null) {
-                UserDto user = response.body();
-                Platform.runLater(() -> {
-                    //
-                    // Needed to avoid showing the longest-road banner multiple times for the same player
-                    if (longestRoadPlayer.userId().equals(lastLongestRoadOwnerId)) {
-                        return;
-                    }
-                    showBanner(inGameImageRepository.LONGEST_ROAD_WIN_BANNER);
+        subscriber.subscribe(
+                usersApi.getUser(tokenStorage.getAccessToken(), longestRoadPlayer.userId()),
+                response -> {
+                    if (response.isSuccessful() && response.body() != null) {
+                        UserDto user = response.body();
+                        Platform.runLater(() -> {
+                            // Needed to avoid showing the longest-road banner multiple times for the same player
+                            if (longestRoadPlayer.userId().equals(lastLongestRoadOwnerId)) {
+                                return;
+                            }
+                            showBanner(inGameImageRepository.LONGEST_ROAD_WIN_BANNER);
 
-                    if (Objects.nonNull(user.avatar())) {
-                        longestRoadOwnerAvatar.setImage(new Image(user.avatar()));
+                            try {
+                                longestRoadOwnerAvatar.setImage(new Image(user.avatar()));
+                            } catch (Exception e) {
+                                longestRoadOwnerAvatar.setImage(inGameImageRepository.DEFAULT);
+                            }
+
+                            longestRoadOwnerName.setText(user.name());
+                            longestRoadPane.setVisible(true);
+                            lastLongestRoadOwnerId = longestRoadPlayer.userId();
+                        });
                     } else {
-                        longestRoadOwnerAvatar.setImage(inGameImageRepository.DEFAULT);
+                        System.err.println("Failed to load user info: " + response.code());
                     }
-
-                    longestRoadOwnerName.setText(user.name());
-                    longestRoadPane.setVisible(true);
-                    lastLongestRoadOwnerId = longestRoadPlayer.userId();
-                });
-            } else {
-                System.err.println("Failed to load user info: " + response.code());
-            }
-        });
-
+                }
+        );
     }
+    // __________________________________ShowLongestRoadWinner___________________________________
+
+    // __________________________________GameWinnerListener___________________________________
+    private void checkForGameWinner() throws InterruptedException {
+        Optional<PlayerDto> maybeWinner = allPlayers.stream()
+                .filter(p -> p.victoryPoints() >= (double) gameDto.settings().victoryPoints())
+                .findFirst();
+        if (maybeWinner.isEmpty()) {
+            return;
+        }
+        showBanner(inGameImageRepository.GAME_OVER_BANNER);
+
+        // Wait 2 seconds before switching to GameOver screen
+        PauseTransition pause = new PauseTransition(Duration.seconds(2));
+        pause.setOnFinished(event -> app.show("/gameOverScreen", Map.of("gameDto", gameDto)));
+        pause.play();
+    }
+    // __________________________________GameWinnerListener___________________________________
 
     // ------ Destroy Methods ------ //
 
@@ -1051,5 +1153,6 @@ public class InGameScreenController {
         subscriber.dispose();
         disposables.dispose();
     }
+
 
 }

@@ -6,6 +6,8 @@ import de.uniks.stp25.component.MusicSettingComponent;
 import de.uniks.stp25.component.SignUpComponent;
 import de.uniks.stp25.service.AuthService;
 import de.uniks.stp25.service.TokenStorage;
+import de.uniks.stp25.service.sound.SoundService;
+import de.uniks.stp25.service.sound.enums.SoundEffect;
 import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.util.MediaProvider;
 import io.reactivex.rxjava3.disposables.Disposable;
@@ -29,6 +31,8 @@ import org.fulib.fx.annotation.event.OnInit;
 import org.fulib.fx.annotation.event.OnRender;
 
 import javax.inject.Inject;
+
+import static de.uniks.stp25.service.sound.enums.SoundEffect.LOGIN_SIGNUP;
 
 @Controller
 public class AuthScreenController {
@@ -63,6 +67,9 @@ public class AuthScreenController {
     @Inject
     public MediaProvider mediaProvider;
     public Disposable usernameObserverSubscription;
+
+    @Inject
+    SoundService soundService;
 
     @Inject
     public AuthScreenController(App app) {
@@ -121,6 +128,13 @@ public class AuthScreenController {
                         .graphic(avatar)
                         .owner(app.stage())
                         .show();
+                if (soundService != null) {
+                    try {
+                        soundService.play(LOGIN_SIGNUP);
+                    } catch (Exception e) {
+                        System.err.println("Fehler beim Abspielen des Sounds: " + e);
+                    }
+                }
                 app.show("/mainScreen");
             }
         }));

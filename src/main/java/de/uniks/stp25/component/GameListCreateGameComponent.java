@@ -8,6 +8,8 @@ import de.uniks.stp25.api.GamesApi;
 import de.uniks.stp25.api.dto.GameSettingsDto;
 import de.uniks.stp25.service.GameService;
 import de.uniks.stp25.service.TokenStorage;
+import de.uniks.stp25.service.sound.SoundService;
+import de.uniks.stp25.service.sound.enums.SoundEffect;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import io.reactivex.rxjava3.disposables.Disposable;
 import jakarta.websocket.OnClose;
@@ -24,6 +26,8 @@ import org.fulib.fx.annotation.event.OnRender;
 import javax.inject.Inject;
 import java.util.Map;
 import java.util.Objects;
+
+import static de.uniks.stp25.service.sound.enums.SoundEffect.CREATE_GAME;
 
 @Component(view = "GameListCreateGame.fxml")
 public class GameListCreateGameComponent extends StackPane {
@@ -65,6 +69,8 @@ public class GameListCreateGameComponent extends StackPane {
     int mapRadius = 2;
     int victoryPoints = 10;
     public GameSettingsDto gameSettings = new GameSettingsDto(mapRadius, victoryPoints);
+    @Inject
+    SoundService soundService;
 
 
     @Inject
@@ -128,6 +134,13 @@ public class GameListCreateGameComponent extends StackPane {
                         app.setGroupMemberList(groupMemberList);
 
                         // opens the LobbyScreen of the created game
+                        if (soundService != null) {
+                            try {
+                                soundService.play(CREATE_GAME);
+                            } catch (Exception e) {
+                                System.err.println("Fehler beim Abspielen des Sounds: " + e);
+                            }
+                        }
                         app.show("/lobbyScreen", Map.of("activeGame", Objects.requireNonNull(response.body())));
                     });
                 } else {
