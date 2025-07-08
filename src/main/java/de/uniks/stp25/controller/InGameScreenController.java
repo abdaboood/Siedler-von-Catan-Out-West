@@ -20,6 +20,7 @@ import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
@@ -361,6 +362,7 @@ public class InGameScreenController {
         ownResourcesComponent.setImages(style);
         ownResourcesComponent.initOwnResourceListener(currentGameId, tokenStorage.getUserId());
         this.ownRessourceComponentContainer.getChildren().add(ownResourcesComponent);
+        ownResourcesComponent.ownResourceComponentRoot.prefWidthProperty().bind(ownRessourceComponentContainer.widthProperty());
     }
 
     @OnRender
@@ -471,6 +473,8 @@ public class InGameScreenController {
 
     @OnRender
     public void applyTimerVisuals() {
+        inGameTimerContainer.setTranslateY(5);
+
         // render roll timer
         if (rollTimer != null) {
             rollTimer.getProgressBar().prefWidthProperty().bind(inGameTimerContainer.widthProperty());
