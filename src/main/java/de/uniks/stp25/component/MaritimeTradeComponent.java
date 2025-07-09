@@ -80,6 +80,8 @@ public class MaritimeTradeComponent extends StackPane {
     public Button closeMaritimeTrade;
     @FXML
     public VBox validResources;
+    @FXML
+    public HBox bankRatioBox;
 
     @Inject
     MaritimeTradeService maritimeTradeService;
@@ -152,6 +154,8 @@ public class MaritimeTradeComponent extends StackPane {
                         if (s == null) {
                             resource.setImage(new Image(Constants.QUESTION_PATH));
                             text.setText("3:1");
+                            validResources.getChildren().remove(bankRatioBox);
+
                         } else {
                             switch (s) {
                                 case "grain" -> resource.setImage(imageRepository.TWO_D_GRAIN);
