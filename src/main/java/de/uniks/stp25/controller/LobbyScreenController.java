@@ -56,8 +56,6 @@ public class LobbyScreenController {
     @FXML
     public ImageView background;
     @FXML
-    public MediaView vid;
-    @FXML
     public HBox musicContainer;
     @FXML
     public Label lobbynameLabel;
@@ -151,6 +149,11 @@ public class LobbyScreenController {
 
     @OnRender
     public void render() {
+        background.setImage(Constants.LOBBY_SCREEN_BACKGROUND);
+        background.fitHeightProperty().bind(rootPane.heightProperty());
+        background.fitWidthProperty().bind(rootPane.widthProperty());
+        background.setPreserveRatio(false);
+
         startButton.setDisable(true);
         //_________________________________ ownUserContainer____________________________________
         this.userContainer.getChildren().add(ownUserCom);
@@ -174,15 +177,6 @@ public class LobbyScreenController {
                     app.show("/mainScreen");
                 }
             }));
-        }
-
-        // add backgrund Video
-        MediaPlayer player = Constants.getBackgroundVideo();
-        if (player != null) {
-            vid.setMediaPlayer(player);
-            vid.fitWidthProperty().bind(root.widthProperty());
-            vid.fitHeightProperty().bind(root.heightProperty());
-            vid.setPreserveRatio(false);
         }
 
         // add music player

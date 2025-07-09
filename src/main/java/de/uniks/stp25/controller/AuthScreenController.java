@@ -135,6 +135,7 @@ public class AuthScreenController {
                         System.err.println("Fehler beim Abspielen des Sounds: " + e);
                     }
                 }
+
                 app.show("/mainScreen");
             }
         }));
