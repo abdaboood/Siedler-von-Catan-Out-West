@@ -496,9 +496,9 @@ public class TestMainModule {
                 .thenAnswer(inv -> success(
                         List.of(
                                 new Member(CREATED_AT, UPDATED_AT, "2", "1", true, "#ff0000",false),
-                                new Member(CREATED_AT, UPDATED_AT, "2", "2", false, "#ff4500",false),
+                                new Member(CREATED_AT, UPDATED_AT, "2", "2", true, "#ff4500",false),
                                 new Member(CREATED_AT, UPDATED_AT, "3", "1", true, "#00ff00",false),
-                                new Member(CREATED_AT, UPDATED_AT, "1", "1", false, "#0000ff",false)
+                                new Member(CREATED_AT, UPDATED_AT, "1", "1", true, "#0000ff",false)
                         )
                 ));
 

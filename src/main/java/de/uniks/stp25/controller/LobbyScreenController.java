@@ -147,8 +147,8 @@ public class LobbyScreenController {
     @OnRender
     public void render() {
         background.setImage(Constants.LOBBY_SCREEN_BACKGROUND);
-        background.fitHeightProperty().bind(rootPane.heightProperty());
-        background.fitWidthProperty().bind(rootPane.widthProperty());
+        background.fitHeightProperty().bind(root.heightProperty());
+        background.fitWidthProperty().bind(root.widthProperty());
         background.setPreserveRatio(false);
 
         startButton.setDisable(true);
