@@ -10,6 +10,7 @@ import de.uniks.stp25.api.*;
 import de.uniks.stp25.api.dto.*;
 import de.uniks.stp25.component.MusicSettingComponent;
 import de.uniks.stp25.service.*;
+import de.uniks.stp25.storage.UserSettings;
 import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.util.MediaProvider;
 import de.uniks.stp25.ws.ClientEndpoint;
@@ -197,6 +198,8 @@ public class TestMainModule {
     @Singleton
     TokenStorage provideTokenStorage() {
         TokenStorage mock = mock(TokenStorage.class);
+        PersistenceService persistenceService = new PersistenceService("123");
+        UserSettings userSettings = new UserSettings();
 
         //TODO RememberMe mock
 //        when(mock.loadRefreshToken()).thenReturn("refreshToken");
@@ -204,6 +207,8 @@ public class TestMainModule {
         when(mock.getAccessToken()).thenReturn("Bearer authToken");
         when(mock.loadRefreshToken()).thenReturn(null);
         when(mock.getUserId()).thenReturn("123");
+        when(mock.getPersistenceService()).thenReturn(persistenceService);
+        when(mock.getUserSettings()).thenReturn(userSettings);
         return mock;
     }
 
