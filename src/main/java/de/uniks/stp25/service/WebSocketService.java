@@ -13,7 +13,7 @@ public class WebSocketService {
         final Map<String, String> getenv = System.getenv();
         SERVER_HOSTNAME = getenv.getOrDefault("SERVER_HOSTNAME", "pioneers.uniks.de");
         SERVER_PORT = Integer.parseInt(getenv.getOrDefault("SERVER_PORT", "443"));
-        SERVER_VERSION = getenv.getOrDefault("SERVER_VERSION", "v2");
+        SERVER_VERSION = getenv.getOrDefault("SERVER_VERSION", "v3");
         WS_URL = (SERVER_PORT == 443 ? "wss" : "ws") + "://" + SERVER_HOSTNAME + ":" + SERVER_PORT + "/ws/" + SERVER_VERSION;
         API_URL = (SERVER_PORT == 443 ? "https" : "http") + "://" + SERVER_HOSTNAME + ":" + SERVER_PORT + "/api/" + SERVER_VERSION;
 
