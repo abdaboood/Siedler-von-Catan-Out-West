@@ -443,9 +443,7 @@ public class InGameScreenController {
                 event -> Platform.runLater(() -> {
                     switch (event.suffix()) {
                         case "created" -> allPlayers.add(event.data());
-                        case "updated" -> {
-                            allPlayers.replaceAll(p -> p.userId().equals(event.data().userId()) ? event.data() : p);
-                        }
+                        case "updated" -> allPlayers.replaceAll(p -> p.userId().equals(event.data().userId()) ? event.data() : p);
                         case "deleted" -> allPlayers.removeIf(p -> p.userId().equals(event.data().userId()));
                     }
                     updateLongestRoadWinner();
