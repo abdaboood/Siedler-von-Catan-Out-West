@@ -10,6 +10,7 @@ import io.reactivex.rxjava3.schedulers.Schedulers;
 import javafx.scene.control.ColorPicker;
 import javafx.stage.Stage;
 import org.controlsfx.control.ToggleSwitch;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -105,6 +106,7 @@ public class InGameScreen_RobberTest extends ApplicationTest{
 
         sleep(1000);
         clickOn("#startButton");
+        sleep(200000);
     }
 
 

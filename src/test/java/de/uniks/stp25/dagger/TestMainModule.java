@@ -15,11 +15,14 @@ import de.uniks.stp25.util.MediaProvider;
 import de.uniks.stp25.ws.ClientEndpoint;
 import de.uniks.stp25.ws.EventListener;
 import io.reactivex.rxjava3.core.Observable;
+import io.reactivex.rxjava3.disposables.Disposable;
+import io.reactivex.rxjava3.subjects.BehaviorSubject;
 import okhttp3.MediaType;
 import okhttp3.OkHttpClient;
 import okhttp3.ResponseBody;
 import org.fulib.fx.FulibFxApp;
 import org.fulib.fx.controller.Subscriber;
+import org.mockito.Mockito;
 import retrofit2.HttpException;
 import retrofit2.Response;
 import retrofit2.Retrofit;
@@ -28,6 +31,7 @@ import retrofit2.converter.gson.GsonConverterFactory;
 
 import javax.inject.Singleton;
 import java.util.List;
+import java.util.function.Consumer;
 
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.mock;
@@ -102,8 +106,57 @@ public class TestMainModule {
         when(eventListener.listen(anyString(), eq(CreateGameDto.class)))
                 .thenReturn(Observable.never());
 
+        when(eventListener.listen(anyString(),eq(PlayerDto.class)))
+                .thenReturn(Observable.never());
+
+        when(eventListener.listen(anyString(),eq(ExpectedMoveDto.class)))
+                .thenReturn(Observable.never());
+
+        when(eventListener.listen(anyString(),eq(MoveDto.class)))
+                .thenReturn(Observable.never());
+
+        when(eventListener.listen(anyString(),eq(BuildingDto.class)))
+                .thenReturn(Observable.never());
+
+        when(eventListener.listen(anyString(),eq(ResourceCountDto.class)))
+                .thenReturn(Observable.never());
+
+        when(eventListener.listen(anyString(),eq(ResourceDto.class)))
+                .thenReturn(Observable.never());
+
+        when(eventListener.listen(anyString(),eq(GameSettingsDto.class)))
+                .thenReturn(Observable.never());
+
+        when(eventListener.listen(anyString(),eq(MapDto.class)))
+                .thenReturn(Observable.never());
+
+        when(eventListener.listen(anyString(),eq(RemainingBuildingDto.class)))
+                .thenReturn(Observable.never());
+
+        when(eventListener.listen(anyString(),eq(RobberDto.class)))
+                .thenReturn(Observable.never());
+
+        when(eventListener.listen(anyString(),eq(RobDto.class)))
+                .thenReturn(Observable.never());
+
+        when(eventListener.listen(anyString(),eq(StateDto.class)))
+                .thenReturn(Observable.never());
+
+        when(eventListener.listen(anyString(),eq(TileDto.class)))
+                .thenReturn(Observable.never());
+
+        when(eventListener.listen(anyString(),eq(UpdatePlayerDto.class)))
+                .thenReturn(Observable.never());
+
+        when(eventListener.listen(anyString(),eq(UpdateGameDto.class)))
+                .thenReturn(Observable.never());
+
+        when(eventListener.listen(anyString(),eq(UpdateUserDto.class)))
+                .thenReturn(Observable.never());
+
         return eventListener;
     }
+
 
     @Provides
     @Singleton
@@ -204,6 +257,7 @@ public class TestMainModule {
         when(mock.getAccessToken()).thenReturn("Bearer authToken");
         when(mock.loadRefreshToken()).thenReturn(null);
         when(mock.getUserId()).thenReturn("123");
+        when(mock.getGameId()).thenReturn("me");
         return mock;
     }
 
@@ -438,14 +492,14 @@ public class TestMainModule {
         GamesApi mock = mock(GamesApi.class);
         // Get all games
         //todo hier fuer api v3 gamesettingsDto values hinzugefuegt ,immer false
-        GameSettingsDto dummySettings = new GameSettingsDto(3,10);
+        GameSettingsDto dummySettings = new GameSettingsDto(1, 10);
 
         when(mock.getAllGames(any()))
                 .thenAnswer(inv -> success(
                         List.of(
-                                new GameDto(CREATED_AT, UPDATED_AT, "1", "Game1", "1", 1, false,dummySettings),
-                                new GameDto(CREATED_AT, UPDATED_AT, "2", "Game2", "2", 2, false,dummySettings),
-                                new GameDto(CREATED_AT, UPDATED_AT, "3", "Game3", "3", 2, false,dummySettings)
+                                new GameDto(CREATED_AT, UPDATED_AT, "1", "Game1", "1", 1, false, dummySettings),
+                                new GameDto(CREATED_AT, UPDATED_AT, "2", "Game2", "2", 2, false, dummySettings),
+                                new GameDto(CREATED_AT, UPDATED_AT, "3", "Game3", "3", 2, false, dummySettings)
                         )
                 ));
 
@@ -457,7 +511,7 @@ public class TestMainModule {
                     }
                     return success(
                             new GameDto(CREATED_AT, UPDATED_AT, "me",
-                                    inv.getArgument(0), "123", 1, false,dummySettings)
+                                    inv.getArgument(0), "123", 1, false, dummySettings)
                     );
                 });
 
@@ -465,7 +519,7 @@ public class TestMainModule {
         when(mock.patchGame(anyString(), any(), any(), any(), anyBoolean(), any()))
                 .thenAnswer(inv -> success(
                         new GameDto(CREATED_AT, UPDATED_AT, "me",
-                                inv.getArgument(2), inv.getArgument(1), 1, false,dummySettings)
+                                inv.getArgument(2), inv.getArgument(1), 1, false, dummySettings)
                 ));
 
         when(mock.patchGame(anyString(), any(), any(), any(), anyBoolean(), any()))
@@ -495,10 +549,10 @@ public class TestMainModule {
         when(mock.getMembers(anyString()))
                 .thenAnswer(inv -> success(
                         List.of(
-                                new Member(CREATED_AT, UPDATED_AT, "2", "1", true, "#ff0000",false),
-                                new Member(CREATED_AT, UPDATED_AT, "2", "2", true, "#ff4500",false),
-                                new Member(CREATED_AT, UPDATED_AT, "3", "1", true, "#00ff00",false),
-                                new Member(CREATED_AT, UPDATED_AT, "1", "1", true, "#0000ff",false)
+                                new Member(CREATED_AT, UPDATED_AT, "2", "1", true, "#ff0000", false),
+                                new Member(CREATED_AT, UPDATED_AT, "2", "2", true, "#ff4500", false),
+                                new Member(CREATED_AT, UPDATED_AT, "3", "1", true, "#00ff00", false),
+                                new Member(CREATED_AT, UPDATED_AT, "1", "1", true, "#0000ff", false)
                         )
                 ));
 
@@ -522,20 +576,20 @@ public class TestMainModule {
         // Get a single member
         when(mock.getMember(anyString(), anyString(), any()))
                 .thenAnswer(inv -> success(
-                        new Member(CREATED_AT, UPDATED_AT, inv.getArgument(0), inv.getArgument(1), false, inv.getArgument(2),false)
+                        new Member(CREATED_AT, UPDATED_AT, inv.getArgument(0), inv.getArgument(1), false, inv.getArgument(2), false)
                 ));
 
         // Update member
         when(mock.patchMember(anyString(), anyString(), any(), any()))
                 .thenAnswer(inv -> success(
                         new Member(CREATED_AT, UPDATED_AT, inv.getArgument(0), inv.getArgument(1),
-                                inv.getArgument(2), inv.getArgument(3),false)
+                                inv.getArgument(2), inv.getArgument(3), false)
                 ));
 
         // Delete member
         when(mock.deleteMember(anyString(), anyString()))
                 .thenAnswer(inv -> success(
-                        new Member(CREATED_AT, UPDATED_AT, inv.getArgument(0), inv.getArgument(1), null, null,false)
+                        new Member(CREATED_AT, UPDATED_AT, inv.getArgument(0), inv.getArgument(1), null, null, false)
                 ));
         return mock;
     }
@@ -570,6 +624,84 @@ public class TestMainModule {
                 .thenAnswer(inv -> success(
                         new FriendDto(CREATED_AT, UPDATED_AT, "123", inv.getArgument(0), inv.getArgument(1), null)
                 ));
+        return mock;
+    }
+
+    @Provides
+    @Singleton
+    PioneersApi setupPioneersMocks() {
+        PioneersApi mock = mock(PioneersApi.class);
+        List<TileDto> tiles = List.of(
+                new TileDto(0, 0, 0, "fields", 4),
+                new TileDto(-1, 0, 1, "hills", 4),
+                new TileDto(0, -1, 1, "mountains", 4),
+                new TileDto(1, -1, 0, "forest", 4),
+                new TileDto(1, 0, -1, "pasture", 4),
+                new TileDto(0, 1, -1, "desert", 4),
+                new TileDto(-1, 1, 0, "hills", 4)
+        );
+
+        List<HarborDto> harbors = List.of(
+                new HarborDto(2, -2, 0, "grain", 7),
+                new HarborDto(1, 0, -1, "brick", 3),
+                new HarborDto(0, 2, -2, "wool", 11),
+                new HarborDto(-2, 0, 2, "ore", 3)
+        );
+        when(mock.getMap(anyString())).thenAnswer(invocation ->
+                success(new MapDto("me", tiles, harbors)));
+
+
+        when(mock.getBuildings(anyString())).thenAnswer(inv -> success(
+                List.of(
+                        new BuildingDto(0, 1, -1, "build1", 0, "settlement", "me", "123"),
+                        new BuildingDto(1, 1, -2, "build2", 6, "settlement", "me", "2"),
+                        new BuildingDto(1, 0, -1, "build3", 0, "settlement", "me", "3")
+                )));
+
+        when(mock.getBuilding(anyString(), anyString())).thenAnswer(inv -> success(
+                new BuildingDto(0, 1, -1, "build1", 0, "settlement", "me", "123")
+        ));
+
+        when(mock.getPlayers(anyString())).thenAnswer(inv -> success(
+                List.of(
+                        new PlayerDto("me", "123", "#ff0000", true, 7, new ResourceDto(8, 7, 2, 2, 0, 0),
+                                new RemainingBuildingDto(5, 7, 10), 1, 1, new ResourceCountDto(7, 2, 2, 0, 0)),
+
+                        new PlayerDto("me", "2", "#ff4500", false, 7, new ResourceDto(8, 7, 2, 2, 0, 0),
+                                new RemainingBuildingDto(5, 7, 10), 1, 1, new ResourceCountDto(7, 2, 2, 0, 0)),
+
+                        new PlayerDto("me", "3", "#00ff00", false, 7, new ResourceDto(8, 7, 2, 2, 0, 0),
+                                new RemainingBuildingDto(5, 7, 10), 1, 1, new ResourceCountDto(7, 2, 2, 0, 0))
+
+                )
+        ));
+
+        when(mock.getPlayer(anyString(), anyString())).thenAnswer(inv -> success(
+                new PlayerDto("me", "2", "#ff0000", false, 7, new ResourceDto(8, 7, 2, 2, 0, 0),
+                        new RemainingBuildingDto(5, 7, 10), 1, 1, new ResourceCountDto(7, 2, 2, 0, 0))
+        ));
+
+        when(mock.getMove(anyString(), anyString())).thenAnswer(inv -> success(
+                new MoveDto(CREATED_AT, "move1", "me", "123", "roll", 7, null, null, new ResourceCountDto(7, 2, 2, 0, 0), null)
+        ));
+
+        when(mock.getMoves(anyString(), anyString())).thenAnswer(inv -> success(
+                List.of(
+                        new MoveDto(CREATED_AT, "move1", "me", "123", "roll", 7, null, null, new ResourceCountDto(7, 2, 2, 0, 0), null),
+                        new MoveDto(CREATED_AT, "move2", "me", "123", "build", 7, null, null, new ResourceCountDto(7, 2, 2, 0, 0), null),
+                        new MoveDto(CREATED_AT, "move3", "me", "123", "drop", 7, null, null, new ResourceCountDto(7, 2, 2, 0, 0), null),
+                        new MoveDto(CREATED_AT, "move4", "me", "123", "rob", 7, null, null, new ResourceCountDto(7, 2, 2, 0, 0), null)
+                )
+        ));
+
+        when(mock.getState(anyString())).thenAnswer(inv -> success(
+                new StateDto(UPDATED_AT, "me", List.of(new ExpectedMoveDto("roll", List.of("123", "2", "3"))), new Point3D(0, 0, 0), null)
+        ));
+
+        when(mock.postMove(anyString(), any(), any(), any(), any(), any())).thenAnswer(inv -> success(
+                new MoveDto(CREATED_AT, "move1", "me", "123", "roll", 7, null, null, new ResourceCountDto(7, 2, 2, 0, 0), null)
+        ));
+
         return mock;
     }
 

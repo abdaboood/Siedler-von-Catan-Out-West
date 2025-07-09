@@ -20,6 +20,7 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
 import org.fulib.fx.annotation.controller.Component;
+import org.fulib.fx.annotation.event.OnDestroy;
 import retrofit2.Response;
 
 import javax.inject.Inject;
@@ -248,5 +249,25 @@ public class LeaveLobbyPopupComponent extends StackPane {
         }
 
         checkGameStatus();
+    }
+
+    @OnDestroy
+    public void cleanup() {
+        // Clear ComboBox selections
+        if (memberComboBox != null) {
+            memberComboBox.getItems().clear();
+            memberComboBox.setValue(null);
+        }
+
+        // Reset UI elements
+        if (leaveAsHostButton != null) {
+            leaveAsHostButton.setDisable(false);
+        }
+        if (deleteGameButton != null) {
+            deleteGameButton.setDisable(false);
+        }
+
+        // Clear any other resources or listeners
+        // e.g., unsubscribe from any event listeners if applicable
     }
 }
