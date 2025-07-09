@@ -1028,42 +1028,18 @@ public class InGameScreenController {
     }
 
     private void updateLongestRoadWinner() {
+
         Optional<PlayerDto> maybeWinner = allPlayers.stream().filter(p -> p.longestRoad() >= 5).max(Comparator.comparingDouble(PlayerDto::longestRoad));
+
         if (maybeWinner.isEmpty()) {
             return;
         }
 
         longestRoadPlayer = maybeWinner.get();
 
-        // TODO implement logic to handle the case where the player with the longest road leaves the game
 
-        subscriber.subscribe(
-                usersApi.getUser(tokenStorage.getAccessToken(), longestRoadPlayer.userId()),
-                response -> {
-                    if (response.isSuccessful() && response.body() != null) {
-                        UserDto user = response.body();
-                        Platform.runLater(() -> {
-                            // Needed to avoid showing the longest-road banner multiple times for the same player
-                            if (longestRoadPlayer.userId().equals(lastLongestRoadOwnerId)) {
-                                return;
-                            }
-                            showBanner(inGameImageRepository.LONGEST_ROAD_WIN_BANNER);
-
-                            try {
-                                longestRoadOwnerAvatar.setImage(new Image(user.avatar()));
-                            } catch (Exception e) {
-                                longestRoadOwnerAvatar.setImage(inGameImageRepository.DEFAULT);
-                            }
-
-                            longestRoadOwnerName.setText(user.name());
-                            longestRoadPane.setVisible(true);
-                            lastLongestRoadOwnerId = longestRoadPlayer.userId();
-                        });
-                    } else {
-                        System.err.println("Failed to load user info: " + response.code());
-
-                        // Do not delete!!! This is a placeholder for future logic to handle the case
-                        // where the player with the longest road leaves the game
+        // Do not delete!!! This is a placeholder for future logic to handle the case
+        // where the player with the longest road leaves the game
         /*if (maybeWinner.isEmpty()) {
             // in case the player with the longest road leaves the game
             Platform.runLater(() -> {
@@ -1073,8 +1049,30 @@ public class InGameScreenController {
             });
             return;
         }*/
+        subscriber.subscribe(usersApi.getUser(tokenStorage.getAccessToken(), longestRoadPlayer.userId()), response -> {
+            if (response.isSuccessful() && response.body() != null) {
+                UserDto user = response.body();
+                Platform.runLater(() -> {
+                    // Needed to avoid showing the longest-road banner multiple times for the same player
+                    if (longestRoadPlayer.userId().equals(lastLongestRoadOwnerId)) {
+                        return;
                     }
+                    showBanner(inGameImageRepository.LONGEST_ROAD_WIN_BANNER);
+
+                    try {
+                        longestRoadOwnerAvatar.setImage(new Image(user.avatar()));
+                    } catch (Exception e) {
+                        longestRoadOwnerAvatar.setImage(inGameImageRepository.DEFAULT);
+                    }
+
+                    longestRoadOwnerName.setText(user.name());
+                    longestRoadPane.setVisible(true);
+                    lastLongestRoadOwnerId = longestRoadPlayer.userId();
                 });
+            } else {
+                System.err.println("Failed to load user info: " + response.code());
+            }
+        });
     }
 // __________________________________ShowLongestRoadWinner___________________________________
 
