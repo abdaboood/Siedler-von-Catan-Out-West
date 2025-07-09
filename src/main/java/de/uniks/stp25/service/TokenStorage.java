@@ -3,6 +3,7 @@ package de.uniks.stp25.service;
 import de.uniks.stp25.Main;
 import de.uniks.stp25.component.GroupMemberList;
 import de.uniks.stp25.hex.record.HexSidePair;
+import de.uniks.stp25.storage.UserSettings;
 import javafx.scene.control.Label;
 
 import javax.inject.Inject;
@@ -21,6 +22,8 @@ public class TokenStorage {
     private String gameId;
     private String buildingType;
     private Label errorMessage;
+    private PersistenceService persistenceService;
+    private UserSettings userSettings;
 
     @Inject
     public TokenStorage() {
@@ -84,6 +87,25 @@ public class TokenStorage {
 
     public void setUserId(String userId) {
         this.userId = userId;
+        // When User logs in creates userSettings and PersistenceService for this User
+        persistenceService = new PersistenceService(userId);
+        userSettings = persistenceService.loadUserSettings();
+    }
+
+    public PersistenceService getPersistenceService(){
+        if (persistenceService != null) {
+            return persistenceService;
+        } else {
+            throw new RuntimeException("You can not access the persistenceService without a specific user");
+        }
+    }
+
+    public UserSettings getUserSettings() {
+        if (userSettings != null) {
+            return userSettings;
+        } else {
+            throw new RuntimeException("You can not access the userSettings without a specific user");
+        }
     }
 
     public GroupMemberList getGroupMemberList() {
