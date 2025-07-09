@@ -31,6 +31,8 @@ public class OwnResourcesComponent extends GridPane {
     }
 
     @FXML
+    public GridPane ownResourceComponentRoot;
+    @FXML
     ImageView brickImageView;
     @FXML
     ImageView lumberImageView;
