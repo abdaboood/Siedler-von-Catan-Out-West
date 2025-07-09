@@ -332,11 +332,9 @@ public class InGameScreenController {
 
             });
         });
-        robberComponent.setRobberPopupListener(() -> {
-            Platform.runLater(() -> {
-                robResourcesPopup.setVisible(false); // Popup schließen
-            });
-        });
+        robberComponent.setRobberPopupListener(() -> Platform.runLater(() -> {
+            robResourcesPopup.setVisible(false); // Popup schließen
+        }));
     }
 
     @OnRender
@@ -1030,12 +1028,15 @@ public class InGameScreenController {
     }
 
     private void updateLongestRoadWinner() {
-        Optional<PlayerDto> maybeWinner = allPlayers.stream().filter(p -> p.longestRoad() >= 4).max(Comparator.comparingDouble(PlayerDto::longestRoad));
+
+        Optional<PlayerDto> maybeWinner = allPlayers.stream().filter(p -> p.longestRoad() >= 5).max(Comparator.comparingDouble(PlayerDto::longestRoad));
+
         if (maybeWinner.isEmpty()) {
             return;
         }
 
         longestRoadPlayer = maybeWinner.get();
+
 
         // Do not delete!!! This is a placeholder for future logic to handle the case
         // where the player with the longest road leaves the game
