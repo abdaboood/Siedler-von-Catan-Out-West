@@ -194,9 +194,6 @@ public class DomesticTradeComponent extends VBox {
         closeDomesticTrade.setOnMouseClicked(this::leaveTradeMenu);
     }
 
-    //TODO:
-    // invertiere die verschickten Werte bei mir und bei tradeOfferPopUp
-
     public void sendOffer() {
 
         Disposable sub = pioneersApi.getPlayer(tokenStorage.getGameId(), tokenStorage.getUserId()).subscribe(response -> {
