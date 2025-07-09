@@ -102,7 +102,6 @@ public class InGameScreen_RobberTest extends ApplicationTest{
 
         sleep(1000);
         clickOn("#startButton");
-        sleep(200000);
     }
 
 
