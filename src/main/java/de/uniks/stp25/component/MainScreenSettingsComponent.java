@@ -4,7 +4,9 @@ import de.uniks.stp25.App;
 import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.controller.MainScreenController;
 import de.uniks.stp25.service.AuthService;
+import de.uniks.stp25.service.PersistenceService;
 import de.uniks.stp25.service.TokenStorage;
+import de.uniks.stp25.storage.UserSettings;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
@@ -18,6 +20,7 @@ import javafx.util.Pair;
 import org.controlsfx.control.PopOver;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.event.OnDestroy;
+import org.fulib.fx.annotation.event.OnInit;
 import org.fulib.fx.annotation.event.OnRender;
 import org.fulib.fx.controller.Subscriber;
 
@@ -33,6 +36,14 @@ public class MainScreenSettingsComponent extends StackPane {
     public Button applyButton;
     @FXML
     public Button discardButton;
+    @FXML
+    public CheckBox rollTimeEnabledCheckBox;
+    @FXML
+    public Slider rollTimeSettingsSlider;
+    @FXML
+    public CheckBox buildTimeEnabledCheckbox;
+    @FXML
+    public Slider buildTimeSettingsSlider;
     @FXML
     ImageView avatarPreview;
     @FXML
@@ -62,9 +73,19 @@ public class MainScreenSettingsComponent extends StackPane {
     public StackPane parentPane;
     private String avatar;
     private final CompositeDisposable disposables = new CompositeDisposable();
+    private UserSettings userSettings;
+    private PersistenceService persistenceService;
+
 
     @Inject
     public MainScreenSettingsComponent() {
+        // Default constructor
+    }
+
+    @OnInit
+    public void init() {
+        userSettings = tokenStorage.getUserSettings();
+        persistenceService = tokenStorage.getPersistenceService();
     }
 
     @OnRender
@@ -75,11 +96,29 @@ public class MainScreenSettingsComponent extends StackPane {
 
         applyButton.setOnAction(this::applyChanges);
         discardButton.setOnAction(this::discardChanges);
+        avatarPreview.setOnMouseClicked(this::openAvatarSelector);
+
+        // enable/disable timer
+        rollTimeSettingsSlider.disableProperty().bind(rollTimeEnabledCheckBox.selectedProperty().not());
+        buildTimeSettingsSlider.disableProperty().bind(buildTimeEnabledCheckbox.selectedProperty().not());
+
+        // apply static user settings
+        rollTimeSettingsSlider.setMin(userSettings.MIN_ROLL_TIME);
+        rollTimeSettingsSlider.setMax(userSettings.MAX_ROLL_TIME);
+
+        buildTimeSettingsSlider.setMin(userSettings.MIN_BUILD_TIME);
+        buildTimeSettingsSlider.setMax(userSettings.MAX_BUILD_TIME);
+
+        // apply dynamic user settings
+        applyDynamicUserSettings();
     }
 
-    @OnRender
-    public void renderAvatarSelector() {
-        avatarPreview.setOnMouseClicked(this::openAvatarSelector);
+    private void applyDynamicUserSettings() {
+        rollTimeEnabledCheckBox.setSelected(userSettings.isRollTimeIsEnabled());
+        buildTimeEnabledCheckbox.setSelected(userSettings.isBuildTimeIsEnabled());
+
+        rollTimeSettingsSlider.setValue(userSettings.getRollTime());
+        buildTimeSettingsSlider.setValue(userSettings.getBuildTime());
     }
 
     private void openAvatarSelector(MouseEvent mouseEvent) {
@@ -122,7 +161,6 @@ public class MainScreenSettingsComponent extends StackPane {
         System.out.println(errorMessage);
 
         if (errorMessage.isEmpty()) {
-            System.out.println("Valid entries");
             disposables.add(usersApi.patchUser(tokenStorage.getUserId(), username, null, avatar, firstPassword).subscribe(response -> {
 
             }, throwable -> {
@@ -140,6 +178,20 @@ public class MainScreenSettingsComponent extends StackPane {
         } else {
             createLabel(errorMessage, applyButton);
         }
+
+        updateUserSettings();
+    }
+
+    private void updateUserSettings() {
+        // update settings
+        userSettings.setRollTimeIsEnabled(rollTimeEnabledCheckBox.isSelected());
+        userSettings.setRollTime((int) rollTimeSettingsSlider.getValue());
+
+        userSettings.setBuildTimeIsEnabled(buildTimeEnabledCheckbox.isSelected());
+        userSettings.setBuildTime((int) buildTimeSettingsSlider.getValue());
+
+        // save in local file
+        persistenceService.saveUserSettings(userSettings);
     }
 
     private void createLabel(String result, Button button) {
@@ -168,6 +220,15 @@ public class MainScreenSettingsComponent extends StackPane {
     }
 
     public void discardChanges(ActionEvent actionEvent) {
+        // clear unused values
+        applyDynamicUserSettings();
+        firstPasswordField.clear();
+        ndVisiblePasswordField.clear();
+        secondPasswordField.clear();
+        stVisiblePasswordField.clear();
+        usernameField.clear();
+        avatarPreview.setImage(new Image(tokenStorage.getAvatar()));
+
         if (mainController != null) {
             mainController.applyGlobalBlur(false);
         }
