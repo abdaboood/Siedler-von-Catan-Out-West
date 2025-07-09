@@ -165,9 +165,7 @@
                                   prefHeight="63.0" prefWidth="133.0" StackPane.alignment="TOP_RIGHT">
                                 <ImageView fx:id="newMessageImageView" fitHeight="88.0" fitWidth="61.0"
                                            pickOnBounds="true" preserveRatio="true">
-                                    <image>
-                                        <Image url="@../icons/inGame/inGamePics/newMessage.png"/>
-                                    </image>
+                                    <Image url="@../icons/inGame/inGamePics/newMessage.png"/>
                                 </ImageView>
                                 <HBox fx:id="hb" alignment="TOP_RIGHT" maxHeight="-Infinity" maxWidth="-Infinity"
                                       minHeight="-Infinity" minWidth="-Infinity" onMouseClicked="#onChatButtonClicked"
