@@ -90,7 +90,8 @@ public class RobberComponent extends StackPane {
     private ImageView lumberM;
     @FXML
     public ImageView confirmButton;
-
+    @FXML
+    public ImageView robImage;
     @FXML
     private ImageView playerAvatar1;
     @FXML
@@ -160,6 +161,8 @@ public class RobberComponent extends StackPane {
 
     public List<ImageView> avatars;
     public List<Label> names;
+
+    private static final boolean IS_TEST_MODE = Boolean.getBoolean("test.mode");
 
 
     @Inject
