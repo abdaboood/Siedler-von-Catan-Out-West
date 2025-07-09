@@ -2,28 +2,30 @@
 
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.*?>
 <?import javafx.scene.text.*?>
 
-<fx:root maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="301.0" prefWidth="507.0" type="StackPane" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.JoinGameComponent">
-    <VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="0.0" prefWidth="49.0" style="-fx-background-color: transparent; -fx-background-radius: 20; -fx-border-radius: 20;" />
-    <VBox maxHeight="-Infinity" maxWidth="-Infinity" prefHeight="204.0" prefWidth="307.0" style="-fx-border-color: #bd94d1; -fx-border-radius: 20; -fx-border-width: 3; -fx-background-radius: 20; -fx-background-color: #ead5f5;">
-        <AnchorPane minHeight="-Infinity" minWidth="-Infinity" prefHeight="198.0" prefWidth="350.0" style="-fx-background-color: transparent; -fx-background-radius: 20; -fx-border-radius: 20;">
-            <VBox layoutX="4.0" layoutY="4.0" prefHeight="186.0" prefWidth="340.0" style="-fx-background-radius: 20; -fx-border-width: 3; -fx-border-color: #bd94d1; -fx-border-radius: 20;">
-                <AnchorPane prefHeight="171.0" prefWidth="334.0">
-                    <Text fill="#b98ccf" layoutX="58.0" layoutY="38.0" strokeType="OUTSIDE" strokeWidth="0.0" text="password required " textAlignment="CENTER" wrappingWidth="228.53668594360352">
+<fx:root fx:id="rootPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="226.0" prefWidth="359.0" style="-fx-background-image: url('/de/uniks/stp25/icons/Lobby/joinGame.jpg'); -fx-background-size: 100% 100%; -fx-background-position: center center fixed; -fx-background-insets: 0; -fx-background-radius: 25; -fx-border-color: black; -fx-border-radius: 25; -fx-background-repeat: no-repeat;" type="StackPane" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.JoinGameComponent">
+
+    <!-- Clip sorgt für echte Abrundung von Hintergrundbild UND Inhalt -->
+    <clip>
+        <Rectangle arcHeight="50.0" arcWidth="50.0" height="226.0" width="359.0" />
+    </clip>
+
+    <VBox maxHeight="-Infinity" maxWidth="-Infinity" prefHeight="204.0" prefWidth="307.0" style="-fx-background-color: transparent;                  -fx-background-radius: 10;                  -fx-border-radius: 10;">
+        <AnchorPane minHeight="-Infinity" minWidth="-Infinity" prefHeight="198.0" prefWidth="350.0" style="-fx-background-color: transparent;                            -fx-background-radius: 20;                            -fx-border-radius: 20;">
+            <VBox layoutX="4.0" layoutY="4.0" prefHeight="186.0" prefWidth="340.0" style="-fx-background-color: transparent;                          -fx-background-radius: 10;">
+                <AnchorPane prefHeight="182.0" prefWidth="340.0" style="-fx-background-color: transparent;                                    -fx-border-radius: 10;">
+                    <Label fx:id="joinGameLabel" alignment="CENTER" contentDisplay="CENTER" layoutX="69.0" layoutY="1.0" prefHeight="26.0" prefWidth="203.0" style="-fx-background-color: transparent;                                   -fx-text-fill: black;" styleClass="joinGame" stylesheets="@../fonts/style.css" text="password required " />
+                    <PasswordField fx:id="lobbyPasswordField" layoutX="63.0" layoutY="47.0" prefHeight="32.0" prefWidth="219.0" promptText="enter password" style="-fx-border-color: #56e8e8;                                           -fx-border-width: 3;" />
+                    <Button layoutX="129.0" layoutY="95.0" mnemonicParsing="false" onAction="#joinGame" prefHeight="26.0" prefWidth="86.0" style="-fx-background-color: #56e8e8;                                    -fx-border-color: #aba9a2;                                    -fx-background-radius: 5;                                    -fx-border-radius: 5;" text="join">
                         <font>
-                            <Font name="System Bold" size="22.0" />
-                        </font>
-                    </Text>
-                    <PasswordField fx:id="lobbyPasswordField" alignment="TOP_LEFT" layoutX="97.0" layoutY="52.0" promptText="enter password" />
-                    <Button fx:id="joinButton" layoutX="120.0" layoutY="93.0" mnemonicParsing="false" onAction="#joinGame" prefHeight="30.0" prefWidth="102.0" style="-fx-background-color: #f7bf79; -fx-border-color: #aba9a2; -fx-background-radius: 5; -fx-border-radius: 5;" text="join" textFill="WHITE">
-                        <font>
-                            <Font name="System Bold" size="15.0" />
+                            <Font name="Ravie" size="13.0" />
                         </font>
                     </Button>
-                    <Button layoutX="129.0" layoutY="136.0" mnemonicParsing="false" onAction="#returnToGameList" prefHeight="26.0" prefWidth="86.0" style="-fx-background-color: #bfbfbf; -fx-background-radius: 10; -fx-border-radius: 5; -fx-border-color: #aba9a2;" text="return" textFill="WHITE">
+                    <Button layoutX="129.0" layoutY="144.0" mnemonicParsing="false" onAction="#returnToGameList" prefHeight="26.0" prefWidth="86.0" style="-fx-background-color: #bfbfbf;                                    -fx-background-radius: 10;                                    -fx-border-radius: 5;                                    -fx-border-color: #aba9a2;" text="return">
                         <font>
-                            <Font name="System Bold" size="15.0" />
+                            <Font name="Ravie" size="13.0" />
                         </font>
                     </Button>
                 </AnchorPane>
