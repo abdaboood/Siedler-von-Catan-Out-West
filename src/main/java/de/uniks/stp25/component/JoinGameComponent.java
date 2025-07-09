@@ -62,17 +62,13 @@ public class JoinGameComponent extends StackPane {
 
     @FXML
     private void initialize() {
-        // 1) Rectangle-Clip anlegen
         Rectangle clip = new Rectangle();
-        // hier: arcWidth/arcHeight = 2×Radius
         clip.setArcWidth(50);
         clip.setArcHeight(50);
 
-        // 2) Clip-Größe an die Pane binden (für dynamische Größe)
         clip.widthProperty().bind(rootPane.widthProperty());
         clip.heightProperty().bind(rootPane.heightProperty());
 
-        // 3) Clip auf die Pane anwenden
         rootPane.setClip(clip);
     }
 

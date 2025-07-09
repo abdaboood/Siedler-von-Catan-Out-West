@@ -7,7 +7,6 @@
 
 <fx:root fx:id="rootPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="226.0" prefWidth="359.0" style="-fx-background-image: url('/de/uniks/stp25/icons/Lobby/joinGame.jpg'); -fx-background-size: 100% 100%; -fx-background-position: center center fixed; -fx-background-insets: 0; -fx-background-radius: 25; -fx-border-color: black; -fx-border-radius: 25; -fx-background-repeat: no-repeat;" type="StackPane" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.JoinGameComponent">
 
-    <!-- Clip sorgt für echte Abrundung von Hintergrundbild UND Inhalt -->
     <clip>
         <Rectangle arcHeight="50.0" arcWidth="50.0" height="226.0" width="359.0" />
     </clip>
