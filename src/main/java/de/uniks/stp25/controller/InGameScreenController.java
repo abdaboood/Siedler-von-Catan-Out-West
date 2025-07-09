@@ -7,9 +7,9 @@ import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.api.dto.*;
 import de.uniks.stp25.component.*;
 import de.uniks.stp25.service.TokenStorage;
-import de.uniks.stp25.storage.UserSettings;
 import de.uniks.stp25.service.sound.SoundService;
 import de.uniks.stp25.storage.Location;
+import de.uniks.stp25.storage.UserSettings;
 import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.util.InGameImageRepository;
 import de.uniks.stp25.util.PioneersTimer;
@@ -45,10 +45,6 @@ import org.fulib.fx.controller.Subscriber;
 
 import javax.inject.Inject;
 import javax.inject.Provider;
-import java.util.Comparator;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
 import java.util.*;
 import java.util.function.Consumer;
 
@@ -224,19 +220,6 @@ public class InGameScreenController {
     }
 
     // ------ Init Methods ------ //
-
-    @OnInit
-    public void init() {
-        String gameId = gameDto._id();
-        subscriber.subscribe(pioneersApi.getPlayers(gameId), response -> {
-            if (response.isSuccessful() && response.body() != null) {
-                allPlayers.setAll(response.body());
-            } else {
-                System.err.println("Failed to load players: " + response.code());
-            }
-        }, Throwable::printStackTrace);
-    }
-
     @OnInit
     public void initTimers() {
         // init timer variables
@@ -244,7 +227,7 @@ public class InGameScreenController {
 
         // init roll timer
         if (userSettings.isRollTimeIsEnabled()) {
-            rollTimer = new PioneersTimer(userSettings.getRollTime(), ()-> diceComponent.rollDice());
+            rollTimer = new PioneersTimer(userSettings.getRollTime(), () -> diceComponent.rollDice());
         }
 
         // init build timer
@@ -300,8 +283,7 @@ public class InGameScreenController {
         newMessageImageView.setDisable(true);
 
         subscriber.subscribe(eventListener.listen("games." + gameDto._id() + ".messages.*.*", Message.class), event -> {
-            if (event.suffix().equals("created") && !event.data().sender().equals(tokenStorage.getUserId())
-                    && !groupChatComponent.rootPane.isVisible()) {
+            if (event.suffix().equals("created") && !event.data().sender().equals(tokenStorage.getUserId()) && !groupChatComponent.rootPane.isVisible()) {
                 newMessageImageView.setVisible(true);
             }
         });
@@ -433,58 +415,6 @@ public class InGameScreenController {
                 }
             }
         });
-    }
-
-    @OnRender
-    public void setupLongestRoadListener() {
-        String gameId = gameDto._id();
-        // Get all players in the game
-        subscriber.subscribe(eventListener.listen("games." + gameId + ".players.*.*", PlayerDto.class),
-                event -> Platform.runLater(() -> {
-                    switch (event.suffix()) {
-                        case "created" -> allPlayers.add(event.data());
-                        case "updated" -> allPlayers.replaceAll(p -> p.userId().equals(event.data().userId()) ? event.data() : p);
-                        case "deleted" -> allPlayers.removeIf(p -> p.userId().equals(event.data().userId()));
-                    }
-                    updateLongestRoadWinner();
-                    try {
-                        checkForGameWinner();
-                    } catch (InterruptedException e) {
-                        throw new RuntimeException(e);
-                    }
-                }));
-    }
-
-    @OnRender
-    public void renderTradeOfferPopUp() {
-
-        // initial check
-        disposables.add(
-                pioneersApi.getState(currentGameId).subscribe(
-                        response -> {
-                            if (response.isSuccessful() && response.body() != null) {
-                                List<ExpectedMoveDto> moves = response.body().expectedMoves();
-                                if (moves != null && !moves.isEmpty()) {
-                                    ExpectedMoveDto nextMove = moves.getFirst();
-                                    handleExpectedMove(nextMove);
-                                }
-                            }
-                        },
-                        err -> System.err.println("Error fetching initial state: " + err.getMessage())
-                )
-        );
-
-        // reactive updates
-        subscriber.subscribe(
-                eventListener.listen("games." + currentGameId + ".state.updated", StateDto.class),
-                event -> {
-                    List<ExpectedMoveDto> moves = event.data().expectedMoves();
-                    if (moves != null && !moves.isEmpty()) {
-                        ExpectedMoveDto nextMove = moves.getFirst();
-                        handleExpectedMove(nextMove);
-                    }
-                }
-        );
     }
 
     @OnRender
@@ -923,11 +853,6 @@ public class InGameScreenController {
         style = InGameImageRepository.THREE_D_STYLE;
         reloadView();
         setDisabledProperty();
-
-        //TODO: lösche diese Zeile
-        System.out.println(tokenStorage.getUserId());
-        System.out.println(tokenStorage.getAccessToken());
-        System.out.println(tokenStorage.getGameId());
     }
 
     public void reloadView() {
@@ -1021,14 +946,17 @@ public class InGameScreenController {
     }
 
     //_______________________________TradeOfferPopUpController______________________________________
-    public void handleExpectedMove(ExpectedMoveDto nextMove) {
-        if ("offer".equals(nextMove.action())) {
-            getOfferResources(resourceDto ->
-                    Platform.runLater(() -> showTradePopup(resourceDto))
-            );
-        } else {
-            Platform.runLater(this::hideTradePopup);
-        }
+    @OnRender
+    public void renderTradeOfferPopUp() {
+
+        // initial check
+        subscriber.subscribe(eventListener.listen("games." + this.currentGameId + ".moves.*.created", MoveDto.class), event -> {
+            if (event.data().action().equals("build") && (event.data().resources() != null && (event.data().resources().ore() != 0 || event.data().resources().wool() != 0 || event.data().resources().grain() != 0 || event.data().resources().brick() != 0 || event.data().resources().lumber() != 0))) {
+                getOfferResources(resourceDto -> Platform.runLater(() -> showTradePopup(resourceDto)));
+            } else {
+                Platform.runLater(this::hideTradePopup);
+            }
+        });
     }
 
     private void showTradePopup(ResourceCountDto resourceDto) {
@@ -1051,33 +979,56 @@ public class InGameScreenController {
     }
 
     public void getOfferResources(Consumer<ResourceCountDto> callback) {
-        disposables.add(
-                pioneersApi.getMoves(currentGameId, null).subscribe(
-                        response -> {
-                            if (response.body() != null) {
-                                partnerId = response.body().getLast().partner();
-                                owner = response.body().getLast().userId();
-                                var m = response.body().getLast().resources();
-                                ResourceCountDto dto = new ResourceCountDto(
-                                        m.grain(), m.brick(),
-                                        m.ore(), m.lumber(), m.wool()
-                                );
-                                callback.accept(dto);
-                            } else {
-                                System.err.println("Failed to load moves: " + response.message());
-                            }
-                        },
-                        err -> System.err.println("Error fetching moves: " + err.getMessage())
-                )
-        );
+        disposables.add(pioneersApi.getMoves(currentGameId, null).subscribe(response -> {
+            if (response.body() != null) {
+                partnerId = response.body().getLast().partner();
+                owner = response.body().getLast().userId();
+                var m = response.body().getLast().resources();
+                ResourceCountDto dto = new ResourceCountDto(m.grain(), m.brick(), m.ore(), m.lumber(), m.wool());
+                callback.accept(dto);
+            } else {
+                System.err.println("Failed to load moves: " + response.message());
+            }
+        }, err -> System.err.println("Error fetching moves: " + err.getMessage())));
     }
-    //_______________________________TradeOfferPopUpController______________________________________
+//_______________________________TradeOfferPopUpController______________________________________
 
     // __________________________________ShowLongestRoadWinner___________________________________
+    @OnInit
+    public void init() {
+        String gameId = gameDto._id();
+        subscriber.subscribe(pioneersApi.getPlayers(gameId), response -> {
+            if (response.isSuccessful() && response.body() != null) {
+                allPlayers.setAll(response.body());
+            } else {
+                System.err.println("Failed to load players: " + response.code());
+            }
+        }, Throwable::printStackTrace);
+    }
+
+    @OnRender
+    public void setupLongestRoadListener() {
+        String gameId = gameDto._id();
+        // Get all players in the game
+        subscriber.subscribe(eventListener.listen("games." + gameId + ".players.*.*", PlayerDto.class), event -> Platform.runLater(() -> {
+            switch (event.suffix()) {
+                case "created" -> allPlayers.add(event.data());
+                case "updated" -> {
+                    allPlayers.replaceAll(p -> p.userId().equals(event.data().userId()) ? event.data() : p);
+                }
+                case "deleted" -> allPlayers.removeIf(p -> p.userId().equals(event.data().userId()));
+            }
+            updateLongestRoadWinner();
+            try {
+                checkForGameWinner();
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
+        }));
+    }
+
     private void updateLongestRoadWinner() {
-        Optional<PlayerDto> maybeWinner = allPlayers.stream()
-                .filter(p -> p.longestRoad() >= 4)
-                .max(Comparator.comparingDouble(PlayerDto::longestRoad));
+        Optional<PlayerDto> maybeWinner = allPlayers.stream().filter(p -> p.longestRoad() >= 5).max(Comparator.comparingDouble(PlayerDto::longestRoad));
         if (maybeWinner.isEmpty()) {
             return;
         }
@@ -1110,17 +1061,26 @@ public class InGameScreenController {
                         });
                     } else {
                         System.err.println("Failed to load user info: " + response.code());
+
+                        // Do not delete!!! This is a placeholder for future logic to handle the case
+                        // where the player with the longest road leaves the game
+        /*if (maybeWinner.isEmpty()) {
+            // in case the player with the longest road leaves the game
+            Platform.runLater(() -> {
+                longestRoadPane.setVisible(false);
+                longestRoadOwnerName.setText("");
+                longestRoadOwnerAvatar.setImage(null);
+            });
+            return;
+        }*/
                     }
-                }
-        );
+                });
     }
-    // __________________________________ShowLongestRoadWinner___________________________________
+// __________________________________ShowLongestRoadWinner___________________________________
 
     // __________________________________GameWinnerListener___________________________________
     private void checkForGameWinner() throws InterruptedException {
-        Optional<PlayerDto> maybeWinner = allPlayers.stream()
-                .filter(p -> p.victoryPoints() >= (double) gameDto.settings().victoryPoints())
-                .findFirst();
+        Optional<PlayerDto> maybeWinner = allPlayers.stream().filter(p -> p.victoryPoints() >= (double) gameDto.settings().victoryPoints()).findFirst();
         if (maybeWinner.isEmpty()) {
             return;
         }
@@ -1131,7 +1091,7 @@ public class InGameScreenController {
         pause.setOnFinished(event -> app.show("/gameOverScreen", Map.of("gameDto", gameDto)));
         pause.play();
     }
-    // __________________________________GameWinnerListener___________________________________
+// __________________________________GameWinnerListener___________________________________
 
     // ------ Destroy Methods ------ //
 

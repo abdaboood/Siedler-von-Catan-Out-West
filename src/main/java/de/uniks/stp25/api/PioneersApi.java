@@ -85,10 +85,10 @@ public class PioneersApi {
         return pioneersRetrofitService.getMove(token, gameId, moveId);
     }
 
-    public Observable<Response<PlayerDto>> patchPlayerActivity(boolean isActive) {
+    public Observable<Response<PlayerDto>> patchPlayerActivity(boolean isActive, String gameId, String userId) {
         String token = "Bearer " + tokenStorage.getAccessToken();
         UpdatePlayerDto updatePlayerDto = new UpdatePlayerDto(isActive);
-        return pioneersRetrofitService.patchPlayer(token, tokenStorage.getGameId(), tokenStorage.getUserId(), updatePlayerDto);
+        return pioneersRetrofitService.patchPlayer(token, gameId, userId, updatePlayerDto);
     }
 
     interface PioneersRetrofitService {

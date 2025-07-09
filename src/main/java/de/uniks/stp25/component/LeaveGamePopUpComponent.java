@@ -2,6 +2,7 @@ package de.uniks.stp25.component;
 
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.PioneersApi;
+import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.service.sound.SoundService;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
@@ -35,6 +36,9 @@ public class LeaveGamePopUpComponent extends StackPane {
     @Inject
     PioneersApi pioneersApi;
 
+    @Inject
+    TokenStorage tokenStorage;
+
     Runnable onClose;
 
     @Inject
@@ -55,7 +59,7 @@ public class LeaveGamePopUpComponent extends StackPane {
                 System.err.println("Fehler beim Abspielen des Sounds: " + e);
             }
         }
-        subscriber.subscribe(pioneersApi.patchPlayerActivity(false),
+        subscriber.subscribe(pioneersApi.patchPlayerActivity(false, tokenStorage.getGameId(), tokenStorage.getUserId()),
                 response -> {
                     if (response.isSuccessful()) {
                         Platform.runLater(() -> app.show("/mainScreen"));
