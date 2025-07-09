@@ -6,6 +6,6 @@ import java.util.List;
 public record StateDto(String updatedAt,
                        String gameId,
                        List<ExpectedMoveDto> expectedMoves,
-                       Point3D robberPosition,
+                       Point3D robber,
                        String winner) {
 }

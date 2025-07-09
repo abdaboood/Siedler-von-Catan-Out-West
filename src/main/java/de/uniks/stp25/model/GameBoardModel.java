@@ -2,6 +2,7 @@ package de.uniks.stp25.model;
 
 import de.uniks.stp25.api.dto.*;
 import de.uniks.stp25.hex.Hex;
+import de.uniks.stp25.hex.Point;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -58,6 +59,9 @@ public class GameBoardModel {
         }
         settlementsByVertexId.clear();
         roadsByEdgeId.clear();
+        Hex desertHex = findDesertHex();
+        Point3D desertPoint = new Point3D(desertHex.q,desertHex.s,desertHex.r);
+        setRobberPosition(desertPoint);
     }
 
     public Map<Set<Hex>, BuildingDto> getRoadsByEdgeId() {
