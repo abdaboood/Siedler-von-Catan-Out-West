@@ -10,7 +10,6 @@ import de.uniks.stp25.component.*;
 import de.uniks.stp25.service.GameService;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.service.sound.SoundService;
-import de.uniks.stp25.service.sound.enums.SoundEffect;
 import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.util.InGameImageRepository;
 import de.uniks.stp25.ws.EventListener;
@@ -26,8 +25,6 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import javafx.scene.media.MediaPlayer;
-import javafx.scene.media.MediaView;
 import javafx.scene.text.Text;
 import org.controlsfx.control.PopOver;
 import org.fulib.fx.annotation.controller.Controller;
@@ -171,13 +168,11 @@ public class LobbyScreenController {
 
         currentGameId = gameDto._id();
 
-        if (gameDto != null) {
-            subscriber.subscribe(eventListener.listen("games." + gameDto._id() + ".members.*.*", Member.class), event -> Platform.runLater(() -> {
-                if ("deleted".equals(event.suffix()) && tokenStorage.getUserId().equals(event.data().userId())) {
-                    app.show("/mainScreen");
-                }
-            }));
-        }
+        subscriber.subscribe(eventListener.listen("games." + gameDto._id() + ".members.*.*", Member.class), event -> Platform.runLater(() -> {
+            if ("deleted".equals(event.suffix()) && tokenStorage.getUserId().equals(event.data().userId())) {
+                app.show("/mainScreen");
+            }
+        }));
 
         // add music player
         musicContainer.getChildren().add(musicSettingComponent);
@@ -202,8 +197,7 @@ public class LobbyScreenController {
         });
 
         subscriber.subscribe(eventListener.listen("games." + gameDto._id() + ".updated", GameDto.class), event -> Platform.runLater(() -> {
-            GameDto updatedGame = event.data();
-            gameDto = updatedGame;
+            gameDto = event.data();
 
             // show setting button for new host
             boolean isNowHost = gameDto.owner().equals(tokenStorage.getUserId());

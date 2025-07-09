@@ -4,7 +4,6 @@ import javafx.scene.image.Image;
 import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
 
-import javax.print.attribute.standard.JobKOctets;
 import java.awt.*;
 import java.util.Objects;
 
@@ -102,8 +101,8 @@ public class Constants {
     // icons
     public static Image LOGO_ICON = new Image(Objects.requireNonNull(Constants.class.getResource("/de/uniks/stp25/icons/BlackFoot.png")).toString());
     // background
-    public static Image LOBBY_SCREEN_BACKGROUND = new Image(Objects.requireNonNull(Constants.class.getResource("/de/uniks/stp25/icons/lobbyBackground.png").toString()));
-    public static Image MAIN_SCREEN_BACKGROUND = new Image(Objects.requireNonNull(Constants.class.getResource("/de/uniks/stp25/icons/mainBackground.png").toString()));
+    public static Image LOBBY_SCREEN_BACKGROUND = new Image(Objects.requireNonNull(Objects.requireNonNull(Constants.class.getResource("/de/uniks/stp25/icons/lobbyBackground.png")).toString()));
+    public static Image MAIN_SCREEN_BACKGROUND = new Image(Objects.requireNonNull(Objects.requireNonNull(Constants.class.getResource("/de/uniks/stp25/icons/mainBackground.png")).toString()));
     private static MediaPlayer backgroundVideo;
     private static Image backgroundImage;
 

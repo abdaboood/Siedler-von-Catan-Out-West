@@ -9,13 +9,12 @@ import de.uniks.stp25.ws.EventListener;
 import io.reactivex.rxjava3.disposables.Disposable;
 import jakarta.websocket.OnClose;
 import javafx.fxml.FXML;
+import javafx.scene.control.Button;
 import javafx.scene.effect.BoxBlur;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import javafx.scene.media.MediaPlayer;
-import javafx.scene.media.MediaView;
 import org.controlsfx.control.Notifications;
 import org.fulib.fx.annotation.controller.Controller;
 import org.fulib.fx.annotation.controller.SubComponent;
@@ -96,6 +95,8 @@ public class MainScreenController {
     public Disposable userListSubscription;
     // Background loader thread flag
     public Thread loaderThread;
+    public Button logoutButton;
+    public Button settingsButton;
 
     @Inject
     public MainScreenController() {
