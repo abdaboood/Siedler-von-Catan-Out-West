@@ -180,7 +180,9 @@ public class LobbyScreenController {
         musicContainer.getChildren().add(musicSettingComponent);
 
         // add sound effect mute component
-        soundEffectContainer.getChildren().add(soundEffectMuteComponent);
+        if (soundEffectMuteComponent != null) {
+            soundEffectContainer.getChildren().add(soundEffectMuteComponent);
+        }
 
         // add group logo
         groupLogo.setImage(Constants.LOGO_ICON);

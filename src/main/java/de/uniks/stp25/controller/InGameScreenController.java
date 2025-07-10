@@ -251,7 +251,9 @@ public class InGameScreenController {
 
         // add music player
         musicContainer.getChildren().add(musicSettingComponent);
-        soundEffectContainer.getChildren().add(soundEffectMuteComponent);
+        if (soundEffectMuteComponent != null) {
+            soundEffectContainer.getChildren().add(soundEffectMuteComponent);
+        }
 
         // add group logo
         logoView.setImage(Constants.LOGO_ICON);

@@ -104,9 +104,9 @@ public class AuthScreenController {
 
         //add MusicSetting
         musicContainer.getChildren().add(musicSettingComponent);
-        soundEffectContainer.getChildren().add(soundEffectMuteComponent);
-
-
+        if (soundEffectMuteComponent != null) {
+            soundEffectContainer.getChildren().add(soundEffectMuteComponent);
+        }
         setUnderline();
 
         signUpButton.setOnAction(event -> {

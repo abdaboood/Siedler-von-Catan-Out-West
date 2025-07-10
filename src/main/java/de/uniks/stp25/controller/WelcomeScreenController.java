@@ -90,7 +90,9 @@ public class WelcomeScreenController {
         if (musicSettingComponent != null) {
             musicContainer.getChildren().add(musicSettingComponent);
         }
-        soundEffectContainer.getChildren().add(soundEffectMuteComponent);
+        if (soundEffectMuteComponent != null) {
+            soundEffectContainer.getChildren().add(soundEffectMuteComponent);
+        }
         pressAnyButton.setVisible(false);
         container.setVisible(false);
 

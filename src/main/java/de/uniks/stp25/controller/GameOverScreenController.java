@@ -82,7 +82,9 @@ public class GameOverScreenController {
     public void renderGameOverScreen() {
         // add music player
         musicContainer.getChildren().add(musicSettingComponent);
-        soundEffectContainer.getChildren().add(soundEffectMuteComponent);
+        if (soundEffectMuteComponent != null) {
+            soundEffectContainer.getChildren().add(soundEffectMuteComponent);
+        }
 
         subscriber.subscribe(
                 pioneersApi.getPlayers(gameDto._id()),

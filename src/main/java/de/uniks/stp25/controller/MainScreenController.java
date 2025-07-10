@@ -148,7 +148,9 @@ public class MainScreenController {
         this.chatBox.getChildren().add(chatComponent);
 
         musicContainer.getChildren().add(musicSettingComponent);
-        soundEffectContainer.getChildren().add(soundEffectMuteComponent);
+        if (soundEffectMuteComponent != null) {
+            soundEffectContainer.getChildren().add(soundEffectMuteComponent);
+        }
 
     }
 
@@ -172,6 +174,7 @@ public class MainScreenController {
         popupLayer.getChildren().add(mainScreenSettingsCom);
 
     }
+
     @OnDestroy
     public void destroy() {
         // 1. Subscriber & WebSocket
