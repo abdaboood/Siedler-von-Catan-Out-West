@@ -2,6 +2,7 @@ package de.uniks.stp25.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import de.uniks.stp25.storage.UserSettings;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
 
@@ -9,18 +10,27 @@ public class PersistenceService {
 
     // ------ Constants ------ //
 
-    private final String USER_SETTING_FILE_NAME;
+    private String USER_SETTING_FILE_NAME;
     private static final String APP_NAME = "blackfoot_out_west";
-    private final File USER_SETTINGS_FILE;
+    private File userSettingsFile;
     private final ObjectMapper objectMapper;
 
     // ------ Constructor ------ //
 
-    public PersistenceService(String userId) {
+    /**
+     * A service used to save the userSettings to a local file
+     *
+     * @param userId The ID of the user, provided by the server.
+     *               If the userId is null, no userSettingsFile will be initialized, and has to be set manually.
+     *               This may lead to a NullPointerException while saving and loading.
+     */
+    public PersistenceService(@Nullable String userId) {
         objectMapper = new ObjectMapper();
-        USER_SETTING_FILE_NAME = userId + "_settings.json";
 
-        USER_SETTINGS_FILE = getUserSettingsFile();
+        if (userId != null) {
+            USER_SETTING_FILE_NAME = userId + "_settings.json";
+            userSettingsFile = getUserSettingsFile();
+        }
     }
 
     // ------ Methods ------//
@@ -55,21 +65,32 @@ public class PersistenceService {
 
     public void saveUserSettings(UserSettings settings) {
         try {
-            objectMapper.writerWithDefaultPrettyPrinter().writeValue(USER_SETTINGS_FILE, settings);
+            objectMapper.writerWithDefaultPrettyPrinter().writeValue(userSettingsFile, settings);
         } catch (Exception e) {
             e.printStackTrace();
         }
     }
 
     public UserSettings loadUserSettings() {
-        if (!USER_SETTINGS_FILE.exists()) {
+        if (!userSettingsFile.exists()) {
             return new UserSettings();
         }
         try {
-            return objectMapper.readValue(USER_SETTINGS_FILE, UserSettings.class);
+            return objectMapper.readValue(userSettingsFile, UserSettings.class);
         } catch (Exception e) {
             e.printStackTrace();
             return new UserSettings();
         }
+    }
+
+    /**
+     * This sets the File, the userSettings are saved to.
+     * This should not be used carelessly,
+     * it is recommended to use the default Path provided by getUserSettingsFile() and the constructor.
+     *
+     * @param userSettingsFile File, the userSettings are saved to
+     */
+    public void setUserSettingsFile(File userSettingsFile) {
+        this.userSettingsFile = userSettingsFile;
     }
 }
