@@ -14,14 +14,13 @@
 <?import javafx.scene.text.Font?>
 <?import javafx.scene.text.Text?>
 
-
-<fx:root maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="376.0" prefWidth="400.0" type="StackPane" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.MainScreenSettingsComponent">
+<fx:root maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="389.0" prefWidth="518.0" styleClass="main-settings-background" stylesheets="@../styles/styles.css" type="StackPane" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.MainScreenSettingsComponent">
    <children>
       <VBox alignment="TOP_CENTER" prefHeight="444.0" prefWidth="400.0" StackPane.alignment="TOP_CENTER">
          <children>
-            <Text strokeType="OUTSIDE" strokeWidth="0.0" text="user settings" textAlignment="CENTER">
+            <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Main settings" textAlignment="CENTER">
                <font>
-                  <Font name="System Bold" size="22.0" />
+                  <Font name="Ravie" size="22.0" />
                </font>
             </Text>
             <HBox prefHeight="127.0" prefWidth="380.0">
@@ -32,11 +31,20 @@
                            <VBox.margin>
                               <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
                            </VBox.margin>
+                           <font>
+                              <Font name="Ravie" size="12.0" />
+                           </font>
                         </TextField>
                         <StackPane prefHeight="26.0" prefWidth="149.0">
                            <children>
-                              <TextField fx:id="stVisiblePasswordField" managed="false" visible="false" />
-                              <PasswordField fx:id="firstPasswordField" prefHeight="25.0" prefWidth="167.0" promptText="enter new password" />
+                              <TextField fx:id="stVisiblePasswordField" managed="false" visible="false">
+                                 <font>
+                                    <Font name="Ravie" size="12.0" />
+                                 </font></TextField>
+                              <PasswordField fx:id="firstPasswordField" prefHeight="25.0" prefWidth="167.0" promptText="enter new password">
+                                 <font>
+                                    <Font name="Ravie" size="12.0" />
+                                 </font></PasswordField>
                            </children>
                            <VBox.margin>
                               <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
@@ -44,16 +52,22 @@
                         </StackPane>
                         <StackPane prefHeight="26.0" prefWidth="149.0">
                            <children>
-                              <TextField fx:id="ndVisiblePasswordField" managed="false" visible="false" />
-                              <PasswordField fx:id="secondPasswordField" prefHeight="25.0" prefWidth="167.0" promptText="confirm new password" />
+                              <TextField fx:id="ndVisiblePasswordField" managed="false" visible="false">
+                                 <font>
+                                    <Font name="Ravie" size="12.0" />
+                                 </font></TextField>
+                              <PasswordField fx:id="secondPasswordField" prefHeight="25.0" prefWidth="167.0" promptText="confirm new password">
+                                 <font>
+                                    <Font name="Ravie" size="12.0" />
+                                 </font></PasswordField>
                            </children>
                            <VBox.margin>
                               <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
                            </VBox.margin>
                         </StackPane>
-                        <CheckBox fx:id="showPasswordCheckBox" mnemonicParsing="false" onAction="#showPassword" text="show password" textFill="#615f5f">
+                        <CheckBox fx:id="showPasswordCheckBox" mnemonicParsing="false" onAction="#showPassword" text="show password" textFill="WHITE">
                            <font>
-                              <Font name="System Bold" size="14.0" />
+                              <Font name="Ravie" size="12.0" />
                            </font>
                            <VBox.margin>
                               <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
@@ -65,13 +79,13 @@
                      <children>
                         <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Change Avatar">
                            <font>
-                              <Font name="System Bold" size="14.0" />
+                              <Font name="Ravie" size="12.0" />
                            </font>
                            <VBox.margin>
                               <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
                            </VBox.margin>
                         </Text>
-                        <ImageView fx:id="avatarPreview" fitHeight="80.0" fitWidth="80.0" pickOnBounds="true" preserveRatio="true">
+                        <ImageView fx:id="avatarPreview" fitHeight="80.0" fitWidth="80.0" pickOnBounds="true" preserveRatio="true" styleClass="highligt-hover">
                            <VBox.margin>
                               <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
                            </VBox.margin>
@@ -89,21 +103,24 @@
                      <children>
                         <HBox prefWidth="100.0">
                            <children>
-                              <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Roll time">
+                              <Text fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" text="Roll time">
                                  <font>
-                                    <Font name="System Bold" size="14.0" />
+                                    <Font name="Ravie" size="12.0" />
                                  </font>
                               </Text>
                            </children>
                         </HBox>
-                        <CheckBox fx:id="rollTimeEnabledCheckBox" mnemonicParsing="false" text="enabled" textFill="#615f5f">
+                        <CheckBox fx:id="rollTimeEnabledCheckBox" mnemonicParsing="false" text="enabled" textFill="WHITE">
                            <HBox.margin>
                               <Insets right="10.0" />
                            </HBox.margin>
+                           <font>
+                              <Font name="Ravie" size="12.0" />
+                           </font>
                         </CheckBox>
                      </children>
                   </HBox>
-                  <Slider fx:id="rollTimeSettingsSlider" blockIncrement="1.0" majorTickUnit="10.0" max="60.0" min="10.0" minorTickCount="1" showTickLabels="true">
+                  <Slider fx:id="rollTimeSettingsSlider" blockIncrement="1.0" majorTickUnit="10.0" max="60.0" min="10.0" minorTickCount="1" showTickLabels="true" styleClass="settings-slider" stylesheets="@../fonts/style.css">
                      <VBox.margin>
                         <Insets bottom="10.0" />
                      </VBox.margin>
@@ -112,21 +129,24 @@
                      <children>
                         <HBox prefWidth="100.0">
                            <children>
-                              <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Build time">
+                              <Text fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" text="Build time">
                                  <font>
-                                    <Font name="System Bold" size="14.0" />
+                                    <Font name="Ravie" size="12.0" />
                                  </font>
                               </Text>
                            </children>
                         </HBox>
-                        <CheckBox fx:id="buildTimeEnabledCheckbox" mnemonicParsing="false" text="enabled" textFill="#615f5f">
+                        <CheckBox fx:id="buildTimeEnabledCheckbox" mnemonicParsing="false" text="enabled" textFill="WHITE">
                            <HBox.margin>
                               <Insets right="10.0" />
                            </HBox.margin>
+                           <font>
+                              <Font name="Ravie" size="12.0" />
+                           </font>
                         </CheckBox>
                      </children>
                   </HBox>
-                  <Slider fx:id="buildTimeSettingsSlider" blockIncrement="1.0" majorTickUnit="10.0" max="120.0" min="30.0" minorTickCount="1" showTickLabels="true">
+                  <Slider fx:id="buildTimeSettingsSlider" blockIncrement="1.0" majorTickUnit="10.0" max="120.0" min="30.0" minorTickCount="1" showTickLabels="true" styleClass="settings-slider" stylesheets="@../fonts/style.css">
                      <VBox.margin>
                         <Insets bottom="10.0" />
                      </VBox.margin>
@@ -136,20 +156,20 @@
                   <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
                </padding>
             </VBox>
-            <HBox prefHeight="36.0" prefWidth="380.0">
+            <HBox prefHeight="50.0" prefWidth="380.0">
                <children>
-                  <Button fx:id="discardButton" mnemonicParsing="false" onAction="#discardChanges" prefHeight="26.0" prefWidth="86.0" text="discard">
+                  <Button fx:id="discardButton" mnemonicParsing="false" onAction="#discardChanges" prefHeight="50.0" prefWidth="90.0" style="-fx-background-color: gray; -fx-background-radius: 0;" text="discard" textFill="WHITE">
                      <font>
-                        <Font name="System Bold" size="15.0" />
+                        <Font name="Ravie" size="12.0" />
                      </font>
                      <HBox.margin>
                         <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
                      </HBox.margin>
                   </Button>
                   <Pane prefHeight="200.0" prefWidth="200.0" HBox.hgrow="ALWAYS" />
-                  <Button fx:id="applyButton" mnemonicParsing="false" onAction="#applyChanges" prefHeight="34.0" prefWidth="86.0" text="apply">
+                  <Button fx:id="applyButton" mnemonicParsing="false" onAction="#applyChanges" prefHeight="50.0" prefWidth="90.0" style="-fx-background-color: blue; -fx-background-radius: 0;" text="apply" textFill="WHITE">
                      <font>
-                        <Font name="System Bold" size="15.0" />
+                        <Font name="Ravie" size="12.0" />
                      </font>
                      <HBox.margin>
                         <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
@@ -161,9 +181,9 @@
          <StackPane.margin>
             <Insets />
          </StackPane.margin>
-         <padding>
-            <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
-         </padding>
       </VBox>
    </children>
+   <padding>
+      <Insets bottom="15.0" left="40.0" right="40.0" top="15.0" />
+   </padding>
 </fx:root>
