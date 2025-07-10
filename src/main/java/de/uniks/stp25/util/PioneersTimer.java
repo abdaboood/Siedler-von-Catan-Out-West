@@ -111,6 +111,11 @@ public class PioneersTimer {
      * This is an asynchronous call, the Animation may not start immediately.
      */
     public void start() {
+        if (progress >= 1) {
+            progress = 0.0;
+            updateProgressBar();
+            updateProgressIndicator();
+        }
         timeline.play();
     }
 
@@ -139,5 +144,17 @@ public class PioneersTimer {
 
     public void setAction(Runnable action) {
         this.action = action;
+    }
+
+    public double getProgress() {
+        return progress;
+    }
+
+    public double getDuration() {
+        return duration;
+    }
+
+    public Runnable getAction() {
+        return action;
     }
 }
