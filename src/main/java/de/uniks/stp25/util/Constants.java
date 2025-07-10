@@ -101,8 +101,10 @@ public class Constants {
     // icons
     public static Image LOGO_ICON = new Image(Objects.requireNonNull(Constants.class.getResource("/de/uniks/stp25/icons/BlackFoot.png")).toString());
     // background
-    private static Image backgroundImage;
+    public static Image LOBBY_SCREEN_BACKGROUND = new Image(Objects.requireNonNull(Objects.requireNonNull(Constants.class.getResource("/de/uniks/stp25/icons/lobbyBackground.png")).toString()));
+    public static Image MAIN_SCREEN_BACKGROUND = new Image(Objects.requireNonNull(Objects.requireNonNull(Constants.class.getResource("/de/uniks/stp25/icons/mainBackground.png")).toString()));
     private static MediaPlayer backgroundVideo;
+    private static Image backgroundImage;
 
     public static MediaPlayer getBackgroundVideo() {
         if (backgroundVideo == null && !isRunningInCI()) {
