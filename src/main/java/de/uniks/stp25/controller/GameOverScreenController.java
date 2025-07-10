@@ -4,7 +4,6 @@ package de.uniks.stp25.controller;
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.GamesApi;
 import de.uniks.stp25.api.PioneersApi;
-import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.PlayerDto;
 import de.uniks.stp25.component.MusicSettingComponent;
@@ -54,10 +53,7 @@ public class GameOverScreenController {
     @Inject
     GamesApi apiService;
     @Inject
-    UsersApi usersApi;
-    @Inject
     PioneersApi pioneersApi;
-
     @Inject
     Subscriber subscriber;
     @Inject
