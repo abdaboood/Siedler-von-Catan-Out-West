@@ -60,7 +60,6 @@ public class MainScreenControllerTest {
         mainScreenController.musicSettingComponent = this.musicSettingComponent;
 
         mainScreenController.lobby = new VBox();
-        mainScreenController.vid = new MediaView();
         mainScreenController.rootPane = new StackPane();
         mainScreenController.mainBox = new VBox();
         mainScreenController.onlineUsersList = new VBox();
@@ -69,6 +68,7 @@ public class MainScreenControllerTest {
         mainScreenController.musicContainer = new HBox();
         mainScreenController.blurGroup = new StackPane();
         mainScreenController.popupLayer = new StackPane();
+        mainScreenController.background = new ImageView();
     }
 
     @Test

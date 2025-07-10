@@ -2,6 +2,10 @@
     -fx-cursor: hand;
 }
 
+.check-box {
+    -fx-cursor: hand;
+}
+
 .brown-button {
     -fx-background-color: #875b36;
     -fx-font-family: "Ravie";
@@ -181,8 +185,6 @@
     -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.6), 10, 0, 0, 4);
 }
 
-
-
 .saloon-button {
     -fx-background-image: url("/de/uniks/stp25/icons/joinClosedDoor.png");
     -fx-background-size: cover;
@@ -311,4 +313,26 @@
 .trade-deny-button    {
     -fx-graphic: url("/de/uniks/stp25/icons/trading/decline.png");
     -fx-background-radius: 10;
+}
+
+.highligt-hover:hover {
+    -fx-scale-x: 1.02;
+    -fx-scale-y: 1.02;
+    -fx-cursor: hand;
+}
+
+.main-settings-background {
+    -fx-background-image: url("/de/uniks/stp25/icons/mainSetting_background.jpg");
+    -fx-background-size: cover;
+    -fx-background-repeat: no-repeat;
+    -fx-background-position: center center;
+
+    -fx-background-color: transparent;
+    -fx-background-radius: 2;
+    -fx-background-insets: 0;
+
+    -fx-border-color: black;
+    -fx-border-width: 3;
+    -fx-border-radius: 2;
+
 }

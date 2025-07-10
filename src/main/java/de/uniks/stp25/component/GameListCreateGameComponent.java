@@ -50,6 +50,7 @@ public class GameListCreateGameComponent extends StackPane {
     public ComboBox<Integer> victoryPointsMenu;
 
     public VBox gameBox;
+    @FXML
     public StackPane rootPane;
     public StackPane container;
 

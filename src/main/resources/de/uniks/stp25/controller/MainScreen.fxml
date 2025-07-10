@@ -41,28 +41,33 @@
                 <Insets right="30.0" />
             </StackPane.margin>
         </VBox>
-        <VBox fx:id="mainBox" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="490.0" prefWidth="550.0" StackPane.alignment="CENTER_LEFT">
-            <children>
-                <StackPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity">
-                    <children>
-                        <StackPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" StackPane.alignment="BOTTOM_LEFT">
-                            <VBox fx:id="onlineUsersList" prefHeight="450.0" prefWidth="166.0" style="-fx-border-color: #543614; -fx-border-width: 3;" styleClass="users-list" stylesheets="@../styles/styles.css" />
-                            <StackPane.margin>
-                                <Insets top="35.0" />
-                            </StackPane.margin>
-                        </StackPane>
-                        <VBox fx:id="chatBox" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="449.0" prefWidth="386.0" StackPane.alignment="BOTTOM_RIGHT" />
-                        <Label alignment="CENTER" contentDisplay="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="38.0" prefWidth="549.0" style="-fx-border-color: #543614; -fx-border-width: 3; -fx-background-color: #d3a15b;" styleClass="doo" stylesheets="@../fonts/style.css" text="DEAD OR ONLINE" textFill="#50330e" StackPane.alignment="TOP_CENTER">
-                            <font>
-                                <Font name="System Bold" size="22.0" />
-                            </font>
-                        </Label>
-                    </children>
-                </StackPane>
-            </children>
+        <VBox fx:id="mainBox" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity"
+              prefHeight="490.0" prefWidth="550.0" StackPane.alignment="CENTER_LEFT">
             <StackPane.margin>
-                <Insets left="40.0" />
+                <Insets left="40.0"/>
             </StackPane.margin>
+            <StackPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity">
+                <StackPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity"
+                           StackPane.alignment="BOTTOM_LEFT">
+                    <VBox fx:id="onlineUsersList" prefHeight="450.0" prefWidth="166.0"
+                          style="-fx-border-color: #543614; -fx-border-width: 3;" styleClass="users-list"
+                          stylesheets="@../styles/styles.css"/>
+                    <StackPane.margin>
+                        <Insets top="35.0"/>
+                    </StackPane.margin>
+                </StackPane>
+                <VBox fx:id="chatBox" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity"
+                      minWidth="-Infinity" prefHeight="449.0" prefWidth="386.0" StackPane.alignment="BOTTOM_RIGHT"/>
+                <Label alignment="CENTER" contentDisplay="CENTER" maxHeight="-Infinity" maxWidth="-Infinity"
+                       minHeight="-Infinity" minWidth="-Infinity" prefHeight="38.0" prefWidth="549.0"
+                       style="-fx-border-color: #543614; -fx-border-width: 3; -fx-background-color: #d3a15b;"
+                       styleClass="doo" stylesheets="@../fonts/style.css" text="DEAD OR ONLINE" textFill="#50330e"
+                       StackPane.alignment="TOP_CENTER">
+                    <font>
+                        <Font name="System Bold" size="22.0"/>
+                    </font>
+                </Label>
+            </StackPane>
         </VBox>
         <VBox fx:id="lobby" alignment="TOP_RIGHT" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="490.0" prefWidth="514.0" StackPane.alignment="CENTER_RIGHT">
             <StackPane fx:id="container" alignment="TOP_RIGHT" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" nodeOrientation="LEFT_TO_RIGHT" prefHeight="490.0" prefWidth="516.0" style="-fx-border-color: #aba9a2; -fx-background-color: WHITE;" />

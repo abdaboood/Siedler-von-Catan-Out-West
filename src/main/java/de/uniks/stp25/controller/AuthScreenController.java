@@ -8,7 +8,6 @@ import de.uniks.stp25.component.SoundEffectMuteComponent;
 import de.uniks.stp25.service.AuthService;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.service.sound.SoundService;
-import de.uniks.stp25.service.sound.enums.SoundEffect;
 import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.util.MediaProvider;
 import io.reactivex.rxjava3.disposables.Disposable;
@@ -143,6 +142,7 @@ public class AuthScreenController {
                         System.err.println("Fehler beim Abspielen des Sounds: " + e);
                     }
                 }
+
                 app.show("/mainScreen");
             }
         }));

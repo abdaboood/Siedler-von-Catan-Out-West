@@ -45,6 +45,8 @@ public class SoundService {
             if (clip != null) {
                 clip.play();
             }
+        } else {
+            return;
         }
     }
 

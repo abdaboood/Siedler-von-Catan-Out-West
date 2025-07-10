@@ -21,6 +21,12 @@
     -fx-text-fill: black;
 }
 
+.label.joinGame{
+    -fx-font-family: "Ravie";
+    -fx-font-size: 13;
+    -fx-text-fill: black;
+}
+
 .button.lobby{
     -fx-font-family: "Ravie";
     -fx-font-size: 24;
@@ -265,7 +271,7 @@
     -fx-effect: dropshadow(gaussian, lightgray, 3, 0.4, 0, 0);
 }
 
-.contrast-text-12{
+.contrast-text-12 {
     -fx-font-family: "Ravie";
     -fx-font-size: 12;
     -fx-text-fill: black;
@@ -280,4 +286,13 @@
     -fx-font-family: "Ravie";
     -fx-text-fill: black;
     -fx-font-size: 7.5;
+}
+
+.settings-slider .axis .label {
+    -fx-font-family: "Ravie";
+    -fx-text-fill: white;
+    -fx-font-size: 12px;
+}
+.settings-slider .thumb {
+    -fx-cursor: hand;
 }
