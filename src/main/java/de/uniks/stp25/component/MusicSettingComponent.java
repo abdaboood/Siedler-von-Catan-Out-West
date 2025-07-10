@@ -1,13 +1,11 @@
 package de.uniks.stp25.component;
 
 import de.uniks.stp25.service.MusicService;
-import de.uniks.stp25.service.sound.SoundService;
 import de.uniks.stp25.util.Constants;
 import javafx.beans.value.ChangeListener;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Slider;
-import javafx.scene.control.ToggleButton;
 import javafx.scene.effect.BoxBlur;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
@@ -30,34 +28,20 @@ public class MusicSettingComponent extends HBox {
     public ImageView stopMusicImage;
     @FXML
     public ImageView muteImage;
-    @FXML
-    ToggleButton soundEffectsToggleButton;
 
     public MusicService musicService;
 
     private ChangeListener<Number> volumeListener;
 
-
-    public SoundService soundService;
-
     @Inject
-    public MusicSettingComponent(MusicService musicService, SoundService soundService) {
+    public MusicSettingComponent(MusicService musicService) {
         this.musicService = musicService;
-        this.soundService = soundService;
-    }
-
-    @FXML
-    public void initialize() {
-        soundEffectsToggleButton.setSelected(!soundService.isSoundEffectsEnabled());
-
     }
 
     @OnRender
     public void render() {
         if (musicService != null && !musicService.isPaused()) {
             musicService.playMusic();
-
-
         }
 
         assert musicService != null;
@@ -80,23 +64,6 @@ public class MusicSettingComponent extends HBox {
 
         musicPopUp.setDisable(true);
         musicPopUp.setVisible(false);
-
-        updateSoundEffectsToggleIcon();
-    }
-
-    public void muteSoundeffects() {
-        // Toggle-Button-Zustand übernehmen (selected = aus)
-        boolean soundOn = !soundEffectsToggleButton.isSelected();
-        soundService.setSoundEffectsEnabled(soundOn);
-        // Icon im ToggleButton anpassen
-        updateSoundEffectsToggleIcon();
-    }
-
-    private void updateSoundEffectsToggleIcon() {
-        boolean soundOn = soundService.isSoundEffectsEnabled();
-        soundEffectsToggleButton.setGraphic(
-                new ImageView(soundOn ? Constants.UNMUTE_ICON : Constants.MUTE_ICON)
-        );
     }
 
     @OnDestroy
