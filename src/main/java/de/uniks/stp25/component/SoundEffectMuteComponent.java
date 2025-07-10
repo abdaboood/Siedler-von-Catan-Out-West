@@ -37,6 +37,15 @@ public class SoundEffectMuteComponent extends HBox {
         // Set initial state of the toggle button
         muteToggleButton.setSelected(soundService.isMuted());
         muteToggleButton.setText(soundService.isMuted() ? "🔇" : "🔊");
+        muteToggleButton.setStyle(
+                "-fx-background-color: transparent; " +
+                        "-fx-text-fill: black; " +
+                        "-fx-font-size: 12px; " +
+                        "-fx-padding: 5px; " +
+                        "-fx-border-color: white; " +
+                        "-fx-border-width: 1px;" +
+                        "-fx-font-family: Ravie"
+        );
 
         // Tooltip setup
         Tooltip muteTooltip = new Tooltip(soundService.isMuted() ? "Sound effects are inactive" : "Sound effects are active");
