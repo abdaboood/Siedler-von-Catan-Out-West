@@ -13,6 +13,7 @@ import java.util.Map;
 @Singleton
 public class SoundService {
     private final Map<SoundEffect, AudioClip> clips = new EnumMap<>(SoundEffect.class);
+    private boolean soundEffectsEnabled = true;
 
     @Inject
     public SoundService() {
@@ -36,6 +37,7 @@ public class SoundService {
     }
 
     public void play(SoundEffect effect) {
+        if (!soundEffectsEnabled) return;
         if (!Constants.isRunningInCI()) {
             AudioClip clip = clips.get(effect);
             if (clip != null) {
@@ -44,5 +46,13 @@ public class SoundService {
         } else {
             return;
         }
+    }
+
+    public void setSoundEffectsEnabled(boolean enabled) {
+        this.soundEffectsEnabled = enabled;
+    }
+
+    public boolean isSoundEffectsEnabled() {
+        return soundEffectsEnabled;
     }
 }
