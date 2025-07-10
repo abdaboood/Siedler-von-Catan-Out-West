@@ -10,7 +10,6 @@ import de.uniks.stp25.component.*;
 import de.uniks.stp25.service.GameService;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.service.sound.SoundService;
-import de.uniks.stp25.service.sound.enums.SoundEffect;
 import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.util.InGameImageRepository;
 import de.uniks.stp25.ws.EventListener;
@@ -26,8 +25,6 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import javafx.scene.media.MediaPlayer;
-import javafx.scene.media.MediaView;
 import javafx.scene.text.Text;
 import org.controlsfx.control.PopOver;
 import org.fulib.fx.annotation.controller.Controller;
@@ -55,8 +52,6 @@ public class LobbyScreenController {
     private VBox mainContent;
     @FXML
     public ImageView background;
-    @FXML
-    public MediaView vid;
     @FXML
     public HBox musicContainer;
     @FXML
@@ -151,6 +146,11 @@ public class LobbyScreenController {
 
     @OnRender
     public void render() {
+        background.setImage(Constants.LOBBY_SCREEN_BACKGROUND);
+        background.fitHeightProperty().bind(root.heightProperty());
+        background.fitWidthProperty().bind(root.widthProperty());
+        background.setPreserveRatio(false);
+
         startButton.setDisable(true);
         //_________________________________ ownUserContainer____________________________________
         this.userContainer.getChildren().add(ownUserCom);
@@ -168,22 +168,11 @@ public class LobbyScreenController {
 
         currentGameId = gameDto._id();
 
-        if (gameDto != null) {
-            subscriber.subscribe(eventListener.listen("games." + gameDto._id() + ".members.*.*", Member.class), event -> Platform.runLater(() -> {
-                if ("deleted".equals(event.suffix()) && tokenStorage.getUserId().equals(event.data().userId())) {
-                    app.show("/mainScreen");
-                }
-            }));
-        }
-
-        // add backgrund Video
-        MediaPlayer player = Constants.getBackgroundVideo();
-        if (player != null) {
-            vid.setMediaPlayer(player);
-            vid.fitWidthProperty().bind(root.widthProperty());
-            vid.fitHeightProperty().bind(root.heightProperty());
-            vid.setPreserveRatio(false);
-        }
+        subscriber.subscribe(eventListener.listen("games." + gameDto._id() + ".members.*.*", Member.class), event -> Platform.runLater(() -> {
+            if ("deleted".equals(event.suffix()) && tokenStorage.getUserId().equals(event.data().userId())) {
+                app.show("/mainScreen");
+            }
+        }));
 
         // add music player
         musicContainer.getChildren().add(musicSettingComponent);
@@ -208,8 +197,7 @@ public class LobbyScreenController {
         });
 
         subscriber.subscribe(eventListener.listen("games." + gameDto._id() + ".updated", GameDto.class), event -> Platform.runLater(() -> {
-            GameDto updatedGame = event.data();
-            gameDto = updatedGame;
+            gameDto = event.data();
 
             // show setting button for new host
             boolean isNowHost = gameDto.owner().equals(tokenStorage.getUserId());
