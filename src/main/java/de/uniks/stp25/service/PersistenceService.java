@@ -2,7 +2,6 @@ package de.uniks.stp25.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import de.uniks.stp25.storage.UserSettings;
-import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
 
@@ -13,7 +12,7 @@ public class PersistenceService {
     private String USER_SETTING_FILE_NAME;
     private static final String APP_NAME = "blackfoot_out_west";
     private File userSettingsFile;
-    private final ObjectMapper objectMapper;
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
     // ------ Constructor ------ //
 
@@ -21,16 +20,20 @@ public class PersistenceService {
      * A service used to save the userSettings to a local file
      *
      * @param userId The ID of the user, provided by the server.
-     *               If the userId is null, no userSettingsFile will be initialized, and has to be set manually.
-     *               This may lead to a NullPointerException while saving and loading.
      */
-    public PersistenceService(@Nullable String userId) {
-        objectMapper = new ObjectMapper();
+    public PersistenceService(String userId) {
+        USER_SETTING_FILE_NAME = userId + "_settings.json";
+        userSettingsFile = getUserSettingsFile();
+    }
 
-        if (userId != null) {
-            USER_SETTING_FILE_NAME = userId + "_settings.json";
-            userSettingsFile = getUserSettingsFile();
-        }
+    /**
+     * A service used to save the userSettings to a local file
+     *
+     * @param userSettingsSaveFile The File the userSettings will be saved to and loaded from.
+     *                             It is recommended to use the default Pth provided by this service using the userId.
+     */
+    public PersistenceService(File userSettingsSaveFile) {
+        userSettingsFile = userSettingsSaveFile;
     }
 
     // ------ Methods ------//
@@ -81,16 +84,5 @@ public class PersistenceService {
             e.printStackTrace();
             return new UserSettings();
         }
-    }
-
-    /**
-     * This sets the File, the userSettings are saved to.
-     * This should not be used carelessly,
-     * it is recommended to use the default Path provided by getUserSettingsFile() and the constructor.
-     *
-     * @param userSettingsFile File, the userSettings are saved to
-     */
-    public void setUserSettingsFile(File userSettingsFile) {
-        this.userSettingsFile = userSettingsFile;
     }
 }

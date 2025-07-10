@@ -13,8 +13,8 @@ import static org.junit.jupiter.api.Assertions.*;
 @DisplayName("PersistenceService Tests")
 public class PersistenceServiceTest {
 
-    PersistenceService persistenceService = new PersistenceService(null);
     private File tempFile;
+    PersistenceService persistenceService;
 
     @BeforeEach
     public void setup() {
@@ -24,7 +24,7 @@ public class PersistenceServiceTest {
             throw new RuntimeException(e);
         }
         tempFile.deleteOnExit(); // automatisch löschen, wenn JVM beendet wird
-        persistenceService.setUserSettingsFile(tempFile);
+        persistenceService = new PersistenceService(tempFile);
     }
 
     @Test
