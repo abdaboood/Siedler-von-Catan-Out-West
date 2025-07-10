@@ -472,7 +472,7 @@ public class RobberComponent extends StackPane {
             selectedTargetId = null;
             robPlayer();
         } else if (playersIDsCanBeRobbed.size() == 1) {
-            selectedTargetId = playersIDsCanBeRobbed.get(0);
+            selectedTargetId = playersIDsCanBeRobbed.getFirst();
             robPlayer();
         } else {
             this.setVisible(true);
