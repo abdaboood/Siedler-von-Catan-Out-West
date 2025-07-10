@@ -51,6 +51,12 @@ public class InGameImageRepository {
     public static final String TOKEN_11 = "11";
     public static final String TOKEN_12 = "12";
 
+    // victory points
+    public static final String VP_BACKGROUND_NAME = "VPBackground";
+    public static final String VP_START_NAME = "VPStart";
+    public static final String VP_ARROW_NAME = "VPArrow";
+    public static final String VP_TARGET_NAME = "VPTarget";
+
     // default
     public final Image DEFAULT = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/question.png")).toString());
 
@@ -389,6 +395,24 @@ public class InGameImageRepository {
             }
             case THREE_D_STYLE -> {
                 return THREE_D_BOARD_BACKGROUND;
+            }
+        }
+        return DEFAULT;
+    }
+
+    public Image getVPImage(String name) {
+        switch (name) {
+            case VP_BACKGROUND_NAME -> {
+                return VP_Background;
+            }
+            case VP_START_NAME -> {
+                return VP_START;
+            }
+            case VP_ARROW_NAME -> {
+                return VP_ARROW;
+            }
+            case VP_TARGET_NAME -> {
+                return VP_TARGET;
             }
         }
         return DEFAULT;

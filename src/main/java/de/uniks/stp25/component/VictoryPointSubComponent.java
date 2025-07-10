@@ -19,6 +19,8 @@ import javax.inject.Provider;
 import java.util.Map;
 import java.util.Optional;
 
+import static de.uniks.stp25.util.InGameImageRepository.*;
+
 @Component(view = "VictoryPointSub.fxml")
 public class VictoryPointSubComponent extends VBox {
     @FXML
@@ -54,11 +56,11 @@ public class VictoryPointSubComponent extends VBox {
         // sets image and text for the component
         victoryPointNumberLabel.setText(String.valueOf(victoryPoints));
         if (victoryPoints == 0) {
-            victoryPointImageView.setImage(inGameImageRepository.VP_START);
+            victoryPointImageView.setImage(inGameImageRepository.getVPImage(VP_START_NAME));
         } else if (victoryPoints == maxVictoryPoints) {
-            victoryPointImageView.setImage(inGameImageRepository.VP_TARGET);
+            victoryPointImageView.setImage(inGameImageRepository.getVPImage(VP_ARROW_NAME));
         } else {
-            victoryPointImageView.setImage(inGameImageRepository.VP_ARROW);
+            victoryPointImageView.setImage(inGameImageRepository.getVPImage(VP_TARGET_NAME));
         }
     }
 

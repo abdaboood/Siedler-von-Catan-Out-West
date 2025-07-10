@@ -6,17 +6,20 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import dagger.Module;
 import dagger.Provides;
 import de.uniks.stp25.App;
+import de.uniks.stp25.Main;
 import de.uniks.stp25.api.*;
 import de.uniks.stp25.api.dto.*;
 import de.uniks.stp25.component.MusicSettingComponent;
 import de.uniks.stp25.service.*;
 import de.uniks.stp25.util.Constants;
+import de.uniks.stp25.util.InGameImageRepository;
 import de.uniks.stp25.util.MediaProvider;
 import de.uniks.stp25.ws.ClientEndpoint;
 import de.uniks.stp25.ws.EventListener;
 import io.reactivex.rxjava3.core.Observable;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.subjects.BehaviorSubject;
+import javafx.scene.image.Image;
 import okhttp3.MediaType;
 import okhttp3.OkHttpClient;
 import okhttp3.ResponseBody;
@@ -31,6 +34,7 @@ import retrofit2.converter.gson.GsonConverterFactory;
 
 import javax.inject.Singleton;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Consumer;
 
 import static org.mockito.ArgumentMatchers.*;
@@ -701,6 +705,24 @@ public class TestMainModule {
         when(mock.postMove(anyString(), any(), any(), any(), any(), any())).thenAnswer(inv -> success(
                 new MoveDto(CREATED_AT, "move1", "me", "123", "roll", 7, null, null, new ResourceCountDto(7, 2, 2, 0, 0), null)
         ));
+
+        return mock;
+    }
+
+    @Provides
+    @Singleton
+    InGameImageRepository setupInGameImageRepositoryMock() {
+        InGameImageRepository mock = mock(InGameImageRepository.class);
+        Image testImage = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/test.png")).toString());
+
+        when(mock.getBackground(anyString())).thenReturn(testImage);
+        when(mock.getBoard(anyString())).thenReturn(testImage);
+        when(mock.getBuilding(anyString(), anyString())).thenReturn(testImage);
+        when(mock.getResource(anyString(), anyString())).thenReturn(testImage);
+        when(mock.getTile(anyString(), anyString())).thenReturn(testImage);
+        when(mock.getMiscImage(anyString(), anyString())).thenReturn(testImage);
+        when(mock.getNumberToken(anyString())).thenReturn(testImage);
+        when(mock.getVPImage(anyString())).thenReturn(testImage);
 
         return mock;
     }

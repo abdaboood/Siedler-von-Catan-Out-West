@@ -61,7 +61,7 @@ public class VictoryPointPlayerComponent extends VBox {
                     try {
                         avatar = new Image(response.body().avatar());
                     } catch (Exception e) {
-                        avatar = inGameImageRepository.DEFAULT;
+                        avatar = inGameImageRepository.getVPImage("default");
                     }
                     initHexagonView(avatar);
                 });
