@@ -101,7 +101,6 @@ class MainScreenController_destroyTest {
         mainScreenController.chatComponent = new ChatComponent();
         mainScreenController.mainScreenSettingsCom = new MainScreenSettingsComponent();
         mainScreenController.musicContainer = new HBox();
-        mainScreenController.vid = new MediaView();
 
 
         mainScreenController.musicSettingComponent = new MusicSettingComponent(new MusicService(mock(MediaProvider.class)));
