@@ -148,9 +148,9 @@
          <font>
             <Font size="18.0" />
          </font></Label>
-      <ImageView fx:id="confirmButton" fitHeight="75.0" fitWidth="68.0" layoutX="742.0" layoutY="29.0">
+      <ImageView fx:id="confirmButton" fitHeight="83.0" fitWidth="83.0" layoutX="727.0" layoutY="21.0">
          <image>
-            <Image url="@../icons/R3_icons/icon/delete.png" />
+            <Image url="@../icons/inGame/inGamePics/Drop.png" />
          </image>
       </ImageView>
     </AnchorPane>
