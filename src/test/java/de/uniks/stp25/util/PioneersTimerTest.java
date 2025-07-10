@@ -15,8 +15,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.testfx.framework.junit5.ApplicationExtension;
 import org.testfx.framework.junit5.ApplicationTest;
+
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -30,7 +32,8 @@ public class PioneersTimerTest extends ApplicationTest {
 
     private double duration = 2;
     private boolean hasFinished = false;
-    private PioneersTimer pioneersTimer;
+    Runnable action = this::setFinished;
+    PioneersTimer timer = new PioneersTimer(duration, action);
 
     /**
      * The maximum time the timer is allowed to be off of the real time.
@@ -85,33 +88,99 @@ public class PioneersTimerTest extends ApplicationTest {
         RxJavaPlugins.setIoSchedulerHandler(scheduler -> Schedulers.trampoline());
         RxJavaPlugins.setComputationSchedulerHandler(scheduler -> Schedulers.trampoline());
         RxJavaPlugins.setNewThreadSchedulerHandler(scheduler -> Schedulers.trampoline());
+
+        hasFinished = false;
+        timer = new PioneersTimer(duration, action);
     }
 
     @Test
-    @DisplayName("PioneersTimer Full Test")
-    public void pioneersTimerFullTest() throws Exception {
-        duration = 2;
-        hasFinished = false;
+    @DisplayName("PioneersTimer Run Test")
+    public void pioneersTimerRunTest() throws Exception {
+        // setup test
+        long fullTime = (long) (duration * 1000 + ERROR_MARGIN * 1000);
+        long halfTime = (long) ((duration * 1000 + ERROR_MARGIN * 1000) / 2);
 
-        ProgressBar progressBar = new ProgressBar();
-        ProgressIndicator progressIndicator = new ProgressIndicator();
+        ProgressBar progressBar = timer.getProgressBar();
+        ProgressIndicator progressIndicator = timer.getProgressIndicator();
 
-        PioneersTimer pioneersTimer = new PioneersTimer(duration, this::setFinished);
-        pioneersTimer.start();
+        timer.start();
 
-        latch.await((long) (duration * 1000 + ERROR_MARGIN * 1000), TimeUnit.MILLISECONDS);
+        // test finish
+        sleep(fullTime);
+
+        assertEquals(1, Math.round(progressBar.getProgress() * 1000) / 1000);
+        assertEquals(1, Math.round(progressIndicator.getProgress() * 1000) / 1000);
+        assertEquals(1, Math.round(timer.getProgress() * 1000) / 1000);
+
         assertTrue(hasFinished);
         hasFinished = false;
 
-        pioneersTimer.start();
-        latch.await((long) ((duration * 1000 + ERROR_MARGIN * 1000) / 2), TimeUnit.MILLISECONDS);
-        pioneersTimer.pause();
+        // test pause
+        timer.start();
+        sleep(halfTime);
+        timer.pause();
+        double oldTimerProgress = timer.getProgress();
+        double oldBarProgress = progressBar.getProgress();
+        double oldIndicatorProgress = progressIndicator.getProgress();
         assertFalse(hasFinished);
-        assertTrue(progressBar.getProgress()>25);
-        assertTrue(progressBar.getProgress()<75);
 
-        assertTrue(progressIndicator.getProgress()>25);
-        assertTrue(progressIndicator.getProgress()<75);
+        assertTrue((double) Math.round(progressBar.getProgress() * 1000) / 1000 >= 0.4);
+        assertTrue((double) Math.round(progressIndicator.getProgress() * 1000) / 1000 >= 0.4);
+        assertTrue((double) Math.round(timer.getProgress() * 1000) / 1000 >= 0.4);
+
+
+        assertTrue((double) Math.round(progressBar.getProgress() * 1000) / 1000 <= 0.6);
+        assertTrue((double) Math.round(progressIndicator.getProgress() * 1000) / 1000 <= 0.6);
+        assertTrue((double) Math.round(timer.getProgress() * 1000) / 1000 <= 0.6);
+
+        sleep(halfTime);
+        assertEquals(oldTimerProgress, timer.getProgress());
+        assertEquals(oldBarProgress, progressBar.getProgress());
+        assertEquals(oldIndicatorProgress, progressIndicator.getProgress());
+
+        timer.start();
+        sleep(halfTime);
+        assertTrue(hasFinished);
+        hasFinished = false;
+
+        // test stop
+        timer.start();
+        sleep(halfTime);
+        timer.stop();
+        assertFalse(hasFinished);
+        assertEquals(0, timer.getProgress());
+        assertEquals(0, progressBar.getProgress());
+        assertEquals(0, progressIndicator.getProgress());
+    }
+
+    @Test
+    @DisplayName("PioneersTimer setter and getter Test")
+    public void pioneersTimerSetAndGetTest() {
+        Runnable newAction = () -> {
+            // Just a mock
+        };
+
+        // test getter
+        assertEquals(duration, timer.getDuration());
+        assertEquals(action, timer.getAction());
+
+        // test setter
+        timer.setDuration(2.0);
+        timer.setAction(newAction);
+        assertEquals(2.0, timer.getDuration());
+        assertEquals(newAction, timer.getAction());
+
+        // bar is singleton
+        ProgressBar bar1 = timer.getProgressBar();
+        ProgressBar bar2 = timer.getProgressBar();
+        assertSame(bar1, bar2);
+        assertNotNull(bar1);
+
+        // indicator is singleton
+        ProgressIndicator ind1 = timer.getProgressIndicator();
+        ProgressIndicator ind2 = timer.getProgressIndicator();
+        assertSame(ind1, ind2);
+        assertNotNull(ind1);
     }
 
     private void setFinished() {
