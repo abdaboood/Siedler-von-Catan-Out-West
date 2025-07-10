@@ -471,6 +471,9 @@ public class RobberComponent extends StackPane {
         if (playersIDsCanBeRobbed.isEmpty()) {
             selectedTargetId = null;
             robPlayer();
+        } else if (playersIDsCanBeRobbed.size() == 1) {
+            selectedTargetId = playersIDsCanBeRobbed.getFirst();
+            robPlayer();
         } else {
             this.setVisible(true);
             robbingContainer.setVisible(true);
