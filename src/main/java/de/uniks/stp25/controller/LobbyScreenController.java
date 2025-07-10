@@ -48,6 +48,8 @@ import static de.uniks.stp25.service.sound.enums.SoundEffect.START_GAME;
 @Title("Out West - LobbyScreen")
 public class LobbyScreenController {
     @FXML
+    public HBox soundEffectContainer;
+    @FXML
     private StackPane root;
     @FXML
     private StackPane rootPaneChat;
@@ -121,9 +123,9 @@ public class LobbyScreenController {
     @SubComponent
     @Inject
     GroupMemberList groupMemberList;
-
-
-    //_________________________________ ownUserContainer____________________________________
+    @SubComponent
+    @Inject
+    SoundEffectMuteComponent soundEffectMuteComponent;
     @SubComponent
     @Inject
     OwnUserComponent ownUserCom;
@@ -187,6 +189,9 @@ public class LobbyScreenController {
 
         // add music player
         musicContainer.getChildren().add(musicSettingComponent);
+
+        // add sound effect mute component
+        soundEffectContainer.getChildren().add(soundEffectMuteComponent);
 
         // add group logo
         groupLogo.setImage(Constants.LOGO_ICON);

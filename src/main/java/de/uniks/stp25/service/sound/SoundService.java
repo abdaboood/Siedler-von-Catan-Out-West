@@ -13,6 +13,7 @@ import java.util.Map;
 @Singleton
 public class SoundService {
     private final Map<SoundEffect, AudioClip> clips = new EnumMap<>(SoundEffect.class);
+    private boolean muted = false;
 
     @Inject
     public SoundService() {
@@ -36,13 +37,23 @@ public class SoundService {
     }
 
     public void play(SoundEffect effect) {
+        if (muted || effect == null || Constants.isRunningInCI()) {
+            return;
+        }
         if (!Constants.isRunningInCI()) {
             AudioClip clip = clips.get(effect);
             if (clip != null) {
                 clip.play();
             }
-        } else {
-            return;
         }
     }
+
+    public void mute(boolean mute) {
+        this.muted = mute;
+    }
+
+    public boolean isMuted() {
+        return muted;
+    }
+
 }

@@ -36,6 +36,8 @@ public class MainScreenController {
     public final AtomicBoolean stopLoader = new AtomicBoolean(false);
     /// / FXML fields
     @FXML
+    public HBox soundEffectContainer;
+    @FXML
     public StackPane blurGroup;
     @FXML
     public StackPane popupLayer;
@@ -94,10 +96,14 @@ public class MainScreenController {
     @SubComponent
     @Inject
     public MusicSettingComponent musicSettingComponent;
+    @SubComponent
+    @Inject
+    public SoundEffectMuteComponent soundEffectMuteComponent;
     // Subscriptions
     public Disposable userListSubscription;
     // Background loader thread flag
     public Thread loaderThread;
+
 
     @Inject
     public MainScreenController() {
@@ -148,6 +154,7 @@ public class MainScreenController {
         this.chatBox.getChildren().add(chatComponent);
 
         musicContainer.getChildren().add(musicSettingComponent);
+        soundEffectContainer.getChildren().add(soundEffectMuteComponent);
 
     }
 

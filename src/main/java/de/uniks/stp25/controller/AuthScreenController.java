@@ -4,6 +4,7 @@ import de.uniks.stp25.App;
 import de.uniks.stp25.component.LoginComponent;
 import de.uniks.stp25.component.MusicSettingComponent;
 import de.uniks.stp25.component.SignUpComponent;
+import de.uniks.stp25.component.SoundEffectMuteComponent;
 import de.uniks.stp25.service.AuthService;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.service.sound.SoundService;
@@ -60,6 +61,12 @@ public class AuthScreenController {
     @SubComponent
     @Inject
     public MusicSettingComponent musicSettingComponent;
+    @FXML
+    public HBox soundEffectContainer;
+    @SubComponent
+    @Inject
+    SoundEffectMuteComponent soundEffectMuteComponent;
+
     @Inject
     public TokenStorage tokenStorage;
     @Inject
@@ -98,6 +105,7 @@ public class AuthScreenController {
 
         //add MusicSetting
         musicContainer.getChildren().add(musicSettingComponent);
+        soundEffectContainer.getChildren().add(soundEffectMuteComponent);
 
 
         setUnderline();

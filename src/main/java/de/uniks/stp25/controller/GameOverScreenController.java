@@ -9,6 +9,7 @@ import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.PlayerDto;
 import de.uniks.stp25.component.MusicSettingComponent;
 import de.uniks.stp25.component.RankedPlayerComponent;
+import de.uniks.stp25.component.SoundEffectMuteComponent;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -40,6 +41,8 @@ public class GameOverScreenController {
     @FXML
     public HBox musicContainer;
     @FXML
+    public HBox soundEffectContainer;
+    @FXML
     Button backToMainButton;
     @FXML
     ListView<PlayerDto> rankingList;
@@ -47,6 +50,9 @@ public class GameOverScreenController {
     @SubComponent
     @Inject
     public MusicSettingComponent musicSettingComponent;
+    @SubComponent
+    @Inject
+    SoundEffectMuteComponent soundEffectMuteComponent;
 
     @Inject
     App app;
@@ -76,6 +82,7 @@ public class GameOverScreenController {
     public void renderGameOverScreen() {
         // add music player
         musicContainer.getChildren().add(musicSettingComponent);
+        soundEffectContainer.getChildren().add(soundEffectMuteComponent);
 
         subscriber.subscribe(
                 pioneersApi.getPlayers(gameDto._id()),
