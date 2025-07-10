@@ -7,8 +7,8 @@
 <?import javafx.scene.text.Font?>
 <fx:root maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity"
          prefHeight="348.0" prefWidth="360.0"
-         style="-fx-background-image: url('/de/uniks/stp25/icons/Lobby/createGame.jpg'); -fx-background-repeat: no-repeat; -fx-background-size: 100% 100%; -fx-background-position: center center fixed; -fx-background-insets: 0; -fx-background-radius: 25; -fx-border-color: black; -fx-border-radius: 25;"
-         type="StackPane" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1"
+         style="-fx-background-image: url('/de/uniks/stp25/icons/Lobby/createGame.jpg'); -fx-background-repeat: no-repeat; -fx-background-size: 100% 100%; -fx-background-position: center center; -fx-background-insets: 0; -fx-background-radius: 25; -fx-border-color: black; -fx-border-radius: 25;"
+         type="StackPane" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
          fx:controller="de.uniks.stp25.component.GameListCreateGameComponent">
     <clip>
         <Rectangle arcHeight="50" arcWidth="50" height="348" width="360"/>
