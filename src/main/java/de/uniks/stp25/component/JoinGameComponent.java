@@ -17,6 +17,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.shape.Rectangle;
 import org.controlsfx.control.PopOver;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.event.OnDestroy;
@@ -31,6 +32,7 @@ import static de.uniks.stp25.service.sound.enums.SoundEffect.JOIN_GAME;
 public class JoinGameComponent extends StackPane {
     @FXML
     public PasswordField lobbyPasswordField;
+    @FXML
     public StackPane rootPane;
     public StackPane container;
     public VBox gameBox;
@@ -56,6 +58,18 @@ public class JoinGameComponent extends StackPane {
 
     @Inject
     public JoinGameComponent() {
+    }
+
+    @FXML
+    private void initialize() {
+        Rectangle clip = new Rectangle();
+        clip.setArcWidth(50);
+        clip.setArcHeight(50);
+
+        clip.widthProperty().bind(rootPane.widthProperty());
+        clip.heightProperty().bind(rootPane.heightProperty());
+
+        rootPane.setClip(clip);
     }
 
     public void returnToGameList() {

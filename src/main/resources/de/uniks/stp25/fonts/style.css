@@ -21,6 +21,12 @@
     -fx-text-fill: black;
 }
 
+.label.joinGame{
+    -fx-font-family: "Ravie";
+    -fx-font-size: 13;
+    -fx-text-fill: black;
+}
+
 .button.lobby{
     -fx-font-family: "Ravie";
     -fx-font-size: 24;
