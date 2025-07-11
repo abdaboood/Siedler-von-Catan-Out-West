@@ -780,6 +780,7 @@ public class TestMainModule {
         when(mock.getVPImage(anyString())).thenReturn(testImage);
         when(mock.getTradingImage(anyString())).thenReturn(testImage);
         when(mock.getBanner(anyString())).thenReturn(testImage);
+        when(mock.getDEFAULT()).thenReturn(testImage);
 
         return mock;
     }

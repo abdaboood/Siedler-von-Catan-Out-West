@@ -476,4 +476,8 @@ public class InGameImageRepository {
         }
         return DEFAULT;
     }
+
+    public Image getDEFAULT() {
+        return DEFAULT;
+    }
 }

@@ -40,6 +40,8 @@ import java.io.IOException;
 import java.util.HashSet;
 import java.util.Objects;
 
+import static de.uniks.stp25.util.InGameImageRepository.*;
+
 @Component(view = "MaritimeTrade.fxml")
 public class MaritimeTradeComponent extends StackPane {
     @FXML
@@ -152,18 +154,12 @@ public class MaritimeTradeComponent extends StackPane {
                         ImageView resource = new ImageView();
                         Text text = new Text("2:1");
                         if (s == null) {
-                            resource.setImage(new Image(Constants.QUESTION_PATH));
+                            resource.setImage(imageRepository.getDEFAULT());
                             text.setText("3:1");
                             validResources.getChildren().remove(bankRatioBox);
 
                         } else {
-                            switch (s) {
-                                case "grain" -> resource.setImage(imageRepository.TWO_D_GRAIN);
-                                case "brick" -> resource.setImage(imageRepository.TWO_D_BRICK);
-                                case "ore" -> resource.setImage(imageRepository.TWO_D_ORE);
-                                case "lumber" -> resource.setImage(imageRepository.TWO_D_LUMBER);
-                                case "wool" -> resource.setImage(imageRepository.TWO_D_WOOL);
-                            }
+                            resource.setImage(imageRepository.getResource(s, TWO_D_STYLE));
                         }
                         resource.setFitHeight(30);
                         resource.setFitWidth(30);

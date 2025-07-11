@@ -7,7 +7,6 @@ import de.uniks.stp25.api.PioneersApi;
 import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.api.dto.*;
 import de.uniks.stp25.service.TokenStorage;
-import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.util.InGameImageRepository;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import io.reactivex.rxjava3.disposables.Disposable;
@@ -160,7 +159,7 @@ public class DomesticTradeComponent extends VBox {
         if (tokenStorage.getAvatar() != null) {
             ownAvatar.setImage(new Image(tokenStorage.getAvatar()));
         } else {
-            ownAvatar.setImage(new Image(Constants.QUESTION_PATH));
+            ownAvatar.setImage(imageRepository.getDEFAULT());
         }
 
         // show user for trading

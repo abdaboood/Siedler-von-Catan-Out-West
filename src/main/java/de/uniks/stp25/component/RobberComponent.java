@@ -34,7 +34,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-import static de.uniks.stp25.util.Constants.*;
+import static de.uniks.stp25.util.InGameImageRepository.*;
 
 @Component(view = "Robber.fxml")
 public class RobberComponent extends StackPane {
@@ -134,6 +134,8 @@ public class RobberComponent extends StackPane {
     Location location;
     @Inject
     UsersApi usersApi;
+    @Inject
+    InGameImageRepository inGameImageRepository;
 
     public int woolCount;
     public int grainCount;
@@ -154,11 +156,6 @@ public class RobberComponent extends StackPane {
     public ResourceDto playerResources;
     public int hasToDrop;
     public String selectedTargetId;
-    private Image brick;
-    private Image lumber;
-    private Image grain;
-    private Image wool;
-    private Image ore;
     public int totalRes;
 
     public List<ImageView> avatars;
@@ -214,17 +211,7 @@ public class RobberComponent extends StackPane {
         playerName3.setVisible(false);
         playerAvatar3.setVisible(false);
 
-        brick = new Image(BRICK_2D_PATH);
-        lumber = new Image(LUMBER_2D_PATH);
-        grain = new Image(GRAIN_2D_PATH);
-        wool = new Image(WOOL_2D_PATH);
-        ore = new Image(ORE_2D_PATH);
-
-        brickImage.setImage(brick);
-        lumberImage.setImage(lumber);
-        grainImage.setImage(grain);
-        woolImage.setImage(wool);
-        oreImage.setImage(ore);
+        setResourcesImages(TWO_D_STYLE);
 
         woolP.setOnMouseClicked(event -> {
             if (woolCount < 0) {
@@ -504,7 +491,7 @@ public class RobberComponent extends StackPane {
                                 try {
                                     avatars.get(index).setImage(new Image(user.avatar()));
                                 } catch (Exception e) {
-                                    avatars.get(index).setImage(new Image(QUESTION_PATH));
+                                    avatars.get(index).setImage(inGameImageRepository.getDEFAULT());
                                 }
                                 avatars.get(index).setVisible(true);
                                 names.get(index).setVisible(true);
@@ -584,26 +571,11 @@ public class RobberComponent extends StackPane {
 
 
     public void setResourcesImages(String style) {
-        if (style.equals(InGameImageRepository.TWO_D_STYLE)) {
-            brick = new Image(BRICK_2D_PATH);
-            lumber = new Image(LUMBER_2D_PATH);
-            grain = new Image(GRAIN_2D_PATH);
-            wool = new Image(WOOL_2D_PATH);
-            ore = new Image(ORE_2D_PATH);
-
-        } else {
-            brick = new Image(BRICK_3D_PATH);
-            lumber = new Image(LUMBER_3D_PATH);
-            grain = new Image(GRAIN_3D_PATH);
-            wool = new Image(WOOL_3D_PATH);
-            ore = new Image(ORE_3D_PATH);
-        }
-        brickImage.setImage(brick);
-        lumberImage.setImage(lumber);
-        grainImage.setImage(grain);
-        woolImage.setImage(wool);
-        oreImage.setImage(ore);
-
+        brickImage.setImage(inGameImageRepository.getResource(BRICK_RESOURCE, style));
+        lumberImage.setImage(inGameImageRepository.getResource(LUMBER_RESOURCE, style));
+        grainImage.setImage(inGameImageRepository.getResource(GRAIN_RESOURCE, style));
+        woolImage.setImage(inGameImageRepository.getResource(WOOL_RESOURCE, style));
+        oreImage.setImage(inGameImageRepository.getResource(ORE_RESOURCE, style));
     }
 
     @OnDestroy

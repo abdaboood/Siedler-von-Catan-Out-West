@@ -4,7 +4,6 @@ import de.uniks.stp25.api.PioneersApi;
 import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.api.dto.*;
 import de.uniks.stp25.service.TokenStorage;
-import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.util.InGameImageRepository;
 import de.uniks.stp25.ws.EventListener;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
@@ -57,6 +56,8 @@ public class TradeUserComponent extends VBox implements ReusableItemComponent<Pl
     Subscriber subscriber;
     @Inject
     Subscriber subscriber2;
+    @Inject
+    InGameImageRepository inGameImageRepository;
 
     private final CompositeDisposable disposables = new CompositeDisposable();
     private boolean isTradeValid = false;
@@ -94,7 +95,7 @@ public class TradeUserComponent extends VBox implements ReusableItemComponent<Pl
                     if (user.avatar() != null) {
                         userAvatar.setImage(new Image(user.avatar()));
                     } else {
-                        userAvatar.setImage(new Image(Constants.QUESTION_PATH));
+                        userAvatar.setImage(inGameImageRepository.getDEFAULT());
                     }
                 }
             } else {
