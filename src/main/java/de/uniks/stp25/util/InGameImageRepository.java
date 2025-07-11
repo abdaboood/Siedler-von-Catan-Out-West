@@ -5,6 +5,7 @@ import javafx.scene.image.Image;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import java.util.HashMap;
 import java.util.Map; // CHANGED: Added Map import
 import java.util.Objects;
 
@@ -137,7 +138,6 @@ public class InGameImageRepository {
     public final Image VP_ARROW = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/victoryPoints/arrow.png")).toString());
     public final Image VP_TARGET = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/victoryPoints/target.png")).toString());
     public final Image VP_Background = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/victoryPoints/background.png")).toString());
-
 
     // ########## CHANGED SECTION START ##########
 
@@ -479,5 +479,17 @@ public class InGameImageRepository {
 
     public Image getDEFAULT() {
         return DEFAULT;
+    }
+
+    public Image updateHarborCache(Map<String, Image> cache, int side, String type) {
+        String actualType = (type == null) ? "default" : type;
+        String cacheKey = "harbor_" + side + "_" + actualType;
+        return cache.computeIfAbsent(cacheKey, key -> {
+            // Direkte Image-Erstellung (wie bei anderen Images im Projekt)
+            String imagePath = "/de/uniks/stp25/icons/inGame/harbor/" + side + "_" + actualType + ".png";
+            return new Image(Objects.requireNonNull(
+                    Main.class.getResourceAsStream(imagePath)
+            ));
+        });
     }
 }

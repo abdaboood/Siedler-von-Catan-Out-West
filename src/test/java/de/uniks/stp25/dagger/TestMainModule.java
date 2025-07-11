@@ -781,6 +781,7 @@ public class TestMainModule {
         when(mock.getTradingImage(anyString())).thenReturn(testImage);
         when(mock.getBanner(anyString())).thenReturn(testImage);
         when(mock.getDEFAULT()).thenReturn(testImage);
+        when(mock.updateHarborCache(anyMap(), anyInt(), anyString())).thenReturn(testImage);
 
         return mock;
     }
