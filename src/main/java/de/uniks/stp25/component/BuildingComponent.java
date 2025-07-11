@@ -33,6 +33,7 @@ import java.util.Objects;
 
 import static de.uniks.stp25.service.sound.enums.SoundEffect.BUILD_PLACE;
 import static de.uniks.stp25.util.Constants.*;
+import static de.uniks.stp25.util.InGameImageRepository.*;
 
 @Component(view = "Building.fxml")
 public class BuildingComponent extends VBox implements ReusableItemComponent<String> {
@@ -95,18 +96,13 @@ public class BuildingComponent extends VBox implements ReusableItemComponent<Str
     EventListener eventListener;
     @Inject
     SoundService soundService;
+    @Inject
+    InGameImageRepository inGameImageRepository;
+
     String gameId;
     String currentPlayer;
     String currentMoveId;
 
-    Image brickImage;
-    Image lumberImage;
-    Image grainImage;
-    Image woolImage;
-    Image oreImage;
-    Image bankImage;
-    Image barImage;
-    Image trackImage;
     Glow glow = new Glow();
 
     HexSidePair lastClickedLocation;
@@ -273,41 +269,20 @@ public class BuildingComponent extends VBox implements ReusableItemComponent<Str
     }
 
     public void setImages(String style) {
-        if (style.equals(InGameImageRepository.TWO_D_STYLE)) {
-            brickImage = new Image(BRICK_2D_PATH);
-            lumberImage = new Image(LUMBER_2D_PATH);
-            grainImage = new Image(GRAIN_2D_PATH);
-            woolImage = new Image(WOOL_2D_PATH);
-            oreImage = new Image(ORE_2D_PATH);
-            bankImage = new Image(BANK_2D_PATH);
-            barImage = new Image(BAR_2D_PATH);
-            trackImage = new Image(TRACK_2D_PATH);
-
-        } else {
-            brickImage = new Image(BRICK_3D_PATH);
-            lumberImage = new Image(LUMBER_3D_PATH);
-            grainImage = new Image(GRAIN_3D_PATH);
-            woolImage = new Image(WOOL_3D_PATH);
-            oreImage = new Image(ORE_3D_PATH);
-            bankImage = new Image(BANK_3D_PATH);
-            barImage = new Image(BAR_3D_PATH);
-            trackImage = new Image(TRACK_3D_PATH);
-        }
-        bank.setImage(bankImage);
-        bar.setImage(barImage);
-        bar.setImage(barImage);
-        track.setImage(trackImage);
-        grain.setImage(grainImage);
-        grain1.setImage(grainImage);
-        grain2.setImage(grainImage);
-        lumber.setImage(lumberImage);
-        lumber1.setImage(lumberImage);
-        ore.setImage(oreImage);
-        ore1.setImage(oreImage);
-        ore2.setImage(oreImage);
-        brick.setImage(brickImage);
-        brick2.setImage(brickImage);
-        wool.setImage(woolImage);
+        bank.setImage(inGameImageRepository.getBuilding(CITY_BUILDING, style));
+        bar.setImage(inGameImageRepository.getBuilding(SETTLEMENT_BUILDING, style));
+        track.setImage(inGameImageRepository.getBuilding(ROAD_BUILDING, style));
+        grain.setImage(inGameImageRepository.getResource(GRAIN_RESOURCE, style));
+        grain1.setImage(inGameImageRepository.getResource(GRAIN_RESOURCE, style));
+        grain2.setImage(inGameImageRepository.getResource(GRAIN_RESOURCE, style));
+        lumber.setImage(inGameImageRepository.getResource(LUMBER_RESOURCE, style));
+        lumber1.setImage(inGameImageRepository.getResource(LUMBER_RESOURCE, style));
+        ore.setImage(inGameImageRepository.getResource(ORE_RESOURCE, style));
+        ore1.setImage(inGameImageRepository.getResource(ORE_RESOURCE, style));
+        ore2.setImage(inGameImageRepository.getResource(ORE_RESOURCE, style));
+        brick.setImage(inGameImageRepository.getResource(BRICK_RESOURCE, style));
+        brick2.setImage(inGameImageRepository.getResource(BRICK_RESOURCE, style));
+        wool.setImage(inGameImageRepository.getResource(WOOL_RESOURCE, style));
     }
 
     @OnDestroy

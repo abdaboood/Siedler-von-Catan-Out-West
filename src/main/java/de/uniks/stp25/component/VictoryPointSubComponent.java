@@ -58,9 +58,9 @@ public class VictoryPointSubComponent extends VBox {
         if (victoryPoints == 0) {
             victoryPointImageView.setImage(inGameImageRepository.getVPImage(VP_START_NAME));
         } else if (victoryPoints == maxVictoryPoints) {
-            victoryPointImageView.setImage(inGameImageRepository.getVPImage(VP_ARROW_NAME));
-        } else {
             victoryPointImageView.setImage(inGameImageRepository.getVPImage(VP_TARGET_NAME));
+        } else {
+            victoryPointImageView.setImage(inGameImageRepository.getVPImage(VP_ARROW_NAME));
         }
     }
 
