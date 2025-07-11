@@ -17,7 +17,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -115,7 +114,7 @@ public class GameBoardModelTest {
             when(mockTileDto1.y()).thenReturn(-1.0);
             when(mockTileDto1.z()).thenReturn(0.0);
 
-            List<TileDto> tiles = Arrays.asList(mockTileDto1);
+            List<TileDto> tiles = List.of(mockTileDto1);
             when(mockMapDto.tiles()).thenReturn(tiles);
 
             model.initializeBoard(mockMapDto, Collections.emptyList());
@@ -144,7 +143,7 @@ public class GameBoardModelTest {
             when(mockTileDto1.z()).thenReturn(0.0);
             when(mockTileDto1.type()).thenReturn("desert");
 
-            List<TileDto> tiles = Arrays.asList(mockTileDto1);
+            List<TileDto> tiles = List.of(mockTileDto1);
             when(mockMapDto.tiles()).thenReturn(tiles);
 
             // Act
@@ -164,7 +163,7 @@ public class GameBoardModelTest {
             when(mockTileDto1.z()).thenReturn(0.0);
             when(mockTileDto1.type()).thenReturn("forest");
 
-            List<TileDto> tiles = Arrays.asList(mockTileDto1);
+            List<TileDto> tiles = List.of(mockTileDto1);
             when(mockMapDto.tiles()).thenReturn(tiles);
 
             // Act
@@ -241,9 +240,7 @@ public class GameBoardModelTest {
             Map<Hex, TileDto> result = model.getTilesByHexCoords();
 
             // Assert
-            assertThrows(UnsupportedOperationException.class, () -> {
-                result.put(new Hex(0, 0, 0), mockTileDto1);
-            });
+            assertThrows(UnsupportedOperationException.class, () -> result.put(new Hex(0, 0, 0), mockTileDto1));
         }
 
         @Test
@@ -253,9 +250,7 @@ public class GameBoardModelTest {
             Map<Set<Hex>, BuildingDto> result = model.getSettlementsByVertexId();
 
             // Assert - should throw exception when trying to modify
-            assertThrows(UnsupportedOperationException.class, () -> {
-                result.put(new HashSet<>(), mockBuildingDto);
-            });
+            assertThrows(UnsupportedOperationException.class, () -> result.put(new HashSet<>(), mockBuildingDto));
         }
 
         @Test
@@ -265,9 +260,7 @@ public class GameBoardModelTest {
             Map<Set<Hex>, BuildingDto> result = model.getRoadsByEdgeId();
 
             // Assert - should throw exception when trying to modify
-            assertThrows(UnsupportedOperationException.class, () -> {
-                result.put(new HashSet<>(), mockBuildingDto);
-            });
+            assertThrows(UnsupportedOperationException.class, () -> result.put(new HashSet<>(), mockBuildingDto));
         }
 
         @Test
@@ -295,7 +288,7 @@ public class GameBoardModelTest {
             when(mockTileDto1.z()).thenReturn(0.0);
             when(mockTileDto1.type()).thenReturn("desert");
 
-            List<TileDto> tiles = Arrays.asList(mockTileDto1);
+            List<TileDto> tiles = List.of(mockTileDto1);
             when(mockMapDto.tiles()).thenReturn(tiles);
 
             // Act
@@ -339,7 +332,7 @@ public class GameBoardModelTest {
             when(mockTileDto1.z()).thenReturn(-3.0);
             when(mockTileDto1.type()).thenReturn("desert");
 
-            List<TileDto> tiles = Arrays.asList(mockTileDto1);
+            List<TileDto> tiles = List.of(mockTileDto1);
             when(mockMapDto.tiles()).thenReturn(tiles);
 
             // Act - initialize board (this should reset robber to desert)
