@@ -6,6 +6,13 @@
     -fx-cursor: hand;
 }
 
+.toggle-button {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-focus-color: transparent;
+    -fx-padding: 0;
+}
+
 .brown-button {
     -fx-background-color: #875b36;
     -fx-font-family: "Ravie";
@@ -306,7 +313,7 @@
     -fx-cursor: hand;
 }
 .trade-accept-button  {
-    -fx-graphic: url("/de/uniks/stp25/icons/trading/done.jpg");
+    -fx-graphic: url("/de/uniks/stp25/icons/trading/done.png");
     -fx-background-radius: 10;
 
 }

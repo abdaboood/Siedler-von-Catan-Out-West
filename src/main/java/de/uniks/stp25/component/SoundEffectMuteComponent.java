@@ -1,15 +1,17 @@
 package de.uniks.stp25.component;
 
-
 import de.uniks.stp25.service.sound.SoundService;
 import javafx.fxml.FXML;
 import javafx.scene.Cursor;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.Tooltip;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import org.fulib.fx.annotation.controller.Component;
 
 import javax.inject.Inject;
+import java.util.Objects;
 
 @Component(view = "SoundEffectMute.fxml")
 public class SoundEffectMuteComponent extends HBox {
@@ -20,24 +22,41 @@ public class SoundEffectMuteComponent extends HBox {
     @Inject
     SoundService soundService;
 
+    private ImageView soundOnIcon;
+    private ImageView soundOffIcon;
+
     @Inject
     public SoundEffectMuteComponent() {
         // Default constructor
     }
+
+    private void updateIconAndTooltip() {
+        boolean muted = muteToggleButton.isSelected();
+        muteToggleButton.setText(""); // Clear text to show only the icon
+        muteToggleButton.setGraphic(muted ? soundOffIcon : soundOnIcon);
+        muteToggleButton.getTooltip().setText(muted ? "Sound effects are inactive" : "Sound effects are active");
+    }
+
 
     @FXML
     public void muteSoundEffect() {
         boolean mute = muteToggleButton.isSelected();
         soundService.mute(mute);
 
-        muteToggleButton.setText(mute ? "no soundseffects 🔇" : "soundeffects 🔊");
+        updateIconAndTooltip();
     }
 
     @FXML
     public void initialize() {
-        // Set initial state of the toggle button
-        muteToggleButton.setSelected(soundService.isMuted());
-        muteToggleButton.setText(soundService.isMuted() ? "no soundseffects 🔇" : "soundeffects 🔊");
+        // Load icons (only once)
+        soundOnIcon = new ImageView(new Image(Objects.requireNonNull(getClass().getResource("/de/uniks/stp25/icons/SoundeffectOn.png")).toExternalForm()));
+        soundOffIcon = new ImageView(new Image(Objects.requireNonNull(getClass().getResource("/de/uniks/stp25/icons/SoundeffectOff.png")).toExternalForm()));
+        soundOnIcon.setFitWidth(42);  // Optional: Icon-Größe anpassen
+        soundOnIcon.setFitHeight(42);
+        soundOffIcon.setFitWidth(42);
+        soundOffIcon.setFitHeight(42);
+
+
         muteToggleButton.setStyle(
 
                 "-fx-background-color: transparent; " +
@@ -49,15 +68,19 @@ public class SoundEffectMuteComponent extends HBox {
                         "-fx-font-family: Ravie"
 
         );
-        muteToggleButton.setOnMouseEntered(event -> muteToggleButton.setCursor(Cursor.HAND));
-        muteToggleButton.setOnMouseExited(event -> muteToggleButton.setCursor(Cursor.DEFAULT));
+
+        // Set initial state of the toggle button
+        muteToggleButton.setSelected(soundService.isMuted());
+        muteToggleButton.setCursor(Cursor.HAND);
 
         // Tooltip setup
-        Tooltip muteTooltip = new Tooltip(soundService.isMuted() ? "Sound effects are inactive" : "Sound effects are active");
+        Tooltip muteTooltip = new Tooltip();
         muteToggleButton.setTooltip(muteTooltip);
 
-        // Tooltip update on toggle change
-        muteToggleButton.selectedProperty().addListener((obs, oldVal, newVal) -> muteTooltip.setText(newVal ? "Sound effects are inactive" : "Sound effects are active"));
-    }
+        // Icon & Tooltip
+        updateIconAndTooltip();
 
+        // Tooltip and Icon update on toggle change
+        muteToggleButton.selectedProperty().addListener((obs, oldVal, newVal) -> updateIconAndTooltip());
+    }
 }
