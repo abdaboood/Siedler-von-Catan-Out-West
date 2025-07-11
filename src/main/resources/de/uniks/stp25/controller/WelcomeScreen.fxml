@@ -14,10 +14,9 @@
     <MediaView fx:id="vid" />
 
     <VBox fx:id="container" alignment="TOP_CENTER" prefHeight="385.0" prefWidth="1600.0" spacing="30.0">
-        <HBox fx:id="musicContainer" prefHeight="72.0" prefWidth="401.0">
-         <children>
-            <HBox fx:id="soundEffectContainer" alignment="CENTER" prefHeight="70.0" prefWidth="77.0" />
-         </children></HBox>
+        <HBox fx:id="musicContainer" prefHeight="70.0" prefWidth="1413.0">
+            <HBox fx:id="soundEffectContainer" alignment="CENTER_LEFT" prefHeight="70.0" prefWidth="77.0"/>
+        </HBox>
         <HBox alignment="TOP_CENTER" prefHeight="59.0" prefWidth="1600.0">
             <Label alignment="TOP_CENTER" styleClass="labels" stylesheets="@../fonts/style.css" text="Out West">
                 <font>

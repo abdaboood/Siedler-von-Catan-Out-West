@@ -119,12 +119,12 @@ public class WelcomeScreenController {
 
     @OnDestroy
     public void destroy() {
-        if( pressAnyButton != null) {
+        if (pressAnyButton != null) {
             pressAnyButton.setOnAction(null);
             pressAnyButton.setVisible(false);
             pressAnyButton.setOnKeyPressed(null);
         }
-        if (root != null){
+        if (root != null) {
             root.setOnKeyPressed(null);
             root = null;
         }
