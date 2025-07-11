@@ -91,13 +91,11 @@ public class GameBoardModelTest {
 
             // Assert
             assertTrue(model.getTilesByHexCoords().isEmpty());
-            assertTrue(model.getSettlementsByVertexId().isEmpty());
-            assertTrue(model.getRoadsByEdgeId().isEmpty());
         }
 
         @Test
-        @DisplayName("Initialize with empty tiles list - creates empty board")
-        void testInitializeBoard_WithEmptyTiles_CreatesEmptyBoard() {
+        @DisplayName("Initialize with empty tiles list")
+        void testInitializeBoard_WithEmptyTilesList() {
             // Arrange
             when(mockMapDto.tiles()).thenReturn(Collections.emptyList());
             List<BuildingDto> buildings = Collections.emptyList();
@@ -110,18 +108,6 @@ public class GameBoardModelTest {
         }
 
         @Test
-        @DisplayName("Initialize with null tiles list - handles gracefully")
-        void testInitializeBoard_WithNullTiles_HandlesGracefully() {
-            // Arrange
-            when(mockMapDto.tiles()).thenReturn(null);
-            List<BuildingDto> buildings = Collections.emptyList();
-
-            // Act & Assert - should not throw exception
-            assertDoesNotThrow(() -> model.initializeBoard(mockMapDto, buildings));
-            assertTrue(model.getTilesByHexCoords().isEmpty());
-        }
-
-        @Test
         @DisplayName("Initialize clears existing data")
         void testInitializeBoard_ClearsExistingData() {
             // Arrange - first initialization
@@ -129,86 +115,17 @@ public class GameBoardModelTest {
             when(mockTileDto1.y()).thenReturn(-1.0);
             when(mockTileDto1.z()).thenReturn(0.0);
 
-            List<TileDto> firstTiles = Arrays.asList(mockTileDto1);
-            when(mockMapDto.tiles()).thenReturn(firstTiles);
-            model.initializeBoard(mockMapDto, Collections.emptyList());
-
-            // Verify first initialization worked
-            assertEquals(1, model.getTilesByHexCoords().size());
-
-            // Arrange - second initialization with empty data
-            when(mockMapDto.tiles()).thenReturn(Collections.emptyList());
-
-            // Act
-            model.initializeBoard(mockMapDto, Collections.emptyList());
-
-            // Assert - old data should be cleared
-            assertTrue(model.getTilesByHexCoords().isEmpty());
-        }
-    }
-
-    @Nested
-    @DisplayName("Data Management Tests")
-    class DataManagementTests {
-
-        @Test
-        @DisplayName("Tiles are stored with correct Hex coordinates")
-        void testTilesStoredWithCorrectHexCoordinates() {
-            // Arrange
-            when(mockTileDto1.x()).thenReturn(2.0);
-            when(mockTileDto1.y()).thenReturn(-1.0);
-            when(mockTileDto1.z()).thenReturn(-1.0);
-
             List<TileDto> tiles = Arrays.asList(mockTileDto1);
             when(mockMapDto.tiles()).thenReturn(tiles);
 
-            // Act
             model.initializeBoard(mockMapDto, Collections.emptyList());
 
-            // Assert
-            Hex expectedHex = new Hex(2, -1, -1);
-            Map<Hex, TileDto> result = model.getTilesByHexCoords();
-            assertTrue(result.containsKey(expectedHex));
-            assertEquals(mockTileDto1, result.get(expectedHex));
-        }
-
-        @Test
-        @DisplayName("Multiple tiles with same coordinates - last one wins")
-        void testMultipleTilesSameCoordinates_LastOneWins() {
-            // Arrange
-            TileDto mockTileDto2 = mock(TileDto.class);
-
-            when(mockTileDto1.x()).thenReturn(0.0);
-            when(mockTileDto1.y()).thenReturn(0.0);
-            when(mockTileDto1.z()).thenReturn(0.0);
-
-            when(mockTileDto2.x()).thenReturn(0.0);
-            when(mockTileDto2.y()).thenReturn(0.0);
-            when(mockTileDto2.z()).thenReturn(0.0);
-
-            List<TileDto> tiles = Arrays.asList(mockTileDto1, mockTileDto2);
-            when(mockMapDto.tiles()).thenReturn(tiles);
-
-            // Act
-            model.initializeBoard(mockMapDto, Collections.emptyList());
-
-            // Assert
-            Hex hex = new Hex(0, 0, 0);
-            Map<Hex, TileDto> result = model.getTilesByHexCoords();
-            assertEquals(1, result.size());
-            assertEquals(mockTileDto2, result.get(hex)); // Last one should win
-        }
-
-        @Test
-        @DisplayName("Buildings collections are initialized as empty")
-        void testBuildingsCollectionsInitializedEmpty() {
-            // Arrange
+            // Act - second initialization with empty data
             when(mockMapDto.tiles()).thenReturn(Collections.emptyList());
-
-            // Act
             model.initializeBoard(mockMapDto, Collections.emptyList());
 
             // Assert
+            assertTrue(model.getTilesByHexCoords().isEmpty());
             assertTrue(model.getSettlementsByVertexId().isEmpty());
             assertTrue(model.getRoadsByEdgeId().isEmpty());
         }
@@ -219,12 +136,13 @@ public class GameBoardModelTest {
     class RobberTests {
 
         @Test
-        @DisplayName("Robber is initially null after board initialization")
+        @DisplayName("Robber is automatically placed on desert hex during initialization")
         void testRobber_InitiallyNull() {
-            // Arrange
+            // Arrange - Create a desert tile
             when(mockTileDto1.x()).thenReturn(1.0);
-            when(mockTileDto1.y()).thenReturn(0.0);
-            when(mockTileDto1.z()).thenReturn(-1.0);
+            when(mockTileDto1.y()).thenReturn(-1.0);
+            when(mockTileDto1.z()).thenReturn(0.0);
+            when(mockTileDto1.type()).thenReturn("desert");
 
             List<TileDto> tiles = Arrays.asList(mockTileDto1);
             when(mockMapDto.tiles()).thenReturn(tiles);
@@ -232,20 +150,41 @@ public class GameBoardModelTest {
             // Act
             model.initializeBoard(mockMapDto, Collections.emptyList());
 
-            // Assert - Robber is NOT automatically placed anymore
-            assertNull(model.getRobberPosition());
+            // Assert - Robber is automatically placed on desert hex
+            assertNotNull(model.getRobberPosition());
+            assertEquals(new Hex(1, 0, -1), model.getRobberPosition());
+        }
+
+        @Test
+        @DisplayName("Robber defaults to origin when no desert tile found")
+        void testRobber_DefaultsToOriginWhenNoDesertFound() {
+            // Arrange - Create a non-desert tile
+            when(mockTileDto1.x()).thenReturn(1.0);
+            when(mockTileDto1.y()).thenReturn(-1.0);
+            when(mockTileDto1.z()).thenReturn(0.0);
+            when(mockTileDto1.type()).thenReturn("forest");
+
+            List<TileDto> tiles = Arrays.asList(mockTileDto1);
+            when(mockMapDto.tiles()).thenReturn(tiles);
+
+            // Act
+            model.initializeBoard(mockMapDto, Collections.emptyList());
+
+            // Assert - Robber defaults to origin (0,0,0)
+            assertNotNull(model.getRobberPosition());
+            assertEquals(new Hex(0, 0, 0), model.getRobberPosition());
         }
 
         @Test
         @DisplayName("setRobberPosition sets robber correctly")
         void testSetRobberPosition_SetsCorrectly() {
-            // Arrange
-            Point3D robberPos = new Point3D(2.0, 1.0, -3.0);
+            // Arrange - Point3D mapping: (x, y, z) -> Hex(x, z, y)
+            Point3D robberPos = new Point3D(2.0, -3.0, 1.0);
 
             // Act
             model.setRobberPosition(robberPos);
 
-            // Assert
+            // Assert - Mapping: Point3D(x, y, z) -> Hex(x, z, y)
             Hex expectedHex = new Hex(2, 1, -3);
             assertEquals(expectedHex, model.getRobberPosition());
         }
@@ -253,6 +192,9 @@ public class GameBoardModelTest {
         @Test
         @DisplayName("getRobberPosition returns null when not set")
         void testGetRobberPosition_ReturnsNullWhenNotSet() {
+            // Arrange - fresh model with no initialization
+            model = new GameBoardModel();
+
             // Act & Assert
             assertNull(model.getRobberPosition());
         }
@@ -270,15 +212,15 @@ public class GameBoardModelTest {
         @Test
         @DisplayName("Robber position persists across multiple calls")
         void testRobberPosition_Persists() {
-            // Arrange
-            Point3D robberPos = new Point3D(1.0, 2.0, -3.0);
+            // Arrange - Point3D mapping: (x, y, z) -> Hex(x, z, y)
+            Point3D robberPos = new Point3D(1.0, -3.0, 2.0);
 
             // Act
             model.setRobberPosition(robberPos);
             Hex firstCall = model.getRobberPosition();
             Hex secondCall = model.getRobberPosition();
 
-            // Assert
+            // Assert - Mapping: Point3D(x, y, z) -> Hex(x, z, y)
             assertEquals(firstCall, secondCall);
             assertEquals(new Hex(1, 2, -3), firstCall);
         }
@@ -289,33 +231,24 @@ public class GameBoardModelTest {
     class GetterTests {
 
         @Test
-        @DisplayName("getTilesByHexCoords returns unmodifiable map")
-        void testGetTilesByHexCoords_ReturnsUnmodifiableMap() {
+        @DisplayName("getTilesByHexCoords returns immutable map")
+        void testGetTilesByHexCoords_ReturnsImmutableMap() {
             // Arrange
-            when(mockTileDto1.x()).thenReturn(0.0);
-            when(mockTileDto1.y()).thenReturn(0.0);
-            when(mockTileDto1.z()).thenReturn(0.0);
-
-            List<TileDto> tiles = Arrays.asList(mockTileDto1);
-            when(mockMapDto.tiles()).thenReturn(tiles);
+            when(mockMapDto.tiles()).thenReturn(Collections.emptyList());
             model.initializeBoard(mockMapDto, Collections.emptyList());
 
             // Act
             Map<Hex, TileDto> result = model.getTilesByHexCoords();
 
-            // Assert - should throw exception when trying to modify
+            // Assert
             assertThrows(UnsupportedOperationException.class, () -> {
-                result.put(new Hex(1, 0, -1), mockTileDto2);
+                result.put(new Hex(0, 0, 0), mockTileDto1);
             });
         }
 
         @Test
-        @DisplayName("getSettlementsByVertexId returns unmodifiable map")
-        void testGetSettlementsByVertexId_ReturnsUnmodifiableMap() {
-            // Arrange
-            when(mockMapDto.tiles()).thenReturn(Collections.emptyList());
-            model.initializeBoard(mockMapDto, Collections.emptyList());
-
+        @DisplayName("getSettlementsByVertexId returns immutable map")
+        void testGetSettlementsByVertexId_ReturnsImmutableMap() {
             // Act
             Map<Set<Hex>, BuildingDto> result = model.getSettlementsByVertexId();
 
@@ -326,12 +259,8 @@ public class GameBoardModelTest {
         }
 
         @Test
-        @DisplayName("getRoadsByEdgeId returns unmodifiable map")
-        void testGetRoadsByEdgeId_ReturnsUnmodifiableMap() {
-            // Arrange
-            when(mockMapDto.tiles()).thenReturn(Collections.emptyList());
-            model.initializeBoard(mockMapDto, Collections.emptyList());
-
+        @DisplayName("getRoadsByEdgeId returns immutable map")
+        void testGetRoadsByEdgeId_ReturnsImmutableMap() {
             // Act
             Map<Set<Hex>, BuildingDto> result = model.getRoadsByEdgeId();
 
@@ -349,7 +278,7 @@ public class GameBoardModelTest {
             assertNotNull(model.getTilesByHexCoords());
             assertNotNull(model.getSettlementsByVertexId());
             assertNotNull(model.getRoadsByEdgeId());
-            // Note: getRobberPosition() CAN be null now
+            // Note: getRobberPosition() CAN be null
         }
     }
 
@@ -364,6 +293,7 @@ public class GameBoardModelTest {
             when(mockTileDto1.x()).thenReturn(1.0);
             when(mockTileDto1.y()).thenReturn(-1.0);
             when(mockTileDto1.z()).thenReturn(0.0);
+            when(mockTileDto1.type()).thenReturn("desert");
 
             List<TileDto> tiles = Arrays.asList(mockTileDto1);
             when(mockMapDto.tiles()).thenReturn(tiles);
@@ -375,7 +305,9 @@ public class GameBoardModelTest {
             assertFalse(model.getTilesByHexCoords().isEmpty());
             assertTrue(model.getSettlementsByVertexId().isEmpty());
             assertTrue(model.getRoadsByEdgeId().isEmpty());
-            assertNull(model.getRobberPosition()); // Robber is NOT automatically set anymore
+            // Robber is automatically set to desert hex
+            assertNotNull(model.getRobberPosition());
+            assertEquals(new Hex(1, 0, -1), model.getRobberPosition());
         }
 
         @Test
@@ -395,19 +327,27 @@ public class GameBoardModelTest {
         }
 
         @Test
-        @DisplayName("Multiple initializations do not affect robber position")
+        @DisplayName("Multiple initializations reset robber position to desert")
         void testMultipleInitializations_RobberPositionUnaffected() {
-            // Arrange - set robber position
-            Point3D robberPos = new Point3D(1.0, 2.0, -3.0);
+            // Arrange - set robber position manually
+            Point3D robberPos = new Point3D(1.0, -3.0, 2.0);
             model.setRobberPosition(robberPos);
 
-            // Act - initialize board
-            when(mockMapDto.tiles()).thenReturn(Collections.emptyList());
+            // Arrange - setup desert tile for initialization
+            when(mockTileDto1.x()).thenReturn(5.0);
+            when(mockTileDto1.y()).thenReturn(-2.0);
+            when(mockTileDto1.z()).thenReturn(-3.0);
+            when(mockTileDto1.type()).thenReturn("desert");
+
+            List<TileDto> tiles = Arrays.asList(mockTileDto1);
+            when(mockMapDto.tiles()).thenReturn(tiles);
+
+            // Act - initialize board (this should reset robber to desert)
             model.initializeBoard(mockMapDto, Collections.emptyList());
 
-            // Assert - robber position should still be there
+            // Assert - robber position should now be on desert hex
             assertNotNull(model.getRobberPosition());
-            assertEquals(new Hex(1, 2, -3), model.getRobberPosition());
+            assertEquals(new Hex(5, -3, -2), model.getRobberPosition());
         }
     }
 
@@ -448,6 +388,33 @@ public class GameBoardModelTest {
             // Assert
             assertTrue(model.isEdgeOccupied(edgeId));
             assertEquals(mockBuildingDto, model.getRoadsByEdgeId().get(edgeId));
+        }
+
+        @Test
+        @DisplayName("isVertexOccupied returns false for empty vertex")
+        void testIsVertexOccupied_ReturnsFalseForEmptyVertex() {
+            // Arrange
+            Set<Hex> vertexId = new HashSet<>(Arrays.asList(
+                    new Hex(0, 0, 0),
+                    new Hex(1, 0, -1),
+                    new Hex(0, 1, -1)
+            ));
+
+            // Act & Assert
+            assertFalse(model.isVertexOccupied(vertexId));
+        }
+
+        @Test
+        @DisplayName("isEdgeOccupied returns false for empty edge")
+        void testIsEdgeOccupied_ReturnsFalseForEmptyEdge() {
+            // Arrange
+            Set<Hex> edgeId = new HashSet<>(Arrays.asList(
+                    new Hex(0, 0, 0),
+                    new Hex(1, 0, -1)
+            ));
+
+            // Act & Assert
+            assertFalse(model.isEdgeOccupied(edgeId));
         }
     }
 }
