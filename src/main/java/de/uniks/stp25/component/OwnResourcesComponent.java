@@ -22,6 +22,7 @@ import java.util.EnumMap;
 import java.util.Map;
 
 import static de.uniks.stp25.util.Constants.*;
+import static de.uniks.stp25.util.InGameImageRepository.*;
 
 @Component(view = "OwnResources.fxml")
 public class OwnResourcesComponent extends GridPane {
@@ -79,6 +80,8 @@ public class OwnResourcesComponent extends GridPane {
     EventListener listener;
     @Inject
     Subscriber subscriber;
+    @Inject
+    InGameImageRepository inGameImageRepository;
 
     private final CompositeDisposable disposables = new CompositeDisposable();
 
@@ -89,11 +92,7 @@ public class OwnResourcesComponent extends GridPane {
 
     @FXML
     public void initialize() {
-        imageViews.put(ResourceType.BRICK, brickImageView);
-        imageViews.put(ResourceType.LUMBER, lumberImageView);
-        imageViews.put(ResourceType.ORE, oreImageView);
-        imageViews.put(ResourceType.WOOL, woolImageView);
-        imageViews.put(ResourceType.GRAIN, grainImageView);
+        setImages(TWO_D_STYLE);
 
         labels.put(ResourceType.BRICK, bricksLabel);
         labels.put(ResourceType.LUMBER, lumbersLabel);
@@ -109,10 +108,11 @@ public class OwnResourcesComponent extends GridPane {
     }
 
     public void setImages(String style) {
-        Map<ResourceType, String> stylePaths = style.equals(InGameImageRepository.TWO_D_STYLE) ? stylePaths2D : stylePaths3D;
-        for (ResourceType type : ResourceType.values()) {
-            imageViews.get(type).setImage(new Image(stylePaths.get(type)));
-        }
+        brickImageView.setImage(inGameImageRepository.getResource(BRICK_RESOURCE, style));
+        grainImageView.setImage(inGameImageRepository.getResource(GRAIN_RESOURCE, style));
+        lumberImageView.setImage(inGameImageRepository.getResource(LUMBER_RESOURCE, style));
+        oreImageView.setImage(inGameImageRepository.getResource(ORE_RESOURCE, style));
+        woolImageView.setImage(inGameImageRepository.getResource(WOOL_RESOURCE, style));
     }
 
     public void initOwnResourceListener(String gameId, String userId) {
