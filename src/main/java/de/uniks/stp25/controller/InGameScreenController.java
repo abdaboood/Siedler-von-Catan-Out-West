@@ -47,6 +47,7 @@ import java.util.function.Consumer;
 
 import static de.uniks.stp25.service.sound.enums.SoundEffect.ROBBER_ACTIVATE;
 import static de.uniks.stp25.service.sound.enums.SoundEffect.SKIP_ACTION;
+import static de.uniks.stp25.util.InGameImageRepository.*;
 
 @Controller(view = "InGameScreen.fxml")
 @Title("Out West - InGame")
@@ -221,7 +222,7 @@ public class InGameScreenController {
     }
 
     private void setDisabledProperty() {
-        if (style.equals(InGameImageRepository.TWO_D_STYLE)) {
+        if (style.equals(TWO_D_STYLE)) {
             twoDButton.setImage(Constants._2D_ACTIVE_ICON);
             threeDButton.setImage(Constants._3D_INACTIVE_ICON);
         } else {
@@ -503,7 +504,7 @@ public class InGameScreenController {
 
     @OnRender
     public void renderGameStatusDisplay() {
-        showBanner(inGameImageRepository.FOUNDING_PHASE_BEGINS_BANNER);
+        showBanner(inGameImageRepository.getBanner(FOUNDING_PHASE_BEGINS_BANNER_TYPE));
 
         disposables.add(pioneersApi.getState(currentGameId).subscribe(response -> {
             if (response.isSuccessful() && response.body() != null) {
@@ -547,7 +548,7 @@ public class InGameScreenController {
             case "founding-settlement-1" -> {
                 if (!turnOrderSet) {
                     turnOrderSet = true;
-                    Platform.runLater(() -> showBanner(inGameImageRepository.TURN_ORDER_SET_BANNER));
+                    Platform.runLater(() -> showBanner(inGameImageRepository.getBanner(TURN_ORDER_SET_BANNER_TYPE)));
                 }
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
                     messageText.setText("place a bar on the board");
@@ -615,7 +616,7 @@ public class InGameScreenController {
 
                 if (!foundingPhaseOver) {
                     foundingPhaseOver = true;
-                    Platform.runLater(() -> showBanner(inGameImageRepository.FOUNDING_PHASE_OVER_BANNER));
+                    Platform.runLater(() -> showBanner(inGameImageRepository.getBanner(FOUNDING_PHASE_OVER_BANNER_TYPE)));
                 }
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
                     messageText.setText("Roll your dice");
@@ -644,7 +645,7 @@ public class InGameScreenController {
             case "drop" -> {
                 if (!rolledSeven) {
                     rolledSeven = true;
-                    Platform.runLater(() -> showBanner(inGameImageRepository.ROBBER_ACTIVATED));
+                    Platform.runLater(() -> showBanner(inGameImageRepository.getBanner(ROBBER_ACTIVATED_BANNER_TYPE)));
                 }
                 //hide build-popUp
                 buildingComponent.root.setVisible(false);
@@ -674,7 +675,7 @@ public class InGameScreenController {
                                 System.err.println("Fehler beim Abspielen des Sounds: " + e);
                             }
                         }
-                        showBanner(inGameImageRepository.ROBBER_ACTIVATED);
+                        showBanner(inGameImageRepository.getBanner(ROBBER_ACTIVATED_BANNER_TYPE));
                     });
                 }
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
@@ -748,13 +749,13 @@ public class InGameScreenController {
 
     private void onTwoDButtonClicked(MouseEvent mouseEvent) {
 
-        style = InGameImageRepository.TWO_D_STYLE;
+        style = TWO_D_STYLE;
         reloadView();
         setDisabledProperty();
     }
 
     private void onThreeDButtonClicked(MouseEvent mouseEvent) {
-        style = InGameImageRepository.THREE_D_STYLE;
+        style = THREE_D_STYLE;
         reloadView();
         setDisabledProperty();
 
@@ -1030,7 +1031,7 @@ public class InGameScreenController {
                             if (longestRoadPlayer.userId().equals(lastLongestRoadOwnerId)) {
                                 return;
                             }
-                            showBanner(inGameImageRepository.LONGEST_ROAD_WIN_BANNER);
+                            showBanner(inGameImageRepository.getBanner(LONGEST_ROAD_WIN_BANNER_TYPE));
 
                             try {
                                 longestRoadOwnerAvatar.setImage(new Image(user.avatar()));
@@ -1059,7 +1060,7 @@ public class InGameScreenController {
         if (maybeWinner.isEmpty()) {
             return;
         }
-        showBanner(inGameImageRepository.GAME_OVER_BANNER);
+        showBanner(inGameImageRepository.getBanner(GAME_OVER_BANNER_TYPE));
 
         // Wait 2 seconds before switching to GameOver screen
         PauseTransition pause = new PauseTransition(Duration.seconds(2));

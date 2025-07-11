@@ -42,6 +42,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+import static de.uniks.stp25.util.InGameImageRepository.*;
+
 @Component(view = "DomesticTrade.fxml")
 public class DomesticTradeComponent extends VBox {
 
@@ -145,7 +147,7 @@ public class DomesticTradeComponent extends VBox {
     public void render() {
         domesticTradeBackground.fitWidthProperty().bind(resourceContainer.widthProperty());
         domesticTradeBackground.fitHeightProperty().bind(resourceContainer.heightProperty());
-        domesticTradeBackground.setImage(imageRepository.DOMESTIC_BANNER);
+        domesticTradeBackground.setImage(imageRepository.getTradingImage(DOMESTIC_BANNER_NAME));
 
         // set style
         tradeUserList.getStylesheets().add("de/uniks/stp25/styles/styles.css");

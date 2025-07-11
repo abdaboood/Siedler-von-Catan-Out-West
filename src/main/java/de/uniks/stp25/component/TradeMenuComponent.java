@@ -13,6 +13,8 @@ import org.fulib.fx.annotation.event.OnRender;
 
 import javax.inject.Inject;
 
+import static de.uniks.stp25.util.InGameImageRepository.*;
+
 @Component(view = "TradeMenu.fxml")
 public class TradeMenuComponent extends StackPane {
 
@@ -47,7 +49,7 @@ public class TradeMenuComponent extends StackPane {
         // scaling background
         tradeMenuBackground.fitWidthProperty().bind(this.widthProperty());
         tradeMenuBackground.fitHeightProperty().bind(this.heightProperty());
-        tradeMenuBackground.setImage(imageRepository.TRADE_BANNER);
+        tradeMenuBackground.setImage(imageRepository.getTradingImage(TRADE_BANNER_Name));
     }
 
     public void leaveTradeMenu() {

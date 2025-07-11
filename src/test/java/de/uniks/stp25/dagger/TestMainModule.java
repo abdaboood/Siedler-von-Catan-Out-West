@@ -723,6 +723,8 @@ public class TestMainModule {
         when(mock.getMiscImage(anyString(), anyString())).thenReturn(testImage);
         when(mock.getNumberToken(anyString())).thenReturn(testImage);
         when(mock.getVPImage(anyString())).thenReturn(testImage);
+        when(mock.getTradingImage(anyString())).thenReturn(testImage);
+        when(mock.getBanner(anyString())).thenReturn(testImage);
 
         return mock;
     }

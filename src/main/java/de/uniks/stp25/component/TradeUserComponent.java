@@ -28,6 +28,8 @@ import org.fulib.fx.controller.Subscriber;
 import org.jetbrains.annotations.NotNull;
 import javax.inject.Inject;
 
+import static de.uniks.stp25.util.InGameImageRepository.*;
+
 @Component(view = "TradeUserComponent.fxml")
 public class TradeUserComponent extends VBox implements ReusableItemComponent<PlayerDto> {
 
@@ -123,14 +125,14 @@ public class TradeUserComponent extends VBox implements ReusableItemComponent<Pl
                                     && r1.wool() == r2.wool()) {
 
                                 // give the user opportunity to confirm or reject
-                                offerStatus.setImage(imageRepository.ACCEPT_TRADE_STATUS);
+                                offerStatus.setImage(imageRepository.getTradingImage(ACCEPT_TRADE_STATUS_NAME));
                                 isTradeValid = true;
                                 currentValidOffer = r2;
                                 currentOfferPartnerId = event.data().userId();
                             } else {
 
                                 // if it is a different TradeOffer or a rejecting one then automatically reject
-                                offerStatus.setImage(imageRepository.DECLINE_TRADE_STATUS);
+                                offerStatus.setImage(imageRepository.getTradingImage(DECLINE_TRADE_STATUS_NAME));
                                 isTradeValid = false;
                                 currentValidOffer = null;
                                 currentOfferPartnerId = event.data().userId();
@@ -140,7 +142,7 @@ public class TradeUserComponent extends VBox implements ReusableItemComponent<Pl
                 }));
             } else if (event.data().action().equals("accept")) {
                 // reset tradeStatus
-                offerStatus.setImage(imageRepository.TRADE_STATUS);
+                offerStatus.setImage(imageRepository.getTradingImage(TRADE_STATUS_NAME));
                 isTradeValid = false;
                 currentValidOffer = null;
                 currentOfferPartnerId = null;
