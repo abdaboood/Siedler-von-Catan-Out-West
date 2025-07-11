@@ -497,6 +497,10 @@ public class DomesticTradeComponent extends VBox {
             if (v < 0) hasNegative = true;
             if (hasPositive && hasNegative) break;
         }
+        if (players.isEmpty()) {
+            hasPositive = false;
+            hasNegative = false;
+        }
 
         tradeButtonContainer.setVisible(hasNegative && hasPositive);
         tradeButtonContainer.setDisable(!(hasNegative && hasPositive));
