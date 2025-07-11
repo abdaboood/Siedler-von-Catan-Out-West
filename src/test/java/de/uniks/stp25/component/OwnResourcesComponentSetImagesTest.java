@@ -24,7 +24,6 @@ class OwnResourcesComponentSetImagesTest {
         try {
             Platform.startup(() -> { });
         } catch (IllegalStateException ignored) {
-            // bereits initialisiert
         }
     }
 
@@ -32,14 +31,12 @@ class OwnResourcesComponentSetImagesTest {
     void setUp() {
         component = new OwnResourcesComponent();
 
-        // FXML-Controls manuell initialisieren
         component.brickImageView  = new ImageView();
         component.lumberImageView = new ImageView();
         component.oreImageView    = new ImageView();
         component.woolImageView   = new ImageView();
         component.grainImageView  = new ImageView();
 
-        // Manuell nur die imageViews-Map befüllen (ohne Labels)
         Map<OwnResourcesComponent.ResourceType, ImageView> map =
                 new EnumMap<>(OwnResourcesComponent.ResourceType.class);
         map.put(OwnResourcesComponent.ResourceType.BRICK,  component.brickImageView);
@@ -49,7 +46,6 @@ class OwnResourcesComponentSetImagesTest {
         map.put(OwnResourcesComponent.ResourceType.GRAIN,  component.grainImageView);
         component.imageViews = map;
 
-        // root-Pane (für setImages nicht relevant, nur um NullPointer zu vermeiden)
         component.ownResourceComponentRoot = new GridPane();
     }
 
@@ -88,21 +84,18 @@ class OwnResourcesComponentSetImagesTest {
     @Test
     @DisplayName("setImages() correctly toggles between 2D and 3D styles")
     void testSetImagesToggleBetween2DAnd3D() {
-        // initial 2D
         component.setImages(InGameImageRepository.TWO_D_STYLE);
         String url2d = component.imageViews.get(OwnResourcesComponent.ResourceType.BRICK)
                 .getImage().getUrl();
         assertTrue(url2d.contains(Constants.BRICK_2D_PATH),
                 "Sollte 2D-Pfad geladen haben");
 
-        // dann 3D
         component.setImages(InGameImageRepository.THREE_D_STYLE);
         String url3d = component.imageViews.get(OwnResourcesComponent.ResourceType.BRICK)
                 .getImage().getUrl();
         assertTrue(url3d.contains(Constants.BRICK_3D_PATH),
                 "Sollte nach Umschalten 3D-Pfad laden");
 
-        // und nochmal zurück zu 2D
         component.setImages(InGameImageRepository.TWO_D_STYLE);
         String url2dAgain = component.imageViews.get(OwnResourcesComponent.ResourceType.BRICK)
                 .getImage().getUrl();

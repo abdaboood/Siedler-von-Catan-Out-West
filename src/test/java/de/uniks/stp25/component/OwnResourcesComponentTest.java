@@ -54,14 +54,12 @@ class OwnResourcesComponentTest {
 
     @BeforeEach
     void setUp() {
-        // Komponente instanziieren und Mocks injizieren
         component = new OwnResourcesComponent();
         component.tokenStorage = tokenStorage;
         component.pioneersApi = pioneersApi;
         component.listener = listener;
         component.subscriber = subscriber;
 
-        // FXML-Controls manuell initialisieren
         component.brickImageView = new ImageView();
         component.lumberImageView = new ImageView();
         component.oreImageView = new ImageView();
@@ -76,7 +74,6 @@ class OwnResourcesComponentTest {
 
         component.ownResourceComponentRoot = new GridPane();
 
-        // Sehr wichtig: Map in initialize() aufbauen
         component.initialize();
     }
 
@@ -100,7 +97,7 @@ class OwnResourcesComponentTest {
     @Test
     @DisplayName("initOwnResourceListener() updates resource labels for matching user")
     void testInitOwnResourceListenerUpdatesLabels() throws Exception {
-        // Arrange: DTO mit Ressourcenwerten
+        // Arrange
         ResourceDto resources = new ResourceDto(0, 2, 3, 4, 5, 6);
         PlayerDto player = new PlayerDto(
                 "game1",
@@ -112,7 +109,7 @@ class OwnResourcesComponentTest {
         when(pioneersApi.getPlayers("game1"))
                 .thenReturn(Observable.just(Response.success(List.of(player))));
 
-        // Act: Listener starten auf FX-Thread
+        // Act
         CountDownLatch latch = new CountDownLatch(1);
         Platform.runLater(() -> {
             component.initOwnResourceListener("game1", "user1");
@@ -121,7 +118,7 @@ class OwnResourcesComponentTest {
         assertTrue(latch.await(1, TimeUnit.SECONDS), "Listener callback timed out");
         Thread.sleep(100);  // Zeit für Platform.runLater inside updateResources
 
-        // Assert: Labels wurden aktualisiert
+        // Assert
         assertEquals("3", component.bricksLabel.getText(), "Brick count");
         assertEquals("5", component.lumbersLabel.getText(), "Lumber count");
         assertEquals("4", component.oresLabel.getText(), "Ore count");
@@ -132,7 +129,7 @@ class OwnResourcesComponentTest {
     @Test
     @DisplayName("initOwnResourceListener() does not update labels for non-matching user")
     void testInitOwnResourceListenerNonMatchingUser() throws Exception {
-        // Arrange: Spieler mit anderem userId
+        // Arrange
         ResourceDto resources = new ResourceDto(0, 1, 2, 3, 4, 5);
         PlayerDto other = new PlayerDto(
                 "game1", "otherUser", "blue", true, 0,
@@ -150,18 +147,18 @@ class OwnResourcesComponentTest {
         assertTrue(latch.await(1, TimeUnit.SECONDS));
         Thread.sleep(50);
 
-        // Assert: alle Labels bleiben auf "0"
+        // Assert
         assertEquals("0", component.bricksLabel.getText(), "Brick label unchanged");
         assertEquals("0", component.lumbersLabel.getText(), "Lumber label unchanged");
-        assertEquals("0", component.oresLabel.getText(),   "Ore label unchanged");
-        assertEquals("0", component.grainLabel.getText(),  "Grain label unchanged");
-        assertEquals("0", component.woolLabel.getText(),   "Wool label unchanged");
+        assertEquals("0", component.oresLabel.getText(), "Ore label unchanged");
+        assertEquals("0", component.grainLabel.getText(), "Grain label unchanged");
+        assertEquals("0", component.woolLabel.getText(), "Wool label unchanged");
     }
 
     @Test
     @DisplayName("initOwnResourceListener() handles error gracefully")
     void testInitOwnResourceListenerOnError() throws Exception {
-        // Arrange: API wirft Exception
+        // Arrange
         when(pioneersApi.getPlayers("game1"))
                 .thenReturn(Observable.error(new RuntimeException("API down")));
 
@@ -174,11 +171,11 @@ class OwnResourcesComponentTest {
         assertTrue(latch.await(1, TimeUnit.SECONDS));
         Thread.sleep(50);
 
-        // Assert: keine Ausnahme und Labels bleiben bei "0"
+        // Assert
         assertEquals("0", component.bricksLabel.getText(), "Brick label unchanged on error");
         assertEquals("0", component.lumbersLabel.getText(), "Lumber label unchanged on error");
-        assertEquals("0", component.oresLabel.getText(),   "Ore label unchanged on error");
-        assertEquals("0", component.grainLabel.getText(),  "Grain label unchanged on error");
-        assertEquals("0", component.woolLabel.getText(),   "Wool label unchanged on error");
+        assertEquals("0", component.oresLabel.getText(), "Ore label unchanged on error");
+        assertEquals("0", component.grainLabel.getText(), "Grain label unchanged on error");
+        assertEquals("0", component.woolLabel.getText(), "Wool label unchanged on error");
     }
 }
