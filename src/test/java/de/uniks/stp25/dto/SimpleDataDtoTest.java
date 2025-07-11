@@ -777,7 +777,7 @@ public class SimpleDataDtoTest {
             assertEquals(updatedAt, dto.updatedAt());
             assertEquals(gameId, dto.gameId());
             assertEquals(expectedMoves, dto.expectedMoves());
-            assertEquals(robberPosition, dto.robberPosition());
+            assertEquals(robberPosition, dto.robber());
             assertEquals(winner, dto.winner());
         }
 
