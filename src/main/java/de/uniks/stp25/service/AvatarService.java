@@ -15,11 +15,18 @@ import java.util.List;
 
 @Singleton
 public class AvatarService {
-    public final String AVATAR_FOLDER_PATH = "/de/uniks/stp25/icons/avatar";
+    public final String AVATAR_FOLDER_PATH;
     private List<Pair<String, Image>> avatarContainers = null;
 
     @Inject
-    public AvatarService() {}
+    public AvatarService() {
+        this("/de/uniks/stp25/icons/avatar");
+    }
+
+    // for testing
+    public AvatarService(String avatarFolderPath) {
+        this.AVATAR_FOLDER_PATH = avatarFolderPath;
+    }
 
     /**
      * loads all files from the AVATAR_FOLDER_PATH in the avatarContainers list as a pair of image and base64 String of the loaded image.

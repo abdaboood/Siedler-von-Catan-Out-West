@@ -24,25 +24,25 @@ public class UserSettings {
      * The time (in seconds) the user has to roll his dice in the game:
      * min = 10 (MIN_ROLL_TIME), max = 60 (MAX_ROLL_TIME)
      */
-    private int rollTime = 30;
+    public int rollTime = 30;
 
     /**
      * Shows if the timer for roll is enabled.
      * true = enabled, false = disabled
      */
-    private boolean rollTimeIsEnabled = true;
+    public boolean rollTimeIsEnabled = true;
 
     /**
      * The time (in seconds) the user has to place buildings in the game:
      * min = 30 (MIN_BUILD_TIME), max = 120 (MAX_BUILD_TIME)
      */
-    private int buildTime = 60;
+    public int buildTime = 60;
 
     /**
      * Shows if the timer for build is enabled.
      * true = enabled, false = disabled
      */
-    private boolean buildTimeIsEnabled = true;
+    public boolean buildTimeIsEnabled = true;
 
     // ------ Constructor ------ //
 
@@ -81,7 +81,7 @@ public class UserSettings {
         if (MIN_ROLL_TIME <= rollTime && MAX_ROLL_TIME >= rollTime) {
             this.rollTime = rollTime;
         } else {
-            throw new RuntimeException("rollTime should be " + MIN_ROLL_TIME + " at minimum and " + MAX_ROLL_TIME + " at maximum");
+            throw new IllegalArgumentException("rollTime should be " + MIN_ROLL_TIME + " at minimum and " + MAX_ROLL_TIME + " at maximum");
         }
     }
 
@@ -99,7 +99,7 @@ public class UserSettings {
         if (MIN_BUILD_TIME <= buildTime && MAX_BUILD_TIME >= buildTime) {
             this.buildTime = buildTime;
         } else {
-            throw new RuntimeException("buildTime should be " + MIN_BUILD_TIME + " at minimum and " + MAX_BUILD_TIME + " at maximum");
+            throw new IllegalArgumentException("buildTime should be " + MIN_BUILD_TIME + " at minimum and " + MAX_BUILD_TIME + " at maximum");
         }
     }
 
