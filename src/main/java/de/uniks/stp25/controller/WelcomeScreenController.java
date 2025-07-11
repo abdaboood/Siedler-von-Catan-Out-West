@@ -2,6 +2,7 @@ package de.uniks.stp25.controller;
 
 import de.uniks.stp25.App;
 import de.uniks.stp25.component.MusicSettingComponent;
+import de.uniks.stp25.component.SoundEffectMuteComponent;
 import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.util.MediaProvider;
 import jakarta.websocket.OnClose;
@@ -50,6 +51,11 @@ public class WelcomeScreenController {
     public MusicSettingComponent musicSettingComponent;
     @Inject
     public MediaProvider mediaProvider;
+    @FXML
+    public HBox soundEffectContainer;
+    @SubComponent
+    @Inject
+    public SoundEffectMuteComponent soundEffectMuteComponent;
 
     @Inject
     public WelcomeScreenController() {
@@ -84,7 +90,9 @@ public class WelcomeScreenController {
         if (musicSettingComponent != null) {
             musicContainer.getChildren().add(musicSettingComponent);
         }
-
+        if (soundEffectMuteComponent != null) {
+            soundEffectContainer.getChildren().add(soundEffectMuteComponent);
+        }
         pressAnyButton.setVisible(false);
         container.setVisible(false);
 
@@ -111,12 +119,12 @@ public class WelcomeScreenController {
 
     @OnDestroy
     public void destroy() {
-        if( pressAnyButton != null) {
+        if (pressAnyButton != null) {
             pressAnyButton.setOnAction(null);
             pressAnyButton.setVisible(false);
             pressAnyButton.setOnKeyPressed(null);
         }
-        if (root != null){
+        if (root != null) {
             root.setOnKeyPressed(null);
             root = null;
         }

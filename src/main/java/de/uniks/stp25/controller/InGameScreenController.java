@@ -109,6 +109,9 @@ public class InGameScreenController {
     @FXML
     public VBox inGameTimerContainer;
     @FXML
+    public HBox soundEffectContainer;
+
+    @FXML
     StackPane longestRoadPane;
     @FXML
     ImageView longestRoadOwnerAvatar;
@@ -163,6 +166,9 @@ public class InGameScreenController {
     @SubComponent
     @Inject
     TradeOfferPopUpComponent tradeOfferPopUpComponent;
+    @SubComponent
+    @Inject
+    SoundEffectMuteComponent soundEffectMuteComponent;
 
     // ------ Injections ------ //
 
@@ -258,6 +264,9 @@ public class InGameScreenController {
 
         // add music player
         musicContainer.getChildren().add(musicSettingComponent);
+        if (soundEffectMuteComponent != null) {
+            soundEffectContainer.getChildren().add(soundEffectMuteComponent);
+        }
 
         // add group logo
         logoView.setImage(Constants.LOGO_ICON);

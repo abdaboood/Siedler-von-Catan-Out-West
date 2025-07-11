@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.layout.HBox?>
+
+<fx:root maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="40.0" prefWidth="40.0" type="HBox" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.SoundEffectMuteComponent">
+    <ToggleButton fx:id="muteToggleButton" mnemonicParsing="false" onAction="#muteSoundEffect" prefHeight="40.0" prefWidth="40.0" styleClass="toggle-button" text="ToggleButton" />
+</fx:root>
