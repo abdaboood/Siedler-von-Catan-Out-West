@@ -6,6 +6,7 @@ import de.uniks.stp25.api.dto.GameSettingsDto;
 import io.reactivex.rxjava3.core.Observable;
 import javafx.application.Platform;
 import javafx.embed.swing.JFXPanel;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
@@ -23,6 +24,7 @@ import retrofit2.Response;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.*;
 
@@ -67,7 +69,7 @@ public class LobbySettingsTest {
     public void testOnApply_doesNotUpdate_ifFieldsAreEmpty() throws InterruptedException {
         //todo hier fuer api v3 gamesettingsDto values hinzugefuegt ,immer false
         GameSettingsDto dummySettings = new GameSettingsDto(3, 10);
-        component.setGameDto(new GameDto(null, null, "id", "owner", "oldName", 1, false,dummySettings));
+        component.setGameDto(new GameDto(null, null, "id", "owner", "oldName", 1, false, dummySettings));
 
         component.nameField.setText("");
         component.passwordField.setText("");
@@ -89,13 +91,13 @@ public class LobbySettingsTest {
         GameSettingsDto dummySettings = new GameSettingsDto(3, 10);
 
 
-        GameDto originalGame = new GameDto("c", "u", "game-id", "Old Name", "owner-id", 3, false,dummySettings);
+        GameDto originalGame = new GameDto("c", "u", "game-id", "Old Name", "owner-id", 3, false, dummySettings);
         component.setGameDto(originalGame);
 
         component.nameField.setText("Neuer Name");
         component.passwordField.setText("1234");
 
-        GameDto updatedGame = new GameDto("c", "u", "game-id", "Neuer Name", "owner-id", 3, false,dummySettings);
+        GameDto updatedGame = new GameDto("c", "u", "game-id", "Neuer Name", "owner-id", 3, false, dummySettings);
         GameSettingsDto gameSettings = new GameSettingsDto(3, 10);
         when(gamesApi.patchGame("game-id", "owner-id", "Neuer Name", "1234", false, gameSettings))
                 .thenReturn(Observable.just(Response.success(updatedGame)));
@@ -116,7 +118,7 @@ public class LobbySettingsTest {
         //todo hier fuer api v3 gamesettingsDto values hinzugefuegt ,immer false
         GameSettingsDto dummySettings = new GameSettingsDto(3, 10);
 
-        GameDto game = new GameDto("created", "updated", "game-id", "OldName", "owner-id", 4, false,dummySettings);
+        GameDto game = new GameDto("created", "updated", "game-id", "OldName", "owner-id", 4, false, dummySettings);
         component.setGameDto(game);
 
         component.nameField.setText("NewGameName");
@@ -134,7 +136,7 @@ public class LobbySettingsTest {
     void testGamePasswordIsChanged_onlyPasswordPassed() {
         //todo hier fuer api v3 gamesettingsDto values hinzugefuegt ,immer false
         GameSettingsDto dummySettings = new GameSettingsDto(3, 10);
-        GameDto game = new GameDto("created", "updated", "game-id", "GameName", "owner-id", 4, false,dummySettings);
+        GameDto game = new GameDto("created", "updated", "game-id", "GameName", "owner-id", 4, false, dummySettings);
         component.setGameDto(game);
 
         component.nameField.setText("");
@@ -146,6 +148,84 @@ public class LobbySettingsTest {
 
         Platform.runLater(component::onApply);
         verify(gamesApi, timeout(500)).patchGame(eq("game-id"), eq("owner-id"), eq(null), eq("newPassword"), eq(false), eq(dummySettings));
+    }
+
+    @Test
+    void testVictoryPointsSelectionUpdatesField() {
+        component.victoryPointsMenu = new ComboBox<>();
+        component.victoryPointsMenu.getItems().addAll(3, 5, 10);
+        component.victoryPointsMenu.setValue(5);
+
+        component.handleVictoryPointsSelection();
+
+        assertEquals(5, component.victoryPoints);
+    }
+
+    @Test
+    void testMapSizeSelectionUpdatesField() {
+        component.mapSizeMenu = new ComboBox<>();
+        component.mapSizeMenu.getItems().addAll(1, 2, 4);
+        component.mapSizeMenu.setValue(4);
+
+        component.handleMapSizeSelection();
+
+        assertEquals(4, component.mapRadius);
+    }
+
+    @Test
+    void testRenderSetsDefaultValues() {
+        component.victoryPointsMenu = new ComboBox<>();
+        component.mapSizeMenu = new ComboBox<>();
+
+        component.render();
+
+        assertEquals(10, component.victoryPointsMenu.getValue());
+        assertEquals(2, component.mapSizeMenu.getValue());
+    }
+
+    @Test
+    void testVictoryPointsAndMapRadiusAreChanged_patchGameCalled() {
+        // Old Settings
+        GameSettingsDto oldSettings = new GameSettingsDto(3, 10);
+        GameDto originalGame = new GameDto("created", "updated", "game-id", "GameName", "owner-id", 4, false, oldSettings);
+
+        // Fill the ComboBoxes with test values
+        component.victoryPointsMenu = new ComboBox<>();
+        component.victoryPointsMenu.getItems().addAll(3, 4, 5, 6);
+        component.mapSizeMenu = new ComboBox<>();
+        component.mapSizeMenu.getItems().addAll(1, 2, 3, 4, 5);
+
+        component.setGameDto(originalGame);
+
+        assertEquals(10, component.getGameDto().settings().victoryPoints());
+        assertEquals(3, component.getGameDto().settings().mapRadius());
+
+        // Set new values for victory points and map size
+        component.victoryPointsMenu.setValue(12);
+        component.mapSizeMenu.setValue(5);
+
+        // Call the methods to handle selections
+        component.handleVictoryPointsSelection();
+        component.handleMapSizeSelection();
+
+        component.nameField = new TextField();
+        component.passwordField = new TextField();
+        component.nameField.setText("");
+        component.passwordField.setText("");
+
+        // New Game Settings
+        GameSettingsDto updatedSettings = new GameSettingsDto(5, 12);
+        GameDto updatedGame = new GameDto("created", "updated", "game-id", "GameName", "owner-id", 4, false, updatedSettings);
+        when(gamesApi.patchGame("game-id", "owner-id", null, null, false, updatedSettings))
+                .thenReturn(Observable.just(Response.success(updatedGame)));
+
+        Platform.runLater(() -> {
+            component.onApply();
+            verify(gamesApi).patchGame("game-id", "owner-id", null, null, false, updatedSettings);
+            // Assert that the gameDto was updated
+            assertEquals(12, component.getGameDto().settings().victoryPoints());
+            assertEquals(5, component.getGameDto().settings().mapRadius());
+        });
     }
 
 }

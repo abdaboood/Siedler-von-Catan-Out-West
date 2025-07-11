@@ -200,8 +200,8 @@ public class InGameScreenController {
     String partnerId;
     String owner;
     private boolean playerListVisible = false;
-    private String lastLongestRoadOwnerId;
-    private PlayerDto longestRoadPlayer;
+    public String lastLongestRoadOwnerId;
+    public PlayerDto longestRoadPlayer;
     private Pane mapWrapper;
     private double zoomLevel = 1.0;
     private double lastMouseX, lastMouseY;
@@ -1013,9 +1013,7 @@ public class InGameScreenController {
         subscriber.subscribe(eventListener.listen("games." + gameId + ".players.*.*", PlayerDto.class), event -> Platform.runLater(() -> {
             switch (event.suffix()) {
                 case "created" -> allPlayers.add(event.data());
-                case "updated" -> {
-                    allPlayers.replaceAll(p -> p.userId().equals(event.data().userId()) ? event.data() : p);
-                }
+                case "updated" -> allPlayers.replaceAll(p -> p.userId().equals(event.data().userId()) ? event.data() : p);
                 case "deleted" -> allPlayers.removeIf(p -> p.userId().equals(event.data().userId()));
             }
             updateLongestRoadWinner();
@@ -1027,7 +1025,7 @@ public class InGameScreenController {
         }));
     }
 
-    private void updateLongestRoadWinner() {
+    public void updateLongestRoadWinner() {
 
         Optional<PlayerDto> maybeWinner = allPlayers.stream().filter(p -> p.longestRoad() >= 5).max(Comparator.comparingDouble(PlayerDto::longestRoad));
 
@@ -1038,17 +1036,6 @@ public class InGameScreenController {
         longestRoadPlayer = maybeWinner.get();
 
 
-        // Do not delete!!! This is a placeholder for future logic to handle the case
-        // where the player with the longest road leaves the game
-        /*if (maybeWinner.isEmpty()) {
-            // in case the player with the longest road leaves the game
-            Platform.runLater(() -> {
-                longestRoadPane.setVisible(false);
-                longestRoadOwnerName.setText("");
-                longestRoadOwnerAvatar.setImage(null);
-            });
-            return;
-        }*/
         subscriber.subscribe(usersApi.getUser(tokenStorage.getAccessToken(), longestRoadPlayer.userId()), response -> {
             if (response.isSuccessful() && response.body() != null) {
                 UserDto user = response.body();
@@ -1077,7 +1064,7 @@ public class InGameScreenController {
 // __________________________________ShowLongestRoadWinner___________________________________
 
     // __________________________________GameWinnerListener___________________________________
-    private void checkForGameWinner() throws InterruptedException {
+    public void checkForGameWinner() throws InterruptedException {
         Optional<PlayerDto> maybeWinner = allPlayers.stream().filter(p -> p.victoryPoints() >= (double) gameDto.settings().victoryPoints()).findFirst();
         if (maybeWinner.isEmpty()) {
             return;
