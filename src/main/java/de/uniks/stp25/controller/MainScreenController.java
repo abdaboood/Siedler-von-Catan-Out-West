@@ -9,13 +9,12 @@ import de.uniks.stp25.ws.EventListener;
 import io.reactivex.rxjava3.disposables.Disposable;
 import jakarta.websocket.OnClose;
 import javafx.fxml.FXML;
+import javafx.scene.control.Button;
 import javafx.scene.effect.BoxBlur;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import javafx.scene.media.MediaPlayer;
-import javafx.scene.media.MediaView;
 import org.controlsfx.control.Notifications;
 import org.fulib.fx.annotation.controller.Controller;
 import org.fulib.fx.annotation.controller.SubComponent;
@@ -43,8 +42,6 @@ public class MainScreenController {
     public ImageView background;
     @FXML
     public VBox lobby;
-    @FXML
-    public MediaView vid;
     @FXML
     public StackPane rootPane;
     @FXML
@@ -98,6 +95,8 @@ public class MainScreenController {
     public Disposable userListSubscription;
     // Background loader thread flag
     public Thread loaderThread;
+    public Button logoutButton;
+    public Button settingsButton;
 
     @Inject
     public MainScreenController() {
@@ -110,15 +109,10 @@ public class MainScreenController {
 
     @OnRender
     void render() {
-
-        MediaPlayer player = Constants.getBackgroundVideo();
-        if (player != null) {
-            vid.setMediaPlayer(player);
-            vid.fitWidthProperty().bind(rootPane.widthProperty());
-            vid.fitHeightProperty().bind(rootPane.heightProperty());
-            vid.setPreserveRatio(false);
-        }
-
+        background.setImage(Constants.MAIN_SCREEN_BACKGROUND);
+        background.fitHeightProperty().bind(rootPane.heightProperty());
+        background.fitWidthProperty().bind(rootPane.widthProperty());
+        background.setPreserveRatio(false);
 
         mainBox.prefHeightProperty().bind(rootPane.heightProperty().multiply(0.6));// z. B. 60%
         mainBox.prefWidthProperty().bind(rootPane.widthProperty().multiply(0.5));

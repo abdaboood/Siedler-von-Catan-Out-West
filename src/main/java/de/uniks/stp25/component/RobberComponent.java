@@ -15,10 +15,12 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
+import javafx.scene.effect.DropShadow;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.StackPane;
+import javafx.scene.paint.Color;
 import org.controlsfx.control.PopOver;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.event.OnDestroy;
@@ -186,6 +188,10 @@ public class RobberComponent extends StackPane {
 
     @OnRender
     public void render() {
+        DropShadow shadow = new DropShadow();
+        shadow.setColor(Color.BLACK);
+        confirmButton.setEffect(shadow);
+
         names = List.of(playerName1, playerName2, playerName3);
         avatars = List.of(playerAvatar1, playerAvatar2, playerAvatar3);
         woolMC.setText("0");
@@ -470,6 +476,9 @@ public class RobberComponent extends StackPane {
 
         if (playersIDsCanBeRobbed.isEmpty()) {
             selectedTargetId = null;
+            robPlayer();
+        } else if (playersIDsCanBeRobbed.size() == 1) {
+            selectedTargetId = playersIDsCanBeRobbed.getFirst();
             robPlayer();
         } else {
             this.setVisible(true);

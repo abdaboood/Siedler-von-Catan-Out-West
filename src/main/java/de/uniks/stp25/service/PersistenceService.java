@@ -9,18 +9,31 @@ public class PersistenceService {
 
     // ------ Constants ------ //
 
-    private final String USER_SETTING_FILE_NAME;
+    private String USER_SETTING_FILE_NAME;
     private static final String APP_NAME = "blackfoot_out_west";
-    private final File USER_SETTINGS_FILE;
-    private final ObjectMapper objectMapper;
+    private File userSettingsFile;
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
     // ------ Constructor ------ //
 
+    /**
+     * A service used to save the userSettings to a local file
+     *
+     * @param userId The ID of the user, provided by the server.
+     */
     public PersistenceService(String userId) {
-        objectMapper = new ObjectMapper();
         USER_SETTING_FILE_NAME = userId + "_settings.json";
+        userSettingsFile = getUserSettingsFile();
+    }
 
-        USER_SETTINGS_FILE = getUserSettingsFile();
+    /**
+     * A service used to save the userSettings to a local file
+     *
+     * @param userSettingsSaveFile The File the userSettings will be saved to and loaded from.
+     *                             It is recommended to use the default Pth provided by this service using the userId.
+     */
+    public PersistenceService(File userSettingsSaveFile) {
+        userSettingsFile = userSettingsSaveFile;
     }
 
     // ------ Methods ------//
@@ -55,18 +68,18 @@ public class PersistenceService {
 
     public void saveUserSettings(UserSettings settings) {
         try {
-            objectMapper.writerWithDefaultPrettyPrinter().writeValue(USER_SETTINGS_FILE, settings);
+            objectMapper.writerWithDefaultPrettyPrinter().writeValue(userSettingsFile, settings);
         } catch (Exception e) {
             e.printStackTrace();
         }
     }
 
     public UserSettings loadUserSettings() {
-        if (!USER_SETTINGS_FILE.exists()) {
+        if (!userSettingsFile.exists()) {
             return new UserSettings();
         }
         try {
-            return objectMapper.readValue(USER_SETTINGS_FILE, UserSettings.class);
+            return objectMapper.readValue(userSettingsFile, UserSettings.class);
         } catch (Exception e) {
             e.printStackTrace();
             return new UserSettings();
