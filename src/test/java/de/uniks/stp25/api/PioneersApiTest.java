@@ -60,6 +60,9 @@ public class PioneersApiTest {
     @Mock
     private Observable<Response<MoveDto>>       mockSingleMoveResponseObservable;
 
+    @Mock
+    private Observable<Response<PlayerDto>> mockPlayerActivityResponseObservable;
+
     private PioneersApi pioneersApi;
 
     @BeforeEach
@@ -88,6 +91,8 @@ public class PioneersApiTest {
                 .thenReturn(mockMovesListResponseObservable);
         lenient().when(pioneersRetrofitService.getMove(anyString(), anyString(), anyString()))
                 .thenReturn(mockSingleMoveResponseObservable);
+        lenient().when(pioneersRetrofitService.patchPlayer(anyString(), anyString(), anyString(), any()))
+                .thenReturn(mockPlayerActivityResponseObservable);
 
         pioneersApi = new PioneersApi(retrofit, tokenStorage);
     }
@@ -487,6 +492,23 @@ public class PioneersApiTest {
 
         verify(pioneersRetrofitService, times(5)).postMove(eq("Bearer test-token"), eq("game123"), any());
     }
+
+// ==================== PATCH PLAYER TEST ====================
+    @Test
+    void testPatchPlayerActivity_Success() {
+        String gameId = "game123";
+        String userId = "user456";
+        boolean isActive = false;
+
+        Observable<Response<PlayerDto>> result = pioneersApi.patchPlayerActivity(isActive, gameId, userId);
+
+
+        assertNotNull(result);
+        assertEquals(mockPlayerActivityResponseObservable, result);
+        verify(tokenStorage).getAccessToken();
+        verify(pioneersRetrofitService).patchPlayer(eq("Bearer test-token"), eq("game123"), eq("user456"), any());
+    }
+// ==================== PATCH PLAYER TEST ====================
 
     @Test
     void testPostMove_SimpleVersion_WithNullGameId_ReturnsNull() {
