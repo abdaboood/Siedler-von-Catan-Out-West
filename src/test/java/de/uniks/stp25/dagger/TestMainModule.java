@@ -11,6 +11,7 @@ import de.uniks.stp25.api.*;
 import de.uniks.stp25.api.dto.*;
 import de.uniks.stp25.component.MusicSettingComponent;
 import de.uniks.stp25.service.*;
+import de.uniks.stp25.storage.UserSettings;
 import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.util.InGameImageRepository;
 import de.uniks.stp25.util.MediaProvider;
@@ -158,6 +159,54 @@ public class TestMainModule {
         when(eventListener.listen(anyString(),eq(UpdateUserDto.class)))
                 .thenReturn(Observable.never());
 
+        when(eventListener.listen(anyString(), eq(PlayerDto.class)))
+                .thenReturn(Observable.never());
+
+        when(eventListener.listen(anyString(), eq(ExpectedMoveDto.class)))
+                .thenReturn(Observable.never());
+
+        when(eventListener.listen(anyString(), eq(MoveDto.class)))
+                .thenReturn(Observable.never());
+
+        when(eventListener.listen(anyString(), eq(BuildingDto.class)))
+                .thenReturn(Observable.never());
+
+        when(eventListener.listen(anyString(), eq(ResourceCountDto.class)))
+                .thenReturn(Observable.never());
+
+        when(eventListener.listen(anyString(), eq(ResourceDto.class)))
+                .thenReturn(Observable.never());
+
+        when(eventListener.listen(anyString(), eq(GameSettingsDto.class)))
+                .thenReturn(Observable.never());
+
+        when(eventListener.listen(anyString(), eq(MapDto.class)))
+                .thenReturn(Observable.never());
+
+        when(eventListener.listen(anyString(), eq(RemainingBuildingDto.class)))
+                .thenReturn(Observable.never());
+
+        when(eventListener.listen(anyString(), eq(RobberDto.class)))
+                .thenReturn(Observable.never());
+
+        when(eventListener.listen(anyString(), eq(RobDto.class)))
+                .thenReturn(Observable.never());
+
+        when(eventListener.listen(anyString(), eq(StateDto.class)))
+                .thenReturn(Observable.never());
+
+        when(eventListener.listen(anyString(), eq(TileDto.class)))
+                .thenReturn(Observable.never());
+
+        when(eventListener.listen(anyString(), eq(UpdatePlayerDto.class)))
+                .thenReturn(Observable.never());
+
+        when(eventListener.listen(anyString(), eq(UpdateGameDto.class)))
+                .thenReturn(Observable.never());
+
+        when(eventListener.listen(anyString(), eq(UpdateUserDto.class)))
+                .thenReturn(Observable.never());
+
         return eventListener;
     }
 
@@ -254,6 +303,12 @@ public class TestMainModule {
     @Singleton
     TokenStorage provideTokenStorage() {
         TokenStorage mock = mock(TokenStorage.class);
+
+        UserSettings userSettings = new UserSettings();
+        when(mock.getUserSettings()).thenReturn(userSettings);
+        PersistenceService persistenceService = new PersistenceService("123");
+        when(mock.getPersistenceService()).thenReturn(persistenceService);
+
 
         //TODO RememberMe mock
 //        when(mock.loadRefreshToken()).thenReturn("refreshToken");

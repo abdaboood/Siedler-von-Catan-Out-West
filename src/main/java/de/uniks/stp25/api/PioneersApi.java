@@ -85,6 +85,12 @@ public class PioneersApi {
         return pioneersRetrofitService.getMove(token, gameId, moveId);
     }
 
+    public Observable<Response<PlayerDto>> patchPlayerActivity(boolean isActive, String gameId, String userId) {
+        String token = "Bearer " + tokenStorage.getAccessToken();
+        UpdatePlayerDto updatePlayerDto = new UpdatePlayerDto(isActive);
+        return pioneersRetrofitService.patchPlayer(token, gameId, userId, updatePlayerDto);
+    }
+
     interface PioneersRetrofitService {
         @GET(PIONEERS_MAP)
         Observable<Response<MapDto>> getMap(
@@ -142,6 +148,14 @@ public class PioneersApi {
                 @Header("Authorization") String accessToken,
                 @Path("gameId") String gameId,
                 @Body CreateMoveDto move
+        );
+
+        @PATCH(PIONEERS_PLAYERS_BY_ID)
+        Observable<Response<PlayerDto>> patchPlayer(
+                @Header("Authorization") String accessToken,
+                @Path("gameId") String gameId,
+                @Path("userId") String userId,
+                @Body UpdatePlayerDto updatePlayerDto
         );
     }
 }

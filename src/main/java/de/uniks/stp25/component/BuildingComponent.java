@@ -259,11 +259,26 @@ public class BuildingComponent extends VBox implements ReusableItemComponent<Str
     //get the current move and the player in turn
     private void updateState() {
         subscriber.subscribe(pioneersApi.getState(this.gameId), response -> {
-            if (response.isSuccessful()) {
+            if (response.isSuccessful() && response.body() != null) {
                 //if action is founding-roll the first player on the players list in expectedMove is the player in turn
                 //if action is roll then the players list in expectedMove only contains one player who is in turn
-                this.currentMove = Objects.requireNonNull(response.body()).expectedMoves().getFirst();
-                this.currentPlayer = currentMove.players().getFirst();
+                var moves = response.body().expectedMoves();
+                if (!moves.isEmpty()) {
+                    this.currentMove = moves.get(0);
+                    var players = currentMove.players();
+                    if (!players.isEmpty()) {
+                        this.currentPlayer = players.get(0);
+                    } else {
+                        System.err.println("No players in expectedMoves");
+                        this.currentPlayer = null;
+                    }
+                } else {
+                    System.err.println("No expected moves found");
+                    this.currentMove = null;
+                    this.currentPlayer = null;
+                }
+            } else {
+                System.err.println("Failed to get state: " + response.message());
             }
         }, Throwable::printStackTrace);
     }

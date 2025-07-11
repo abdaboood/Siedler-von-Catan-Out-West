@@ -9,9 +9,12 @@ import de.uniks.stp25.component.*;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.service.sound.SoundService;
 import de.uniks.stp25.storage.Location;
+import de.uniks.stp25.storage.UserSettings;
 import de.uniks.stp25.util.Constants;
 import de.uniks.stp25.util.InGameImageRepository;
+import de.uniks.stp25.util.PioneersTimer;
 import de.uniks.stp25.ws.EventListener;
+import io.reactivex.rxjava3.annotations.Nullable;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import javafx.animation.*;
 import javafx.application.Platform;
@@ -52,8 +55,9 @@ import static de.uniks.stp25.util.InGameImageRepository.*;
 @Controller(view = "InGameScreen.fxml")
 @Title("Out West - InGame")
 public class InGameScreenController {
-    private final CompositeDisposable disposables = new CompositeDisposable();
-    private final ObservableList<PlayerDto> allPlayers = FXCollections.observableArrayList();
+
+    // ------ fxml objects ------ //
+
     @FXML
     public StackPane root;
     @FXML
@@ -100,6 +104,32 @@ public class InGameScreenController {
     public ImageView tradeWindowButton;
     @FXML
     public ImageView newMessageImageView;
+    @FXML
+    public Button vicoryPointDisplayButton;
+    @FXML
+    public VBox inGameTimerContainer;
+    @FXML
+    StackPane longestRoadPane;
+    @FXML
+    ImageView longestRoadOwnerAvatar;
+    @FXML
+    Label longestRoadOwnerName;
+    @FXML
+    VBox mainContent;
+    @FXML
+    ImageView boardImage;
+
+    // ------ Params ------ //
+
+    @Param("gameId")
+    public String currentGameId;
+    @Param("gameDto")
+    public GameDto gameDto;
+    @Param("style")
+    public String style;
+
+    // ------ Subcomponents ------ //
+
     @SubComponent
     @Inject
     public MusicSettingComponent musicSettingComponent;
@@ -112,28 +142,9 @@ public class InGameScreenController {
     @SubComponent
     @Inject
     public BuildingComponent buildingComponent;
-    @Param("gameId")
-    public String currentGameId;
-    @Param("gameDto")
-    public GameDto gameDto;
-    @Param("style")
-    public String style;
     @SubComponent
     @Inject
     public InGamePlayerList inGamePlayerList;
-    public PauseTransition delay;
-    @FXML
-    public Button vicoryPointDisplayButton;
-    @FXML
-    StackPane longestRoadPane;
-    @FXML
-    ImageView longestRoadOwnerAvatar;
-    @FXML
-    Label longestRoadOwnerName;
-    @FXML
-    VBox mainContent;
-    @FXML
-    ImageView boardImage;
     @SubComponent
     @Inject
     GameBoardComponent gameBoardComponent;
@@ -149,6 +160,12 @@ public class InGameScreenController {
     @SubComponent
     @Inject
     TradeMenuComponent tradeMenuComponent;
+    @SubComponent
+    @Inject
+    TradeOfferPopUpComponent tradeOfferPopUpComponent;
+
+    // ------ Injections ------ //
+
     @Inject
     App app;
     @Inject
@@ -165,40 +182,77 @@ public class InGameScreenController {
     InGameImageRepository inGameImageRepository;
     @Inject
     Provider<VictoryPointMainComponent> victoryPointMainComponentProvider;
-    VictoryPointMainComponent victoryPointMainComponent;
-
     @Inject
     Location location;
+    @Inject
+    SoundService soundService;
 
+    // ------ Constants ------ //
+
+    private final CompositeDisposable disposables = new CompositeDisposable();
+    private final ObservableList<PlayerDto> allPlayers = FXCollections.observableArrayList();
+
+    // ------ Variables ------ //
+
+    VictoryPointMainComponent victoryPointMainComponent;
     boolean turnOrderSet = false;
     boolean foundingPhaseOver = false;
     boolean rolledSeven = false;
     String partnerId;
     String owner;
-    @SubComponent
-    @Inject
-    TradeOfferPopUpComponent tradeOfferPopUpComponent;
-
-    @Inject
-    SoundService soundService;
-
     private boolean playerListVisible = false;
-    private String lastLongestRoadOwnerId;
-    private PlayerDto longestRoadPlayer;
-    /// karim
+    public String lastLongestRoadOwnerId;
+    public PlayerDto longestRoadPlayer;
     private Pane mapWrapper;
     private double zoomLevel = 1.0;
     private double lastMouseX, lastMouseY;
     private boolean isPanning = false;
+    public PauseTransition delay;
+    int count = 1;
+    private PioneersTimer rollTimer = null;
+    private PioneersTimer buildTimer = null;
+    private PioneersTimer currentTimer;
 
+    // ------ Constructor ------ //
 
     @Inject
     public InGameScreenController() {
         // Default constructor for dependency injection
     }
 
+    // ------ Init Methods ------ //
+    @OnInit
+    public void initTimers() {
+        // init timer variables
+        UserSettings userSettings = tokenStorage.getUserSettings();
+
+        // init roll timer
+        if (userSettings.isRollTimeIsEnabled()) {
+            rollTimer = new PioneersTimer(userSettings.getRollTime(), () -> diceComponent.rollDice());
+        }
+
+        // init build timer
+        if (userSettings.isBuildTimeIsEnabled()) {
+            buildTimer = new PioneersTimer(userSettings.getBuildTime(), this::skipButtonClicked);
+        }
+    }
+
+    @OnInit
+    public void init() {
+        String gameId = gameDto._id();
+        subscriber.subscribe(pioneersApi.getPlayers(gameId), response -> {
+            if (response.isSuccessful() && response.body() != null) {
+                allPlayers.setAll(response.body());
+            } else {
+                System.err.println("Failed to load players: " + response.code());
+            }
+        }, Throwable::printStackTrace);
+    }
+
+    // ------ Render Methods ------ //
+
     @OnRender
-    public void renderLobbyScreen() {
+    public void renderInGameScreen() {
         // add background Image
         reloadBackground();
 
@@ -221,36 +275,6 @@ public class InGameScreenController {
 
     }
 
-    private void setDisabledProperty() {
-        if (style.equals(TWO_D_STYLE)) {
-            twoDButton.setImage(Constants._2D_ACTIVE_ICON);
-            threeDButton.setImage(Constants._3D_INACTIVE_ICON);
-        } else {
-            twoDButton.setImage(Constants._2D_INACTIVE_ICON);
-            threeDButton.setImage(Constants._3D_ACTIVE_ICON);
-        }
-    }
-
-    int count = 1;
-
-    public void dropEvent(ExpectedMoveDto nextMove) {
-        if (nextMove.action().equals("drop")) {
-            if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
-                if (count == 1) {
-                    count = 2;
-                    dropResourcesPopup.getChildren().clear();
-                    dropResourcesPopup.getChildren().add(robberComponent);
-                    dropResourcesPopup.setVisible(true);
-                }
-                robberComponent.updateGameState();
-            }
-        } else {
-            count = 1;
-            dropResourcesPopup.setVisible(false);
-        }
-    }
-
-
     @OnRender
     public void addRobPopup() {
         robResourcesPopup.setVisible(false);
@@ -272,22 +296,10 @@ public class InGameScreenController {
         newMessageImageView.setDisable(true);
 
         subscriber.subscribe(eventListener.listen("games." + gameDto._id() + ".messages.*.*", Message.class), event -> {
-            if (event.suffix().equals("created") && !event.data().sender().equals(tokenStorage.getUserId())
-                    && !groupChatComponent.rootPane.isVisible()) {
+            if (event.suffix().equals("created") && !event.data().sender().equals(tokenStorage.getUserId()) && !groupChatComponent.rootPane.isVisible()) {
                 newMessageImageView.setVisible(true);
             }
         });
-    }
-
-    public void onChatButtonClicked() {
-        newMessageImageView.setVisible(false);
-        chatButton.setStyle("-fx-background-color: white");
-
-        groupChatComponent.rootPane.setVisible(true);
-        groupChatComponent.rootPane.setDisable(false);
-
-        chatButton.setDisable(true);
-        chatButton.setVisible(false);
     }
 
     @OnRender
@@ -333,11 +345,146 @@ public class InGameScreenController {
 
             });
         });
-        robberComponent.setRobberPopupListener(() -> {
-            Platform.runLater(() -> {
-                robResourcesPopup.setVisible(false); // Popup schließen
-            });
+        robberComponent.setRobberPopupListener(() -> Platform.runLater(() -> {
+            robResourcesPopup.setVisible(false); // Popup schließen
+        }));
+    }
+
+    @OnRender
+    public void renderDiceComponent() {
+        diceComponent.setInGamePlayerList(inGamePlayerList);
+        diceComponentContainer.getChildren().add(diceComponent);
+        diceComponent.setItem(this.currentGameId);
+
+    }
+
+    @OnRender
+    public void renderOwnRessourceComponent() {
+        ownResourcesComponent.setImages(style);
+        ownResourcesComponent.initOwnResourceListener(currentGameId, tokenStorage.getUserId());
+        this.ownRessourceComponentContainer.getChildren().add(ownResourcesComponent);
+        ownResourcesComponent.ownResourceComponentRoot.prefWidthProperty().bind(ownRessourceComponentContainer.widthProperty());
+    }
+
+    @OnRender
+    public void renderBuildingComponent() {
+        rightPopupContainer.getChildren().add(buildingComponent);
+        buildingComponent.setItem(this.currentGameId);
+        buildingComponent.root.setVisible(false);
+        buildButton.setOnMouseClicked(event -> buildingComponent.root.setVisible(!buildingComponent.root.isVisible()));
+        // NOTE: rightPopupContainer has a maximum size of 300. This should not be changed, as it concerns the layout
+    }
+
+    @OnRender
+    public void renderVictoryPoints() {
+        // creates a VictoryPointMainComponent
+        victoryPointMainComponent = app.initAndRender(victoryPointMainComponentProvider.get(), Map.of("gameId", currentGameId, "parentController", this), subscriber);
+        root.getChildren().add(victoryPointMainComponent);
+        victoryPointMainComponent.setVisibility(false);
+
+        // sets the button to display the VictoryPointMainComponent
+        vicoryPointDisplayButton.setOnAction(event -> {
+            victoryPointMainComponent.setVisibility(true);
+            applyGlobalBlur(true);
         });
+    }
+
+    @OnRender
+    public void renderGameStatusDisplay() {
+        showBanner(inGameImageRepository.getBanner(FOUNDING_PHASE_BEGINS_BANNER_TYPE));
+
+        disposables.add(pioneersApi.getState(currentGameId).subscribe(response -> {
+            if (response.isSuccessful() && response.body() != null) {
+                //////HERE
+                List<ExpectedMoveDto> moves = response.body().expectedMoves();
+                if (!moves.isEmpty()) {
+                    ExpectedMoveDto nextMove = moves.getFirst();
+                    updateGameMessage(nextMove);
+                }
+            }
+        }));
+
+        subscriber.subscribe(eventListener.listen("games." + currentGameId + ".state.updated", StateDto.class), event -> {
+            List<ExpectedMoveDto> moves = event.data().expectedMoves();
+            if (!moves.isEmpty()) {
+                ExpectedMoveDto nextMove = moves.getFirst();
+                updateGameMessage(nextMove);
+                dropEvent(nextMove);
+            }
+        });
+    }
+
+    @OnRender
+    public void skipButtonEffekt() {
+        skipButton.setStyle("-fx-opacity: 0.5");
+        subscriber.subscribe(eventListener.listen("games." + this.currentGameId + ".state.*", StateDto.class), event -> {
+            List<ExpectedMoveDto> moves = event.data().expectedMoves();
+            if (!moves.isEmpty()) {
+                ExpectedMoveDto nextMove = moves.getFirst();
+                if (nextMove.action().equals("build") && nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
+                    skipButton.setStyle("-fx-opacity: 1");
+                } else {
+                    skipButton.setStyle("-fx-opacity: 0.5");
+                }
+            }
+        });
+    }
+
+    @OnRender
+    public void applyTimerVisuals() {
+        inGameTimerContainer.setTranslateY(5);
+
+        // render roll timer
+        if (rollTimer != null) {
+            rollTimer.getProgressBar().prefWidthProperty().bind(inGameTimerContainer.widthProperty());
+            rollTimer.getProgressBar().prefHeightProperty().bind(inGameTimerContainer.heightProperty());
+        }
+
+        // render build timer
+        if (buildTimer != null) {
+            buildTimer.getProgressBar().prefWidthProperty().bind(inGameTimerContainer.widthProperty());
+            buildTimer.getProgressBar().prefHeightProperty().bind(inGameTimerContainer.heightProperty());
+        }
+    }
+
+    // ------ Methods ------ //
+
+    private void setDisabledProperty() {
+        if (style.equals(TWO_D_STYLE)) {
+            twoDButton.setImage(Constants._2D_ACTIVE_ICON);
+            threeDButton.setImage(Constants._3D_INACTIVE_ICON);
+        } else {
+            twoDButton.setImage(Constants._2D_INACTIVE_ICON);
+            threeDButton.setImage(Constants._3D_ACTIVE_ICON);
+        }
+    }
+
+    public void dropEvent(ExpectedMoveDto nextMove) {
+        if (nextMove.action().equals("drop")) {
+            if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
+                if (count == 1) {
+                    count = 2;
+                    dropResourcesPopup.getChildren().clear();
+                    dropResourcesPopup.getChildren().add(robberComponent);
+                    dropResourcesPopup.setVisible(true);
+                }
+                robberComponent.updateGameState();
+            }
+        } else {
+            count = 1;
+            dropResourcesPopup.setVisible(false);
+        }
+    }
+
+    public void onChatButtonClicked() {
+        newMessageImageView.setVisible(false);
+        chatButton.setStyle("-fx-background-color: white");
+
+        groupChatComponent.rootPane.setVisible(true);
+        groupChatComponent.rootPane.setDisable(false);
+
+        chatButton.setDisable(true);
+        chatButton.setVisible(false);
     }
 
     private void setupZoomAndPan() {
@@ -439,23 +586,6 @@ public class InGameScreenController {
         });
     }
 
-
-    @OnRender
-    public void renderDiceComponent() {
-        diceComponent.setInGamePlayerList(inGamePlayerList);
-        diceComponentContainer.getChildren().add(diceComponent);
-        diceComponent.setItem(this.currentGameId);
-
-    }
-
-    @OnRender
-    public void renderOwnRessourceComponent() {
-        ownResourcesComponent.setImages(style);
-        ownResourcesComponent.initOwnResourceListener(currentGameId, tokenStorage.getUserId());
-        this.ownRessourceComponentContainer.getChildren().add(ownResourcesComponent);
-    }
-
-
     public void renderInGameMemberComponent() {
         inGamePlayerList.setGameId(currentGameId);
         inGamePlayerList.setResourceStyle(style);
@@ -479,63 +609,21 @@ public class InGameScreenController {
         playerListVisible = true;
     }
 
-    @OnRender
-    public void renderBuildingComponent() {
-        rightPopupContainer.getChildren().add(buildingComponent);
-        buildingComponent.setItem(this.currentGameId);
-        buildingComponent.root.setVisible(false);
-        buildButton.setOnMouseClicked(event -> buildingComponent.root.setVisible(!buildingComponent.root.isVisible()));
-        // NOTE: rightPopupContainer has a maximum size of 300. This should not be changed, as it concerns the layout
-    }
-
-    @OnRender
-    public void renderVictoryPoints() {
-        // creates a VictoryPointMainComponent
-        victoryPointMainComponent = app.initAndRender(victoryPointMainComponentProvider.get(), Map.of("gameId", currentGameId, "parentController", this), subscriber);
-        root.getChildren().add(victoryPointMainComponent);
-        victoryPointMainComponent.setVisibility(false);
-
-        // sets the button to display the VictoryPointMainComponent
-        vicoryPointDisplayButton.setOnAction(event -> {
-            victoryPointMainComponent.setVisibility(true);
-            applyGlobalBlur(true);
-        });
-    }
-
-    @OnRender
-    public void renderGameStatusDisplay() {
-        showBanner(inGameImageRepository.getBanner(FOUNDING_PHASE_BEGINS_BANNER_TYPE));
-
-        disposables.add(pioneersApi.getState(currentGameId).subscribe(response -> {
-            if (response.isSuccessful() && response.body() != null) {
-                //////HERE
-                List<ExpectedMoveDto> moves = response.body().expectedMoves();
-                if (!moves.isEmpty()) {
-                    ExpectedMoveDto nextMove = moves.get(0);
-                    updateGameMessage(nextMove);
-                }
-            }
-        }));
-
-        subscriber.subscribe(eventListener.listen("games." + currentGameId + ".state.updated", StateDto.class), event -> {
-            List<ExpectedMoveDto> moves = event.data().expectedMoves();
-            if (!moves.isEmpty()) {
-                ExpectedMoveDto nextMove = moves.get(0);
-                updateGameMessage(nextMove);
-                dropEvent(nextMove);
-
-            }
-        });
-    }
-
     private void updateGameMessage(ExpectedMoveDto nextMove) {
+        // remove old timer
+        updateTimers(null);
+
         switch (nextMove.action()) {
             case "founding-roll" -> {
                 //hide build-popUp
                 buildingComponent.root.setVisible(false);
 
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
+                    //show roll timer
+                    updateTimers(rollTimer);
+
                     messageText.setText("make your founding roll");
+
                 } else {
                     disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst()).subscribe(response -> {
                         if (response.isSuccessful()) {
@@ -619,6 +707,9 @@ public class InGameScreenController {
                     Platform.runLater(() -> showBanner(inGameImageRepository.getBanner(FOUNDING_PHASE_OVER_BANNER_TYPE)));
                 }
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
+                    //show roll timer
+                    updateTimers(rollTimer);
+
                     messageText.setText("Roll your dice");
                 } else {
                     disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst()).subscribe(response -> {
@@ -632,6 +723,9 @@ public class InGameScreenController {
             case "build" -> {
                 rolledSeven = false;
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
+                    //show build timer
+                    updateTimers(buildTimer);
+
                     messageText.setText("You may place a building or end your turn");
                 } else {
                     disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst()).subscribe(response -> {
@@ -690,6 +784,20 @@ public class InGameScreenController {
                 }
             }
         }
+    }
+
+    private void updateTimers(@Nullable PioneersTimer nextTimer) {
+        Platform.runLater(() -> {
+            if (currentTimer != null) {
+                currentTimer.stop();
+                inGameTimerContainer.getChildren().remove(currentTimer.getProgressBar());
+            }
+            currentTimer = nextTimer;
+            if (currentTimer != null) {
+                inGameTimerContainer.getChildren().add(currentTimer.getProgressBar());
+                currentTimer.start();
+            }
+        });
     }
 
     void showBanner(Image image) {
@@ -758,13 +866,7 @@ public class InGameScreenController {
         style = THREE_D_STYLE;
         reloadView();
         setDisabledProperty();
-
-        //TODO: lösche diese Zeile
-        System.out.println(tokenStorage.getUserId());
-        System.out.println(tokenStorage.getAccessToken());
-        System.out.println(tokenStorage.getGameId());
     }
-
 
     public void reloadView() {
         reloadBackground();
@@ -781,12 +883,6 @@ public class InGameScreenController {
     private void reloadBackground() {
         BackgroundImage backgroundImage = new BackgroundImage(inGameImageRepository.getBackground(style), BackgroundRepeat.NO_REPEAT, BackgroundRepeat.NO_REPEAT, BackgroundPosition.CENTER, new BackgroundSize(1.0, 1.0, true, true, false, false));
         root.setBackground(new Background(backgroundImage));
-    }
-
-    @OnDestroy
-    public void cleanup() {
-        subscriber.dispose();
-        disposables.dispose();
     }
 
     public void onLeaveButtonClicked() {
@@ -810,22 +906,6 @@ public class InGameScreenController {
 
             renderInGameMemberComponent();
         }
-    }
-
-    @OnRender
-    public void skipButtonEffekt() {
-        skipButton.setStyle("-fx-opacity: 0.5");
-        subscriber.subscribe(eventListener.listen("games." + this.currentGameId + ".state.*", StateDto.class), event -> {
-            List<ExpectedMoveDto> moves = event.data().expectedMoves();
-            if (!moves.isEmpty()) {
-                ExpectedMoveDto nextMove = moves.get(0);
-                if (nextMove.action().equals("build") && nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
-                    skipButton.setStyle("-fx-opacity: 1");
-                } else {
-                    skipButton.setStyle("-fx-opacity: 0.5");
-                }
-            }
-        });
     }
 
     public void skipButtonClicked() {
@@ -868,7 +948,6 @@ public class InGameScreenController {
 
     }
 
-
     private void closePlayerList() {
         playerListWrapper.setVisible(false);
         playerListWrapper.setManaged(false);
@@ -880,46 +959,17 @@ public class InGameScreenController {
     }
 
     //_______________________________TradeOfferPopUpController______________________________________
-    public void handleExpectedMove(ExpectedMoveDto nextMove) {
-        if ("offer".equals(nextMove.action())) {
-            getOfferResources(resourceDto ->
-                    Platform.runLater(() -> showTradePopup(resourceDto))
-            );
-        } else {
-            Platform.runLater(this::hideTradePopup);
-        }
-    }
-
     @OnRender
     public void renderTradeOfferPopUp() {
 
         // initial check
-        disposables.add(
-                pioneersApi.getState(currentGameId).subscribe(
-                        response -> {
-                            if (response.isSuccessful() && response.body() != null) {
-                                List<ExpectedMoveDto> moves = response.body().expectedMoves();
-                                if (moves != null && !moves.isEmpty()) {
-                                    ExpectedMoveDto nextMove = moves.getFirst();
-                                    handleExpectedMove(nextMove);
-                                }
-                            }
-                        },
-                        err -> System.err.println("Error fetching initial state: " + err.getMessage())
-                )
-        );
-
-        // reactive updates
-        subscriber.subscribe(
-                eventListener.listen("games." + currentGameId + ".state.updated", StateDto.class),
-                event -> {
-                    List<ExpectedMoveDto> moves = event.data().expectedMoves();
-                    if (moves != null && !moves.isEmpty()) {
-                        ExpectedMoveDto nextMove = moves.getFirst();
-                        handleExpectedMove(nextMove);
-                    }
-                }
-        );
+        subscriber.subscribe(eventListener.listen("games." + this.currentGameId + ".moves.*.created", MoveDto.class), event -> {
+            if (event.data().action().equals("build") && (event.data().resources() != null && (event.data().resources().ore() != 0 || event.data().resources().wool() != 0 || event.data().resources().grain() != 0 || event.data().resources().brick() != 0 || event.data().resources().lumber() != 0))) {
+                getOfferResources(resourceDto -> Platform.runLater(() -> showTradePopup(resourceDto)));
+            } else {
+                Platform.runLater(this::hideTradePopup);
+            }
+        });
     }
 
     private void showTradePopup(ResourceCountDto resourceDto) {
@@ -942,121 +992,83 @@ public class InGameScreenController {
     }
 
     public void getOfferResources(Consumer<ResourceCountDto> callback) {
-        disposables.add(
-                pioneersApi.getMoves(currentGameId, null).subscribe(
-                        response -> {
-                            if (response.body() != null) {
-                                partnerId = response.body().getLast().partner();
-                                owner = response.body().getLast().userId();
-                                var m = response.body().getLast().resources();
-                                ResourceCountDto dto = new ResourceCountDto(
-                                        m.grain(), m.brick(),
-                                        m.ore(), m.lumber(), m.wool()
-                                );
-                                callback.accept(dto);
-                            } else {
-                                System.err.println("Failed to load moves: " + response.message());
-                            }
-                        },
-                        err -> System.err.println("Error fetching moves: " + err.getMessage())
-                )
-        );
+        disposables.add(pioneersApi.getMoves(currentGameId, null).subscribe(response -> {
+            if (response.body() != null) {
+                partnerId = response.body().getLast().partner();
+                owner = response.body().getLast().userId();
+                var m = response.body().getLast().resources();
+                ResourceCountDto dto = new ResourceCountDto(m.grain(), m.brick(), m.ore(), m.lumber(), m.wool());
+                callback.accept(dto);
+            } else {
+                System.err.println("Failed to load moves: " + response.message());
+            }
+        }, err -> System.err.println("Error fetching moves: " + err.getMessage())));
     }
-    //_______________________________TradeOfferPopUpController______________________________________
-
+//_______________________________TradeOfferPopUpController______________________________________
 
     // __________________________________ShowLongestRoadWinner___________________________________
-    @OnInit
-    public void init() {
-        String gameId = gameDto._id();
-        subscriber.subscribe(pioneersApi.getPlayers(gameId), response -> {
-            if (response.isSuccessful() && response.body() != null) {
-                allPlayers.setAll(response.body());
-            } else {
-                System.err.println("Failed to load players: " + response.code());
-            }
-        }, Throwable::printStackTrace);
-    }
+
 
     @OnRender
     public void setupLongestRoadListener() {
         String gameId = gameDto._id();
         // Get all players in the game
-        subscriber.subscribe(eventListener.listen("games." + gameId + ".players.*.*", PlayerDto.class),
-                event -> Platform.runLater(() -> {
-                    switch (event.suffix()) {
-                        case "created" -> allPlayers.add(event.data());
-                        case "updated" -> {
-                            allPlayers.replaceAll(p -> p.userId().equals(event.data().userId()) ? event.data() : p);
-                        }
-                        case "deleted" -> allPlayers.removeIf(p -> p.userId().equals(event.data().userId()));
-                    }
-                    updateLongestRoadWinner();
-                    try {
-                        checkForGameWinner();
-                    } catch (InterruptedException e) {
-                        throw new RuntimeException(e);
-                    }
-                }));
+        subscriber.subscribe(eventListener.listen("games." + gameId + ".players.*.*", PlayerDto.class), event -> Platform.runLater(() -> {
+            switch (event.suffix()) {
+                case "created" -> allPlayers.add(event.data());
+                case "updated" -> allPlayers.replaceAll(p -> p.userId().equals(event.data().userId()) ? event.data() : p);
+                case "deleted" -> allPlayers.removeIf(p -> p.userId().equals(event.data().userId()));
+            }
+            updateLongestRoadWinner();
+            try {
+                checkForGameWinner();
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
+        }));
     }
 
-    private void updateLongestRoadWinner() {
-        Optional<PlayerDto> maybeWinner = allPlayers.stream()
-                .filter(p -> p.longestRoad() >= 4)
-                .max(Comparator.comparingDouble(PlayerDto::longestRoad));
+    public void updateLongestRoadWinner() {
+
+        Optional<PlayerDto> maybeWinner = allPlayers.stream().filter(p -> p.longestRoad() >= 5).max(Comparator.comparingDouble(PlayerDto::longestRoad));
+
         if (maybeWinner.isEmpty()) {
             return;
         }
 
         longestRoadPlayer = maybeWinner.get();
 
-        // Do not delete!!! This is a placeholder for future logic to handle the case
-        // where the player with the longest road leaves the game
-        /*if (maybeWinner.isEmpty()) {
-            // in case the player with the longest road leaves the game
-            Platform.runLater(() -> {
-                longestRoadPane.setVisible(false);
-                longestRoadOwnerName.setText("");
-                longestRoadOwnerAvatar.setImage(null);
-            });
-            return;
-        }*/
-        subscriber.subscribe(
-                usersApi.getUser(tokenStorage.getAccessToken(), longestRoadPlayer.userId()),
-                response -> {
-                    if (response.isSuccessful() && response.body() != null) {
-                        UserDto user = response.body();
-                        Platform.runLater(() -> {
-                            // Needed to avoid showing the longest-road banner multiple times for the same player
-                            if (longestRoadPlayer.userId().equals(lastLongestRoadOwnerId)) {
-                                return;
-                            }
-                            showBanner(inGameImageRepository.getBanner(LONGEST_ROAD_WIN_BANNER_TYPE));
 
-                            try {
-                                longestRoadOwnerAvatar.setImage(new Image(user.avatar()));
-                            } catch (Exception e) {
-                                longestRoadOwnerAvatar.setImage(inGameImageRepository.DEFAULT);
-                            }
-
-                            longestRoadOwnerName.setText(user.name());
-                            longestRoadPane.setVisible(true);
-                            lastLongestRoadOwnerId = longestRoadPlayer.userId();
-                        });
-                    } else {
-                        System.err.println("Failed to load user info: " + response.code());
+        subscriber.subscribe(usersApi.getUser(tokenStorage.getAccessToken(), longestRoadPlayer.userId()), response -> {
+            if (response.isSuccessful() && response.body() != null) {
+                UserDto user = response.body();
+                Platform.runLater(() -> {
+                    // Needed to avoid showing the longest-road banner multiple times for the same player
+                    if (longestRoadPlayer.userId().equals(lastLongestRoadOwnerId)) {
+                        return;
                     }
-                }
-        );
-    }
-    // __________________________________ShowLongestRoadWinner___________________________________
+                    showBanner(inGameImageRepository.LONGEST_ROAD_WIN_BANNER);
 
+                    try {
+                        longestRoadOwnerAvatar.setImage(new Image(user.avatar()));
+                    } catch (Exception e) {
+                        longestRoadOwnerAvatar.setImage(inGameImageRepository.DEFAULT);
+                    }
+
+                    longestRoadOwnerName.setText(user.name());
+                    longestRoadPane.setVisible(true);
+                    lastLongestRoadOwnerId = longestRoadPlayer.userId();
+                });
+            } else {
+                System.err.println("Failed to load user info: " + response.code());
+            }
+        });
+    }
+// __________________________________ShowLongestRoadWinner___________________________________
 
     // __________________________________GameWinnerListener___________________________________
-    private void checkForGameWinner() throws InterruptedException {
-        Optional<PlayerDto> maybeWinner = allPlayers.stream()
-                .filter(p -> p.victoryPoints() >= (double) gameDto.settings().victoryPoints())
-                .findFirst();
+    public void checkForGameWinner() throws InterruptedException {
+        Optional<PlayerDto> maybeWinner = allPlayers.stream().filter(p -> p.victoryPoints() >= (double) gameDto.settings().victoryPoints()).findFirst();
         if (maybeWinner.isEmpty()) {
             return;
         }
@@ -1067,6 +1079,15 @@ public class InGameScreenController {
         pause.setOnFinished(event -> app.show("/gameOverScreen", Map.of("gameDto", gameDto)));
         pause.play();
     }
-    // __________________________________GameWinnerListener___________________________________
+// __________________________________GameWinnerListener___________________________________
+
+    // ------ Destroy Methods ------ //
+
+    @OnDestroy
+    public void cleanup() {
+        subscriber.dispose();
+        disposables.dispose();
+    }
+
 
 }

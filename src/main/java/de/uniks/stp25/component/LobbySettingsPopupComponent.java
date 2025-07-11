@@ -56,18 +56,7 @@ public class LobbySettingsPopupComponent extends StackPane {
         if (selectedValue != null) {
             // Update game settings with the selected victory points
             this.victoryPoints = selectedValue;
-            this.gameSettings = new GameSettingsDto(mapRadius, victoryPoints);
         }
-        this.gameDto = new GameDto(
-                gameDto.createdAt(),
-                gameDto.updatedAt(),
-                gameDto._id(),
-                gameDto.name(),
-                gameDto.owner(),
-                gameDto.members(),
-                gameDto.started(),
-                gameSettings
-        );
     }
 
     @FXML
@@ -75,18 +64,7 @@ public class LobbySettingsPopupComponent extends StackPane {
         Integer selectedValue = mapSizeMenu.getValue();
         if (selectedValue != null) {
             this.mapRadius = selectedValue;
-            this.gameSettings = new GameSettingsDto(mapRadius, victoryPoints);
         }
-        this.gameDto = new GameDto(
-                gameDto.createdAt(),
-                gameDto.updatedAt(),
-                gameDto._id(),
-                gameDto.name(),
-                gameDto.owner(),
-                gameDto.members(),
-                gameDto.started(),
-                gameSettings
-        );
     }
 
     public void setGameDto(GameDto gameDto) {
@@ -106,6 +84,18 @@ public class LobbySettingsPopupComponent extends StackPane {
     public void onApply() {
         String newName = nameField.getText().isBlank() ? null : nameField.getText();
         String newPassword = passwordField.getText().isBlank() ? null : passwordField.getText();
+
+        this.gameSettings = new GameSettingsDto(mapRadius, victoryPoints);
+        this.gameDto = new GameDto(
+                gameDto.createdAt(),
+                gameDto.updatedAt(),
+                gameDto._id(),
+                gameDto.name(),
+                gameDto.owner(),
+                gameDto.members(),
+                gameDto.started(),
+                gameSettings
+        );
 
         // if both fields are empty, do not update
         if (newName == null && newPassword == null && gameSettings.victoryPoints() == gameDto.settings().victoryPoints() && gameSettings.mapRadius() == gameDto.settings().mapRadius()) {

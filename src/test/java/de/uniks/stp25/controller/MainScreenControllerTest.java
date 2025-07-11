@@ -68,6 +68,7 @@ public class MainScreenControllerTest {
         mainScreenController.musicContainer = new HBox();
         mainScreenController.blurGroup = new StackPane();
         mainScreenController.popupLayer = new StackPane();
+        mainScreenController.background = new ImageView();
     }
 
     @Test

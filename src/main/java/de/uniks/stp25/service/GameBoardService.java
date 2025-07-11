@@ -110,29 +110,16 @@ public class GameBoardService {
 
     private void handleRobberEvent(Event<StateDto> event) {
         try {
-            Point3D newPosition = event.data().robberPosition();
+            Point3D newPosition = event.data().robber();
             String eventType = event.suffix(); // Nutzt die suffix() Methode aus Event.java!
 
-
-            // Standard-Pattern: created, updated, deleted
-            switch (eventType) {
-                case "created" -> {
-                    if (newPosition != null) {
-                        gameBoardModel.setRobberPosition(newPosition);
-                        System.out.println("✅ Räuber initial gesetzt");
-                        boardUpdateSubject.onNext(true);
-                    }
+            if (eventType.equals("updated")) {
+                if (newPosition != null) {
+                    gameBoardModel.setRobberPosition(newPosition);
+                    boardUpdateSubject.onNext(true);
                 }
-                case "updated" -> {
-                    if (newPosition != null) {
-                        gameBoardModel.setRobberPosition(newPosition);
-                        System.out.println("✅ Räuber bewegt");
-                        boardUpdateSubject.onNext(true);
-                    }
-                }
-                case "deleted" -> // Räuber entfernt? Unwahrscheinlich, aber der Vollständigkeit halber
-                        System.out.println("⚠️ Räuber deleted event");
-                default -> System.out.println("⚠️ Unbekannter Event-Type: " + eventType);
+            } else {
+                System.out.println("⚠️ Unbekannter Event-Type: " + eventType);
             }
 
         } catch (Exception e) {

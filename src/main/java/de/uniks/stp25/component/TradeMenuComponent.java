@@ -23,6 +23,9 @@ public class TradeMenuComponent extends StackPane {
     @SubComponent
     @Inject
     DomesticTradeComponent domesticTradeComponent;
+    @SubComponent
+    @Inject
+    MaritimeTradeComponent maritimeTradeComponent;
     @FXML
     ImageView tradeMenuBackground;
     @FXML
@@ -72,8 +75,12 @@ public class TradeMenuComponent extends StackPane {
     }
 
     public void openMaritimeTrade() {
-
-        //TODO: Trading with bank and port
+        if (this.getParent() instanceof StackPane parent) {
+            parent.getChildren().remove(this);
+            parent.getChildren().add(maritimeTradeComponent);
+            maritimeTradeComponent.setRootNode(node1, node2, this);
+            maritimeTradeComponent.toFront();
+        }
     }
 
     public void setDisableBlur(Node node1, Node node2) {

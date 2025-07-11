@@ -33,8 +33,8 @@ public class GameBoardModel {
     }
 
     public Hex getRobberPosition() {
-        if(robberPosition == null) return null;
-        return new Hex((int)robberPosition.x(),(int)robberPosition.y(),(int)robberPosition.z());
+        if (robberPosition == null) return null;
+        return new Hex((int) robberPosition.x(), (int) robberPosition.z(), (int) robberPosition.y());
     }
 
     public void setRobberPosition(Point3D robberPosition) {
@@ -58,6 +58,10 @@ public class GameBoardModel {
         }
         settlementsByVertexId.clear();
         roadsByEdgeId.clear();
+
+        Hex desertHex = findDesertHex();
+        Point3D desertPoint = new Point3D(desertHex.q, desertHex.s, desertHex.r);
+        setRobberPosition(desertPoint);
     }
 
     public Map<Set<Hex>, BuildingDto> getRoadsByEdgeId() {
@@ -87,6 +91,7 @@ public class GameBoardModel {
     public void updateSettlement(Set<Hex> vertexId, BuildingDto building) {
         settlementsByVertexId.put(vertexId, building);
     }
+
     public Map<Hex, HarborDto> getHarborsByHexCoords() {
         return Collections.unmodifiableMap(harborsByHexCoords);
     }
