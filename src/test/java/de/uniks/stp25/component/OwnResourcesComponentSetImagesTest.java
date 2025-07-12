@@ -31,6 +31,8 @@ class OwnResourcesComponentSetImagesTest {
     void setUp() {
         component = new OwnResourcesComponent();
 
+        component.inGameImageRepository = new InGameImageRepository();
+
         component.brickImageView  = new ImageView();
         component.lumberImageView = new ImageView();
         component.oreImageView    = new ImageView();

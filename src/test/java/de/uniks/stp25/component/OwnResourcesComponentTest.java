@@ -4,6 +4,7 @@ import de.uniks.stp25.api.PioneersApi;
 import de.uniks.stp25.api.dto.PlayerDto;
 import de.uniks.stp25.api.dto.ResourceDto;
 import de.uniks.stp25.service.TokenStorage;
+import de.uniks.stp25.util.InGameImageRepository;
 import de.uniks.stp25.ws.EventListener;
 import io.reactivex.rxjava3.core.Observable;
 import javafx.application.Platform;
@@ -55,6 +56,9 @@ class OwnResourcesComponentTest {
     @BeforeEach
     void setUp() {
         component = new OwnResourcesComponent();
+
+        component.inGameImageRepository = new InGameImageRepository();
+
         component.tokenStorage = tokenStorage;
         component.pioneersApi = pioneersApi;
         component.listener = listener;
