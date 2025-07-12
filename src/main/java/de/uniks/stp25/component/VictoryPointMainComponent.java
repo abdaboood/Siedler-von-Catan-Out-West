@@ -24,6 +24,8 @@ import javax.inject.Provider;
 import java.util.Map;
 import java.util.Optional;
 
+import static de.uniks.stp25.util.InGameImageRepository.*;
+
 @Component(view = "VictoryPointMain.fxml")
 public class VictoryPointMainComponent extends StackPane {
     @FXML
@@ -134,7 +136,7 @@ public class VictoryPointMainComponent extends StackPane {
     private void loadBackground() {
         // loads the background image
         BackgroundImage backgroundImage = new BackgroundImage(
-                inGameImageRepository.VP_Background,
+                inGameImageRepository.getVPImage(VP_BACKGROUND_NAME),
                 BackgroundRepeat.NO_REPEAT,
                 BackgroundRepeat.NO_REPEAT,
                 BackgroundPosition.CENTER,

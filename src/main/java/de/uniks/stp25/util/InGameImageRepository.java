@@ -5,6 +5,7 @@ import javafx.scene.image.Image;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import java.util.HashMap;
 import java.util.Map; // CHANGED: Added Map import
 import java.util.Objects;
 
@@ -50,6 +51,27 @@ public class InGameImageRepository {
     public static final String TOKEN_10 = "10";
     public static final String TOKEN_11 = "11";
     public static final String TOKEN_12 = "12";
+
+    // victory points
+    public static final String VP_BACKGROUND_NAME = "VPBackground";
+    public static final String VP_START_NAME = "VPStart";
+    public static final String VP_ARROW_NAME = "VPArrow";
+    public static final String VP_TARGET_NAME = "VPTarget";
+
+    // banners
+    public static final String FOUNDING_PHASE_BEGINS_BANNER_TYPE = "founding phase begins";
+    public static final String FOUNDING_PHASE_OVER_BANNER_TYPE = "founding phase over";
+    public static final String TURN_ORDER_SET_BANNER_TYPE = "turn order set";
+    public static final String LONGEST_ROAD_WIN_BANNER_TYPE = "longest road winer";
+    public static final String ROBBER_ACTIVATED_BANNER_TYPE = "robber activated";
+    public static final String GAME_OVER_BANNER_TYPE = "game over";
+
+    // trading
+    public static final String TRADE_BANNER_Name = "trade banner";
+    public static final String DOMESTIC_BANNER_NAME = "domestic banner";
+    public static final String ACCEPT_TRADE_STATUS_NAME = "accept trade status";
+    public static final String DECLINE_TRADE_STATUS_NAME = "decline trade status";
+    public static final String TRADE_STATUS_NAME = "trade status";
 
     // default
     public final Image DEFAULT = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/question.png")).toString());
@@ -101,9 +123,8 @@ public class InGameImageRepository {
     public final Image FOUNDING_PHASE_OVER_BANNER = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/foundingPhaseOverBanner.png")).toString());
     public final Image TURN_ORDER_SET_BANNER = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/turnOrderSetBanner.png")).toString());
     public final Image LONGEST_ROAD_WIN_BANNER = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/longestRoad/longestRoadBanner.png")).toString());
-    public final Image ROBBER_ACTIVATED = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/R3_icons/backgroundPics/Banner1.png")).toString());
+    public final Image ROBBER_ACTIVATED_BANNER = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/R3_icons/backgroundPics/Banner1.png")).toString());
     public final Image GAME_OVER_BANNER = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/gameOverScreen/gameOverBanner.png")).toString());
-
 
     // trading images
     public final Image TRADE_BANNER = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/trading/trade_popup.jpg")).toString());
@@ -117,7 +138,6 @@ public class InGameImageRepository {
     public final Image VP_ARROW = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/victoryPoints/arrow.png")).toString());
     public final Image VP_TARGET = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/victoryPoints/target.png")).toString());
     public final Image VP_Background = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/victoryPoints/background.png")).toString());
-
 
     // ########## CHANGED SECTION START ##########
 
@@ -392,5 +412,84 @@ public class InGameImageRepository {
             }
         }
         return DEFAULT;
+    }
+
+    public Image getVPImage(String name) {
+        switch (name) {
+            case VP_BACKGROUND_NAME -> {
+                return VP_Background;
+            }
+            case VP_START_NAME -> {
+                return VP_START;
+            }
+            case VP_ARROW_NAME -> {
+                return VP_ARROW;
+            }
+            case VP_TARGET_NAME -> {
+                return VP_TARGET;
+            }
+        }
+        return DEFAULT;
+    }
+
+    public Image getBanner(String type) {
+        switch (type) {
+            case FOUNDING_PHASE_BEGINS_BANNER_TYPE -> {
+                return FOUNDING_PHASE_BEGINS_BANNER;
+            }
+            case FOUNDING_PHASE_OVER_BANNER_TYPE -> {
+                return FOUNDING_PHASE_OVER_BANNER;
+            }
+            case TURN_ORDER_SET_BANNER_TYPE -> {
+                return TURN_ORDER_SET_BANNER;
+            }
+            case LONGEST_ROAD_WIN_BANNER_TYPE -> {
+                return LONGEST_ROAD_WIN_BANNER;
+            }
+            case ROBBER_ACTIVATED_BANNER_TYPE -> {
+                return ROBBER_ACTIVATED_BANNER;
+            }
+            case GAME_OVER_BANNER_TYPE -> {
+                return GAME_OVER_BANNER;
+            }
+        }
+        return DEFAULT;
+    }
+
+    public Image getTradingImage(String name) {
+        switch (name) {
+            case TRADE_BANNER_Name -> {
+                return TRADE_BANNER;
+            }
+            case TRADE_STATUS_NAME -> {
+                return TRADE_STATUS;
+            }
+            case DOMESTIC_BANNER_NAME -> {
+                return DOMESTIC_BANNER;
+            }
+            case ACCEPT_TRADE_STATUS_NAME -> {
+                return ACCEPT_TRADE_STATUS;
+            }
+            case DECLINE_TRADE_STATUS_NAME -> {
+                return DECLINE_TRADE_STATUS;
+            }
+        }
+        return DEFAULT;
+    }
+
+    public Image getDEFAULT() {
+        return DEFAULT;
+    }
+
+    public Image updateHarborCache(Map<String, Image> cache, int side, String type) {
+        String actualType = (type == null) ? "default" : type;
+        String cacheKey = "harbor_" + side + "_" + actualType;
+        return cache.computeIfAbsent(cacheKey, key -> {
+            // Direkte Image-Erstellung (wie bei anderen Images im Projekt)
+            String imagePath = "/de/uniks/stp25/icons/inGame/harbor/" + side + "_" + actualType + ".png";
+            return new Image(Objects.requireNonNull(
+                    Main.class.getResourceAsStream(imagePath)
+            ));
+        });
     }
 }

@@ -129,4 +129,6 @@ public class LobbySettingsPopupComponent extends StackPane {
     public GameDto getGameDto() {
         return this.gameDto;
     }
+
+
 }

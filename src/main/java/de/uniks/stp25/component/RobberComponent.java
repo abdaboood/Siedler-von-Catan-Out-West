@@ -34,7 +34,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-import static de.uniks.stp25.util.Constants.*;
+import static de.uniks.stp25.util.InGameImageRepository.*;
 
 @Component(view = "Robber.fxml")
 public class RobberComponent extends StackPane {
@@ -55,9 +55,9 @@ public class RobberComponent extends StackPane {
     @FXML
     public StackPane playerCon3;
     @FXML
-    private AnchorPane dropContainer;
+    public AnchorPane dropContainer;
     @FXML
-    private AnchorPane robbingContainer;
+    public AnchorPane robbingContainer;
     @FXML
     public Label lumberMC;
     @FXML
@@ -71,11 +71,11 @@ public class RobberComponent extends StackPane {
     @FXML
     public Label totalDrops;
     @FXML
-    private ImageView woolP;
+    public ImageView woolP;
     @FXML
     private ImageView woolM;
     @FXML
-    private ImageView grainP;
+    public ImageView grainP;
     @FXML
     private ImageView grainM;
     @FXML
@@ -87,12 +87,13 @@ public class RobberComponent extends StackPane {
     @FXML
     private ImageView brickM;
     @FXML
-    private ImageView lumberP;
+    public ImageView lumberP;
     @FXML
     private ImageView lumberM;
     @FXML
-    private ImageView confirmButton;
-
+    public ImageView confirmButton;
+    @FXML
+    public ImageView robImage;
     @FXML
     private ImageView playerAvatar1;
     @FXML
@@ -109,15 +110,15 @@ public class RobberComponent extends StackPane {
     private Label playerName3;
 
     @FXML
-    private Label lumberC;
+    public Label lumberC;
     @FXML
-    private Label brickC;
+    public Label brickC;
     @FXML
-    private Label grainC;
+    public Label grainC;
     @FXML
-    private Label woolC;
+    public Label woolC;
     @FXML
-    private Label oreC;
+    public Label oreC;
 
     @Inject
     PioneersApi pioneersApi;
@@ -133,31 +134,34 @@ public class RobberComponent extends StackPane {
     Location location;
     @Inject
     UsersApi usersApi;
+    @Inject
+    InGameImageRepository inGameImageRepository;
 
-    private int woolCount, grainCount, oreCount, brickCount, lumberCount;
+    public int woolCount;
+    public int grainCount;
+    public int oreCount;
+    public int brickCount;
+    public int lumberCount;
 
     public final ObservableList<PlayerDto> allPlayers = FXCollections.observableArrayList();
     public final ObservableList<String> playersIDsCanBeRobbed = FXCollections.observableArrayList();
 
-    private String gameId;
+    public String gameId;
     private String currentUserId;
-    private HexSidePair lastClickedLocation;
-    private int locX;
-    private int locY;
-    private int locZ;
+    public HexSidePair lastClickedLocation;
+    public int locX;
+    public int locY;
+    public int locZ;
     private final ObservableList<BuildingDto> buildings = FXCollections.observableArrayList();
-    private ResourceDto playerResources;
-    private int hasToDrop;
-    private String selectedTargetId;
-    private Image brick;
-    private Image lumber;
-    private Image grain;
-    private Image wool;
-    private Image ore;
-    private int totalRes;
+    public ResourceDto playerResources;
+    public int hasToDrop;
+    public String selectedTargetId;
+    public int totalRes;
 
-    private List<ImageView> avatars;
-    private List<Label> names;
+    public List<ImageView> avatars;
+    public List<Label> names;
+
+    private static final boolean IS_TEST_MODE = Boolean.getBoolean("test.mode");
 
 
     @Inject
@@ -207,17 +211,7 @@ public class RobberComponent extends StackPane {
         playerName3.setVisible(false);
         playerAvatar3.setVisible(false);
 
-        brick = new Image(BRICK_2D_PATH);
-        lumber = new Image(LUMBER_2D_PATH);
-        grain = new Image(GRAIN_2D_PATH);
-        wool = new Image(WOOL_2D_PATH);
-        ore = new Image(ORE_2D_PATH);
-
-        brickImage.setImage(brick);
-        lumberImage.setImage(lumber);
-        grainImage.setImage(grain);
-        woolImage.setImage(wool);
-        oreImage.setImage(ore);
+        setResourcesImages(TWO_D_STYLE);
 
         woolP.setOnMouseClicked(event -> {
             if (woolCount < 0) {
@@ -349,7 +343,8 @@ public class RobberComponent extends StackPane {
                 }, Throwable::printStackTrace);
     }
 
-    private void setupDropCardUI() {
+    public void setupDropCardUI() {
+        totalDrops.setText("You have " + totalRes + " cards. Discard " + hasToDrop + " cards");
         confirmButton.setOnMouseClicked(event -> {
             ResourceCountDto dropResources = new ResourceCountDto(
                     grainCount, brickCount, oreCount, lumberCount, woolCount
@@ -387,7 +382,7 @@ public class RobberComponent extends StackPane {
     }
 
 
-    private void playerHasToDropCards() {
+    public void playerHasToDropCards() {
         subscriber.subscribe(
                 pioneersApi.getPlayers(gameId),
                 response -> {
@@ -401,7 +396,6 @@ public class RobberComponent extends StackPane {
                 int total = totalResources(response.body().resources());
                 if (total > 7) {
                     this.setVisible(true);
-                    totalDrops.setText("You have " + totalRes + " cards. Discard " + hasToDrop + " cards");
                     setResources();
                     dropContainer.setVisible(true);
                     robbingContainer.setVisible(false);
@@ -414,14 +408,14 @@ public class RobberComponent extends StackPane {
     }
 
 
-    private int totalResources(ResourceDto res) {
+    public int totalResources(ResourceDto res) {
         int i = res.brick() + res.lumber() + res.grain() + res.wool() + res.ore();
         totalRes = i;
         hasToDrop = i / 2;
         return i;
     }
 
-    private void placeRobberPhase() {
+    public void placeRobberPhase() {
         updateLocation();
         if (lastClickedLocation == null) return;
         subscriber.subscribe(
@@ -497,7 +491,7 @@ public class RobberComponent extends StackPane {
                                 try {
                                     avatars.get(index).setImage(new Image(user.avatar()));
                                 } catch (Exception e) {
-                                    avatars.get(index).setImage(new Image(QUESTION_PATH));
+                                    avatars.get(index).setImage(inGameImageRepository.getDEFAULT());
                                 }
                                 avatars.get(index).setVisible(true);
                                 names.get(index).setVisible(true);
@@ -547,7 +541,7 @@ public class RobberComponent extends StackPane {
                 }, Throwable::printStackTrace);
     }
 
-    private void updateLocation() {
+    public void updateLocation() {
         if (lastClickedLocation != null) {
             locX = lastClickedLocation.hex().q;
             locY = lastClickedLocation.hex().s;
@@ -577,26 +571,11 @@ public class RobberComponent extends StackPane {
 
 
     public void setResourcesImages(String style) {
-        if (style.equals(InGameImageRepository.TWO_D_STYLE)) {
-            brick = new Image(BRICK_2D_PATH);
-            lumber = new Image(LUMBER_2D_PATH);
-            grain = new Image(GRAIN_2D_PATH);
-            wool = new Image(WOOL_2D_PATH);
-            ore = new Image(ORE_2D_PATH);
-
-        } else {
-            brick = new Image(BRICK_3D_PATH);
-            lumber = new Image(LUMBER_3D_PATH);
-            grain = new Image(GRAIN_3D_PATH);
-            wool = new Image(WOOL_3D_PATH);
-            ore = new Image(ORE_3D_PATH);
-        }
-        brickImage.setImage(brick);
-        lumberImage.setImage(lumber);
-        grainImage.setImage(grain);
-        woolImage.setImage(wool);
-        oreImage.setImage(ore);
-
+        brickImage.setImage(inGameImageRepository.getResource(BRICK_RESOURCE, style));
+        lumberImage.setImage(inGameImageRepository.getResource(LUMBER_RESOURCE, style));
+        grainImage.setImage(inGameImageRepository.getResource(GRAIN_RESOURCE, style));
+        woolImage.setImage(inGameImageRepository.getResource(WOOL_RESOURCE, style));
+        oreImage.setImage(inGameImageRepository.getResource(ORE_RESOURCE, style));
     }
 
     @OnDestroy
