@@ -75,7 +75,6 @@ public class InGameScreen_RobberTest extends ApplicationTest{
         System.setProperty("headless.geometry", "1600x1200-32");
     }
 
-
     @Test
     void test() {
         createGameTest();
