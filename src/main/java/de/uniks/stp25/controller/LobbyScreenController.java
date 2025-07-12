@@ -378,7 +378,36 @@ public class LobbyScreenController {
 
     @OnDestroy
     public void cleanup() {
+        // Dispose of RxJava disposables
         disposables.dispose();
+
+        // Dispose of subscribers
         subscriber.dispose();
+
+        // Clear UI components if necessary
+        userListContainer.getChildren().clear();
+        musicContainer.getChildren().clear();
+        rootPaneChat.getChildren().clear();
+
+        // Unsubscribe from event listeners
+        // Beispiel: eventListener.unsubscribe();
+
+        // Clear any other resources or listeners
+        if (groupChatComponent != null) {
+            groupChatComponent.destroy(); // Assuming GroupChatComponent has a destroy method
+        }
+        if (groupMemberList != null) {
+            groupMemberList.destroy(); // Assuming GroupMemberList has a destroy method
+        }
+        if (leaveLobbyPopup != null) {
+            leaveLobbyPopup.cleanup(); // Assuming LeaveLobbyPopupComponent has a cleanup method
+        }
+
+        if (musicSettingComponent != null) {
+            musicSettingComponent.destroy();
+        }
+        if (musicContainer != null) {
+            musicContainer.getChildren().remove(musicSettingComponent);
+        }
     }
 }

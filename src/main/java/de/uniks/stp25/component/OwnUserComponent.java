@@ -163,9 +163,11 @@ public class OwnUserComponent extends VBox implements ReusableItemComponent<Memb
 
 
     // Updates only UI elements when member data changes
-    private void updateMember(Member member) {
-        readyButton.setSelected(member.ready());
-        readyButton.setText(member.ready() ? "Ready" : "Not Ready");
+    public void updateMember(Member member) {
+        if (member.ready() != null) {
+            readyButton.setSelected(member.ready());
+            readyButton.setText(member.ready() ? "Ready" : "Not Ready");
+        }
     }
 
     @OnDestroy

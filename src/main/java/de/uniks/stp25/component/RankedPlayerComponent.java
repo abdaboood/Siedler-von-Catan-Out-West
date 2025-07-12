@@ -71,7 +71,7 @@ public class RankedPlayerComponent extends HBox implements ReusableItemComponent
                     try {
                         playerAvatar.setImage(new Image(response.body().avatar()));
                     } catch (Exception e) {
-                        playerAvatar.setImage(inGameImageRepository.DEFAULT);
+                        playerAvatar.setImage(inGameImageRepository.getDEFAULT());
                     }
                 });
             } else {

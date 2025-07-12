@@ -861,15 +861,7 @@ public class GameBoardComponent extends Pane {
     }
 
     private Image getCachedHarborImage(int side, String type) {
-        String actualType = (type == null) ? "default" : type;
-        String cacheKey = "harbor_" + side + "_" + actualType;
-        return imageCache.computeIfAbsent(cacheKey, key -> {
-            // Direkte Image-Erstellung (wie bei anderen Images im Projekt)
-            String imagePath = "/de/uniks/stp25/icons/inGame/harbor/" + side + "_" + actualType + ".png";
-            return new Image(Objects.requireNonNull(
-                    Main.class.getResourceAsStream(imagePath)
-            ));
-        });
+        return inGameImageRepository.updateHarborCache(imageCache, side, type);
     }
 
     private ImageView createHarborImageView(HarborDto harbor, Point position, double scale) {

@@ -1,6 +1,5 @@
 package de.uniks.stp25.component;
 
-import de.uniks.stp25.api.PioneersApi;
 import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.util.InGameImageRepository;
@@ -32,8 +31,6 @@ public class VictoryPointPlayerComponent extends VBox {
     @Inject
     UsersApi usersApi;
     @Inject
-    PioneersApi pioneersApi;
-    @Inject
     TokenStorage tokenStorage;
     @Inject
     InGameImageRepository inGameImageRepository;
@@ -61,7 +58,7 @@ public class VictoryPointPlayerComponent extends VBox {
                     try {
                         avatar = new Image(response.body().avatar());
                     } catch (Exception e) {
-                        avatar = inGameImageRepository.DEFAULT;
+                        avatar = inGameImageRepository.getDEFAULT();
                     }
                     initHexagonView(avatar);
                 });

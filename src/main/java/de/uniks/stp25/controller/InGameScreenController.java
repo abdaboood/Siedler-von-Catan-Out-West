@@ -50,6 +50,7 @@ import java.util.function.Consumer;
 
 import static de.uniks.stp25.service.sound.enums.SoundEffect.ROBBER_ACTIVATE;
 import static de.uniks.stp25.service.sound.enums.SoundEffect.SKIP_ACTION;
+import static de.uniks.stp25.util.InGameImageRepository.*;
 
 @Controller(view = "InGameScreen.fxml")
 @Title("Out West - InGame")
@@ -242,6 +243,18 @@ public class InGameScreenController {
         }
     }
 
+    @OnInit
+    public void init() {
+        String gameId = gameDto._id();
+        subscriber.subscribe(pioneersApi.getPlayers(gameId), response -> {
+            if (response.isSuccessful() && response.body() != null) {
+                allPlayers.setAll(response.body());
+            } else {
+                System.err.println("Failed to load players: " + response.code());
+            }
+        }, Throwable::printStackTrace);
+    }
+
     // ------ Render Methods ------ //
 
     @OnRender
@@ -387,14 +400,14 @@ public class InGameScreenController {
 
     @OnRender
     public void renderGameStatusDisplay() {
-        showBanner(inGameImageRepository.FOUNDING_PHASE_BEGINS_BANNER);
+        showBanner(inGameImageRepository.getBanner(FOUNDING_PHASE_BEGINS_BANNER_TYPE));
 
         disposables.add(pioneersApi.getState(currentGameId).subscribe(response -> {
             if (response.isSuccessful() && response.body() != null) {
                 //////HERE
                 List<ExpectedMoveDto> moves = response.body().expectedMoves();
                 if (!moves.isEmpty()) {
-                    ExpectedMoveDto nextMove = moves.get(0);
+                    ExpectedMoveDto nextMove = moves.getFirst();
                     updateGameMessage(nextMove);
                 }
             }
@@ -403,7 +416,7 @@ public class InGameScreenController {
         subscriber.subscribe(eventListener.listen("games." + currentGameId + ".state.updated", StateDto.class), event -> {
             List<ExpectedMoveDto> moves = event.data().expectedMoves();
             if (!moves.isEmpty()) {
-                ExpectedMoveDto nextMove = moves.get(0);
+                ExpectedMoveDto nextMove = moves.getFirst();
                 updateGameMessage(nextMove);
                 dropEvent(nextMove);
             }
@@ -416,7 +429,7 @@ public class InGameScreenController {
         subscriber.subscribe(eventListener.listen("games." + this.currentGameId + ".state.*", StateDto.class), event -> {
             List<ExpectedMoveDto> moves = event.data().expectedMoves();
             if (!moves.isEmpty()) {
-                ExpectedMoveDto nextMove = moves.get(0);
+                ExpectedMoveDto nextMove = moves.getFirst();
                 if (nextMove.action().equals("build") && nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
                     skipButton.setStyle("-fx-opacity: 1");
                 } else {
@@ -446,7 +459,7 @@ public class InGameScreenController {
     // ------ Methods ------ //
 
     private void setDisabledProperty() {
-        if (style.equals(InGameImageRepository.TWO_D_STYLE)) {
+        if (style.equals(TWO_D_STYLE)) {
             twoDButton.setImage(Constants._2D_ACTIVE_ICON);
             threeDButton.setImage(Constants._3D_INACTIVE_ICON);
         } else {
@@ -632,7 +645,7 @@ public class InGameScreenController {
             case "founding-settlement-1" -> {
                 if (!turnOrderSet) {
                     turnOrderSet = true;
-                    Platform.runLater(() -> showBanner(inGameImageRepository.TURN_ORDER_SET_BANNER));
+                    Platform.runLater(() -> showBanner(inGameImageRepository.getBanner(TURN_ORDER_SET_BANNER_TYPE)));
                 }
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
                     messageText.setText("place a bar on the board");
@@ -700,7 +713,7 @@ public class InGameScreenController {
 
                 if (!foundingPhaseOver) {
                     foundingPhaseOver = true;
-                    Platform.runLater(() -> showBanner(inGameImageRepository.FOUNDING_PHASE_OVER_BANNER));
+                    Platform.runLater(() -> showBanner(inGameImageRepository.getBanner(FOUNDING_PHASE_OVER_BANNER_TYPE)));
                 }
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
                     //show roll timer
@@ -735,7 +748,7 @@ public class InGameScreenController {
             case "drop" -> {
                 if (!rolledSeven) {
                     rolledSeven = true;
-                    Platform.runLater(() -> showBanner(inGameImageRepository.ROBBER_ACTIVATED));
+                    Platform.runLater(() -> showBanner(inGameImageRepository.getBanner(ROBBER_ACTIVATED_BANNER_TYPE)));
                 }
                 //hide build-popUp
                 buildingComponent.root.setVisible(false);
@@ -765,7 +778,7 @@ public class InGameScreenController {
                                 System.err.println("Fehler beim Abspielen des Sounds: " + e);
                             }
                         }
-                        showBanner(inGameImageRepository.ROBBER_ACTIVATED);
+                        showBanner(inGameImageRepository.getBanner(ROBBER_ACTIVATED_BANNER_TYPE));
                     });
                 }
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
@@ -853,13 +866,13 @@ public class InGameScreenController {
 
     private void onTwoDButtonClicked(MouseEvent mouseEvent) {
 
-        style = InGameImageRepository.TWO_D_STYLE;
+        style = TWO_D_STYLE;
         reloadView();
         setDisabledProperty();
     }
 
     private void onThreeDButtonClicked(MouseEvent mouseEvent) {
-        style = InGameImageRepository.THREE_D_STYLE;
+        style = THREE_D_STYLE;
         reloadView();
         setDisabledProperty();
     }
@@ -1003,17 +1016,7 @@ public class InGameScreenController {
 //_______________________________TradeOfferPopUpController______________________________________
 
     // __________________________________ShowLongestRoadWinner___________________________________
-    @OnInit
-    public void init() {
-        String gameId = gameDto._id();
-        subscriber.subscribe(pioneersApi.getPlayers(gameId), response -> {
-            if (response.isSuccessful() && response.body() != null) {
-                allPlayers.setAll(response.body());
-            } else {
-                System.err.println("Failed to load players: " + response.code());
-            }
-        }, Throwable::printStackTrace);
-    }
+
 
     @OnRender
     public void setupLongestRoadListener() {
@@ -1078,7 +1081,7 @@ public class InGameScreenController {
         if (maybeWinner.isEmpty()) {
             return;
         }
-        showBanner(inGameImageRepository.GAME_OVER_BANNER);
+        showBanner(inGameImageRepository.getBanner(GAME_OVER_BANNER_TYPE));
 
         // Wait 2 seconds before switching to GameOver screen
         PauseTransition pause = new PauseTransition(Duration.seconds(2));
