@@ -27,7 +27,7 @@ import static de.uniks.stp25.util.InGameImageRepository.*;
 @Component(view = "OwnResources.fxml")
 public class OwnResourcesComponent extends GridPane {
 
-    public enum ResourceType {
+    private enum ResourceType {
         BRICK, LUMBER, ORE, WOOL, GRAIN
     }
 
@@ -55,7 +55,7 @@ public class OwnResourcesComponent extends GridPane {
     @FXML
     Label woolLabel;
 
-    public Map<ResourceType, ImageView> imageViews = new EnumMap<>(ResourceType.class);
+    private final Map<ResourceType, ImageView> imageViews = new EnumMap<>(ResourceType.class);
     private final Map<ResourceType, Label> labels = new EnumMap<>(ResourceType.class);
     private final Map<ResourceType, String> stylePaths2D = Map.of(
             ResourceType.BRICK, BRICK_2D_PATH,

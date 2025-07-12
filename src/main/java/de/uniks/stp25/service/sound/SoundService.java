@@ -21,7 +21,7 @@ public class SoundService {
     }
 
     private void preloadAll() {
-        if (muted || Constants.isRunningInCI()) {
+        if (Constants.isRunningInCI()) {
             return;
         }
         for (SoundEffect effect : SoundEffect.values()) {
