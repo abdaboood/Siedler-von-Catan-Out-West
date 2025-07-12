@@ -40,6 +40,8 @@ class OwnResourcesComponentTest {
     EventListener listener;
     @Mock
     Subscriber subscriber;
+    @Mock
+    InGameImageRepository inGameImageRepository;
 
     private OwnResourcesComponent component;
 
@@ -57,8 +59,7 @@ class OwnResourcesComponentTest {
     void setUp() {
         component = new OwnResourcesComponent();
 
-        component.inGameImageRepository = new InGameImageRepository();
-
+        component.inGameImageRepository = inGameImageRepository;
         component.tokenStorage = tokenStorage;
         component.pioneersApi = pioneersApi;
         component.listener = listener;
@@ -100,7 +101,7 @@ class OwnResourcesComponentTest {
 
     @Test
     @DisplayName("initOwnResourceListener() updates resource labels for matching user")
-    void testInitOwnResourceListenerUpdatesLabels() throws Exception {
+    void testInitOwnResourceListenerUpdatesLabels() {
         // Arrange
         ResourceDto resources = new ResourceDto(0, 2, 3, 4, 5, 6);
         PlayerDto player = new PlayerDto(
@@ -119,8 +120,12 @@ class OwnResourcesComponentTest {
             component.initOwnResourceListener("game1", "user1");
             latch.countDown();
         });
-        assertTrue(latch.await(1, TimeUnit.SECONDS), "Listener callback timed out");
-        Thread.sleep(100);  // Zeit für Platform.runLater inside updateResources
+        try {
+            assertTrue(latch.await(1, TimeUnit.SECONDS), "Listener callback timed out");
+            Thread.sleep(100);  // Zeit für Platform.runLater inside updateResources
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
 
         // Assert
         assertEquals("3", component.bricksLabel.getText(), "Brick count");
@@ -132,7 +137,7 @@ class OwnResourcesComponentTest {
 
     @Test
     @DisplayName("initOwnResourceListener() does not update labels for non-matching user")
-    void testInitOwnResourceListenerNonMatchingUser() throws Exception {
+    void testInitOwnResourceListenerNonMatchingUser() {
         // Arrange
         ResourceDto resources = new ResourceDto(0, 1, 2, 3, 4, 5);
         PlayerDto other = new PlayerDto(
@@ -148,8 +153,12 @@ class OwnResourcesComponentTest {
             component.initOwnResourceListener("game1", "user1");
             latch.countDown();
         });
-        assertTrue(latch.await(1, TimeUnit.SECONDS));
-        Thread.sleep(50);
+        try {
+            assertTrue(latch.await(1, TimeUnit.SECONDS));
+            Thread.sleep(50);
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
 
         // Assert
         assertEquals("0", component.bricksLabel.getText(), "Brick label unchanged");
@@ -161,7 +170,7 @@ class OwnResourcesComponentTest {
 
     @Test
     @DisplayName("initOwnResourceListener() handles error gracefully")
-    void testInitOwnResourceListenerOnError() throws Exception {
+    void testInitOwnResourceListenerOnError() {
         // Arrange
         when(pioneersApi.getPlayers("game1"))
                 .thenReturn(Observable.error(new RuntimeException("API down")));
@@ -172,8 +181,12 @@ class OwnResourcesComponentTest {
             component.initOwnResourceListener("game1", "user1");
             latch.countDown();
         });
-        assertTrue(latch.await(1, TimeUnit.SECONDS));
-        Thread.sleep(50);
+        try {
+            assertTrue(latch.await(1, TimeUnit.SECONDS));
+            Thread.sleep(50);
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
 
         // Assert
         assertEquals("0", component.bricksLabel.getText(), "Brick label unchanged on error");
