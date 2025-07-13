@@ -14,13 +14,34 @@ import static de.uniks.stp25.util.Constants.MAP_TEMPLATE;
 import static de.uniks.stp25.util.Constants.MAP_TEMPLATE_BY_ID;
 
 public class MapTemplatesApi {
-	private final TokenStorage tokenStorage;
 	private final MapTemplateRetrofitService mapTemplateRetrofitService;
+	private final String token;
 
 	@Inject
 	public MapTemplatesApi(Retrofit retrofit, TokenStorage tokenStorage) {
 		this.mapTemplateRetrofitService = retrofit.create(MapTemplateRetrofitService.class);
-		this.tokenStorage = tokenStorage;
+		this.token = tokenStorage.getAccessToken();
+	}
+
+	public Observable<Response<MapTemplateDto>> getMapTemplateById(String _id) {
+		return mapTemplateRetrofitService.getMapTemplateById(token, _id);
+	}
+
+	public Observable<Response<MapTemplateDto>> getMapTemplate(String createdBy) {
+		return mapTemplateRetrofitService.getMapTemplate(token, createdBy);
+	}
+
+	public Observable<Response<MapTemplateDto>> createMapTemplate(MapTemplateDto mapTemplateDto) {
+		return mapTemplateRetrofitService.createMapTemplate(token, mapTemplateDto);
+	}
+
+	public Observable<Response<MapTemplateDto>> updateMapTemplate(String _id,
+	                                                              UpdateMapTemplateDto updateMapTemplateDto) {
+		return mapTemplateRetrofitService.patchMapTemplateById(token, _id, updateMapTemplateDto);
+	}
+
+	public Observable<Response<MapTemplateDto>> deleteMapTemplate(String _id) {
+		return mapTemplateRetrofitService.deleteMapTemplateById(token, _id);
 	}
 
 	public interface MapTemplateRetrofitService {
@@ -37,9 +58,9 @@ public class MapTemplatesApi {
 		                                                        @Path("id") String id);
 
 		@PATCH(MAP_TEMPLATE_BY_ID)
-		Observable<Response<UpdateMapTemplateDto>> patchMapTemplateById(@Header("Authorization") String accessToken,
-		                                                                @Path("id") String id,
-		                                                                @Body UpdateMapTemplateDto updateMapTemplateDto);
+		Observable<Response<MapTemplateDto>> patchMapTemplateById(@Header("Authorization") String accessToken,
+		                                                          @Path("id") String id,
+		                                                          @Body UpdateMapTemplateDto updateMapTemplateDto);
 
 		@DELETE(MAP_TEMPLATE_BY_ID)
 		Observable<Response<MapTemplateDto>> deleteMapTemplateById(@Header("Authorization") String accessToken,

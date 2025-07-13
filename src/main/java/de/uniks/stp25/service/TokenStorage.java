@@ -85,6 +85,10 @@ public class TokenStorage {
         return userId;
     }
 
+    public String getAuthorization(){
+        return "Bearer" + accessToken;
+    }
+
     public void setUserId(String userId) {
         this.userId = userId;
         // When User logs in creates userSettings and PersistenceService for this User
