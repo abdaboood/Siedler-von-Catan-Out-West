@@ -495,12 +495,23 @@ public class InGameScreenController {
         chatButton.setDisable(true);
         chatButton.setVisible(false);
     }
+    private double getScrollSensitivity() {
+        String os = System.getProperty("os.name").toLowerCase();
+//        if (os.contains("linux")) {
+//            return 0.5; // Reduzierte Sensitivität für Linux
+//        }
+        return 1.0; // Standard für Windows/Mac
+    }
 
     private void setupZoomAndPan() {
 
         mapWrapper.setOnScroll(e -> {
 
-            double zoomFactor = e.getDeltaY() > 0 ? 1.1 : 0.9;
+            // 🚀 NEUE VERSION mit Delta-Normalisierung:
+            double rawDelta = e.getDeltaY();
+            double normalizedDelta = Math.signum(rawDelta) * Math.min(Math.abs(rawDelta), 40.0);
+            double zoomFactor = normalizedDelta > 0 ? 1.1 : 0.9;
+
             double newZoom = zoomLevel * zoomFactor;
 
             double containerWidth = mapComponentContainer.getWidth();
