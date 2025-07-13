@@ -497,9 +497,9 @@ public class InGameScreenController {
     }
     private double getScrollSensitivity() {
         String os = System.getProperty("os.name").toLowerCase();
-//        if (os.contains("linux")) {
-//            return 0.5; // Reduzierte Sensitivität für Linux
-//        }
+        if (os.contains("linux")) {
+            return 0.5; // Reduzierte Sensitivität für Linux
+        }
         return 1.0; // Standard für Windows/Mac
     }
 
@@ -507,10 +507,16 @@ public class InGameScreenController {
 
         mapWrapper.setOnScroll(e -> {
 
-            // 🚀 NEUE VERSION mit Delta-Normalisierung:
+            // Platform-spezifische Scroll-Sensitivität
+            double scrollSensitivity = getScrollSensitivity();
+
             double rawDelta = e.getDeltaY();
             double normalizedDelta = Math.signum(rawDelta) * Math.min(Math.abs(rawDelta), 40.0);
-            double zoomFactor = normalizedDelta > 0 ? 1.1 : 0.9;
+
+            // Zoom-Faktor basierend auf normalisiertem Delta
+            double zoomFactor = normalizedDelta > 0 ?
+                    (1.0 + (0.1 * scrollSensitivity)) :
+                    (1.0 - (0.1 * scrollSensitivity));
 
             double newZoom = zoomLevel * zoomFactor;
 
