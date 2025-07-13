@@ -8,7 +8,7 @@ public record LoginResultDto(String createdAt,
                              String name,
                              String status,
                              String avatar,
-                             List<String> friends, // TODO karim: can this be deleted? should not be here according to swagger
+                             List<String> friends,
                              String accessToken,
                              String refreshToken) {
 }

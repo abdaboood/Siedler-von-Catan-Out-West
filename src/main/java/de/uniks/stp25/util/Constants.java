@@ -43,7 +43,7 @@ public class Constants {
     public static final String OFFLINE = "offline";
     public static final String LOGIN_SUCCESSFUL = "Login successfully";
 
-    public static final String BASE_API_URL = "https://pioneers.uniks.de/api/v3/";
+    public static final String BASE_API_URL = "https://pioneers.uniks.de/api/v4/";
     // Authentication
     public static final String LOGIN_URL = "auth/login";
     public static final String REFRESH_URL = "auth/refresh";

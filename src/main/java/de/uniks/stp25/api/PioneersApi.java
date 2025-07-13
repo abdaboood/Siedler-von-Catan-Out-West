@@ -24,20 +24,20 @@ public class PioneersApi {
     }
 
     /*TODO BELOW
-     *  overloaded methods for transition phase to API v3*/
+     *  overloaded methods for transition phase to API v4*/
     //------------DUMMY VALUES----------------//
     RobberDto dummyRobber = null;
     ResourceCountDto dummyResources = null;
     String dummyPartner = null;
+    DevelopmentCard dummyDevelopmentCard = null;
 
-    public Observable<Response<MoveDto>> postMove(String gameId, String action, CreateBuildingDto building, RobberDto robber, ResourceCountDto resources, String partner) {
-        CreateMoveDto move = new CreateMoveDto(action,robber,resources,partner, building);
+    public Observable<Response<MoveDto>> postMove(String gameId, String action, CreateBuildingDto building, RobberDto robber, ResourceCountDto resources, String partner, DevelopmentCard developmentCard) {
+        CreateMoveDto move = new CreateMoveDto(action, robber, resources, partner, building, developmentCard);
         String token = "Bearer " + tokenStorage.getAccessToken();
         return pioneersRetrofitService.postMove(token, gameId, move);
     }
-
     /*TODO ABOVE
-     *  overloaded methods for transition phase to API v3*/
+     *  overloaded methods for transition phase to API v4*/
 
     public Observable<Response<MapDto>> getMap(String gameId) {
         String token = "Bearer " + tokenStorage.getAccessToken();
@@ -69,8 +69,14 @@ public class PioneersApi {
         return pioneersRetrofitService.getBuilding(token, gameId, buildingId);
     }
 
+    public Observable<Response<MoveDto>> postMove(String gameId, String action, CreateBuildingDto building, RobberDto robber, ResourceCountDto resources, String partner) {
+        CreateMoveDto move = new CreateMoveDto(action, robber, resources, partner, building, dummyDevelopmentCard);
+        String token = "Bearer " + tokenStorage.getAccessToken();
+        return pioneersRetrofitService.postMove(token, gameId, move);
+    }
+
     public Observable<Response<MoveDto>> postMove(String gameId, String action, CreateBuildingDto building) {
-        CreateMoveDto move = new CreateMoveDto(action, dummyRobber, dummyResources, dummyPartner, building);
+        CreateMoveDto move = new CreateMoveDto(action, dummyRobber, dummyResources, dummyPartner, building, dummyDevelopmentCard);
         String token = "Bearer " + tokenStorage.getAccessToken();
         return pioneersRetrofitService.postMove(token, gameId, move);
     }
@@ -111,6 +117,7 @@ public class PioneersApi {
                 @Path("gameId") String gameId,
                 @Query("userId") String userId
         );
+
         @GET(PIONEERS_PLAYERS)
         Observable<Response<List<PlayerDto>>> getPlayers(
                 @Header("Authorization") String accessToken,
