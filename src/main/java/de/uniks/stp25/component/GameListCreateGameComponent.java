@@ -9,7 +9,6 @@ import de.uniks.stp25.api.dto.GameSettingsDto;
 import de.uniks.stp25.service.GameService;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.service.sound.SoundService;
-import de.uniks.stp25.service.sound.enums.SoundEffect;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import io.reactivex.rxjava3.disposables.Disposable;
 import jakarta.websocket.OnClose;
@@ -69,7 +68,14 @@ public class GameListCreateGameComponent extends StackPane {
     // Default values for map radius and victory points
     int mapRadius = 2;
     int victoryPoints = 10;
-    public GameSettingsDto gameSettings = new GameSettingsDto(mapRadius, victoryPoints);
+
+    //todo-APIv4 - PLEASE FIX this :D
+    String dummyTemplate = null;
+    boolean dummyBoolean = false;
+    int dummyStartingResources = 0;
+    public GameSettingsDto gameSettings = new GameSettingsDto(mapRadius, victoryPoints, dummyTemplate, dummyBoolean, dummyStartingResources);
+    //todo-APIv4 - PLEASE FIX this :D
+
     @Inject
     SoundService soundService;
 
@@ -178,7 +184,9 @@ public class GameListCreateGameComponent extends StackPane {
         if (selectedValue != null) {
             // Update game settings with the selected victory points
             victoryPoints = selectedValue;
-            gameSettings = new GameSettingsDto(mapRadius, victoryPoints);
+            //todo-APIv4 - PLEASE FIX this :D
+            gameSettings = new GameSettingsDto(mapRadius, victoryPoints, dummyTemplate, dummyBoolean, dummyStartingResources);
+            //todo-APIv4 - PLEASE FIX this :D
         }
     }
 
@@ -187,7 +195,9 @@ public class GameListCreateGameComponent extends StackPane {
         Integer selectedValue = mapSizeMenu.getValue();
         if (selectedValue != null) {
             mapRadius = selectedValue;
-            gameSettings = new GameSettingsDto(mapRadius, victoryPoints);
+            //todo-APIv4 - PLEASE FIX this :D
+            gameSettings = new GameSettingsDto(mapRadius, victoryPoints, dummyTemplate, dummyBoolean, dummyStartingResources);
+            //todo-APIv4 - PLEASE FIX this :D
         }
     }
 
