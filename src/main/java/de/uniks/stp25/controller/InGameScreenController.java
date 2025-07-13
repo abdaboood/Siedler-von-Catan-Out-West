@@ -497,10 +497,15 @@ public class InGameScreenController {
     }
 
     private void setupZoomAndPan() {
-
         mapWrapper.setOnScroll(e -> {
+            // 🚫 MINI-EVENTS IGNORIEREN (Linux-Chaos stoppen)
+            if (Math.abs(e.getDeltaY()) < 5) {
+                return;
+            }
 
-            double zoomFactor = e.getDeltaY() > 0 ? 1.1 : 0.9;
+            // 🎯 FESTE ZOOM-FAKTOREN (kein getDeltaY() mehr)
+            double zoomFactor = e.getDeltaY() > 0 ? 1.05 : 0.95;
+
             double newZoom = zoomLevel * zoomFactor;
 
             double containerWidth = mapComponentContainer.getWidth();
@@ -584,7 +589,6 @@ public class InGameScreenController {
 
                 lastMouseX = e.getX();
                 lastMouseY = e.getY();
-
             }
         });
 
