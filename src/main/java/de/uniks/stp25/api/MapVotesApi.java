@@ -23,6 +23,30 @@ public class MapVotesApi {
 		this.mapVotesRetrofitService = retrofit.create(MapVotesRetrofitService.class);
 	}
 
+	public Observable<Response<VoteDto>> getVoteByUserId(String userId) {
+		return mapVotesRetrofitService.getVotesByUserId(token, userId);
+	}
+
+	public Observable<Response<VoteDto>> getVoteByMapId(String mapId) {
+		return mapVotesRetrofitService.getVotesByMapId(token, mapId);
+	}
+
+	public Observable<Response<VoteDto>> getVotesByMapAndUserId(String mapId, String userId) {
+		return mapVotesRetrofitService.getVotesByMapAndUserId(token, mapId, userId);
+	}
+
+	public Observable<Response<VoteDto>> createVote(CreateVoteDto createVoteDto, String mapId) {
+		return mapVotesRetrofitService.createVote(token, mapId, createVoteDto);
+	}
+
+	public Observable<Response<VoteDto>> updateVote(CreateVoteDto createVoteDto, String mapId, String userId) {
+		return mapVotesRetrofitService.patchVote(token, mapId, userId, createVoteDto);
+	}
+
+	public Observable<Response<VoteDto>> deleteVote(String mapId, String userId) {
+		return mapVotesRetrofitService.deleteVote(token, mapId, userId);
+	}
+
 	public interface MapVotesRetrofitService {
 		@GET(VOTES_BY_USER_ID)
 		Observable<Response<VoteDto>> getVotesByUserId(@Header("Authorization") String accessToken,
@@ -47,10 +71,11 @@ public class MapVotesApi {
 		                                        @Path("mapId") String mapId,
 		                                        @Path("userId") String userId,
 		                                        @Body CreateVoteDto createVoteDto);
+
 		@DELETE(VOTES_BY_MAP_AND_USER_ID)
-		Observable<Response<VoteDto>> deleteVote(@Header("Authorization")String accessToken,
-		                                         @Path("mapId")String mapId,
-		                                         @Path("userId")String userId);
+		Observable<Response<VoteDto>> deleteVote(@Header("Authorization") String accessToken,
+		                                         @Path("mapId") String mapId,
+		                                         @Path("userId") String userId);
 
 	}
 
