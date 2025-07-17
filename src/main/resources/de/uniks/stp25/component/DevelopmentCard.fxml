@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.scene.control.Label?>
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.StackPane?>
 
-<fx:root fx:id="cardPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity"
-         onMouseClicked="#cardOnClicked" prefHeight="230.0" prefWidth="150.0" type="StackPane"
-         xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-         fx:controller="de.uniks.stp25.component.DevelopmentCardComponent">
-    <ImageView fx:id="cardImage" fitHeight="232.0" fitWidth="153.0" pickOnBounds="true" preserveRatio="true"/>
+<fx:root fx:id="cardPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" onMouseClicked="#cardOnClicked" prefHeight="230.0" prefWidth="150.0" type="StackPane" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.DevelopmentCardComponent">
+    <ImageView fx:id="cardImage" fitHeight="232.0" fitWidth="153.0" pickOnBounds="true" preserveRatio="true" />
+   <Label fx:id="cardType" prefHeight="48.0" prefWidth="68.0" text="Label" />
 </fx:root>

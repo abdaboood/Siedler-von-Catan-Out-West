@@ -28,7 +28,7 @@ public class DevelopmentCardLargeViewComponent extends StackPane {
 
     @OnRender
     public void setupRender() {
-        //this.cardImage.setImage();
+        //todo set image
     }
 
     @FXML
@@ -40,7 +40,7 @@ public class DevelopmentCardLargeViewComponent extends StackPane {
 
     @FXML
     public void useCardButtonOnClicked() {
-        // This method can be overridden in subclasses to handle use card button click events
+        // todo use card
     }
 
 }

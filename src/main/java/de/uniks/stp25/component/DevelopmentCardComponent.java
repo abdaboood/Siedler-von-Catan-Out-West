@@ -1,28 +1,34 @@
 package de.uniks.stp25.component;
 
+import de.uniks.stp25.api.dto.DevelopmentCardDto;
 import javafx.fxml.FXML;
+import javafx.scene.control.Label;
 import javafx.scene.effect.BoxBlur;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.controller.SubComponent;
-import org.fulib.fx.annotation.event.OnRender;
+import org.fulib.fx.annotation.event.OnDestroy;
+import org.fulib.fx.constructs.listview.ReusableItemComponent;
+import org.jetbrains.annotations.NotNull;
 
 import javax.inject.Inject;
 
 
 @Component(view = "DevelopmentCard.fxml")
-public class DevelopmentCardComponent extends StackPane {
+public class DevelopmentCardComponent extends StackPane implements ReusableItemComponent<DevelopmentCardDto> {
     // ------ fxml objects ------ //
     @FXML
     StackPane cardPane;
+    @FXML
+    Label cardType;
     @FXML
     ImageView cardImage;
 
     public StackPane inGamePane;
     public StackPane cardsScreenPane;
 
-    // ------ Injections ------ //
+    // ------ SubComponents ------ //
     @Inject
     @SubComponent
     DevelopmentCardLargeViewComponent developmentCardLargeViewComponent;
@@ -32,15 +38,16 @@ public class DevelopmentCardComponent extends StackPane {
     public DevelopmentCardComponent() {
     }
 
-    @OnRender
-    public void setupRender() {
-        // this.cardImage.setImage(new Image("path/to/card/image.png"));
+
+    @Override
+    public void setItem(@NotNull DevelopmentCardDto item) {
+        //todo set image
+        this.cardType.setText(item.type());
     }
 
 
     @FXML
     public void cardOnClicked() {
-        // This method can be overridden in subclasses to handle card click events
         developmentCardLargeViewComponent.cardsScreenPane = this.cardsScreenPane;
         developmentCardLargeViewComponent.inGamePane = this.inGamePane;
 
@@ -48,4 +55,11 @@ public class DevelopmentCardComponent extends StackPane {
         this.cardsScreenPane.setDisable(true);
         this.inGamePane.getChildren().add(developmentCardLargeViewComponent);
     }
+
+    @OnDestroy
+    public void onDestroy() {
+        //todo
+    }
+
+
 }
