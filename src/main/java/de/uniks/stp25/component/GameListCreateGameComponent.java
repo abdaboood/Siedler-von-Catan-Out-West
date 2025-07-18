@@ -116,9 +116,6 @@ public class GameListCreateGameComponent extends StackPane {
     }
 
     public void createGame() {
-        if (gameSettings== null) {
-            System.out.println("HELOOOOOOOOo ITS NULL");
-        }
         if (gameService.isValid(gameNameField.getText(), passwordField.getText())) {
             gamesApi.createGame(gameNameField.getText(), passwordField.getText(), gameSettings, false).subscribe(response -> {
                 if (response.isSuccessful()) {

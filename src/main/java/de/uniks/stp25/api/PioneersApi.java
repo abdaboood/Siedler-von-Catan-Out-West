@@ -91,6 +91,18 @@ public class PioneersApi {
         return pioneersRetrofitService.patchPlayer(token, gameId, userId, updatePlayerDto);
     }
 
+
+    public Observable<Response<MoveV4Dto>> postMoveV4(String gameId, String action, CreateBuildingDto building, RobberDto robber, ResourceCountDto resources, String partner, String developmentCard) {
+        CreateMoveV4Dto move = new CreateMoveV4Dto(action,robber,resources,partner, building, developmentCard);
+        String token = "Bearer " + tokenStorage.getAccessToken();
+        return pioneersRetrofitService.postMoveV4(token, gameId, move);
+    }
+
+     public Observable<Response<PlayerV4Dto>> getPlayerV4(String gameId, String userId) {
+        String token = "Bearer " + tokenStorage.getAccessToken();
+        return pioneersRetrofitService.getPlayerV4(token, gameId, userId);
+    }
+
     interface PioneersRetrofitService {
         @GET(PIONEERS_MAP)
         Observable<Response<MapDto>> getMap(
@@ -156,6 +168,20 @@ public class PioneersApi {
                 @Path("gameId") String gameId,
                 @Path("userId") String userId,
                 @Body UpdatePlayerDto updatePlayerDto
+        );
+
+        @POST(PIONEERS_MOVE)
+        Observable<Response<MoveV4Dto>> postMoveV4(
+                @Header("Authorization") String accessToken,
+                @Path("gameId") String gameId,
+                @Body CreateMoveV4Dto move
+        );
+
+        @GET(PIONEERS_PLAYERS_BY_ID)
+        Observable<Response<PlayerV4Dto>> getPlayerV4(
+                @Header("Authorization") String accessToken,
+                @Path("gameId") String gameId,
+                @Path("userId") String userId
         );
     }
 }
