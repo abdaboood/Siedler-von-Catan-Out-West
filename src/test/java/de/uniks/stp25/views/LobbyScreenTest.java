@@ -104,6 +104,12 @@ public class LobbyScreenTest extends ApplicationTest {
         clickOn("#createGameButton");
         clickOn("#gameNameField").write("#Test");
         clickOn("#passwordField").write("123");
+        clickOn("#mapSizeMenu");
+        type(KeyCode.DOWN);
+        type(KeyCode.ENTER);
+        clickOn("#victoryPointsMenu");
+        type(KeyCode.DOWN);
+        type(KeyCode.ENTER);
         clickOn("#createButton");
 
         assertEquals("Out West - LobbyScreen", stage.getTitle());
@@ -188,6 +194,12 @@ public class LobbyScreenTest extends ApplicationTest {
         clickOn("#settingsButton");
         clickOn("#nameField").write("Test Name");
         clickOn("#passwordField").write("Test Password");
+        clickOn("#mapSizeMenu");
+        type(KeyCode.DOWN);
+        type(KeyCode.ENTER);
+        clickOn("#victoryPointsMenu");
+        type(KeyCode.DOWN);
+        type(KeyCode.ENTER);
         clickOn("#applyButton");
 
         clickOn("#settingsButton");
