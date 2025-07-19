@@ -592,7 +592,7 @@ public class GameBoardComponent extends Pane {
             imageView.setLayoutY(center.getY() - robberSize * 0.7);
             this.getChildren().add(imageView);
         } catch (Exception e) {
-            System.err.println("Error rendering rob: " + e.getMessage());
+            System.err.println("Error rendering robber: " + e.getMessage());
         }
     }
 

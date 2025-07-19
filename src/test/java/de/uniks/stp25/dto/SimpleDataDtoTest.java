@@ -706,7 +706,7 @@ public class SimpleDataDtoTest {
         }
 
         @Test
-        @DisplayName("should handle rob on desert")
+        @DisplayName("should handle robber on desert")
         void shouldHandleRobberOnDesert() {
             // Arrange
             RobberDto dto = new RobberDto(0.0, 0.0, 0.0, null);
@@ -719,7 +719,7 @@ public class SimpleDataDtoTest {
         }
 
         @Test
-        @DisplayName("should handle rob with target")
+        @DisplayName("should handle robber with target")
         void shouldHandleRobberWithTarget() {
             // Arrange
             RobberDto dto = new RobberDto(1.0, 1.0, -2.0, "victim_player");
@@ -729,7 +729,7 @@ public class SimpleDataDtoTest {
         }
 
         @Test
-        @DisplayName("should handle rob without target")
+        @DisplayName("should handle robber without target")
         void shouldHandleRobberWithoutTarget() {
             // Arrange
             RobberDto dto = new RobberDto(2.0, -1.0, -1.0, null);
@@ -739,7 +739,7 @@ public class SimpleDataDtoTest {
         }
 
         @Test
-        @DisplayName("should handle different rob positions")
+        @DisplayName("should handle different robber positions")
         void shouldHandleDifferentRobberPositions() {
             // Arrange
             RobberDto dto1 = new RobberDto(-1.0, 2.0, -1.0, "player1");

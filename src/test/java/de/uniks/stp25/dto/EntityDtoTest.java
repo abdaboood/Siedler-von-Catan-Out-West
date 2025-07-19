@@ -640,7 +640,7 @@ public class EntityDtoTest {
         }
 
         @Test
-        @DisplayName("should handle rob action")
+        @DisplayName("should handle robber action")
         void shouldHandleRobberAction() {
             // Arrange
             RobberDto robber = new RobberDto(2.0, -1.0, -1.0, "victim");

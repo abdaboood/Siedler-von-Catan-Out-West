@@ -528,7 +528,7 @@ public class PioneersApiTest {
 
         pioneersApi.postMove("game123", "build", building);
 
-        // Verify that the simple version uses dummy values (null for rob, resources, partner)
+        // Verify that the simple version uses dummy values (null for robber, resources, partner)
         verify(pioneersRetrofitService).postMove(eq("Bearer test-token"), eq("game123"), any());
     }
 

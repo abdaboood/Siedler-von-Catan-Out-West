@@ -175,7 +175,7 @@ public class GameBoardModelTest {
         }
 
         @Test
-        @DisplayName("setRobberPosition sets rob correctly")
+        @DisplayName("setRobberPosition sets robber correctly")
         void testSetRobberPosition_SetsCorrectly() {
             // Arrange - Point3D mapping: (x, y, z) -> Hex(x, z, y)
             Point3D robberPos = new Point3D(2.0, -3.0, 1.0);
@@ -320,9 +320,9 @@ public class GameBoardModelTest {
         }
 
         @Test
-        @DisplayName("Multiple initializations reset rob position to desert")
+        @DisplayName("Multiple initializations reset robber position to desert")
         void testMultipleInitializations_RobberPositionUnaffected() {
-            // Arrange - set rob position manually
+            // Arrange - set robber position manually
             Point3D robberPos = new Point3D(1.0, -3.0, 2.0);
             model.setRobberPosition(robberPos);
 
@@ -335,10 +335,10 @@ public class GameBoardModelTest {
             List<TileDto> tiles = List.of(mockTileDto1);
             when(mockMapDto.tiles()).thenReturn(tiles);
 
-            // Act - initialize board (this should reset rob to desert)
+            // Act - initialize board (this should reset robber to desert)
             model.initializeBoard(mockMapDto, Collections.emptyList());
 
-            // Assert - rob position should now be on desert hex
+            // Assert - robber position should now be on desert hex
             assertNotNull(model.getRobberPosition());
             assertEquals(new Hex(5, -3, -2), model.getRobberPosition());
         }
