@@ -26,6 +26,7 @@ import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.effect.BoxBlur;
 import javafx.scene.effect.GaussianBlur;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -110,7 +111,6 @@ public class InGameScreenController {
     public VBox inGameTimerContainer;
     @FXML
     public HBox soundEffectContainer;
-
     @FXML
     StackPane longestRoadPane;
     @FXML
@@ -121,7 +121,10 @@ public class InGameScreenController {
     VBox mainContent;
     @FXML
     ImageView boardImage;
-
+    @FXML
+    Button showCardsButton;
+    @FXML
+    StackPane popupLayer;
     // ------ Params ------ //
 
     @Param("gameId")
@@ -169,6 +172,9 @@ public class InGameScreenController {
     @SubComponent
     @Inject
     SoundEffectMuteComponent soundEffectMuteComponent;
+    @SubComponent
+    @Inject
+    DevelopmentCardsScreenComponent developmentCardsScreenCom;
 
     // ------ Injections ------ //
 
@@ -1029,7 +1035,8 @@ public class InGameScreenController {
         subscriber.subscribe(eventListener.listen("games." + gameId + ".players.*.*", PlayerDto.class), event -> Platform.runLater(() -> {
             switch (event.suffix()) {
                 case "created" -> allPlayers.add(event.data());
-                case "updated" -> allPlayers.replaceAll(p -> p.userId().equals(event.data().userId()) ? event.data() : p);
+                case "updated" ->
+                        allPlayers.replaceAll(p -> p.userId().equals(event.data().userId()) ? event.data() : p);
                 case "deleted" -> allPlayers.removeIf(p -> p.userId().equals(event.data().userId()));
             }
             updateLongestRoadWinner();
@@ -1093,6 +1100,18 @@ public class InGameScreenController {
         pause.play();
     }
 // __________________________________GameWinnerListener___________________________________
+
+    @FXML
+    public void showCardsButtonOnClicked() {
+        developmentCardsScreenCom.inGamePane = this.root;
+        developmentCardsScreenCom.inGameBackground = this.backgroundView;
+        developmentCardsScreenCom.inGameContent = this.mainContent;
+        this.backgroundView.setEffect(new BoxBlur(10, 10, 3));
+        this.mainContent.setDisable(true);
+        this.mainContent.setEffect(new BoxBlur(10, 10, 3));
+
+        this.root.getChildren().add(developmentCardsScreenCom);
+    }
 
     // ------ Destroy Methods ------ //
 
