@@ -33,6 +33,8 @@ public class DevelopmentCardComponent extends StackPane implements ReusableItemC
     @SubComponent
     DevelopmentCardLargeViewComponent developmentCardLargeViewComponent;
 
+    private DevelopmentCardDto currentCard;
+
 
     @Inject
     public DevelopmentCardComponent() {
@@ -43,13 +45,18 @@ public class DevelopmentCardComponent extends StackPane implements ReusableItemC
     public void setItem(@NotNull DevelopmentCardDto item) {
         //todo set image
         this.cardType.setText(item.type());
+        this.setCard(item);
     }
 
+    public void setCard(DevelopmentCardDto card) {
+        this.currentCard = card;
+    }
 
     @FXML
     public void cardOnClicked() {
         developmentCardLargeViewComponent.cardsScreenPane = this.cardsScreenPane;
         developmentCardLargeViewComponent.inGamePane = this.inGamePane;
+        developmentCardLargeViewComponent.setCard(this.currentCard);
 
         this.cardsScreenPane.setEffect(new BoxBlur(10, 10, 3));
         this.cardsScreenPane.setDisable(true);
