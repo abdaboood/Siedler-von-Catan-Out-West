@@ -6,6 +6,6 @@ public record CreateMoveDto(
         ResourceCountDto resources,
         String partner,
         CreateBuildingDto building,
-        DevelopmentCard developmentCard
+        String developmentCard
 ) {
 }

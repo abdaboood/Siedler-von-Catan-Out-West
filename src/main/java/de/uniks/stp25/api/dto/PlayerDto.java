@@ -14,9 +14,8 @@ public record PlayerDto(String gameId,
                         boolean hasLongestRoad,
                         boolean hasLargestArmy,
                         ResourceCountDto previousTradeOffer,
-                        List<DevelopmentCard> developmentCards
+                        List<DevelopmentCard> developmentCards,
                         //todo clarify necessity of trade status with Rames and Nima
-
-
-                        ) {
+                        double tradeStatus
+) {
 }

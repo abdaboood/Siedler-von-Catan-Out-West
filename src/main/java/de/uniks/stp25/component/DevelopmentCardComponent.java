@@ -1,6 +1,6 @@
 package de.uniks.stp25.component;
 
-import de.uniks.stp25.api.dto.DevelopmentCardDto;
+import de.uniks.stp25.api.dto.DevelopmentCard;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.effect.BoxBlur;
@@ -16,7 +16,7 @@ import javax.inject.Inject;
 
 
 @Component(view = "DevelopmentCard.fxml")
-public class DevelopmentCardComponent extends StackPane implements ReusableItemComponent<DevelopmentCardDto> {
+public class DevelopmentCardComponent extends StackPane implements ReusableItemComponent<DevelopmentCard> {
     // ------ fxml objects ------ //
     @FXML
     StackPane cardPane;
@@ -33,7 +33,7 @@ public class DevelopmentCardComponent extends StackPane implements ReusableItemC
     @SubComponent
     DevelopmentCardLargeViewComponent developmentCardLargeViewComponent;
 
-    private DevelopmentCardDto currentCard;
+    private DevelopmentCard currentCard;
 
 
     @Inject
@@ -42,13 +42,13 @@ public class DevelopmentCardComponent extends StackPane implements ReusableItemC
 
 
     @Override
-    public void setItem(@NotNull DevelopmentCardDto item) {
+    public void setItem(@NotNull DevelopmentCard item) {
         //todo set image
         this.cardType.setText(item.type());
         this.setCard(item);
     }
 
-    public void setCard(DevelopmentCardDto card) {
+    public void setCard(DevelopmentCard card) {
         this.currentCard = card;
     }
 
@@ -67,6 +67,4 @@ public class DevelopmentCardComponent extends StackPane implements ReusableItemC
     public void onDestroy() {
         //todo
     }
-
-
 }
