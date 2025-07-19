@@ -96,7 +96,7 @@ public class GameServiceTest {
     @Test
     public void createGameTest() {
         //todo hier fuer api v3 gamesettingsDto/boolean values hinzugefuegt ,immer false
-        GameSettingsDto dummySettings = new GameSettingsDto(3, 10);
+        GameSettingsDto dummySettings = new GameSettingsDto(3, 10, null, false, 0);
         boolean dummyBoolean = false;
 
         GameDto mockGameDto = new GameDto("10:00", "11:00", "123", "Test-Game", "User1", 1, false, dummySettings);
@@ -136,7 +136,7 @@ public class GameServiceTest {
         });
 
         //todo hier fuer api v3 gamesettingsDto/boolean values hinzugefuegt ,immer false
-        GameSettingsDto dummySettings = new GameSettingsDto(3, 10);
+        GameSettingsDto dummySettings = new GameSettingsDto(3, 10, null, false, 0);
         boolean dummyBoolean = false;
 
         Observable<Response<GameDto>> observable = Observable.just(mockResponse);

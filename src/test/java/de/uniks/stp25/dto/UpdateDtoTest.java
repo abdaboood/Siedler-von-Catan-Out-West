@@ -88,7 +88,7 @@ public class UpdateDtoTest {
             String name = "Updated Game Name";
             String owner = "new_owner_123";
             Boolean started = true;
-            GameSettingsDto gameSettings = new GameSettingsDto(4, 12);
+            GameSettingsDto gameSettings = new GameSettingsDto(4, 12, null, false, 0);
             String password = "new_password";
 
             // Act
@@ -164,7 +164,7 @@ public class UpdateDtoTest {
         @DisplayName("should handle settings update only")
         void shouldHandleSettingsUpdateOnly() {
             // Arrange
-            GameSettingsDto newSettings = new GameSettingsDto(5, 15);
+            GameSettingsDto newSettings = new GameSettingsDto(5, 15, null, false, 0);
             UpdateGameDto dto = new UpdateGameDto(null, null, null, newSettings, null);
 
             // Assert

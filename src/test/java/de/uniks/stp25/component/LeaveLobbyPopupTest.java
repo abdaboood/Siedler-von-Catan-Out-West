@@ -86,7 +86,7 @@ public class LeaveLobbyPopupTest {
     @Test
     public void testHostTransfersHostAndLeaves() {
         //todo hier fuer api v3 gamesettingsDto values hinzugefuegt ,immer false
-        GameSettingsDto dummySettings = new GameSettingsDto(3, 10);
+        GameSettingsDto dummySettings = new GameSettingsDto(3, 10, null, false, 0);
         boolean dummyBoolean = false;
         when(tokenStorage.getUserId()).thenReturn("host123");
         GameDto game = new GameDto("created", "updated", "gameId123", "Test Game", "host123", 1,dummyBoolean, dummySettings);
@@ -121,7 +121,7 @@ public class LeaveLobbyPopupTest {
     @Test
     public void testHostDeletesGame() {
         //todo hier fuer api v3 gamesettingsDto values hinzugefuegt ,immer false
-        GameSettingsDto dummySettings = new GameSettingsDto(3, 10);
+        GameSettingsDto dummySettings = new GameSettingsDto(3, 10, null, false, 0);
         when(tokenStorage.getUserId()).thenReturn("host123");
         GameDto game = new GameDto("created", "updated", "gameId123", "Test Game", "host123", 1, false,dummySettings);
 
@@ -137,7 +137,7 @@ public class LeaveLobbyPopupTest {
     @Test
     public void testMemberLeavesGame() {
         //todo hier fuer api v3 gamesettingsDto values hinzugefuegt ,immer false
-        GameSettingsDto dummySettings = new GameSettingsDto(3, 10);
+        GameSettingsDto dummySettings = new GameSettingsDto(3, 10, null, false, 0);
         when(tokenStorage.getUserId()).thenReturn("user456");
         GameDto game = new GameDto("created", "updated", "gameId123", "Test Game", "host123", 1, false,dummySettings);
 

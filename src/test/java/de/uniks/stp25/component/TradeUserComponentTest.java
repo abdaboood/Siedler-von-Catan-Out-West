@@ -79,7 +79,7 @@ class TradeUserComponentTest {
                 0,
                 new ResourceDto(0, 0, 0, 0, 0, 0),
                 new RemainingBuildingDto(5, 4, 15),
-                0.0, 0.0, null
+                0.0, 0.0, false, false, null, null
         );
         UserDto user = new UserDto("UserName", null, "pw");
         Response<UserDto> response = Response.success(user);

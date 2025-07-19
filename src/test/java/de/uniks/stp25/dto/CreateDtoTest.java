@@ -169,7 +169,7 @@ public class CreateDtoTest {
             // Arrange
             String name = "Test Game";
             boolean started = false;
-            GameSettingsDto settings = new GameSettingsDto(3, 10);
+            GameSettingsDto settings = new GameSettingsDto(3, 10, null, false, 0);
             String password = "secret123";
 
             // Act
@@ -188,7 +188,7 @@ public class CreateDtoTest {
             // Arrange
             String name = "Started Game";
             boolean started = true;
-            GameSettingsDto settings = new GameSettingsDto(4, 12);
+            GameSettingsDto settings = new GameSettingsDto(4, 12, null, false, 0);
             String password = null;
 
             // Act
@@ -206,7 +206,7 @@ public class CreateDtoTest {
             // Arrange
             String name = "Public Game";
             boolean started = false;
-            GameSettingsDto settings = new GameSettingsDto(2, 8);
+            GameSettingsDto settings = new GameSettingsDto(2, 8, null, false, 0);
             String password = null;
 
             // Act
@@ -469,7 +469,7 @@ public class CreateDtoTest {
             CreateBuildingDto building = new CreateBuildingDto(0, 1, -1, 2, "settlement");
 
             // Act
-            CreateMoveDto dto = new CreateMoveDto(action, rob, resources, partner, building);
+            CreateMoveDto dto = new CreateMoveDto(action, rob, resources, partner, building, null);
 
             // Assert
             assertEquals(action, dto.action());
@@ -490,7 +490,7 @@ public class CreateDtoTest {
             CreateBuildingDto building = null;
 
             // Act
-            CreateMoveDto dto = new CreateMoveDto(action, rob, resources, partner, building);
+            CreateMoveDto dto = new CreateMoveDto(action, rob, resources, partner, building, null);
 
             // Assert
             assertEquals("roll", dto.action());
@@ -511,7 +511,7 @@ public class CreateDtoTest {
             CreateBuildingDto building = null;
 
             // Act
-            CreateMoveDto dto = new CreateMoveDto(action, rob, resources, partner, building);
+            CreateMoveDto dto = new CreateMoveDto(action, rob, resources, partner, building, null);
 
             // Assert
             assertEquals("trade", dto.action());
@@ -532,7 +532,7 @@ public class CreateDtoTest {
             CreateBuildingDto building = null;
 
             // Act
-            CreateMoveDto dto = new CreateMoveDto(action, rob, resources, partner, building);
+            CreateMoveDto dto = new CreateMoveDto(action, rob, resources, partner, building, null);
 
             // Assert
             assertEquals("rob", dto.action());
@@ -554,7 +554,7 @@ public class CreateDtoTest {
             CreateBuildingDto building = null;
 
             // Act
-            CreateMoveDto dto = new CreateMoveDto(action, rob, resources, partner, building);
+            CreateMoveDto dto = new CreateMoveDto(action, rob, resources, partner, building, null);
 
             // Assert
             assertEquals("end_turn", dto.action());

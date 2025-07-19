@@ -67,7 +67,7 @@ public class GroupMemberListTest {
 
     @BeforeEach
     void setUp() {
-        groupMemberList.gameDto = new GameDto("", "", "1", "test", "1", 1, false, new GameSettingsDto(0, 0));
+        groupMemberList.gameDto = new GameDto("", "", "1", "test", "1", 1, false, new GameSettingsDto(0, 0, null, false, 0));
         groupMemberList.subscriber = subscriber;
         webSocketSubject = PublishSubject.create();
     }
@@ -82,7 +82,7 @@ public class GroupMemberListTest {
     @DisplayName("Test setItem method")
     void testSetItem() throws InterruptedException {
         // Arrange
-        GameDto gameDto = new GameDto("", "", "1", "test", "1", 1, false, new GameSettingsDto(0, 0));
+        GameDto gameDto = new GameDto("", "", "1", "test", "1", 1, false, new GameSettingsDto(0, 0, null, false, 0));
         Member member1 = new Member("", "", "1", "user1", true, "red", false);
         Member member2 = new Member("", "", "1", "user2", false, "blue", false);
         List<Member> members = List.of(member1, member2);
@@ -114,7 +114,7 @@ public class GroupMemberListTest {
     @DisplayName("Test WebSocket event - created")
     void testWebSocketEvent_Created() throws InterruptedException {
         // Arrange
-        GameDto gameDto = new GameDto("", "", "1", "test", "1", 1, false, new GameSettingsDto(0, 0));
+        GameDto gameDto = new GameDto("", "", "1", "test", "1", 1, false, new GameSettingsDto(0, 0, null, false, 0));
         when(gameMembersApi.getMembers("1")).thenReturn(Observable.just(Response.success(List.of())));
         when(eventListener.listen("games.1.members.*.*", Member.class)).thenReturn(webSocketSubject);
 
@@ -142,7 +142,7 @@ public class GroupMemberListTest {
     void testWebSocketEvent_Updated() throws InterruptedException {
         // Arrange
         Member memberToUpdate = new Member("", "", "1", "user1", true, "red", false);
-        GameDto gameDto = new GameDto("", "", "1", "test", "1", 1, false, new GameSettingsDto(0, 0));
+        GameDto gameDto = new GameDto("", "", "1", "test", "1", 1, false, new GameSettingsDto(0, 0, null, false, 0));
         when(gameMembersApi.getMembers("1")).thenReturn(Observable.just(Response.success(List.of(memberToUpdate))));
         when(eventListener.listen("games.1.members.*.*", Member.class)).thenReturn(webSocketSubject);
 
@@ -171,7 +171,7 @@ public class GroupMemberListTest {
     void testWebSocketEvent_Deleted() throws InterruptedException {
         // Arrange
         Member memberToDelete = new Member("", "", "1", "user1", true, "red", false);
-        GameDto gameDto = new GameDto("", "", "1", "test", "1", 1, false, new GameSettingsDto(0, 0));
+        GameDto gameDto = new GameDto("", "", "1", "test", "1", 1, false, new GameSettingsDto(0, 0, null, false, 0));
         when(gameMembersApi.getMembers("1")).thenReturn(Observable.just(Response.success(List.of(memberToDelete))));
         when(eventListener.listen("games.1.members.*.*", Member.class)).thenReturn(webSocketSubject);
 
@@ -197,7 +197,7 @@ public class GroupMemberListTest {
     void testWebSocketEvent_Deleted_Self() throws InterruptedException {
         // Arrange
         Member self = new Member("", "", "1", "self", true, "red", false);
-        GameDto gameDto = new GameDto("", "", "1", "test", "1", 1, false, new GameSettingsDto(0, 0));
+        GameDto gameDto = new GameDto("", "", "1", "test", "1", 1, false, new GameSettingsDto(0, 0, null, false, 0));
         when(gameMembersApi.getMembers("1")).thenReturn(Observable.just(Response.success(List.of(self))));
         when(eventListener.listen("games.1.members.*.*", Member.class)).thenReturn(webSocketSubject);
         when(tokenStorage.getUserId()).thenReturn("self");
@@ -222,7 +222,7 @@ public class GroupMemberListTest {
     @DisplayName("Test destroy method")
     void testDestroy() {
         // Arrange
-        GameDto gameDto = new GameDto("", "", "1", "test", "1", 1, false, new GameSettingsDto(0, 0));
+        GameDto gameDto = new GameDto("", "", "1", "test", "1", 1, false, new GameSettingsDto(0, 0, null, false, 0));
         when(gameMembersApi.getMembers("1")).thenReturn(Observable.just(Response.success(List.of())));
         when(eventListener.listen("games.1.members.*.*", Member.class)).thenReturn(webSocketSubject);
 
@@ -241,7 +241,7 @@ public class GroupMemberListTest {
     @DisplayName("Test duplicate member prevention")
     void testDuplicateMemberPrevention() throws InterruptedException {
         // Arrange
-        GameDto gameDto = new GameDto("", "", "1", "test", "1", 1, false, new GameSettingsDto(0, 0));
+        GameDto gameDto = new GameDto("", "", "1", "test", "1", 1, false, new GameSettingsDto(0, 0, null, false, 0));
         when(gameMembersApi.getMembers("1")).thenReturn(Observable.just(Response.success(List.of())));
         when(eventListener.listen("games.1.members.*.*", Member.class)).thenReturn(webSocketSubject);
 
@@ -268,7 +268,7 @@ public class GroupMemberListTest {
     @DisplayName("Test setItem with null response body")
     void testSetItemWithNullResponseBody() throws InterruptedException {
         // Arrange
-        GameDto gameDto = new GameDto("", "", "1", "test", "1", 1, false, new GameSettingsDto(0, 0));
+        GameDto gameDto = new GameDto("", "", "1", "test", "1", 1, false, new GameSettingsDto(0, 0, null, false, 0));
         when(gameMembersApi.getMembers("1")).thenReturn(Observable.just(Response.success(null)));
         when(eventListener.listen("games.1.members.*.*", Member.class)).thenReturn(webSocketSubject);
 
@@ -286,8 +286,8 @@ public class GroupMemberListTest {
     @DisplayName("Test multiple setItem calls")
     void testMultipleSetItemCalls() throws InterruptedException {
         // Arrange
-        GameDto gameDto1 = new GameDto("", "", "1", "test", "1", 1, false, new GameSettingsDto(0, 0));
-        GameDto gameDto2 = new GameDto("", "", "2", "test2", "2", 2, false, new GameSettingsDto(0, 0));
+        GameDto gameDto1 = new GameDto("", "", "1", "test", "1", 1, false, new GameSettingsDto(0, 0, null, false, 0));
+        GameDto gameDto2 = new GameDto("", "", "2", "test2", "2", 2, false, new GameSettingsDto(0, 0, null, false, 0));
 
         Member member1 = new Member("", "", "1", "user1", true, "red", false);
         Member member2 = new Member("", "", "2", "user2", false, "blue", false);
@@ -316,7 +316,7 @@ public class GroupMemberListTest {
     @DisplayName("Test API exception handling")
     void testApiExceptionHandling() throws InterruptedException {
         // Arrange
-        GameDto gameDto = new GameDto("", "", "1", "test", "1", 1, false, new GameSettingsDto(0, 0));
+        GameDto gameDto = new GameDto("", "", "1", "test", "1", 1, false, new GameSettingsDto(0, 0, null, false, 0));
         when(gameMembersApi.getMembers("1")).thenReturn(Observable.error(new RuntimeException("API Error")));
         when(eventListener.listen("games.1.members.*.*", Member.class)).thenReturn(webSocketSubject);
 
@@ -334,7 +334,7 @@ public class GroupMemberListTest {
     @DisplayName("Test WebSocket event with unknown suffix")
     void testWebSocketEventUnknownSuffix() throws InterruptedException {
         // Arrange
-        GameDto gameDto = new GameDto("", "", "1", "test", "1", 1, false, new GameSettingsDto(0, 0));
+        GameDto gameDto = new GameDto("", "", "1", "test", "1", 1, false, new GameSettingsDto(0, 0, null, false, 0));
         when(gameMembersApi.getMembers("1")).thenReturn(Observable.just(Response.success(List.of())));
         when(eventListener.listen("games.1.members.*.*", Member.class)).thenReturn(webSocketSubject);
 

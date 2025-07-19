@@ -77,7 +77,7 @@ class TradeOfferPopUpComponentTest {
                 userId, userId, gameId, false, 0,
                 new ResourceDto(0, 1, 2, 3, 4, 5), // 6 Werte!
                 new RemainingBuildingDto(5, 4, 15),
-                0.0, 0.0, null
+                0.0, 0.0, false, false, null, null
         );
         when(pioneersApi.getPlayer(gameId, userId)).thenReturn(Observable.just(Response.success(me)));
 
@@ -114,7 +114,7 @@ class TradeOfferPopUpComponentTest {
                 userId, userId, gameId, false, 0,
                 new ResourceDto(0, 1, 2, 3, 4, 5),
                 new RemainingBuildingDto(5, 4, 15),
-                0.0, 0.0, null
+                0.0, 0.0, false, false, null, null
         );
         when(pioneersApi.getPlayer(gameId, userId)).thenReturn(Observable.just(Response.success(me)));
 
@@ -162,7 +162,7 @@ class TradeOfferPopUpComponentTest {
                 userId, userId, gameId, false, 0,
                 new ResourceDto(0, 1, 2, 3, 4, 5),
                 new RemainingBuildingDto(5, 4, 15),
-                0.0, 0.0, null
+                0.0, 0.0, false, false, null, null
         );
         when(pioneersApi.getPlayer(gameId, userId)).thenReturn(Observable.just(Response.success(me)));
 
@@ -225,7 +225,7 @@ class TradeOfferPopUpComponentTest {
                 userId, userId, gameId, false, 0,
                 new ResourceDto(0, 0, 0, 0, 0, 0),
                 new RemainingBuildingDto(5, 4, 15),
-                0.0, 0.0, null
+                0.0, 0.0, false, false, null, null
         );
         when(pioneersApi.getPlayer(gameId, userId)).thenReturn(Observable.just(Response.success(me)));
 
@@ -252,7 +252,7 @@ class TradeOfferPopUpComponentTest {
                 userId, userId, gameId, false, 0,
                 new ResourceDto(1, 1, 1, 1, 1, 1),
                 new RemainingBuildingDto(5, 4, 15),
-                0.0, 0.0, null
+                0.0, 0.0, false, false, null, null
         );
         when(pioneersApi.getPlayer(gameId, userId)).thenReturn(Observable.just(Response.success(me)));
 
@@ -284,7 +284,7 @@ class TradeOfferPopUpComponentTest {
                 userId, userId, gameId, false, 0,
                 new ResourceDto(99, 99, 99, 99, 99, 99),
                 new RemainingBuildingDto(5, 4, 15),
-                0.0, 0.0, null
+                0.0, 0.0, false, false, null, null
         );
         when(pioneersApi.getPlayer(gameId, userId)).thenReturn(Observable.just(Response.success(me)));
 
@@ -339,7 +339,7 @@ class TradeOfferPopUpComponentTest {
                 userId, userId, gameId, false, 0,
                 new ResourceDto(0, 0, 0, 0, 0, 0),
                 new RemainingBuildingDto(5, 4, 15),
-                0.0, 0.0, null
+                0.0, 0.0, false, false, null, null
         );
         when(pioneersApi.getPlayer(gameId, userId)).thenReturn(Observable.just(Response.success(me)));
 

@@ -49,9 +49,9 @@ class GameOverScreenControllerTest {
     RankedPlayerComponent rankedPlayerComponent;
 
     GameDto gameDto = new GameDto("19:00", "20:00", "game-id", "Cool Game", null, 3, true, null);
-    PlayerDto p1 = new PlayerDto("1", "A1", "red", true, 5, null, null, 2, 2, null);
-    PlayerDto p2 = new PlayerDto("2", "B1", "blue", true, 10, null, null, 4, 1, null);
-    PlayerDto p3 = new PlayerDto("3", "C1", "green", true, 2, null, null, 1, 3, null);
+    PlayerDto p1 = new PlayerDto("1", "A1", "red", true, 5, null, null, 2, 2, false, false, null, null);
+    PlayerDto p2 = new PlayerDto("2", "B1", "blue", true, 10, null, null, 4, 1, false, false, null, null);
+    PlayerDto p3 = new PlayerDto("3", "C1", "green", true, 2, null, null, 1, 3, false, false, null, null);
 
     @BeforeAll
     public static void initFX() {
