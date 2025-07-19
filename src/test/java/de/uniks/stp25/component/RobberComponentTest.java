@@ -277,7 +277,7 @@ public class RobberComponentTest {
     }
 
     @Test
-    @DisplayName("setLocation() sets the robber's location")
+    @DisplayName("setLocation() sets the rob's location")
     void testSetLocation_SetsRobberLocation() {
         // Arrange
         HexSidePair location = new HexSidePair(new Hex(0,0,0), 2);
@@ -311,7 +311,7 @@ public class RobberComponentTest {
         when(mockPioneersApi.getBuildings(eq("game1")))
                 .thenReturn(Observable.just(Response.success(mockBuildings)));
 
-        // Set the location of the robber
+        // Set the location of the rob
         robberComponent.locX = 0;
         robberComponent.locY = 0;
         robberComponent.locZ = 0;
@@ -326,7 +326,7 @@ public class RobberComponentTest {
         // Assert
         assertEquals(2, robberComponent.playersIDsCanBeRobbed.size()); // Check if the correct player can be robbed
         assertTrue(robberComponent.playersIDsCanBeRobbed.contains("player2")); // Check if player2 is in the robbable list
-        assertTrue(robberComponent.isVisible()); // Check if the robber phase UI is visible
+        assertTrue(robberComponent.isVisible()); // Check if the rob phase UI is visible
         assertFalse(robberComponent.robbingContainer.isVisible()); // Check if the robbing container is hidden
         assertFalse(robberComponent.dropContainer.isVisible()); // Check if the drop container is hidden
     }

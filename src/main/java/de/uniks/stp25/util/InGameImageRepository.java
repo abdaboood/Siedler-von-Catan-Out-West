@@ -36,8 +36,8 @@ public class InGameImageRepository {
     public static final String ROAD_BUILDING = "road";
     public static final String SETTLEMENT_BUILDING = "settlement";
 
-    // robber and number tokens
-    public static final String ROBBER = "robber";
+    // rob and number tokens
+    public static final String ROBBER = "rob";
     public static final String TOKEN = "token";
 
     // number tokens
@@ -63,7 +63,7 @@ public class InGameImageRepository {
     public static final String FOUNDING_PHASE_OVER_BANNER_TYPE = "founding phase over";
     public static final String TURN_ORDER_SET_BANNER_TYPE = "turn order set";
     public static final String LONGEST_ROAD_WIN_BANNER_TYPE = "longest road winer";
-    public static final String ROBBER_ACTIVATED_BANNER_TYPE = "robber activated";
+    public static final String ROBBER_ACTIVATED_BANNER_TYPE = "rob activated";
     public static final String GAME_OVER_BANNER_TYPE = "game over";
 
     // trading

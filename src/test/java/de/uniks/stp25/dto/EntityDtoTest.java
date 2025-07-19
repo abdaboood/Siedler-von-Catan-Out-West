@@ -596,7 +596,7 @@ public class EntityDtoTest {
             assertEquals(action, dto.action());
             assertEquals(roll, dto.roll());
             assertEquals(building, dto.building());
-            assertEquals(robber, dto.robber());
+            assertEquals(robber, dto.rob());
             assertEquals(resources, dto.resources());
             assertEquals(partner, dto.partner());
         }
@@ -611,7 +611,7 @@ public class EntityDtoTest {
             assertEquals("roll", dto.action());
             assertEquals(8, dto.roll());
             assertNull(dto.building());
-            assertNull(dto.robber());
+            assertNull(dto.rob());
         }
 
         @Test
@@ -640,7 +640,7 @@ public class EntityDtoTest {
         }
 
         @Test
-        @DisplayName("should handle robber action")
+        @DisplayName("should handle rob action")
         void shouldHandleRobberAction() {
             // Arrange
             RobberDto robber = new RobberDto(2.0, -1.0, -1.0, "victim");
@@ -648,8 +648,8 @@ public class EntityDtoTest {
 
             // Assert
             assertEquals("rob", dto.action());
-            assertEquals(robber, dto.robber());
-            assertEquals("victim", dto.robber().target());
+            assertEquals(robber, dto.rob());
+            assertEquals("victim", dto.rob().target());
         }
     }
 

@@ -150,7 +150,7 @@ public class GameBoardComponentExtraTest {
     }
 
     @Test
-    @DisplayName("renderRobber() adds robber image to the board")
+    @DisplayName("renderRobber() adds rob image to the board")
     void testRenderRobber_AddsRobberImageToBoard() throws Exception {
         // Arrange
         setComponentState(ComponentState.READY);
@@ -163,7 +163,7 @@ public class GameBoardComponentExtraTest {
         // renderRobber is called by drawGameBoard
 
         // Assert
-        // It's 2 because one tile and one robber are rendered
+        // It's 2 because one tile and one rob are rendered
         assertEquals(2, component.getChildren().stream().filter(node -> node instanceof javafx.scene.image.ImageView).count());
     }
 }

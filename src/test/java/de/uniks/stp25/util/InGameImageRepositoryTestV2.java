@@ -149,7 +149,7 @@ public class InGameImageRepositoryTestV2 extends ApplicationTest {
         }
 
         @Test
-        @DisplayName("should return non-null images for robber")
+        @DisplayName("should return non-null images for rob")
         void shouldReturnNonNullImagesForRobber() {
             assertNotNull(repository.getMiscImage(ROBBER, TWO_D_STYLE));
             assertNotNull(repository.getMiscImage(ROBBER, THREE_D_STYLE));
@@ -460,7 +460,7 @@ public class InGameImageRepositoryTestV2 extends ApplicationTest {
         }
 
         @Test
-        @DisplayName("should have robber image for both styles")
+        @DisplayName("should have rob image for both styles")
         void shouldHaveRobberImageForBothStyles() {
             assertNotNull(repository.getMiscImage(ROBBER, TWO_D_STYLE));
             assertNotNull(repository.getMiscImage(ROBBER, THREE_D_STYLE));
