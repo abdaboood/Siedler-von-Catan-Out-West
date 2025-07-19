@@ -26,6 +26,6 @@ public class CardActionFactoryService {
             return new WinnerPointsCardService();
         }
 
-        return new WinnerPointsCardService();
+        return null;
     }
 }

@@ -50,7 +50,9 @@ public class DevelopmentCardLargeViewComponent extends StackPane {
 
         CardActionFactoryService factory = new CardActionFactoryService();
         CardAction strategy = factory.getDevCard(currentCard.type());
-        strategy.execute();
+        if (strategy != null) {
+            strategy.execute();
+        }
     }
 
     public void setCard(DevelopmentCardDto card) {
