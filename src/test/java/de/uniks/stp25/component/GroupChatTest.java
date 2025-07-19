@@ -51,7 +51,7 @@ public class GroupChatTest {
     @Spy
     Subscriber subscriber;
     //todo hier fuer api v3 gamesettingsDto values hinzugefuegt ,immer false
-    GameSettingsDto dummySettings = new GameSettingsDto(3,10);
+    GameSettingsDto dummySettings = new GameSettingsDto(3,10, null, false, 0);
     GroupChatComponent groupChatComponent = new GroupChatComponent();
     GameDto gameDto = new GameDto(null, null, "gameId", "game", "user1", 2, false,dummySettings);
     Message message1 = new Message(null, null, "1", "user1", "Hallo");

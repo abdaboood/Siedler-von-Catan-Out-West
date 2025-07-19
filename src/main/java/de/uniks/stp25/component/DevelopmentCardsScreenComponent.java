@@ -3,7 +3,7 @@ package de.uniks.stp25.component;
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.PioneersApi;
 import de.uniks.stp25.api.UsersApi;
-import de.uniks.stp25.api.dto.DevelopmentCardDto;
+import de.uniks.stp25.api.dto.DevelopmentCard;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.util.InGameImageRepository;
 import de.uniks.stp25.ws.EventListener;
@@ -32,7 +32,7 @@ public class DevelopmentCardsScreenComponent extends StackPane {
     public ImageView inGameBackground;
     public VBox inGameContent;
     @FXML
-    ListView<DevelopmentCardDto> cardsList;
+    ListView<DevelopmentCard> cardsList;
     @FXML
     Button buyCardButton;
     @FXML
@@ -61,7 +61,7 @@ public class DevelopmentCardsScreenComponent extends StackPane {
     InGameImageRepository inGameImageRepository;
 
     // ------ Observables ------ //
-    public final ObservableList<DevelopmentCardDto> devCards = FXCollections.observableArrayList();
+    public final ObservableList<DevelopmentCard> devCards = FXCollections.observableArrayList();
 
     @Inject
     public DevelopmentCardsScreenComponent() {
@@ -90,7 +90,7 @@ public class DevelopmentCardsScreenComponent extends StackPane {
     @FXML
     public void buyCardButtonOnClicked() {
         subscriber.subscribe(
-                pioneersApi.postMoveV4(
+                pioneersApi.postMove(
                         tokenStorage.getGameId(),
                         "build",
                         null,
@@ -101,12 +101,12 @@ public class DevelopmentCardsScreenComponent extends StackPane {
                         System.out.println("Card purchased successfully: " + response.body());
                         // Manual fetch after purchase
                         subscriber.subscribe(
-                                pioneersApi.getPlayerV4(tokenStorage.getGameId(), tokenStorage.getUserId()),
+                                pioneersApi.getPlayer(tokenStorage.getGameId(), tokenStorage.getUserId()),
                                 playerResponse -> {
-                                    if (playerResponse.isSuccessful()) {
-                                        assert playerResponse.body() != null;
+                                    if (playerResponse.isSuccessful() && playerResponse.body() != null) {
                                         if (playerResponse.body().developmentCards() != null) {
                                             devCards.setAll(playerResponse.body().developmentCards());
+                                            System.out.println(playerResponse.body().developmentCards());
                                         }
                                     }
                                 },

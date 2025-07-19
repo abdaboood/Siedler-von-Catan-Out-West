@@ -109,7 +109,7 @@ class OwnResourcesComponentTest {
                 "user1",
                 "red", true, 0,
                 resources,
-                null, 0.0, 0.0, null
+                null, 0.0, 0.0, false, false, null, null, 0
         );
         when(pioneersApi.getPlayers("game1"))
                 .thenReturn(Observable.just(Response.success(List.of(player))));
@@ -142,7 +142,7 @@ class OwnResourcesComponentTest {
         ResourceDto resources = new ResourceDto(0, 1, 2, 3, 4, 5);
         PlayerDto other = new PlayerDto(
                 "game1", "otherUser", "blue", true, 0,
-                resources, null, 0.0, 0.0, null
+                resources, null, 0.0, 0.0, false, false, null, null, 0
         );
         when(pioneersApi.getPlayers("game1"))
                 .thenReturn(Observable.just(Response.success(List.of(other))));

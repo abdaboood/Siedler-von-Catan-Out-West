@@ -1,7 +1,7 @@
 package de.uniks.stp25.component;
 
 
-import de.uniks.stp25.api.dto.DevelopmentCardDto;
+import de.uniks.stp25.api.dto.DevelopmentCard;
 import de.uniks.stp25.service.developmentCard.CardActionFactoryService;
 import de.uniks.stp25.util.CardAction;
 import javafx.fxml.FXML;
@@ -24,7 +24,7 @@ public class DevelopmentCardLargeViewComponent extends StackPane {
     @FXML
     Button useCardButton;
 
-    private DevelopmentCardDto currentCard;
+    private DevelopmentCard currentCard;
 
 
     @Inject
@@ -55,7 +55,7 @@ public class DevelopmentCardLargeViewComponent extends StackPane {
         }
     }
 
-    public void setCard(DevelopmentCardDto card) {
+    public void setCard(DevelopmentCard card) {
         this.currentCard = card;
     }
 

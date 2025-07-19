@@ -3,7 +3,10 @@ package de.uniks.stp25.component;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import de.uniks.stp25.api.PioneersApi;
-import de.uniks.stp25.api.dto.*;
+import de.uniks.stp25.api.dto.BuildingDto;
+import de.uniks.stp25.api.dto.HarborDto;
+import de.uniks.stp25.api.dto.MapDto;
+import de.uniks.stp25.api.dto.ResourceCountDto;
 import de.uniks.stp25.service.MaritimeTradeService;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.util.Constants;
@@ -44,6 +47,13 @@ import static de.uniks.stp25.util.InGameImageRepository.*;
 
 @Component(view = "MaritimeTrade.fxml")
 public class MaritimeTradeComponent extends StackPane {
+    private final String BANK_ID = "684072366f72202b72406465";
+    private final BehaviorSubject<Integer> brickCount = BehaviorSubject.createDefault(0);
+    private final BehaviorSubject<Integer> grainCount = BehaviorSubject.createDefault(0);
+    private final BehaviorSubject<Integer> oreCount = BehaviorSubject.createDefault(0);
+    private final BehaviorSubject<Integer> lumberCount = BehaviorSubject.createDefault(0);
+    private final BehaviorSubject<Integer> woolCount = BehaviorSubject.createDefault(0);
+    private final CompositeDisposable disposables = new CompositeDisposable();
     @FXML
     public ImageView maritimeTradeBackground;
     @FXML
@@ -84,7 +94,10 @@ public class MaritimeTradeComponent extends StackPane {
     public VBox validResources;
     @FXML
     public HBox bankRatioBox;
-
+    public ObservableList<BuildingDto> buildings = FXCollections.observableArrayList();
+    public ObservableList<HarborDto> harbors = FXCollections.observableArrayList();
+    public HashSet<String> validHarbors;
+    public HashSet<String> alreadyDisplayedHarbors = new HashSet<>();
     @Inject
     MaritimeTradeService maritimeTradeService;
     @Inject
@@ -97,19 +110,6 @@ public class MaritimeTradeComponent extends StackPane {
     Subscriber subscriber;
     @Inject
     PioneersApi pioneersApi;
-    private final String BANK_ID = "684072366f72202b72406465";
-
-    public ObservableList<BuildingDto> buildings = FXCollections.observableArrayList();
-    public ObservableList<HarborDto> harbors = FXCollections.observableArrayList();
-    public HashSet<String> validHarbors;
-    public HashSet<String> alreadyDisplayedHarbors = new HashSet<>();
-
-    private final BehaviorSubject<Integer> brickCount = BehaviorSubject.createDefault(0);
-    private final BehaviorSubject<Integer> grainCount = BehaviorSubject.createDefault(0);
-    private final BehaviorSubject<Integer> oreCount = BehaviorSubject.createDefault(0);
-    private final BehaviorSubject<Integer> lumberCount = BehaviorSubject.createDefault(0);
-    private final BehaviorSubject<Integer> woolCount = BehaviorSubject.createDefault(0);
-    private final CompositeDisposable disposables = new CompositeDisposable();
     TradeMenuComponent tradeMenuComponent;
 
     @Inject
@@ -215,22 +215,23 @@ public class MaritimeTradeComponent extends StackPane {
                     pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
                     pop.show(tradeButton);
                 });
+            } else {
+                Platform.runLater(() -> {
+                    String errorMessage;
+                    try {
+                        errorMessage = Objects.requireNonNull(response.errorBody()).string();
+                    } catch (IOException e) {
+                        throw new RuntimeException(e);
+                    }
+                    JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
+                    String message = error.get("message").getAsString();
+                    Label label = new Label(message);
+                    label.setTextFill(Color.RED);
+                    PopOver pop = new PopOver(label);
+                    pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
+                    pop.show(tradeButton);
+                });
             }
-            Platform.runLater(() -> {
-                String errorMessage;
-                try {
-                    errorMessage = Objects.requireNonNull(response.errorBody()).string();
-                } catch (IOException e) {
-                    throw new RuntimeException(e);
-                }
-                JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
-                String message = error.get("message").getAsString();
-                Label label = new Label(message);
-                label.setTextFill(Color.RED);
-                PopOver pop = new PopOver(label);
-                pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
-                pop.show(tradeButton);
-            });
         });
         disposables.add(sub);
 

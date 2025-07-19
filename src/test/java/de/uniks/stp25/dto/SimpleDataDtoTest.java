@@ -210,7 +210,7 @@ public class SimpleDataDtoTest {
             int victoryPoints = 10;
 
             // Act
-            GameSettingsDto dto = new GameSettingsDto(mapRadius, victoryPoints);
+            GameSettingsDto dto = new GameSettingsDto(mapRadius, victoryPoints, null, false, 0);
 
             // Assert
             assertEquals(mapRadius, dto.mapRadius());
@@ -221,7 +221,7 @@ public class SimpleDataDtoTest {
         @DisplayName("should handle small map settings")
         void shouldHandleSmallMapSettings() {
             // Arrange
-            GameSettingsDto dto = new GameSettingsDto(2, 8);
+            GameSettingsDto dto = new GameSettingsDto(2, 8, null, false, 0);
 
             // Assert
             assertEquals(2, dto.mapRadius());
@@ -232,7 +232,7 @@ public class SimpleDataDtoTest {
         @DisplayName("should handle large map settings")
         void shouldHandleLargeMapSettings() {
             // Arrange
-            GameSettingsDto dto = new GameSettingsDto(5, 15);
+            GameSettingsDto dto = new GameSettingsDto(5, 15, null, false, 0);
 
             // Assert
             assertEquals(5, dto.mapRadius());
@@ -243,7 +243,7 @@ public class SimpleDataDtoTest {
         @DisplayName("should handle standard game settings")
         void shouldHandleStandardGameSettings() {
             // Arrange
-            GameSettingsDto dto = new GameSettingsDto(3, 10);
+            GameSettingsDto dto = new GameSettingsDto(3, 10, null, false, 0);
 
             // Assert
             assertEquals(3, dto.mapRadius());
@@ -254,7 +254,7 @@ public class SimpleDataDtoTest {
         @DisplayName("should handle quick game settings")
         void shouldHandleQuickGameSettings() {
             // Arrange
-            GameSettingsDto dto = new GameSettingsDto(2, 5);
+            GameSettingsDto dto = new GameSettingsDto(2, 5, null, false, 0);
 
             // Assert
             assertEquals(2, dto.mapRadius());

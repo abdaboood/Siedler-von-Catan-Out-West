@@ -68,7 +68,7 @@ public class LobbySettingsTest {
     @Test
     public void testOnApply_doesNotUpdate_ifFieldsAreEmpty() throws InterruptedException {
         //todo hier fuer api v3 gamesettingsDto values hinzugefuegt ,immer false
-        GameSettingsDto dummySettings = new GameSettingsDto(3, 10);
+        GameSettingsDto dummySettings = new GameSettingsDto(3, 10, null, false, 0);
         component.setGameDto(new GameDto(null, null, "id", "owner", "oldName", 1, false, dummySettings));
 
         component.nameField.setText("");
@@ -88,7 +88,7 @@ public class LobbySettingsTest {
     @Test
     public void testPatchGameCalledCorrectly() throws InterruptedException {
         //todo hier fuer api v3 gamesettingsDto values hinzugefuegt ,immer false
-        GameSettingsDto dummySettings = new GameSettingsDto(3, 10);
+        GameSettingsDto dummySettings = new GameSettingsDto(3, 10, null, false, 0);
 
 
         GameDto originalGame = new GameDto("c", "u", "game-id", "Old Name", "owner-id", 3, false, dummySettings);
@@ -98,7 +98,7 @@ public class LobbySettingsTest {
         component.passwordField.setText("1234");
 
         GameDto updatedGame = new GameDto("c", "u", "game-id", "Neuer Name", "owner-id", 3, false, dummySettings);
-        GameSettingsDto gameSettings = new GameSettingsDto(3, 10);
+        GameSettingsDto gameSettings = new GameSettingsDto(3, 10, null, false, 0);
         when(gamesApi.patchGame("game-id", "owner-id", "Neuer Name", "1234", false, gameSettings))
                 .thenReturn(Observable.just(Response.success(updatedGame)));
 
@@ -116,7 +116,7 @@ public class LobbySettingsTest {
     @Test
     void testGameNameIsChanged_onlyNamePassed() {
         //todo hier fuer api v3 gamesettingsDto values hinzugefuegt ,immer false
-        GameSettingsDto dummySettings = new GameSettingsDto(3, 10);
+        GameSettingsDto dummySettings = new GameSettingsDto(3, 10, null, false, 0);
 
         GameDto game = new GameDto("created", "updated", "game-id", "OldName", "owner-id", 4, false, dummySettings);
         component.setGameDto(game);
@@ -135,7 +135,7 @@ public class LobbySettingsTest {
     @Test
     void testGamePasswordIsChanged_onlyPasswordPassed() {
         //todo hier fuer api v3 gamesettingsDto values hinzugefuegt ,immer false
-        GameSettingsDto dummySettings = new GameSettingsDto(3, 10);
+        GameSettingsDto dummySettings = new GameSettingsDto(3, 10, null, false, 0);
         GameDto game = new GameDto("created", "updated", "game-id", "GameName", "owner-id", 4, false, dummySettings);
         component.setGameDto(game);
 
@@ -186,7 +186,7 @@ public class LobbySettingsTest {
     @Test
     void testVictoryPointsAndMapRadiusAreChanged_patchGameCalled() {
         // Old Settings
-        GameSettingsDto oldSettings = new GameSettingsDto(3, 10);
+        GameSettingsDto oldSettings = new GameSettingsDto(3, 10, null, false, 0);
         GameDto originalGame = new GameDto("created", "updated", "game-id", "GameName", "owner-id", 4, false, oldSettings);
 
         // Fill the ComboBoxes with test values
@@ -214,7 +214,7 @@ public class LobbySettingsTest {
         component.passwordField.setText("");
 
         // New Game Settings
-        GameSettingsDto updatedSettings = new GameSettingsDto(5, 12);
+        GameSettingsDto updatedSettings = new GameSettingsDto(5, 12, null, false, 0);
         GameDto updatedGame = new GameDto("created", "updated", "game-id", "GameName", "owner-id", 4, false, updatedSettings);
         when(gamesApi.patchGame("game-id", "owner-id", null, null, false, updatedSettings))
                 .thenReturn(Observable.just(Response.success(updatedGame)));

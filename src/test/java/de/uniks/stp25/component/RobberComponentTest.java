@@ -264,7 +264,7 @@ public class RobberComponentTest {
         when(mockTokenStorage.getGameId()).thenReturn("game1");
         when(mockTokenStorage.getUserId()).thenReturn("player1");
         ResourceDto mockResources = new ResourceDto(11, 5, 3, 2, 1, 4);
-        PlayerDto mockPlayer = new PlayerDto("game1", "player1", "red", true, 0, mockResources, null, 0, 0, null);
+        PlayerDto mockPlayer = new PlayerDto("game1", "player1", "red", true, 0, mockResources, null, 0, 0, false, false, null, null, 0);
         when(mockPioneersApi.getPlayer("game1", "player1"))
                 .thenReturn(Observable.just(Response.success(mockPlayer)));
         robberComponent.playerResources = mockPlayer.resources();
@@ -298,8 +298,8 @@ public class RobberComponentTest {
         when(mockTokenStorage.getUserId()).thenReturn("player");
 
         // Mocking the players API response
-        PlayerDto player1 = new PlayerDto("game1", "player1", "red", true, 0, null, null, 0, 0, null);
-        PlayerDto player2 = new PlayerDto("game1", "player2", "blue", true, 0, null, null, 0, 0, null);
+        PlayerDto player1 = new PlayerDto("game1", "player1", "red", true, 0, null, null, 0, 0, false, false, null, null, 0);
+        PlayerDto player2 = new PlayerDto("game1", "player2", "blue", true, 0, null, null, 0, 0, false, false, null, null, 0);
         List<PlayerDto> mockPlayers = Arrays.asList(player1, player2);
         when(mockPioneersApi.getPlayers(eq("game1")))
                 .thenReturn(Observable.just(Response.success(mockPlayers)));
