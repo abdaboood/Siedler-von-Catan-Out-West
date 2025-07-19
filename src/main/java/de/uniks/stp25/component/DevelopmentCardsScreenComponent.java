@@ -105,7 +105,6 @@ public class DevelopmentCardsScreenComponent extends StackPane {
                                 playerResponse -> {
                                     if (playerResponse.isSuccessful() && playerResponse.body() != null) {
                                         if (playerResponse.body().developmentCards() != null) {
-
                                             devCards.setAll(playerResponse.body().developmentCards());
                                         }
                                     }

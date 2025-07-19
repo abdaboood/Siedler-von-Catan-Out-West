@@ -87,8 +87,8 @@ public class InGameScreenControllerTest {
     @Test
     void updateLongestRoadWinner_ShouldDisplayWinnerInfo() {
         // Players
-        PlayerDto p1 = new PlayerDto("1", "u1", "red", true, 3, null, null, 2, 1, false, false, null, null);
-        PlayerDto p2 = new PlayerDto("2", "userId", "blue", true, 5, null, null, 2, 5, false, false, null, null);
+        PlayerDto p1 = new PlayerDto("1", "u1", "red", true, 3, null, null, 2, 1, false, false, null, null, 0);
+        PlayerDto p2 = new PlayerDto("2", "userId", "blue", true, 5, null, null, 2, 5, false, false, null, null, 0);
 
         when(pioneersApi.getPlayers("game-id")).thenReturn(Observable.just(Response.success(List.of(p1, p2))));
 
@@ -111,8 +111,8 @@ public class InGameScreenControllerTest {
     @Test
     void updateLongestRoadWinner_ShouldDoNothingIfNoOneQualifies() {
         // Players
-        PlayerDto p1 = new PlayerDto("1", "u1", "red", true, 3, null, null, 2, 1, false, false, null, null);
-        PlayerDto p2 = new PlayerDto("2", "userId", "blue", true, 5, null, null, 2, 1, false, false, null, null);
+        PlayerDto p1 = new PlayerDto("1", "u1", "red", true, 3, null, null, 2, 1, false, false, null, null, 0);
+        PlayerDto p2 = new PlayerDto("2", "userId", "blue", true, 5, null, null, 2, 1, false, false, null, null, 0);
 
         when(pioneersApi.getPlayers("game-id")).thenReturn(Observable.just(Response.success(List.of(p1, p2))));
 
@@ -132,7 +132,7 @@ public class InGameScreenControllerTest {
         controller.gameDto = gameDto;
 
         // Add a player that meets the victory condition
-        PlayerDto winner = new PlayerDto("1", "u1", "red", true, 5, null, null, 4, 1, false, false, null, null);
+        PlayerDto winner = new PlayerDto("1", "u1", "red", true, 5, null, null, 4, 1, false, false, null, null, 0);
         when(pioneersApi.getPlayers("game-id")).thenReturn(Observable.just(Response.success(List.of(winner))));
 
         Platform.runLater(() -> {
@@ -158,8 +158,8 @@ public class InGameScreenControllerTest {
         controller.gameDto = new GameDto("19:00", "20:00", "game-id", "Cool Game", null, 3, true, settings);
 
         // Add a player that meets the victory condition
-        PlayerDto p1 = new PlayerDto("1", "u1", "red", true, 4, null, null, 2, 1, false, false, null, null);
-        PlayerDto p2 = new PlayerDto("2", "u2", "blue", true, 7, null, null, 2, 1, false, false, null, null);
+        PlayerDto p1 = new PlayerDto("1", "u1", "red", true, 4, null, null, 2, 1, false, false, null, null, 0);
+        PlayerDto p2 = new PlayerDto("2", "u2", "blue", true, 7, null, null, 2, 1, false, false, null, null, 0);
         when(pioneersApi.getPlayers("game-id")).thenReturn(Observable.just(Response.success(List.of(p1, p2))));
 
         Platform.runLater(() -> {

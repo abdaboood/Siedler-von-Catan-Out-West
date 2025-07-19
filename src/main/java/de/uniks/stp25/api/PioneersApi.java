@@ -29,7 +29,7 @@ public class PioneersApi {
     RobberDto dummyRobber = null;
     ResourceCountDto dummyResources = null;
     String dummyPartner = null;
-    DevelopmentCard dummyDevelopmentCard = null;
+    String dummyDevelopmentCard = null;
 
     public Observable<Response<MoveDto>> postMove(String gameId, String action, CreateBuildingDto building, RobberDto robber, ResourceCountDto resources, String partner, String developmentCard) {
         CreateMoveDto move = new CreateMoveDto(action, robber, resources, partner, building, developmentCard);

@@ -41,7 +41,7 @@ class RankedPlayerComponentTest {
 
     RankedPlayerComponent component;
 
-    PlayerDto player = new PlayerDto("game_id", "userId", "green", true, 5, null, null, 2, 1, false, false, null, null);
+    PlayerDto player = new PlayerDto("game_id", "userId", "green", true, 5, null, null, 2, 1, false, false, null, null, 0);
 
 
     @BeforeAll

@@ -724,20 +724,20 @@ public class TestMainModule {
         when(mock.getPlayers(anyString())).thenAnswer(inv -> success(
                 List.of(
                         new PlayerDto("me", "123", "#ff0000", true, 7, new ResourceDto(8, 7, 2, 2, 0, 0),
-                                new RemainingBuildingDto(5, 7, 10), 1, 1, false, false, new ResourceCountDto(7, 2, 2, 0, 0), null),
+                                new RemainingBuildingDto(5, 7, 10), 1, 1, false, false, new ResourceCountDto(7, 2, 2, 0, 0), null, 0),
 
                         new PlayerDto("me", "2", "#ff4500", false, 7, new ResourceDto(8, 7, 2, 2, 0, 0),
-                                new RemainingBuildingDto(5, 7, 10), 1, 1, false, false, new ResourceCountDto(7, 2, 2, 0, 0), null),
+                                new RemainingBuildingDto(5, 7, 10), 1, 1, false, false, new ResourceCountDto(7, 2, 2, 0, 0), null, 0),
 
                         new PlayerDto("me", "3", "#00ff00", false, 7, new ResourceDto(8, 7, 2, 2, 0, 0),
-                                new RemainingBuildingDto(5, 7, 10), 1, 1, false, false, new ResourceCountDto(7, 2, 2, 0, 0), null)
+                                new RemainingBuildingDto(5, 7, 10), 1, 1, false, false, new ResourceCountDto(7, 2, 2, 0, 0), null, 0)
 
                 )
         ));
 
         when(mock.getPlayer(anyString(), anyString())).thenAnswer(inv -> success(
                 new PlayerDto("me", "2", "#ff0000", false, 7, new ResourceDto(8, 7, 2, 2, 0, 0),
-                        new RemainingBuildingDto(5, 7, 10), 1, 1, false, false, new ResourceCountDto(7, 2, 2, 0, 0), null)
+                        new RemainingBuildingDto(5, 7, 10), 1, 1, false, false, new ResourceCountDto(7, 2, 2, 0, 0), null, 0)
         ));
 
         when(mock.getMove(anyString(), anyString())).thenAnswer(inv -> success(
