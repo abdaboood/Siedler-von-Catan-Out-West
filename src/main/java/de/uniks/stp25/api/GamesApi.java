@@ -17,7 +17,6 @@ import static de.uniks.stp25.util.Constants.GAMES_URL;
 import static de.uniks.stp25.util.Constants.GAME_PATCH_DELETE_URL;
 
 public class GamesApi {
-//    public static int mapRadius;
     private final TokenStorage tokenStorage;
     private final GamesRetrofitService gamesRetrofitService;
 

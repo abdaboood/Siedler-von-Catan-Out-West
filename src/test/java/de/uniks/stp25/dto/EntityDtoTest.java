@@ -244,7 +244,7 @@ public class EntityDtoTest {
             String owner = "user456";
             int members = 4;
             boolean started = true;
-            GameSettingsDto gameSettings = new GameSettingsDto(3, 10);
+            GameSettingsDto gameSettings = new GameSettingsDto(3, 10, null, false, 0);
 
             // Act
             GameDto dto = new GameDto(createdAt, updatedAt, id, name, owner, members, started, gameSettings);
@@ -275,7 +275,7 @@ public class EntityDtoTest {
         @DisplayName("should handle started game")
         void shouldHandleStartedGame() {
             // Arrange
-            GameSettingsDto settings = new GameSettingsDto(4, 12);
+            GameSettingsDto settings = new GameSettingsDto(4, 12, null, false, 0);
             GameDto dto = new GameDto("2024-01-15T10:30:00Z", "2024-01-15T11:00:00Z", "game1", "Active Game", "owner1", 4, true, settings);
 
             // Assert
@@ -586,7 +586,7 @@ public class EntityDtoTest {
             String partner = "trade_partner";
 
             // Act
-            MoveDto dto = new MoveDto(createdAt, id, gameId, userId, action, roll, building, robber, resources, partner);
+            MoveDto dto = new MoveDto(createdAt, id, gameId, userId, action, roll, building, robber, resources, partner, null);
 
             // Assert
             assertEquals(createdAt, dto.createdAt());
@@ -596,7 +596,7 @@ public class EntityDtoTest {
             assertEquals(action, dto.action());
             assertEquals(roll, dto.roll());
             assertEquals(building, dto.building());
-            assertEquals(robber, dto.robber());
+            assertEquals(robber, dto.rob());
             assertEquals(resources, dto.resources());
             assertEquals(partner, dto.partner());
         }
@@ -605,20 +605,20 @@ public class EntityDtoTest {
         @DisplayName("should handle roll action")
         void shouldHandleRollAction() {
             // Arrange
-            MoveDto dto = new MoveDto("2024-01-15T10:30:00Z", "move1", "game1", "user1", "roll", 8, null, null, null, null);
+            MoveDto dto = new MoveDto("2024-01-15T10:30:00Z", "move1", "game1", "user1", "roll", 8, null, null, null, null, null);
 
             // Assert
             assertEquals("roll", dto.action());
             assertEquals(8, dto.roll());
             assertNull(dto.building());
-            assertNull(dto.robber());
+            assertNull(dto.rob());
         }
 
         @Test
         @DisplayName("should handle build action")
         void shouldHandleBuildAction() {
             // Arrange
-            MoveDto dto = new MoveDto("2024-01-15T10:30:00Z", "move1", "game1", "user1", "build", 0, "building1", null, null, null);
+            MoveDto dto = new MoveDto("2024-01-15T10:30:00Z", "move1", "game1", "user1", "build", 0, "building1", null, null, null, null);
 
             // Assert
             assertEquals("build", dto.action());
@@ -631,7 +631,7 @@ public class EntityDtoTest {
         void shouldHandleTradeAction() {
             // Arrange
             ResourceCountDto resources = new ResourceCountDto(0, 0, 2, 0, 0);
-            MoveDto dto = new MoveDto("2024-01-15T10:30:00Z", "move1", "game1", "user1", "trade", 0, null, null, resources, "bank");
+            MoveDto dto = new MoveDto("2024-01-15T10:30:00Z", "move1", "game1", "user1", "trade", 0, null, null, resources, "bank", null);
 
             // Assert
             assertEquals("trade", dto.action());
@@ -644,12 +644,12 @@ public class EntityDtoTest {
         void shouldHandleRobberAction() {
             // Arrange
             RobberDto robber = new RobberDto(2.0, -1.0, -1.0, "victim");
-            MoveDto dto = new MoveDto("2024-01-15T10:30:00Z", "move1", "game1", "user1", "rob", 0, null, robber, null, null);
+            MoveDto dto = new MoveDto("2024-01-15T10:30:00Z", "move1", "game1", "user1", "rob", 0, null, robber, null, null, null);
 
             // Assert
             assertEquals("rob", dto.action());
-            assertEquals(robber, dto.robber());
-            assertEquals("victim", dto.robber().target());
+            assertEquals(robber, dto.rob());
+            assertEquals("victim", dto.rob().target());
         }
     }
 
@@ -673,7 +673,7 @@ public class EntityDtoTest {
             ResourceCountDto previousTradeOffer = new ResourceCountDto(0,0,0,0,0);
 
             // Act
-            PlayerDto dto = new PlayerDto(gameId, userId, color, active, foundingRoll, resources, remainingBuildings, victoryPoints, longestRoad, previousTradeOffer);
+            PlayerDto dto = new PlayerDto(gameId, userId, color, active, foundingRoll, resources, remainingBuildings, victoryPoints, longestRoad, false, false, previousTradeOffer, null, 0);
 
             // Assert
             assertEquals(gameId, dto.gameId());
@@ -694,7 +694,7 @@ public class EntityDtoTest {
             // Arrange
             ResourceDto resources = new ResourceDto(1, 1, 1, 1, 1, 1);
             RemainingBuildingDto buildings = new RemainingBuildingDto(5, 4, 15);
-            PlayerDto dto = new PlayerDto("game1", "user1", "blue", true, 6, resources, buildings, 3.0, 4.0, null);
+            PlayerDto dto = new PlayerDto("game1", "user1", "blue", true, 6, resources, buildings, 3.0, 4.0, false, false, null, null, 0);
 
             // Assert
             assertTrue(dto.active());
@@ -707,7 +707,7 @@ public class EntityDtoTest {
             // Arrange
             ResourceDto resources = new ResourceDto(0, 0, 0, 0, 0, 0);
             RemainingBuildingDto buildings = new RemainingBuildingDto(5, 4, 15);
-            PlayerDto dto = new PlayerDto("game1", "user1", "green", false, 3, resources, buildings, 1.0, 0.0, null);
+            PlayerDto dto = new PlayerDto("game1", "user1", "green", false, 3, resources, buildings, 1.0, 0.0, false, false, null, null, 0);
 
             // Assert
             assertFalse(dto.active());
@@ -720,7 +720,7 @@ public class EntityDtoTest {
             // Arrange
             ResourceDto resources = new ResourceDto(2, 2, 2, 2, 2, 2);
             RemainingBuildingDto buildings = new RemainingBuildingDto(3, 2, 10);
-            PlayerDto dto = new PlayerDto("game1", "user1", "yellow", null, 9, resources, buildings, 7.0, 8.0, null);
+            PlayerDto dto = new PlayerDto("game1", "user1", "yellow", null, 9, resources, buildings, 7.0, 8.0, false, false, null, null, 0);
 
             // Assert
             assertNull(dto.active());
@@ -733,7 +733,7 @@ public class EntityDtoTest {
             ResourceDto resources = new ResourceDto(1, 0, 1, 0, 1, 0);
             RemainingBuildingDto buildings = new RemainingBuildingDto(4, 3, 12);
             ResourceCountDto emptyOffers = new ResourceCountDto(0,0,0,0,0);
-            PlayerDto dto = new PlayerDto("game1", "user1", "red", true, 7, resources, buildings, 4.0, 5.0, emptyOffers);
+            PlayerDto dto = new PlayerDto("game1", "user1", "red", true, 7, resources, buildings, 4.0, 5.0, false, false, emptyOffers, null, 0);
 
 //            // Assert
 //            assertTrue(dto.previousTradeOffer().isEmpty());

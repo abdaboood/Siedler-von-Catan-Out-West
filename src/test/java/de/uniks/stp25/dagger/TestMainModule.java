@@ -551,7 +551,7 @@ public class TestMainModule {
         GamesApi mock = mock(GamesApi.class);
         // Get all games
         //todo hier fuer api v3 gamesettingsDto values hinzugefuegt ,immer false
-        GameSettingsDto dummySettings = new GameSettingsDto(1, 10);
+        GameSettingsDto dummySettings = new GameSettingsDto(1, 10, null, false, 0);
 
         when(mock.getAllGames(any()))
                 .thenAnswer(inv -> success(
@@ -724,32 +724,32 @@ public class TestMainModule {
         when(mock.getPlayers(anyString())).thenAnswer(inv -> success(
                 List.of(
                         new PlayerDto("me", "123", "#ff0000", true, 7, new ResourceDto(8, 7, 2, 2, 0, 0),
-                                new RemainingBuildingDto(5, 7, 10), 1, 1, new ResourceCountDto(7, 2, 2, 0, 0)),
+                                new RemainingBuildingDto(5, 7, 10), 1, 1, false, false, new ResourceCountDto(7, 2, 2, 0, 0), null, 0),
 
                         new PlayerDto("me", "2", "#ff4500", false, 7, new ResourceDto(8, 7, 2, 2, 0, 0),
-                                new RemainingBuildingDto(5, 7, 10), 1, 1, new ResourceCountDto(7, 2, 2, 0, 0)),
+                                new RemainingBuildingDto(5, 7, 10), 1, 1, false, false, new ResourceCountDto(7, 2, 2, 0, 0), null, 0),
 
                         new PlayerDto("me", "3", "#00ff00", false, 7, new ResourceDto(8, 7, 2, 2, 0, 0),
-                                new RemainingBuildingDto(5, 7, 10), 1, 1, new ResourceCountDto(7, 2, 2, 0, 0))
+                                new RemainingBuildingDto(5, 7, 10), 1, 1, false, false, new ResourceCountDto(7, 2, 2, 0, 0), null, 0)
 
                 )
         ));
 
         when(mock.getPlayer(anyString(), anyString())).thenAnswer(inv -> success(
                 new PlayerDto("me", "2", "#ff0000", false, 7, new ResourceDto(8, 7, 2, 2, 0, 0),
-                        new RemainingBuildingDto(5, 7, 10), 1, 1, new ResourceCountDto(7, 2, 2, 0, 0))
+                        new RemainingBuildingDto(5, 7, 10), 1, 1, false, false, new ResourceCountDto(7, 2, 2, 0, 0), null, 0)
         ));
 
         when(mock.getMove(anyString(), anyString())).thenAnswer(inv -> success(
-                new MoveDto(CREATED_AT, "move1", "me", "123", "roll", 7, null, null, new ResourceCountDto(7, 2, 2, 0, 0), null)
+                new MoveDto(CREATED_AT, "move1", "me", "123", "roll", 7, null, null, new ResourceCountDto(7, 2, 2, 0, 0), null, null)
         ));
 
         when(mock.getMoves(anyString(), anyString())).thenAnswer(inv -> success(
                 List.of(
-                        new MoveDto(CREATED_AT, "move1", "me", "123", "roll", 7, null, null, new ResourceCountDto(7, 2, 2, 0, 0), null),
-                        new MoveDto(CREATED_AT, "move2", "me", "123", "build", 7, null, null, new ResourceCountDto(7, 2, 2, 0, 0), null),
-                        new MoveDto(CREATED_AT, "move3", "me", "123", "drop", 7, null, null, new ResourceCountDto(7, 2, 2, 0, 0), null),
-                        new MoveDto(CREATED_AT, "move4", "me", "123", "rob", 7, null, null, new ResourceCountDto(7, 2, 2, 0, 0), null)
+                        new MoveDto(CREATED_AT, "move1", "me", "123", "roll", 7, null, null, new ResourceCountDto(7, 2, 2, 0, 0), null, null),
+                        new MoveDto(CREATED_AT, "move2", "me", "123", "build", 7, null, null, new ResourceCountDto(7, 2, 2, 0, 0), null, null),
+                        new MoveDto(CREATED_AT, "move3", "me", "123", "drop", 7, null, null, new ResourceCountDto(7, 2, 2, 0, 0), null, null),
+                        new MoveDto(CREATED_AT, "move4", "me", "123", "rob", 7, null, null, new ResourceCountDto(7, 2, 2, 0, 0), null, null)
                 )
         ));
 
@@ -758,7 +758,7 @@ public class TestMainModule {
         ));
 
         when(mock.postMove(anyString(), any(), any(), any(), any(), any())).thenAnswer(inv -> success(
-                new MoveDto(CREATED_AT, "move1", "me", "123", "roll", 7, null, null, new ResourceCountDto(7, 2, 2, 0, 0), null)
+                new MoveDto(CREATED_AT, "move1", "me", "123", "roll", 7, null, null, new ResourceCountDto(7, 2, 2, 0, 0), null, null)
         ));
 
         return mock;

@@ -1,5 +1,7 @@
 package de.uniks.stp25.api.dto;
 
+import java.util.List;
+
 public record PlayerDto(String gameId,
                         String userId,
                         String color,
@@ -9,6 +11,11 @@ public record PlayerDto(String gameId,
                         RemainingBuildingDto remainingBuildings,
                         double victoryPoints,
                         double longestRoad,
-                        ResourceCountDto previousTradeOffer // TODO karim: type might need to change
+                        boolean hasLongestRoad,
+                        boolean hasLargestArmy,
+                        ResourceCountDto previousTradeOffer,
+                        List<DevelopmentCard> developmentCards,
+                        //todo clarify necessity of trade status with Rames and Nima
+                        double tradeStatus
 ) {
 }

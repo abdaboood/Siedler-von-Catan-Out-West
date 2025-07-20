@@ -85,7 +85,13 @@ public class LobbySettingsPopupComponent extends StackPane {
         String newName = nameField.getText().isBlank() ? null : nameField.getText();
         String newPassword = passwordField.getText().isBlank() ? null : passwordField.getText();
 
-        this.gameSettings = new GameSettingsDto(mapRadius, victoryPoints);
+        //todo-APIv4 - PLEASE FIX this :D
+        String dummyTemplate = null;
+        boolean dummyBoolean = false;
+        int dummyStartingResources = 0;
+        this.gameSettings = new GameSettingsDto(mapRadius, victoryPoints, dummyTemplate, dummyBoolean, dummyStartingResources);
+        //todo-APIv4 - PLEASE FIX this :D
+
         this.gameDto = new GameDto(
                 gameDto.createdAt(),
                 gameDto.updatedAt(),

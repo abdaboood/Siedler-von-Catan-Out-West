@@ -86,7 +86,7 @@ public class GamesApiTest {
 
     @Test
     void testCreateGame_Success() {
-        GameSettingsDto settings = new GameSettingsDto(5, 12);
+        GameSettingsDto settings = new GameSettingsDto(5, 12, null, false, 0);
 
         Observable<Response<GameDto>> result = gamesApi.createGame("TestGame", "password123", settings, true);
 
@@ -97,7 +97,7 @@ public class GamesApiTest {
 
     @Test
     void testCreateGame_WithEmptyName_ReturnsObservable() {
-        GameSettingsDto settings = new GameSettingsDto(3, 10);
+        GameSettingsDto settings = new GameSettingsDto(3, 10, null, false, 0);
 
         Observable<Response<GameDto>> result = gamesApi.createGame("", "password123", settings, false);
 
@@ -107,7 +107,7 @@ public class GamesApiTest {
 
     @Test
     void testCreateGame_WithNullPassword_ReturnsObservable() {
-        GameSettingsDto settings = new GameSettingsDto(3, 10);
+        GameSettingsDto settings = new GameSettingsDto(3, 10, null, false, 0);
 
         Observable<Response<GameDto>> result = gamesApi.createGame("TestGame", null, settings, true);
 
@@ -119,7 +119,7 @@ public class GamesApiTest {
 
     @Test
     void testCreateGame_WithDifferentStartedValues() {
-        GameSettingsDto settings = new GameSettingsDto(4, 8);
+        GameSettingsDto settings = new GameSettingsDto(4, 8, null, false, 0);
 
         gamesApi.createGame("Game1", "pass1", settings, true);
         gamesApi.createGame("Game2", "pass2", settings, false);
@@ -215,7 +215,7 @@ public class GamesApiTest {
 
     @Test
     void testPatchGame_Success() {
-        GameSettingsDto settings = new GameSettingsDto(7, 15);
+        GameSettingsDto settings = new GameSettingsDto(7, 15, null, false, 0);
 
         Observable<Response<GameDto>> result = gamesApi.patchGame("game123", "user456", "NewName", "newPassword", true, settings);
 
@@ -226,7 +226,7 @@ public class GamesApiTest {
 
     @Test
     void testPatchGame_WithNullOwner_ReturnsObservable() {
-        GameSettingsDto settings = new GameSettingsDto(3, 10);
+        GameSettingsDto settings = new GameSettingsDto(3, 10, null, false, 0);
 
         Observable<Response<GameDto>> result = gamesApi.patchGame("game123", null, "NewName", "newPassword", false, settings);
 
@@ -236,7 +236,7 @@ public class GamesApiTest {
 
     @Test
     void testPatchGame_WithEmptyValues_ReturnsObservable() {
-        GameSettingsDto settings = new GameSettingsDto(1, 5);
+        GameSettingsDto settings = new GameSettingsDto(1, 5, null, false, 0);
 
         Observable<Response<GameDto>> result = gamesApi.patchGame("", "", "", "", null, settings);
 
@@ -246,7 +246,7 @@ public class GamesApiTest {
 
     @Test
     void testPatchGame_WithNullStarted_ReturnsObservable() {
-        GameSettingsDto settings = new GameSettingsDto(6, 12);
+        GameSettingsDto settings = new GameSettingsDto(6, 12, null, false, 0);
 
         Observable<Response<GameDto>> result = gamesApi.patchGame("gameId", "userId", "name", "password", null, settings);
 
@@ -258,7 +258,7 @@ public class GamesApiTest {
 
     @Test
     void testPatchGame_WithSpecialCharacters_ReturnsObservable() {
-        GameSettingsDto settings = new GameSettingsDto(4, 9);
+        GameSettingsDto settings = new GameSettingsDto(4, 9, null, false, 0);
 
         Observable<Response<GameDto>> result = gamesApi.patchGame("game@123", "user#456", "Name with spaces!", "p@ssw0rd!", false, settings);
 
@@ -288,7 +288,7 @@ public class GamesApiTest {
 
     @Test
     void testTokenHandling_AllMethodsUseToken() {
-        GameSettingsDto settings = new GameSettingsDto(3, 10);
+        GameSettingsDto settings = new GameSettingsDto(3, 10, null, false, 0);
 
         gamesApi.createGame("TestGame", "password", settings, false);
         gamesApi.getGame("gameId");
@@ -308,7 +308,7 @@ public class GamesApiTest {
 
     @Test
     void testRetrofitServiceCalls_AreExecuted() {
-        GameSettingsDto settings = new GameSettingsDto(3, 10);
+        GameSettingsDto settings = new GameSettingsDto(3, 10, null, false, 0);
 
         gamesApi.createGame("TestGame", "password", settings, false);
         gamesApi.getAllGames("token");
@@ -328,7 +328,7 @@ public class GamesApiTest {
     @Test
     void testCreateGame_LongStrings_ReturnsObservable() {
         String longString = "a".repeat(100);
-        GameSettingsDto settings = new GameSettingsDto(2, 6);
+        GameSettingsDto settings = new GameSettingsDto(2, 6, null, false, 0);
 
         Observable<Response<GameDto>> result = gamesApi.createGame(longString, longString, settings, true);
 
@@ -338,9 +338,9 @@ public class GamesApiTest {
 
     @Test
     void testDifferentGameSettings_AreAccepted() {
-        GameSettingsDto settings1 = new GameSettingsDto(1, 5);
-        GameSettingsDto settings2 = new GameSettingsDto(10, 20);
-        GameSettingsDto settings3 = new GameSettingsDto(0, 0);
+        GameSettingsDto settings1 = new GameSettingsDto(1, 5, null, false, 0);
+        GameSettingsDto settings2 = new GameSettingsDto(10, 20, null, false, 0);
+        GameSettingsDto settings3 = new GameSettingsDto(0, 0, null, false, 0);
 
         gamesApi.createGame("Game1", "pass1", settings1, true);
         gamesApi.createGame("Game2", "pass2", settings2, false);
@@ -354,8 +354,8 @@ public class GamesApiTest {
 
     @Test
     void testMultipleCalls_AllMethodsWork() {
-        GameSettingsDto settings1 = new GameSettingsDto(3, 8);
-        GameSettingsDto settings2 = new GameSettingsDto(5, 12);
+        GameSettingsDto settings1 = new GameSettingsDto(3, 8, null, false, 0);
+        GameSettingsDto settings2 = new GameSettingsDto(5, 12, null, false, 0);
 
         // Call each method multiple times
         gamesApi.createGame("Game1", "pass1", settings1, true);
@@ -377,7 +377,7 @@ public class GamesApiTest {
 
     @Test
     void testCreateGame_WithVariousStartedFlags() {
-        GameSettingsDto settings = new GameSettingsDto(4, 10);
+        GameSettingsDto settings = new GameSettingsDto(4, 10, null, false, 0);
 
         // Test both started states
         gamesApi.createGame("StartedGame", "pass1", settings, true);
@@ -388,7 +388,7 @@ public class GamesApiTest {
 
     @Test
     void testPatchGame_WithVariousStartedStates() {
-        GameSettingsDto settings = new GameSettingsDto(3, 8);
+        GameSettingsDto settings = new GameSettingsDto(3, 8, null, false, 0);
 
         // Test all possible started states
         gamesApi.patchGame("game1", "user1", "name1", "pass1", true, settings);

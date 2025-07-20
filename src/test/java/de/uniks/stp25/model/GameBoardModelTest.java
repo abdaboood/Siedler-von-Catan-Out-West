@@ -304,7 +304,7 @@ public class GameBoardModelTest {
         }
 
         @Test
-        @DisplayName("Board state with manually set robber")
+        @DisplayName("Board state with manually set rob")
         void testBoardState_WithManuallySetRobber() {
             // Arrange
             when(mockMapDto.tiles()).thenReturn(Collections.emptyList());
