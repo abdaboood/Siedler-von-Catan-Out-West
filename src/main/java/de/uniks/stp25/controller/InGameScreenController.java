@@ -802,6 +802,28 @@ public class InGameScreenController {
                     }));
                 }
             }
+            case "build-road" -> {
+                if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
+                    messageText.setText("Place 2 Roads on the Board!");
+                    //hide devCardMenu
+                    this.root.getChildren().remove(developmentCardsScreenCom);
+                    this.backgroundView.setEffect(null);
+                    this.mainContent.setDisable(false);
+                    this.mainContent.setEffect(null);
+
+                    //show build-popUp
+                    buildingComponent.root.setVisible(true);
+                } else {
+                    buildingComponent.root.setVisible(false);
+                    disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst()).subscribe(response -> {
+                        if (response.isSuccessful()) {
+                            String userName = Objects.requireNonNull(response.body()).name();
+                            messageText.setText(userName + " is a road");
+                        }
+                    }));
+                }
+            }
+
         }
     }
 
