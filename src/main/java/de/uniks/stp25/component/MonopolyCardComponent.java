@@ -24,6 +24,8 @@ import org.fulib.fx.annotation.event.OnRender;
 import javax.inject.Inject;
 
 import java.io.IOException;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Objects;
 
 import static de.uniks.stp25.util.InGameImageRepository.*;
@@ -75,17 +77,20 @@ public class MonopolyCardComponent extends StackPane {
 
     public void resourceClicked(javafx.scene.input.MouseEvent event){
         ImageView clicked = (ImageView) event.getSource();
-        ResourceCountDto resourceType = switch (clicked.getId()) {
-            case "lumberImage" -> new ResourceCountDto(0, 0, 0, 1, 0);
-            case "brickImage" -> new ResourceCountDto(0, 1, 0, 0, 0);
-            case "grainImage" -> new ResourceCountDto(1, 0, 0, 0, 0);
-            case "woolImage" -> new ResourceCountDto(0, 0, 0, 0, 1);
-            case "oreImage" -> new ResourceCountDto(0, 0, 1, 0, 0);
+        String resourceType = switch (clicked.getId()) {
+            case "lumberImage" -> "lumber";
+            case "brickImage" -> "brick";
+            case "grainImage" -> "grain";
+            case "woolImage" -> "wool";
+            case "oreImage" -> "ore";
             default -> null;
         };
 
+        Map<String,Integer> monopolyResource = new HashMap<>();
+        monopolyResource.put(resourceType, 1);
+
         if (resourceType != null) {
-            Disposable sub = pioneersApi.postMove(tokenStorage.getGameId(), "monopoly", null, null, resourceType, null, "monopoly").subscribe(response -> {
+            Disposable sub = pioneersApi.postMonopolyMove(tokenStorage.getGameId(), "monopoly", null, null, monopolyResource, null, "monopoly").subscribe(response -> {
                 if (response.isSuccessful()) {
                     System.out.println("Super!");
                 } else {
