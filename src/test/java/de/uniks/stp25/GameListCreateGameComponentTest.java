@@ -41,7 +41,7 @@ public class GameListCreateGameComponentTest {
 
 
     //todo hier fuer api v3 gamesettingsDto/boolean values hinzugefuegt ,immer false
-    GameSettingsDto dummySettings = new GameSettingsDto(3, 10);
+    GameSettingsDto dummySettings = new GameSettingsDto(3, 10, null, false, 0);
     boolean dummyBoolean = false;
 
 

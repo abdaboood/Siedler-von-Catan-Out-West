@@ -28,6 +28,17 @@ public class HttpModule {
     public FriendsApi friendsApi(Retrofit retrofit, TokenStorage tokenStorage) {
         return new FriendsApi(retrofit, tokenStorage);
     }
+    @Provides
+    @Singleton
+    public MapTemplatesApi mapTemplatesApi(Retrofit retrofit, TokenStorage tokenStorage) {
+        return new MapTemplatesApi(retrofit, tokenStorage);
+    }
+
+    @Provides
+    @Singleton
+    public MapVotesApi mapVotesApi(Retrofit retrofit, TokenStorage tokenStorage) {
+        return new MapVotesApi(retrofit, tokenStorage);
+    }
 
     @Provides
     @Singleton

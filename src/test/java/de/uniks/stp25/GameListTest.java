@@ -53,7 +53,7 @@ public class GameListTest {
     TextField searchHostTextField = new TextField();
 
     //todo hier fuer api v3 gamesettingsDto/boolean values hinzugefuegt ,immer false
-    GameSettingsDto dummySettings = new GameSettingsDto(3, 10);
+    GameSettingsDto dummySettings = new GameSettingsDto(3, 10, null, false, 0);
     boolean dummyBoolean = false;
 
     GameDto game1 = new GameDto("2025-04-20T10:00:00Z", "2025-05-20T10:05:00Z", "game1", "First Game", "user1", 4, false,dummySettings);

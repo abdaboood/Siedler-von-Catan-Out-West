@@ -5,6 +5,7 @@ public record CreateMoveDto(
         RobberDto rob,
         ResourceCountDto resources,
         String partner,
-        CreateBuildingDto building
+        CreateBuildingDto building,
+        String developmentCard
 ) {
 }

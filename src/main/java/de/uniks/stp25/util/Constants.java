@@ -81,6 +81,13 @@ public class Constants {
     // Users
     public static final String USERS_URL = "users";
     public static final String PATCH_URL = "users/{id}";
+    // MapTemplates
+    public static final String MAP_TEMPLATE = "maps";
+    public static final String MAP_TEMPLATE_BY_ID = "maps/{id}";
+    // MapVotes
+    public static final String VOTES_BY_USER_ID = "users/{userId}/votes";
+    public static final String VOTES_BY_MAP_ID = "maps/{mapId}/votes";
+    public static final String VOTES_BY_MAP_AND_USER_ID = "maps/{mapId}/votes/{userId}";
     // 2D 3D
     public static final Image _2D_ACTIVE_ICON = new Image("/de/uniks/stp25/icons/inGame/inGamePics/2D_3D_ViewButtons/2DButtonActive.png");
     public static final Image _2D_INACTIVE_ICON = new Image("/de/uniks/stp25/icons/inGame/inGamePics/2D_3D_ViewButtons/2DButtonDeactivated.png");

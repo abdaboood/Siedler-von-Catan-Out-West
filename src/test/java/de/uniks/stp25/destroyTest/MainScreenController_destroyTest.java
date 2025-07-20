@@ -66,7 +66,7 @@ class MainScreenController_destroyTest {
         mainScreenController.groupsApi = mock(GroupsApi.class);
         mainScreenController.gameMembersApi = mock(GameMembersApi.class);
         //todo hier fuer api v3 gamesettingsDto/boolean values hinzugefuegt ,immer false
-        GameSettingsDto dummySettings = new GameSettingsDto(3, 10);
+        GameSettingsDto dummySettings = new GameSettingsDto(3, 10, null, false, 0);
         boolean dummyBoolean = false;
 
         Response<LoginResultDto> patchUserSuccessResponse = Response.success(200, null);
