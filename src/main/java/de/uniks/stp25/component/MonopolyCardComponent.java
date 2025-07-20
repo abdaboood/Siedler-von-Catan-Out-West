@@ -9,12 +9,14 @@ import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.util.InGameImageRepository;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import io.reactivex.rxjava3.disposables.Disposable;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
+import javafx.scene.text.Text;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.controller.SubComponent;
 import org.fulib.fx.annotation.event.OnDestroy;
@@ -46,6 +48,10 @@ public class MonopolyCardComponent extends StackPane {
     @FXML
     ImageView oreImage;
     @FXML
+    Text text1;
+    @FXML
+    Text text2;
+    @FXML
     Node node1;
     @FXML
     Node node2;
@@ -69,13 +75,16 @@ public class MonopolyCardComponent extends StackPane {
 
     @OnRender
     public void render() {
+        // set style for text
+        text1.getStyleClass().add("trade-text");
+        text2.getStyleClass().add("trade-text");
         // scaling background
         monopolyBackground.fitWidthProperty().bind(this.widthProperty());
         monopolyBackground.fitHeightProperty().bind(this.heightProperty());
         monopolyBackground.setImage(new Image(InGameImageRepository.MONOPOLY_BACKGROUND));
     }
 
-    public void resourceClicked(javafx.scene.input.MouseEvent event){
+    public void resourceClicked(javafx.scene.input.MouseEvent event) {
         ImageView clicked = (ImageView) event.getSource();
         String resourceType = switch (clicked.getId()) {
             case "lumberImage" -> "lumber";
@@ -86,13 +95,20 @@ public class MonopolyCardComponent extends StackPane {
             default -> null;
         };
 
-        Map<String,Integer> monopolyResource = new HashMap<>();
+        Map<String, Integer> monopolyResource = new HashMap<>();
         monopolyResource.put(resourceType, 1);
 
         if (resourceType != null) {
             Disposable sub = pioneersApi.postMonopolyMove(tokenStorage.getGameId(), "monopoly", null, null, monopolyResource, null, "monopoly").subscribe(response -> {
                 if (response.isSuccessful()) {
-                    System.out.println("Super!");
+                    Platform.runLater(() -> {
+                        node1.setEffect(null);
+                        node2.setEffect(null);
+                        node2.setDisable(false);
+                        if (this.getParent() instanceof StackPane parent) {
+                            parent.getChildren().remove(this);
+                        }
+                    });
                 } else {
                     String errorMessage;
                     try {
@@ -116,6 +132,11 @@ public class MonopolyCardComponent extends StackPane {
         woolImage.setImage(inGameImageRepository.getResource(WOOL_RESOURCE, style));
         grainImage.setImage(inGameImageRepository.getResource(GRAIN_RESOURCE, style));
         brickImage.setImage(inGameImageRepository.getResource(BRICK_RESOURCE, style));
+    }
+
+    public void setNodes(Node node1, Node node2) {
+        this.node1 = node1;
+        this.node2 = node2;
     }
 
     @OnDestroy

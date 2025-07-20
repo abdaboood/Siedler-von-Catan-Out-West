@@ -821,7 +821,7 @@ public class InGameScreenController {
                     disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst()).subscribe(response -> {
                         if (response.isSuccessful()) {
                             String userName = Objects.requireNonNull(response.body()).name();
-                            messageText.setText(userName + " is a road");
+                            messageText.setText(userName + " is placing a road");
                         }
                     }));
                 }
@@ -835,13 +835,14 @@ public class InGameScreenController {
                         this.root.getChildren().add(monopolyCardComponent);
                         monopolyCardComponent.setImages(style);
                         ownResourcesComponent.setVisible(true);
+                        monopolyCardComponent.setNodes(backgroundView, mainContent);
                     }
 
                 } else {
                     disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst()).subscribe(response -> {
                         if (response.isSuccessful()) {
                             String userName = Objects.requireNonNull(response.body()).name();
-                            messageText.setText(userName + " is using Monopoly");
+                            messageText.setText(userName + " chooses a Resource to take away from You");
                         }
                     }));
                 }
