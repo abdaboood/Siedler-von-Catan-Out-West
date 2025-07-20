@@ -139,6 +139,8 @@ public class InGameImageRepository {
     public final Image VP_TARGET = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/victoryPoints/target.png")).toString());
     public final Image VP_Background = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/victoryPoints/background.png")).toString());
 
+    // devCards
+    public static final String MONOPOLY_BACKGROUND = Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/devCards/hintergrund.png")).toString();
     // ########## CHANGED SECTION START ##########
 
     // REMOVED: Old 2D/3D differentiated number token images.

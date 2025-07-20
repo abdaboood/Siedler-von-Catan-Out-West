@@ -175,6 +175,9 @@ public class InGameScreenController {
     @SubComponent
     @Inject
     DevelopmentCardsScreenComponent developmentCardsScreenCom;
+    @SubComponent
+    @Inject
+    MonopolyCardComponent monopolyCardComponent;
 
     // ------ Injections ------ //
 
@@ -823,7 +826,26 @@ public class InGameScreenController {
                     }));
                 }
             }
+            case "monopoly" -> {
+                if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
+                    messageText.setText("");
+                    //hide devCardMenu
+                    this.root.getChildren().remove(developmentCardsScreenCom);
+                    if (!this.root.getChildren().contains(monopolyCardComponent)) {
+                        this.root.getChildren().add(monopolyCardComponent);
+                        monopolyCardComponent.setImages(style);
+                        ownResourcesComponent.setVisible(true);
+                    }
 
+                } else {
+                    disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst()).subscribe(response -> {
+                        if (response.isSuccessful()) {
+                            String userName = Objects.requireNonNull(response.body()).name();
+                            messageText.setText(userName + " is using Monopoly");
+                        }
+                    }));
+                }
+            }
         }
     }
 
@@ -907,6 +929,10 @@ public class InGameScreenController {
         style = THREE_D_STYLE;
         reloadView();
         setDisabledProperty();
+
+        System.out.println("GameId: " + tokenStorage.getGameId());
+        System.out.println(tokenStorage.getAccessToken());
+        System.out.println("User: " + tokenStorage.getUserId());
     }
 
     public void reloadView() {
@@ -917,6 +943,7 @@ public class InGameScreenController {
         buildingComponent.setImages(style);
         inGamePlayerList.setStyle(style);
         robberComponent.setResourcesImages(style);
+        monopolyCardComponent.setImages(style);
 
         // TODO reload all images changed by 2D/3D
     }

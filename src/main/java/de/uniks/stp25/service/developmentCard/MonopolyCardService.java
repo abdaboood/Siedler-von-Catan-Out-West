@@ -8,12 +8,14 @@ import de.uniks.stp25.util.CardAction;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.subjects.PublishSubject;
+import org.fulib.fx.annotation.event.OnDestroy;
 
 import javax.inject.Inject;
 import java.io.IOException;
 import java.util.Objects;
 
 public class MonopolyCardService implements CardAction {
+
 
     @Inject
     public PioneersApi pioneersApi;
@@ -28,15 +30,11 @@ public class MonopolyCardService implements CardAction {
     }
 
     @Override
-    public PublishSubject<String> getErrorObserver() {
-        return null;
-    }
-
-    @Override
     public void execute() {
         Disposable sub = pioneersApi.postMove(tokenStorage.getGameId(), "build", null, null, null, null, "monopoly").subscribe(response -> {
             if (response.isSuccessful()) {
                 System.out.println("monopoly card posted!");
+                moveErrorObserver.onNext("");
             } else {
                 String errorMessage;
                 try {
@@ -46,6 +44,7 @@ public class MonopolyCardService implements CardAction {
                 }
                 JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
                 String message = error.get("message").getAsString();
+                moveErrorObserver.onNext(message);
                 System.out.println(message);
             }
         });
@@ -54,4 +53,13 @@ public class MonopolyCardService implements CardAction {
         System.out.println("Monopoly Card Action");
     }
 
+    @Override
+    public PublishSubject<String> getErrorObserver() {
+        return moveErrorObserver;
+    }
+
+    @OnDestroy
+    public void dispose() {
+        disposables.dispose();
+    }
 }
