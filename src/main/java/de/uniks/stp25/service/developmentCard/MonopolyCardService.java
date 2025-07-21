@@ -33,7 +33,6 @@ public class MonopolyCardService implements CardAction {
     public void execute() {
         Disposable sub = pioneersApi.postMove(tokenStorage.getGameId(), "build", null, null, null, null, "monopoly").subscribe(response -> {
             if (response.isSuccessful()) {
-                System.out.println("monopoly card posted!");
                 moveErrorObserver.onNext("");
             } else {
                 String errorMessage;
@@ -45,7 +44,6 @@ public class MonopolyCardService implements CardAction {
                 JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
                 String message = error.get("message").getAsString();
                 moveErrorObserver.onNext(message);
-                System.out.println(message);
             }
         });
         disposables.add(sub);

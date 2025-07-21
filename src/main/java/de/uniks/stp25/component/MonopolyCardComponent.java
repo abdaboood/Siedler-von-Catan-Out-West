@@ -114,8 +114,6 @@ public class MonopolyCardComponent extends StackPane {
                     }
                     JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
                     String message = error.get("message").getAsString();
-                    System.out.println(message);
-                    //moveErrorObserver.onNext(message);
                 }
             });
             disposables.add(sub);
