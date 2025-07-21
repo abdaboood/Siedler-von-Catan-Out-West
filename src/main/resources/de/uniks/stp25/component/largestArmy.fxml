@@ -10,7 +10,7 @@
 <?import javafx.scene.text.Font?>
 
 
-<fx:root type="StackPane" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.LargestArmyComponent">
+<fx:root type="StackPane" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.LargestArmyComponent">
    <children>
       <VBox fx:id="largestArmyView" alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="516.0" prefWidth="496.0" spacing="10.0" style="-fx-background-color: white;">
          <children>
