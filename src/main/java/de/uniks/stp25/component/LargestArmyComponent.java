@@ -11,6 +11,7 @@ import de.uniks.stp25.ws.EventListener;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
@@ -33,6 +34,8 @@ public class LargestArmyComponent extends StackPane {
     ListView largestArmyListView;
     @FXML
     public ImageView largestArmyExitButton;
+    @FXML
+    Label largestArmyNotificationLabel;
 
     // ------ Params ------ //
     @Param("gameId")
@@ -72,12 +75,19 @@ public class LargestArmyComponent extends StackPane {
 
     @OnRender
     public void render() {
+        checkForLargestArmy();
+
         //get all players
         subscriber.subscribe(pioneersApi.getPlayers(currentGameId), response -> {
             if (response.isSuccessful()) {
                 players.setAll(response.body());
             }
         }, Throwable::printStackTrace);
+
+        subscriber.subscribe(eventListener.listen("games." + this.currentGameId + ".players.*.updated", PlayerDto.class), event -> {
+            players.replaceAll(m -> m.userId().equals(event.data().userId()) ? event.data() : m);
+            checkForLargestArmy();
+        });
 
         largestArmyExitButton.setOnMouseClicked(event -> {
             setVisibility(false);
@@ -90,6 +100,19 @@ public class LargestArmyComponent extends StackPane {
             return largestArmyPlayerSubComponent;
         }));
 
+    }
+
+    private void checkForLargestArmy() {
+        largestArmyNotificationLabel.setText("Nobody holds the largest Army yet");
+        for (PlayerDto player : players) {
+            if(player.hasLargestArmy()){
+                subscriber.subscribe(usersApi.getUser(tokenStorage.getAccessToken(), player.userId()), response -> {
+                    if(response.isSuccessful()){
+                        largestArmyNotificationLabel.setText(response.body().name() + " holds the largest Army");
+                    }
+                });
+            }
+        }
     }
 
 

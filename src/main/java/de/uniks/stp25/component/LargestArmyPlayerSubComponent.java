@@ -71,23 +71,20 @@ public class LargestArmyPlayerSubComponent extends HBox implements ReusableItemC
     public void setItem(@NotNull PlayerDto player) {
         this.player = player;
 
-        if (player.hasLargestArmy()) {
-            largestArmyPlayerRoot.setStyle("-fx-background-color: Gold;");
-        }
-
-        subscriber.subscribe(pioneersApi.getPlayer(currentGameId, player.userId()), response -> {
-            if (response.isSuccessful() && Objects.nonNull(response.body())) {
-                counter = (int) response.body().developmentCards().stream().filter(card -> card.type().equals("knight") && card.revealed()).count();
-                count.onNext(counter);
+        subscriber.subscribe(eventListener.listen("games." + player.gameId() + ".players." + player.userId() + ".updated", PlayerDto.class), event -> {
+            if (event.data().userId().equals(player.userId())) {
+                this.player = event.data();
+                getCount();
+                if (player.hasLargestArmy()) {
+                    largestArmyPlayerRoot.setStyle("-fx-background-color: Gold;");
+                } else {
+                    largestArmyPlayerRoot.setStyle("");
+                }
             }
         });
 
-        subscriber.subscribe(usersApi.getUser(tokenStorage.getAccessToken(), player.userId()), response -> {
-            if (response.isSuccessful() && Objects.nonNull(response.body())) {
-                name.onNext(Objects.requireNonNull(response.body()).name());
-                avatar.onNext(response.body().avatar());
-            }
-        });
+        getCount();
+        getName();
 
         name.subscribe(name -> {
             largestArmyName.setText(name + ((player.userId().equals(tokenStorage.getUserId()) ? " (ME)" : "")));
@@ -103,6 +100,30 @@ public class LargestArmyPlayerSubComponent extends HBox implements ReusableItemC
 
         count.subscribe(count -> {
             largestArmyCount.setText("used: " + count);
+        });
+    }
+
+    private void getName() {
+        subscriber.subscribe(usersApi.getUser(tokenStorage.getAccessToken(), player.userId()), response -> {
+            if (response.isSuccessful() && Objects.nonNull(response.body())) {
+                name.onNext(Objects.requireNonNull(response.body()).name());
+
+                if (Objects.isNull(response.body().avatar())) {
+                    avatar.onNext(" ");
+                } else {
+                    avatar.onNext(response.body().avatar());
+                }
+            }
+        });
+    }
+
+
+    private void getCount() {
+        subscriber.subscribe(pioneersApi.getPlayer(currentGameId, player.userId()), response -> {
+            if (response.isSuccessful() && Objects.nonNull(response.body())) {
+                counter = (int) response.body().developmentCards().stream().filter(card -> card.type().equals("knight") && card.revealed()).count();
+                count.onNext(counter);
+            }
         });
     }
 }
