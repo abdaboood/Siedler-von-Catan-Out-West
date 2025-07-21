@@ -125,6 +125,8 @@ public class InGameScreenController {
     Button showCardsButton;
     @FXML
     StackPane popupLayer;
+    @FXML
+    ImageView largestArmyButton;
     // ------ Params ------ //
 
     @Param("gameId")
@@ -135,7 +137,9 @@ public class InGameScreenController {
     public String style;
 
     // ------ Subcomponents ------ //
-
+    @SubComponent
+    @Inject
+    public LargestArmyComponent largestArmyComponent;
     @SubComponent
     @Inject
     public MusicSettingComponent musicSettingComponent;
@@ -194,6 +198,8 @@ public class InGameScreenController {
     InGameImageRepository inGameImageRepository;
     @Inject
     Provider<VictoryPointMainComponent> victoryPointMainComponentProvider;
+    @Inject
+    Provider<LargestArmyComponent> largestArmyComponentProvider;
     @Inject
     Location location;
     @Inject
@@ -370,6 +376,22 @@ public class InGameScreenController {
         diceComponent.setInGamePlayerList(inGamePlayerList);
         diceComponentContainer.getChildren().add(diceComponent);
         diceComponent.setItem(this.currentGameId);
+
+    }
+
+    @OnRender
+    public void renderLargestArmyComponent(){
+        largestArmyComponent = app.initAndRender(largestArmyComponentProvider.get(), Map.of("gameId", currentGameId, "gameDto", gameDto, "parentController", this), subscriber);
+
+        root.getChildren().add(largestArmyComponent);
+        largestArmyComponent.setVisibility(false);
+
+        largestArmyButton.setOnMouseClicked(event -> {
+            largestArmyComponent.setVisibility(true);
+            applyGlobalBlur(true);
+        });
+
+
 
     }
 

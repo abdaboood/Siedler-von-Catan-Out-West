@@ -1,0 +1,101 @@
+package de.uniks.stp25.component;
+
+import de.uniks.stp25.App;
+import de.uniks.stp25.api.PioneersApi;
+import de.uniks.stp25.api.UsersApi;
+import de.uniks.stp25.api.dto.GameDto;
+import de.uniks.stp25.api.dto.PlayerDto;
+import de.uniks.stp25.controller.InGameScreenController;
+import de.uniks.stp25.service.TokenStorage;
+import de.uniks.stp25.ws.EventListener;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.fxml.FXML;
+import javafx.scene.control.ListView;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.StackPane;
+import org.fulib.fx.annotation.controller.Component;
+import org.fulib.fx.annotation.event.OnInit;
+import org.fulib.fx.annotation.event.OnRender;
+import org.fulib.fx.annotation.param.Param;
+import org.fulib.fx.constructs.listview.ComponentListCell;
+import org.fulib.fx.controller.Subscriber;
+
+import javax.inject.Inject;
+import javax.inject.Provider;
+import java.util.HashMap;
+import java.util.Map;
+
+@Component(view = "largestArmy.fxml")
+public class LargestArmyComponent extends StackPane {
+
+    @FXML
+    ListView largestArmyListView;
+    @FXML
+    public ImageView largestArmyExitButton;
+
+    // ------ Params ------ //
+    @Param("gameId")
+    public String currentGameId;
+    @Param("gameDto")
+    public GameDto gameDto;
+    @Param("parentController")
+    public InGameScreenController inGameScreenController;
+
+
+    public final ObservableList<PlayerDto> players = FXCollections.observableArrayList();
+    public final Map<String, Integer> largestArmies = new HashMap<>();
+
+    @Inject
+    Provider<LargestArmyPlayerSubComponent> largestArmyPlayerSubComponentProvider;
+
+    @Inject
+    App app;
+    @Inject
+    PioneersApi pioneersApi;
+    @Inject
+    UsersApi usersApi;
+    @Inject
+    Subscriber subscriber;
+    @Inject
+    TokenStorage tokenStorage;
+    @Inject
+    public EventListener eventListener;
+
+    @Inject
+    LargestArmyComponent() {
+    }
+
+    @OnInit
+    public void init() {
+    }
+
+    @OnRender
+    public void render() {
+        //get all players
+        subscriber.subscribe(pioneersApi.getPlayers(currentGameId), response -> {
+            if (response.isSuccessful()) {
+                players.setAll(response.body());
+            }
+        }, Throwable::printStackTrace);
+
+        largestArmyExitButton.setOnMouseClicked(event -> {
+            setVisibility(false);
+        });
+
+        largestArmyListView.setItems(players);
+        largestArmyListView.setCellFactory(list -> new ComponentListCell<>(app, () -> {
+            LargestArmyPlayerSubComponent largestArmyPlayerSubComponent = largestArmyPlayerSubComponentProvider.get();
+            largestArmyPlayerSubComponent.currentGameId = this.currentGameId;
+            return largestArmyPlayerSubComponent;
+        }));
+
+    }
+
+
+    public void setVisibility(boolean isVisible) {
+        this.setVisible(isVisible);
+        this.setManaged(isVisible);
+        inGameScreenController.applyGlobalBlur(isVisible);
+    }
+}
