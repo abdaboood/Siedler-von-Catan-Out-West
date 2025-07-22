@@ -9,16 +9,20 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-
-<fx:root type="StackPane" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.LargestArmyComponent">
+<fx:root type="StackPane" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.LargestArmyComponent">
    <children>
-      <VBox fx:id="largestArmyView" alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="516.0" prefWidth="496.0" spacing="10.0" style="-fx-background-color: white;">
+      <ImageView fitHeight="522.0" fitWidth="496.0" pickOnBounds="true" preserveRatio="true">
+         <image>
+            <Image url="@../icons/hintergrund.png" />
+         </image>
+      </ImageView>
+      <VBox fx:id="largestArmyView" alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="490.0" prefWidth="496.0" spacing="10.0" style="-fx-background-color: transparent;">
          <children>
-            <HBox alignment="CENTER" spacing="20.0">
+            <HBox alignment="CENTER_RIGHT" spacing="20.0">
                <children>
                   <Label style="-fx-underline: #000000;" text="View largest Army Holder">
                      <font>
-                        <Font name="Ravie" size="20.0" />
+                        <Font name="Ravie" size="22.0" />
                      </font>
                   </Label>
                   <ImageView fx:id="largestArmyExitButton" fitHeight="53.0" fitWidth="62.0" pickOnBounds="true" preserveRatio="true">
@@ -28,12 +32,12 @@
                   </ImageView>
                </children>
             </HBox>
-            <Label fx:id="largestArmyNotificationLabel" text="Label" textFill="#c9a800">
+            <Label fx:id="largestArmyNotificationLabel" text="Label" textFill="#fbff2b">
                <font>
-                  <Font name="Ravie" size="18.0" />
+                  <Font name="Ravie" size="15.0" />
                </font>
             </Label>
-            <ListView fx:id="largestArmyListView" prefHeight="431.0" prefWidth="396.0" style="-fx-background-color: transparent;" />
+            <ListView fx:id="largestArmyListView" prefHeight="431.0" prefWidth="496.0" style="-fx-background-color: transparent;" />
          </children>
       </VBox>
    </children>

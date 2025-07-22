@@ -9,9 +9,11 @@ import de.uniks.stp25.ws.EventListener;
 import io.reactivex.rxjava3.subjects.PublishSubject;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
+import javafx.scene.effect.DropShadow;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
+import javafx.scene.paint.Color;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.event.OnInit;
 import org.fulib.fx.annotation.event.OnRender;
@@ -54,6 +56,7 @@ public class LargestArmyPlayerSubComponent extends HBox implements ReusableItemC
     public PublishSubject<String> avatar = PublishSubject.create();
     public PublishSubject<Integer> count = PublishSubject.create();
     int counter;
+    DropShadow dropShadow = new DropShadow();
 
     @Inject
     LargestArmyPlayerSubComponent() {
@@ -65,6 +68,8 @@ public class LargestArmyPlayerSubComponent extends HBox implements ReusableItemC
 
     @OnRender
     public void render() {
+        dropShadow.setColor(Color.BLACK);
+        largestArmyAvatar.setEffect(dropShadow);
     }
 
     @Override

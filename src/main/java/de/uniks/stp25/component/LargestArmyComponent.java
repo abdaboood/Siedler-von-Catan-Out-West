@@ -13,8 +13,10 @@ import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
+import javafx.scene.effect.DropShadow;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
+import javafx.scene.paint.Color;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.event.OnInit;
 import org.fulib.fx.annotation.event.OnRender;
@@ -64,6 +66,7 @@ public class LargestArmyComponent extends StackPane {
     TokenStorage tokenStorage;
     @Inject
     public EventListener eventListener;
+    DropShadow dropShadow = new DropShadow();
 
     @Inject
     LargestArmyComponent() {
@@ -117,8 +120,10 @@ public class LargestArmyComponent extends StackPane {
 
 
     public void setVisibility(boolean isVisible) {
+        dropShadow.setColor(Color.BLACK);
         this.setVisible(isVisible);
         this.setManaged(isVisible);
+        this.setEffect(dropShadow);
         inGameScreenController.applyGlobalBlur(isVisible);
     }
 }
