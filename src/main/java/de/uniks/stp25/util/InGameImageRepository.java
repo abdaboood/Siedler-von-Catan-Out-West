@@ -5,8 +5,7 @@ import javafx.scene.image.Image;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
-import java.util.HashMap;
-import java.util.Map; // CHANGED: Added Map import
+import java.util.Map;
 import java.util.Objects;
 
 @Singleton
@@ -73,6 +72,20 @@ public class InGameImageRepository {
     public static final String DECLINE_TRADE_STATUS_NAME = "decline trade status";
     public static final String TRADE_STATUS_NAME = "trade status";
 
+    // development cards
+    public static final String KNIGHT_CARD_NAME = "knight";
+    public static final String MONOPOLY_CARD_NAME = "monopoly";
+    public static final String ROAD_BUILDING_CARD_NAME = "road-building";
+    public static final String YEAR_OF_PLENTY_CARD_NAME = "year-of-plenty";
+    public static final String MARKET_CARD_NAME = "victory-point";
+    public static final String BUTTON_CARDS_NAME = "cards button";
+    public static final String BUTTON_EXIT_NAME = "exit button";
+    public static final String BUTTON_USE_CARD_NAME = "use card button";
+    public static final String BUTTON_BUY_CARD_ACTIVE_NAME = "buy card button active";
+    public static final String BUTTON_BUY_CARD_DEACTIVATED_NAME = "buy card button deactivated";
+    public static final String DEV_CARDS_BACKGROUND_NAME = "dev cards background";
+    public static final String NO_DEV_CARDS_BACKGROUND_NAME = "no dev cards background";
+
     // default
     public final Image DEFAULT = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/question.png")).toString());
 
@@ -138,6 +151,26 @@ public class InGameImageRepository {
     public final Image VP_ARROW = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/victoryPoints/arrow.png")).toString());
     public final Image VP_TARGET = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/victoryPoints/target.png")).toString());
     public final Image VP_Background = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/victoryPoints/background.png")).toString());
+
+    // development card images
+    public final Image KNIGHT_CARD = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/devCards/knight.jpg")).toString());
+    public final Image MONOPOLY_CARD = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/devCards/monopoly.jpg")).toString());
+    public final Image ROAD_BUILDING_CARD = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/devCards/roadBuilding.jpg")).toString());
+    public final Image YEAR_OF_PLENTY_CARD = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/devCards/yearOfPlenty.jpg")).toString());
+    public final Image MARKET_CARD = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/devCards/market.jpg")).toString());
+
+    // development cards: button images
+    public final Image BUTTON_CARDS = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/devCards/cardsButton.png")).toString());
+    public final Image BUTTON_EXIT = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/devCards/exitButton.png")).toString());
+    public final Image BUTTON_USE_CARD = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/devCards/use.jpg")).toString());
+    public final Image BUTTON_BUY_CARD_ACTIVE = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/devCards/buyButtonActive.jpg")).toString());
+    public final Image BUTTON_BUY_CARD_DEACTIVATED = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/devCards/buyButtonDeactivated.png")).toString());
+
+    // development cards: background images
+    public final Image RESOURCES_2D = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/devCards/resources_needed2D.png")).toString());
+    public final Image RESOURCES_3D = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/devCards/resources_needed3D.png")).toString());
+    public final Image DEV_CARDS_BACKGROUND = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/devCards/devCardsSrcreenBackground.png")).toString());
+    public final Image NO_DEV_CARDS_BACKGROUND = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/devCards/noCardsBackground.png")).toString());
 
     // ########## CHANGED SECTION START ##########
 
@@ -491,5 +524,59 @@ public class InGameImageRepository {
                     Main.class.getResourceAsStream(imagePath)
             ));
         });
+    }
+
+    public Image getDevCardsScreenResourcesStyle(String style) {
+        switch (style) {
+            case TWO_D_STYLE -> {
+                return RESOURCES_2D;
+            }
+            case THREE_D_STYLE -> {
+                return RESOURCES_3D;
+            }
+        }
+        return DEFAULT;
+    }
+
+    public Image getDevCardsImages(String style) {
+        switch (style) {
+            case KNIGHT_CARD_NAME -> {
+                return KNIGHT_CARD;
+            }
+            case MARKET_CARD_NAME -> {
+                return MONOPOLY_CARD;
+            }
+            case ROAD_BUILDING_CARD_NAME -> {
+                return ROAD_BUILDING_CARD;
+            }
+            case YEAR_OF_PLENTY_CARD_NAME -> {
+                return YEAR_OF_PLENTY_CARD;
+            }
+            case MONOPOLY_CARD_NAME -> {
+                return MARKET_CARD;
+            }
+            case BUTTON_CARDS_NAME -> {
+                return BUTTON_CARDS;
+            }
+            case BUTTON_EXIT_NAME -> {
+                return BUTTON_EXIT;
+            }
+            case BUTTON_USE_CARD_NAME -> {
+                return BUTTON_USE_CARD;
+            }
+            case BUTTON_BUY_CARD_ACTIVE_NAME -> {
+                return BUTTON_BUY_CARD_ACTIVE;
+            }
+            case BUTTON_BUY_CARD_DEACTIVATED_NAME -> {
+                return BUTTON_BUY_CARD_DEACTIVATED;
+            }
+            case DEV_CARDS_BACKGROUND_NAME -> {
+                return DEV_CARDS_BACKGROUND;
+            }
+            case NO_DEV_CARDS_BACKGROUND_NAME -> {
+                return NO_DEV_CARDS_BACKGROUND;
+            }
+        }
+        return DEFAULT;
     }
 }
