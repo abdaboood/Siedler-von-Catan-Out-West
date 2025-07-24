@@ -5,6 +5,8 @@ import de.uniks.stp25.api.PioneersApi;
 import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.api.dto.DevelopmentCard;
 import de.uniks.stp25.service.TokenStorage;
+import de.uniks.stp25.service.developmentCard.CardActionFactoryService;
+import de.uniks.stp25.util.CardAction;
 import de.uniks.stp25.util.InGameImageRepository;
 import de.uniks.stp25.ws.EventListener;
 import javafx.collections.FXCollections;
@@ -23,6 +25,9 @@ import org.fulib.fx.controller.Subscriber;
 
 import javax.inject.Inject;
 import javax.inject.Provider;
+import java.util.Iterator;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Component(view = "DevelopmentCardsScreen.fxml")
 public class DevelopmentCardsScreenComponent extends StackPane {
@@ -32,7 +37,7 @@ public class DevelopmentCardsScreenComponent extends StackPane {
     public ImageView inGameBackground;
     public VBox inGameContent;
     @FXML
-    ListView<DevelopmentCard> cardsList;
+    public ListView<DevelopmentCard> cardsList;
     @FXML
     Button buyCardButton;
     @FXML
@@ -59,6 +64,8 @@ public class DevelopmentCardsScreenComponent extends StackPane {
     EventListener eventListener;
     @Inject
     InGameImageRepository inGameImageRepository;
+    @Inject
+    CardActionFactoryService cardActionFactory;
 
     // ------ Observables ------ //
     public final ObservableList<DevelopmentCard> devCards = FXCollections.observableArrayList();
@@ -86,6 +93,17 @@ public class DevelopmentCardsScreenComponent extends StackPane {
         this.inGameBackground.setEffect(null);
         this.inGamePane.getChildren().remove(this);
     }
+    public void removeCard(DevelopmentCard cardToRemove) {
+        for (Iterator<DevelopmentCard> iterator = devCards.iterator(); iterator.hasNext(); ) {
+            DevelopmentCard card = iterator.next();
+            if (card.type().equals(cardToRemove.type())
+                    && card.locked() == cardToRemove.locked()
+                    && card.revealed() == cardToRemove.revealed()) {
+                iterator.remove();
+                break;
+            }
+        }
+    }
 
     @FXML
     public void buyCardButtonOnClicked() {
@@ -99,23 +117,45 @@ public class DevelopmentCardsScreenComponent extends StackPane {
                 response -> {
                     if (response.isSuccessful()) {
                         System.out.println("Card purchased successfully: " + response.body());
-                        // Manual fetch after purchase
                         subscriber.subscribe(
                                 pioneersApi.getPlayer(tokenStorage.getGameId(), tokenStorage.getUserId()),
                                 playerResponse -> {
                                     if (playerResponse.isSuccessful() && playerResponse.body() != null) {
-                                        if (playerResponse.body().developmentCards() != null) {
-                                            devCards.setAll(playerResponse.body().developmentCards());
-                                            System.out.println(playerResponse.body().developmentCards());
+                                        List<DevelopmentCard> cards = playerResponse.body().developmentCards();
+                                        if (cards != null) {
+                                            devCards.setAll(
+                                                    cards.stream()
+                                                            .filter(card ->
+                                                                    "victory-point".equals(card.type()) || !card.revealed()
+                                                            )
+                                                            .collect(Collectors.toList())
+                                            );
+
+                                            // use victory point card right away
+                                            for (DevelopmentCard card : cards) {
+                                                if ("victory-point".equals(card.type()) && !card.revealed()) {
+                                                    CardAction action = cardActionFactory.getDevCard("victory-point");
+                                                    if (action != null) {
+                                                        action.execute();
+                                                    }
+                                                }
+                                            }
                                         }
                                     }
                                 },
-                                err -> System.err.println("Error fetching cards: " + err.getMessage())
+                                err -> System.err.println("Error: " + err.getMessage())
                         );
                     }
                 },
-                throwable -> System.err.println("Error during card purchase: " + throwable.getMessage())
+                throwable -> System.err.println("Error: " + throwable.getMessage())
         );
+    }
+
+    public void exit() {
+        inGamePane.getChildren().remove(this);
+        this.inGameContent.setEffect(null);
+        this.inGameContent.setDisable(false);
+        this.inGameBackground.setEffect(null);
     }
 
     @OnDestroy

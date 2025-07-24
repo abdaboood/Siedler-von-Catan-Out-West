@@ -492,4 +492,13 @@ public class InGameImageRepository {
             ));
         });
     }
+    public Image getDevelopmentCard(String type) {
+        String path = "/de/uniks/stp25/icons/devCards/" + type + ".jpg";
+        try {
+            return new Image(Objects.requireNonNull(Main.class.getResource(path)).toString());
+        } catch (Exception e) {
+            System.err.println("Could not load dev card image: " + path);
+            return DEFAULT;
+        }
+    }
 }

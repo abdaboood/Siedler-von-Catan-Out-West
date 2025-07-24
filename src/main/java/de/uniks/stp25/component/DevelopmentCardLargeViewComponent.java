@@ -3,13 +3,17 @@ package de.uniks.stp25.component;
 
 import de.uniks.stp25.api.dto.DevelopmentCard;
 import de.uniks.stp25.service.developmentCard.CardActionFactoryService;
+import de.uniks.stp25.service.developmentCard.KnightCardService;
 import de.uniks.stp25.util.CardAction;
+import de.uniks.stp25.util.InGameImageRepository;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import io.reactivex.rxjava3.disposables.Disposable;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
@@ -34,6 +38,8 @@ public class DevelopmentCardLargeViewComponent extends StackPane {
 
     @Inject
     public CardActionFactoryService cardActionFactory;
+    @Inject
+    InGameImageRepository inGameImageRepository;
     private DevelopmentCard currentCard;
 
     private final CompositeDisposable disposables = new CompositeDisposable();
@@ -45,7 +51,18 @@ public class DevelopmentCardLargeViewComponent extends StackPane {
 
     @OnRender
     public void setupRender() {
-        //todo set image
+        if (currentCard == null) {
+            return;
+        }
+
+        Image image = inGameImageRepository.getDevelopmentCard(currentCard.type());
+        cardImage.setImage(image);
+
+        if ("victory-point".equals(currentCard.type())) {
+            useCardButton.setDisable(true);
+        } else {
+            useCardButton.setDisable(false);
+        }
     }
 
     @FXML
@@ -60,7 +77,11 @@ public class DevelopmentCardLargeViewComponent extends StackPane {
         // todo use card
         if (currentCard == null) return;
 
+
         CardAction strategy = cardActionFactory.getDevCard(currentCard.type());
+        if (strategy instanceof KnightCardService knightService) {
+            knightService.setUsedCard(currentCard);
+        }
         if (strategy != null) {
             strategy.execute();
             // show user the error
@@ -73,6 +94,13 @@ public class DevelopmentCardLargeViewComponent extends StackPane {
                         pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
                         pop.show(useCardButton);
                     } else {
+                        DevelopmentCardsScreenComponent devScreen = findDevScreenComponent();
+                        if (devScreen != null) {
+                            if (!"victory-point".equals(currentCard.type())) {
+                                devScreen.removeCard(currentCard);
+                            }
+                            devScreen.exit();
+                        }
                         // if execute was successful then close window
                         this.cardsScreenPane.setEffect(null);
                         this.cardsScreenPane.setDisable(false);
@@ -83,9 +111,21 @@ public class DevelopmentCardLargeViewComponent extends StackPane {
             }
         }
     }
+    private DevelopmentCardsScreenComponent findDevScreenComponent() {
+        for (Node node : inGamePane.getChildren()) {
+            if (node instanceof DevelopmentCardsScreenComponent screen) {
+                return screen;
+            }
+        }
+        return null;
+    }
 
     public void setCard(DevelopmentCard card) {
         this.currentCard = card;
+        if (cardImage != null) {
+            Image image = inGameImageRepository.getDevelopmentCard(card.type());
+            cardImage.setImage(image);
+        }
     }
 
     @OnDestroy
