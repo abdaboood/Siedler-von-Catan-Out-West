@@ -76,6 +76,18 @@ public class DevelopmentCardLargeViewComponent extends StackPane {
     public void useCardButtonOnClicked() {
         // todo use card
         if (currentCard == null) return;
+        if ("victory-point".equals(currentCard.type())) {
+            Label label = new Label("Victory point cards are used automatically.");
+            label.setTextFill(Color.BLACK);
+            label.setStyle("-fx-font-size: 12px; -fx-padding: 5;");
+            PopOver pop = new PopOver(label);
+            pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
+            pop.setDetachable(false);
+            pop.setAutoHide(true);
+            pop.setHideOnEscape(true);
+            pop.show(useCardButton);
+            return;
+        }
 
 
         CardAction strategy = cardActionFactory.getDevCard(currentCard.type());
