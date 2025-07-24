@@ -142,6 +142,9 @@ public class DevelopmentCardsScreenComponent extends StackPane {
                         Platform.runLater(() -> showPopOver("You cannot buy a card right now!"));
                     }
                 }
+            } else if (!response.isSuccessful()) {
+                // If the response is not successful, show an error message
+                Platform.runLater(() -> showPopOver("Failed to click button: " + response.message()));
             }
         }));
 
@@ -179,12 +182,13 @@ public class DevelopmentCardsScreenComponent extends StackPane {
                                             }
                                         }
                                     }
-                                },
-                                err -> System.err.println("Error fetching cards: " + err.getMessage())
+                                }
                         );
+                    } else {
+                        // Show an error message if the purchase was not successful
+                        Platform.runLater(() -> showPopOver("Failed to buy a card: " + response.message()));
                     }
-                },
-                throwable -> System.err.println("Error during card purchase: " + throwable.getMessage())
+                }
         );
     }
 
@@ -239,7 +243,7 @@ public class DevelopmentCardsScreenComponent extends StackPane {
         if (subscriber != null) {
             subscriber.dispose();
         }
-        if (disposables!=null) {
+        if (disposables != null) {
             disposables.dispose();
         }
     }
