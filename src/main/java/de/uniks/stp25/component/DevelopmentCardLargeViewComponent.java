@@ -76,16 +76,26 @@ public class DevelopmentCardLargeViewComponent extends StackPane {
     public void useCardButtonOnClicked() {
         // todo use card
         if (currentCard == null) return;
-        if ("victory-point".equals(currentCard.type())) {
-            Label label = new Label("Victory point cards are used automatically.");
+        if (currentCard.locked()) {
+            String message;
+            if ("victory-point".equals(currentCard.type())) {
+                message = "Victory Point cards are revealed automatically.";
+            } else {
+                message = "This card is locked and can be used starting next turn.";
+            }
+
+            // show PopOver
+            Label label = new Label(message);
             label.setTextFill(Color.BLACK);
             label.setStyle("-fx-font-size: 12px; -fx-padding: 5;");
+
             PopOver pop = new PopOver(label);
             pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
             pop.setDetachable(false);
             pop.setAutoHide(true);
             pop.setHideOnEscape(true);
             pop.show(useCardButton);
+
             return;
         }
 
@@ -104,7 +114,9 @@ public class DevelopmentCardLargeViewComponent extends StackPane {
                         label.setTextFill(Color.RED);
                         PopOver pop = new PopOver(label);
                         pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
-                        pop.show(useCardButton);
+                        if (useCardButton.getScene() != null && useCardButton.isVisible()) {
+                            Platform.runLater(() -> pop.show(useCardButton));
+                        }
                     } else {
                         DevelopmentCardsScreenComponent devScreen = findDevScreenComponent();
                         if (devScreen != null) {

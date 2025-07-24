@@ -801,12 +801,17 @@ public class InGameScreenController {
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
                     messageText.setText("Rob A Player");
                 } else {
+                    boolean knightUsed = userSettings.isKnightCardUsed();
                     userSettings.setKnightCardUsed(false);
                     disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst())
                             .subscribe(response -> {
                                 if (response.isSuccessful()) {
                                     String userName = Objects.requireNonNull(response.body()).name();
-                                    messageText.setText(userName + " is robbing");
+                                    String msg = knightUsed
+                                            ? userName + " is using a knight card to rob a player"
+                                            : userName + " is robbing";
+
+                                    messageText.setText(msg);
                                 }
                             }));
                 }
