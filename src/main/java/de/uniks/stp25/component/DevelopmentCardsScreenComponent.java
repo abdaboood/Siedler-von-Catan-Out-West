@@ -4,17 +4,24 @@ import de.uniks.stp25.App;
 import de.uniks.stp25.api.PioneersApi;
 import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.api.dto.DevelopmentCard;
+import de.uniks.stp25.api.dto.ExpectedMoveDto;
 import de.uniks.stp25.api.dto.PlayerDto;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.util.InGameImageRepository;
+import io.reactivex.rxjava3.disposables.CompositeDisposable;
+import javafx.animation.PauseTransition;
+import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.util.Duration;
+import org.controlsfx.control.PopOver;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.event.OnDestroy;
 import org.fulib.fx.annotation.event.OnRender;
@@ -23,6 +30,7 @@ import org.fulib.fx.controller.Subscriber;
 
 import javax.inject.Inject;
 import javax.inject.Provider;
+import java.util.List;
 
 import static de.uniks.stp25.util.InGameImageRepository.*;
 
@@ -74,6 +82,9 @@ public class DevelopmentCardsScreenComponent extends StackPane {
     // ------ Fields ------ //
     public PlayerDto currentPlayer;
 
+    // ------ Disposables ------ //
+    private final CompositeDisposable disposables = new CompositeDisposable();
+
 
     @Inject
     public DevelopmentCardsScreenComponent() {
@@ -117,9 +128,25 @@ public class DevelopmentCardsScreenComponent extends StackPane {
     @FXML
     public void buyCardButtonOnClicked() {
 
+        disposables.add(pioneersApi.getState(tokenStorage.getGameId()).subscribe(response -> {
+            if (response.isSuccessful() && response.body() != null) {
+                List<ExpectedMoveDto> moves = response.body().expectedMoves();
+                if (!moves.isEmpty()) {
+                    ExpectedMoveDto nextMove = moves.getFirst();
+                    String currentMoveUserId = nextMove.players().getFirst();
+                    if (currentMoveUserId != null && !currentMoveUserId.equals(tokenStorage.getUserId())) {
+                        // If it's not the player's turn, show an error message
+                        Platform.runLater(() -> showPopOver("It is not your turn!"));
+                    } else if (currentMoveUserId != null && currentMoveUserId.equals(tokenStorage.getUserId()) && !nextMove.action().equals("build")) {
+                        // If it's the player's turn and the action is not "build", show an error message
+                        Platform.runLater(() -> showPopOver("You cannot buy a card right now!"));
+                    }
+                }
+            }
+        }));
+
         // Avoid sending a request to buy a card to the server if the player does not have enough resources
         if (currentPlayer != null && !hasEnoughResources(currentPlayer)) {
-            System.out.println("Player does not have enough resources to buy a card.");
             return;
         }
 
@@ -190,9 +217,31 @@ public class DevelopmentCardsScreenComponent extends StackPane {
         this.neededResourcesImage.setImage(inGameImageRepository.getDevCardsScreenResourcesStyle(style));
     }
 
+    private void showPopOver(String message) {
+        Label content = new Label(message);
+        content.setStyle("-fx-font-family: 'Ravie'; -fx-font-size: 10px;");
+
+        PopOver popOver = new PopOver(content);
+        popOver.setDetachable(false);
+        popOver.setArrowLocation(PopOver.ArrowLocation.BOTTOM_CENTER);
+        popOver.setAutoHide(true);
+
+        popOver.show(buyCardButton);
+
+        PauseTransition delay = new PauseTransition(Duration.seconds(2));
+        delay.setOnFinished(e -> popOver.hide());
+        delay.play();
+    }
+
+
     @OnDestroy
     public void cleanup() {
-        subscriber.dispose();
+        if (subscriber != null) {
+            subscriber.dispose();
+        }
+        if (disposables!=null) {
+            disposables.dispose();
+        }
     }
 
 }

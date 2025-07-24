@@ -3,11 +3,13 @@ package de.uniks.stp25.component;
 import de.uniks.stp25.api.dto.DevelopmentCard;
 import de.uniks.stp25.util.InGameImageRepository;
 import javafx.fxml.FXML;
+import javafx.scene.Cursor;
 import javafx.scene.effect.BoxBlur;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.controller.SubComponent;
+import org.fulib.fx.annotation.event.OnRender;
 import org.fulib.fx.constructs.listview.ReusableItemComponent;
 import org.jetbrains.annotations.NotNull;
 
@@ -50,6 +52,10 @@ public class DevelopmentCardComponent extends StackPane implements ReusableItemC
         this.currentCard = card;
     }
 
+    @OnRender
+    public void setCursor(){
+        cardPane.setCursor(Cursor.HAND);
+    }
 
     @FXML
     public void cardOnClicked() {

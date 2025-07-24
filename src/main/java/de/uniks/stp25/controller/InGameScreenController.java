@@ -422,7 +422,6 @@ public class InGameScreenController {
 
         disposables.add(pioneersApi.getState(currentGameId).subscribe(response -> {
             if (response.isSuccessful() && response.body() != null) {
-                //////HERE
                 List<ExpectedMoveDto> moves = response.body().expectedMoves();
                 if (!moves.isEmpty()) {
                     ExpectedMoveDto nextMove = moves.getFirst();
