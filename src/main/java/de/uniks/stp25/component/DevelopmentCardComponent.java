@@ -33,9 +33,6 @@ public class DevelopmentCardComponent extends StackPane implements ReusableItemC
     public StackPane cardsScreenPane;
 
     // ------ SubComponents ------ //
-    //@Inject
-    //@SubComponent
-    //DevelopmentCardLargeViewComponent developmentCardLargeViewComponent;
     @Inject
     Provider<DevelopmentCardLargeViewComponent> devCardLargeViewProvider;
 
@@ -83,8 +80,7 @@ public class DevelopmentCardComponent extends StackPane implements ReusableItemC
         if (currentCard == null) return;
 
         if (currentCard.locked()) {
-            // Optional: Zeige Hinweis-Popover
-            Label label = new Label("Diese Karte ist gesperrt und kann erst nächste Runde genutzt werden.");
+            Label label = new Label("This card is locked and can be used starting next turn.");
             PopOver pop = new PopOver(label);
             pop.setArrowLocation(PopOver.ArrowLocation.TOP_CENTER);
             pop.setDetachable(false);
@@ -92,18 +88,7 @@ public class DevelopmentCardComponent extends StackPane implements ReusableItemC
             pop.show(this.cardPane);
             return;
         }
-        /*
-        // Pass the cards screen pane to the large view component
-        developmentCardLargeViewComponent.cardsScreenPane = this.cardsScreenPane;
-        // Pass the in-game pane to the large view component
-        developmentCardLargeViewComponent.inGamePane = this.inGamePane;
-        // Set the current card to the large view component
-        developmentCardLargeViewComponent.setCard(this.currentCard);
-        // Set the blur effect and disable the cards screen buttons
-        this.cardsScreenPane.setEffect(new BoxBlur(10, 10, 3));
-        this.cardsScreenPane.setDisable(true);
-        // Add the large view component to the in-game pane
-        this.inGamePane.getChildren().add(developmentCardLargeViewComponent);*/
+
         DevelopmentCardLargeViewComponent largeView = app.initAndRender(devCardLargeViewProvider.get());
         largeView.cardsScreenPane = this.cardsScreenPane;
         largeView.inGamePane = this.inGamePane;
