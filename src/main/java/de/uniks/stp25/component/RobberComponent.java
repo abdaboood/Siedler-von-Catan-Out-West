@@ -27,98 +27,26 @@ import org.fulib.fx.annotation.event.OnDestroy;
 import org.fulib.fx.annotation.event.OnInit;
 import org.fulib.fx.annotation.event.OnRender;
 import org.fulib.fx.controller.Subscriber;
-
 import javax.inject.Inject;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-
 import static de.uniks.stp25.util.InGameImageRepository.*;
 
 @Component(view = "Robber.fxml")
 public class RobberComponent extends StackPane {
-    @FXML
-    public ImageView oreImage;
-    @FXML
-    public ImageView woolImage;
-    @FXML
-    public ImageView grainImage;
-    @FXML
-    public ImageView brickImage;
-    @FXML
-    public ImageView lumberImage;
-    @FXML
-    public StackPane playerCon1;
-    @FXML
-    public StackPane playerCon2;
-    @FXML
-    public StackPane playerCon3;
-    @FXML
-    public AnchorPane dropContainer;
-    @FXML
-    public AnchorPane robbingContainer;
-    @FXML
-    public Label lumberMC;
-    @FXML
-    public Label oreMC;
-    @FXML
-    public Label brickMC;
-    @FXML
-    public Label grainMC;
-    @FXML
-    public Label woolMC;
-    @FXML
-    public Label totalDrops;
-    @FXML
-    public ImageView woolP;
-    @FXML
-    private ImageView woolM;
-    @FXML
-    public ImageView grainP;
-    @FXML
-    private ImageView grainM;
-    @FXML
-    private ImageView oreP;
-    @FXML
-    private ImageView oreM;
-    @FXML
-    private ImageView brickP;
-    @FXML
-    private ImageView brickM;
-    @FXML
-    public ImageView lumberP;
-    @FXML
-    private ImageView lumberM;
-    @FXML
-    public ImageView confirmButton;
-    @FXML
-    public ImageView robImage;
-    @FXML
-    private ImageView playerAvatar1;
-    @FXML
-    private ImageView playerAvatar2;
-    @FXML
-    private ImageView playerAvatar3;
+    @FXML public ImageView oreImage, woolImage, grainImage, brickImage, lumberImage;
+    @FXML public ImageView woolP, grainP, oreP, brickP, lumberP, confirmButton, robImage;
+    @FXML private ImageView woolM, grainM, oreM, brickM, lumberM;
+    @FXML private ImageView playerAvatar1, playerAvatar2, playerAvatar3;
 
+    @FXML public StackPane playerCon1, playerCon2, playerCon3;
+    @FXML public AnchorPane dropContainer, robbingContainer;
 
-    @FXML
-    private Label playerName1;
-    @FXML
-    private Label playerName2;
-    @FXML
-    private Label playerName3;
-
-    @FXML
-    public Label lumberC;
-    @FXML
-    public Label brickC;
-    @FXML
-    public Label grainC;
-    @FXML
-    public Label woolC;
-    @FXML
-    public Label oreC;
+    @FXML public Label lumberMC, oreMC, brickMC, grainMC, woolMC, totalDrops;
+    @FXML private Label playerName1, playerName2, playerName3;
+    @FXML public Label lumberC, brickC, grainC, woolC, oreC;
 
     @Inject
     PioneersApi pioneersApi;
@@ -137,37 +65,20 @@ public class RobberComponent extends StackPane {
     @Inject
     InGameImageRepository inGameImageRepository;
 
-    public int woolCount;
-    public int grainCount;
-    public int oreCount;
-    public int brickCount;
-    public int lumberCount;
-
+    public int woolCount, grainCount, oreCount, brickCount, lumberCount;
     public final ObservableList<PlayerDto> allPlayers = FXCollections.observableArrayList();
     public final ObservableList<String> playersIDsCanBeRobbed = FXCollections.observableArrayList();
-
-    public String gameId;
+    public String gameId,selectedTargetId;
     private String currentUserId;
     public HexSidePair lastClickedLocation;
-    public int locX;
-    public int locY;
-    public int locZ;
+    public int locX, locY, locZ, hasToDrop, totalRes;
     private final ObservableList<BuildingDto> buildings = FXCollections.observableArrayList();
     public ResourceDto playerResources;
-    public int hasToDrop;
-    public String selectedTargetId;
-    public int totalRes;
-
     public List<ImageView> avatars;
     public List<Label> names;
 
-    private static final boolean IS_TEST_MODE = Boolean.getBoolean("test.mode");
-
-
     @Inject
-    public RobberComponent() {
-    }
-
+    public RobberComponent() {}
     @OnInit
     public void onInit() {
         this.setVisible(false);
@@ -178,7 +89,6 @@ public class RobberComponent extends StackPane {
     }
 
     private RobberPopupListener popupListener;
-
     public void setRobberPopupListener(RobberPopupListener listener) {
         this.popupListener = listener;
     }
@@ -189,7 +99,6 @@ public class RobberComponent extends StackPane {
         }
         this.setVisible(false);
     }
-
     @OnRender
     public void render() {
         DropShadow shadow = new DropShadow();
@@ -212,7 +121,6 @@ public class RobberComponent extends StackPane {
         playerAvatar3.setVisible(false);
 
         setResourcesImages(TWO_D_STYLE);
-
         woolP.setOnMouseClicked(event -> {
             if (woolCount < 0) {
                 woolCount += 1;
@@ -254,7 +162,6 @@ public class RobberComponent extends StackPane {
                 updateResourceLabels();
             }
         });
-
         grainM.setOnMouseClicked(event -> {
             if (grainCount > -playerResources.grain() && totalDropped() < hasToDrop) {
                 grainCount -= 1;
@@ -262,7 +169,6 @@ public class RobberComponent extends StackPane {
                 updateResourceLabels();
             }
         });
-
         oreM.setOnMouseClicked(event -> {
             if (oreCount > -playerResources.ore() && totalDropped() < hasToDrop) {
                 oreCount -= 1;
@@ -270,7 +176,6 @@ public class RobberComponent extends StackPane {
                 updateResourceLabels();
             }
         });
-
         lumberM.setOnMouseClicked(event -> {
             if (lumberCount > -playerResources.lumber() && totalDropped() < hasToDrop) {
                 lumberCount -= 1;
@@ -278,7 +183,6 @@ public class RobberComponent extends StackPane {
                 updateResourceLabels();
             }
         });
-
         brickM.setOnMouseClicked(event -> {
             if (brickCount > -playerResources.brick() && totalDropped() < hasToDrop) {
                 brickCount -= 1;
@@ -312,12 +216,10 @@ public class RobberComponent extends StackPane {
             robPlayer();
         });
     }
-
     public void setLocation(HexSidePair lastClickedLocation) {
         this.lastClickedLocation = lastClickedLocation;
         updateGameState();
     }
-
     public void updateGameState() {
         this.gameId = tokenStorage.getGameId();
         this.currentUserId = tokenStorage.getUserId();
@@ -342,7 +244,6 @@ public class RobberComponent extends StackPane {
                     }
                 }, Throwable::printStackTrace);
     }
-
     public void setupDropCardUI() {
         totalDrops.setText("You have " + totalRes + " cards. Discard " + hasToDrop + " cards");
         confirmButton.setOnMouseClicked(event -> {
@@ -366,7 +267,6 @@ public class RobberComponent extends StackPane {
                     brickMC.setText("0");
                     lumberMC.setText("0");
                 } else {
-                    //in case of a failure broadcast the servers an error message
                     String errorMessage = Objects.requireNonNull(response.errorBody()).string();
                     JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
                     String message = error.get("message").getAsString();
@@ -380,8 +280,6 @@ public class RobberComponent extends StackPane {
             }, Throwable::printStackTrace);
         });
     }
-
-
     public void playerHasToDropCards() {
         subscriber.subscribe(
                 pioneersApi.getPlayers(gameId),
@@ -406,15 +304,12 @@ public class RobberComponent extends StackPane {
             }
         }, Throwable::printStackTrace);
     }
-
-
     public int totalResources(ResourceDto res) {
         int i = res.brick() + res.lumber() + res.grain() + res.wool() + res.ore();
         totalRes = i;
         hasToDrop = i / 2;
         return i;
     }
-
     public void placeRobberPhase() {
         updateLocation();
         if (lastClickedLocation == null) return;
@@ -430,14 +325,12 @@ public class RobberComponent extends StackPane {
 
             List<BuildingDto> nearbyBuildings = new ArrayList<>();
             List<String> ownerBuildings = new ArrayList<>();
-
             Map<List<Integer>, Integer> hexSideMap = Map.of(
                     List.of(locX, locY + 1, locZ - 1), 6, // left side 6
                     List.of(locX - 1, locY, locZ + 1), 0, // left side 0
                     List.of(locX + 1, locY, locZ - 1), 6, // right side 6
                     List.of(locX, locY - 1, locZ + 1), 0  // right side 0
             );
-
             for (BuildingDto building : buildingResponse.body()) {
                 if (!building.type().equals("settlement") && !building.type().equals("city")) continue;
 
@@ -447,14 +340,12 @@ public class RobberComponent extends StackPane {
                 int side = (int) building.side();
 
                 List<Integer> buildingPos = List.of(bx, by, bz);
-
                 if (buildingPos.equals(List.of(locX, locY, locZ))) {
                     nearbyBuildings.add(building);
                     if (!building.owner().equals(currentUserId) && !ownerBuildings.contains(building.owner())) {
                         ownerBuildings.add(building.owner());
                     }
                 }
-
                 Integer expectedSide = hexSideMap.get(buildingPos);
                 if (expectedSide != null && expectedSide == side) {
                     nearbyBuildings.add(building);
@@ -463,11 +354,9 @@ public class RobberComponent extends StackPane {
                     }
                 }
             }
-
             playersIDsCanBeRobbed.setAll(ownerBuildings);
             buildings.setAll(nearbyBuildings);
         });
-
         if (playersIDsCanBeRobbed.isEmpty()) {
             selectedTargetId = null;
             robPlayer();
@@ -481,7 +370,6 @@ public class RobberComponent extends StackPane {
             for (int i = 0; i < 3; i++) {
                 if (i < playersIDsCanBeRobbed.size()) {
                     String playerId = playersIDsCanBeRobbed.get(i);
-
                     int index = i;
                     subscriber.subscribe(usersApi.getUser(tokenStorage.getAccessToken(), playerId), response -> {
                         if (response.isSuccessful() && response.body() != null) {
@@ -502,10 +390,8 @@ public class RobberComponent extends StackPane {
             }
         }
     }
-
     public void robPlayer() {
         RobberDto rob = new RobberDto(locX, locY, locZ, selectedTargetId);
-
         subscriber.subscribe(
                 pioneersApi.postMove(gameId, "rob", null, rob, null, null),
                 response -> {
@@ -529,18 +415,15 @@ public class RobberComponent extends StackPane {
                         robbingContainer.setVisible(false);
                         dropContainer.setVisible(false);
                     } else {
-                        //in case of a failure broadcast the servers an error message
                         String errorMessage = Objects.requireNonNull(response.errorBody()).string();
                         JsonObject error = JsonParser.parseString(errorMessage).getAsJsonObject();
                         String message = error.get("message").getAsString();
-
                         Label label = new Label(message);
                         label.getStylesheets().add("de/uniks/stp25/fonts/style.css");
                         label.getStyleClass().add("errorMessage");
                     }
                 }, Throwable::printStackTrace);
     }
-
     public void updateLocation() {
         if (lastClickedLocation != null) {
             locX = lastClickedLocation.hex().q;
@@ -548,11 +431,9 @@ public class RobberComponent extends StackPane {
             locZ = lastClickedLocation.hex().r;
         }
     }
-
     private int totalDropped() {
         return -1 * (woolCount + grainCount + oreCount + brickCount + lumberCount);
     }
-
     public void setResources() {
         lumberC.setText(String.valueOf(playerResources.lumber()));
         brickC.setText(String.valueOf(playerResources.brick()));
@@ -560,7 +441,6 @@ public class RobberComponent extends StackPane {
         woolC.setText(String.valueOf(playerResources.wool()));
         oreC.setText(String.valueOf(playerResources.ore()));
     }
-
     private void updateResourceLabels() {
         woolC.setText(String.valueOf(playerResources.wool() + woolCount));
         grainC.setText(String.valueOf(playerResources.grain() + grainCount));
@@ -568,8 +448,6 @@ public class RobberComponent extends StackPane {
         brickC.setText(String.valueOf(playerResources.brick() + brickCount));
         lumberC.setText(String.valueOf(playerResources.lumber() + lumberCount));
     }
-
-
     public void setResourcesImages(String style) {
         brickImage.setImage(inGameImageRepository.getResource(BRICK_RESOURCE, style));
         lumberImage.setImage(inGameImageRepository.getResource(LUMBER_RESOURCE, style));
@@ -577,7 +455,6 @@ public class RobberComponent extends StackPane {
         woolImage.setImage(inGameImageRepository.getResource(WOOL_RESOURCE, style));
         oreImage.setImage(inGameImageRepository.getResource(ORE_RESOURCE, style));
     }
-
     @OnDestroy
     public void onDestroy() {
         try {
@@ -585,7 +462,6 @@ public class RobberComponent extends StackPane {
                 subscriber.dispose();
                 subscriber = null;
             }
-
             if (wsSubscriber != null) {
                 wsSubscriber.dispose();
                 wsSubscriber = null;
@@ -594,7 +470,6 @@ public class RobberComponent extends StackPane {
             System.err.println("Error during cleanup: " + e.getMessage());
             e.printStackTrace();
         }
-
         allPlayers.clear();
         playersIDsCanBeRobbed.clear();
         playerResources = null;
