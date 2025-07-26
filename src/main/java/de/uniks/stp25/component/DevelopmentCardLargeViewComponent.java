@@ -21,25 +21,39 @@ import org.controlsfx.control.PopOver;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.event.OnDestroy;
 import org.fulib.fx.annotation.event.OnRender;
-import org.fulib.fx.controller.Subscriber;
 
 import javax.inject.Inject;
 
+import static de.uniks.stp25.util.InGameImageRepository.*;
+
 @Component(view = "DevelopmentCardLargeView.fxml")
 public class DevelopmentCardLargeViewComponent extends StackPane {
+
+    // ------ fxml objects ------ //
+    @FXML
     public StackPane cardsScreenPane;
+    @FXML
     public StackPane inGamePane;
     @FXML
-    Button exitButton;
+    public ImageView exitButtonImage;
+    @FXML
+    ImageView useButtonImage;
+    @FXML
+    public Button exitButton;
     @FXML
     ImageView cardImage;
     @FXML
-    Button useCardButton;
+    public Button useCardButton;
 
-    @Inject
-    public CardActionFactoryService cardActionFactory;
+    // ------ Injections ------ //
+    
     @Inject
     InGameImageRepository inGameImageRepository;
+    @Inject
+    public CardActionFactoryService cardActionFactory;
+
+    // ------ Fields ------ //
+
     private DevelopmentCard currentCard;
 
     private final CompositeDisposable disposables = new CompositeDisposable();
@@ -51,11 +65,12 @@ public class DevelopmentCardLargeViewComponent extends StackPane {
 
     @OnRender
     public void setupRender() {
+
         if (currentCard == null) {
             return;
         }
 
-        Image image = inGameImageRepository.getDevelopmentCard(currentCard.type());
+        Image image = inGameImageRepository.getDevCardsImages(currentCard.type());
         cardImage.setImage(image);
 
         if ("victory-point".equals(currentCard.type())) {
@@ -63,18 +78,24 @@ public class DevelopmentCardLargeViewComponent extends StackPane {
         } else {
             useCardButton.setDisable(false);
         }
+
+        // Set image for the exit button
+        this.exitButtonImage.setImage(inGameImageRepository.getDevCardsImages(BUTTON_EXIT_NAME));
+        // Set image for the use card button
+        this.useButtonImage.setImage(inGameImageRepository.getDevCardsImages(BUTTON_USE_CARD_NAME));
     }
 
     @FXML
     public void exitButtonOnClicked() {
+        // Remove the blur effect and re-enable the cards screen buttons
         this.cardsScreenPane.setEffect(null);
         this.cardsScreenPane.setDisable(false);
+        // Remove this component from the in-game pane
         this.inGamePane.getChildren().remove(this);
     }
 
     @FXML
     public void useCardButtonOnClicked() {
-        // todo use card
         if (currentCard == null) return;
         if (currentCard.locked()) {
             String message;
@@ -145,11 +166,13 @@ public class DevelopmentCardLargeViewComponent extends StackPane {
     }
 
     public void setCard(DevelopmentCard card) {
+
         this.currentCard = card;
         if (cardImage != null) {
-            Image image = inGameImageRepository.getDevelopmentCard(card.type());
+            Image image = inGameImageRepository.getDevCardsImages(card.type());
             cardImage.setImage(image);
         }
+        this.cardImage.setImage(inGameImageRepository.getDevCardsImages(card.type()));
     }
 
     @OnDestroy
