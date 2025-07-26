@@ -7,6 +7,7 @@ import de.uniks.stp25.util.CardAction;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import io.reactivex.rxjava3.disposables.Disposable;
 import javafx.application.Platform;
+import de.uniks.stp25.util.InGameImageRepository;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -21,19 +22,32 @@ import org.fulib.fx.controller.Subscriber;
 
 import javax.inject.Inject;
 
+import static de.uniks.stp25.util.InGameImageRepository.*;
+
 @Component(view = "DevelopmentCardLargeView.fxml")
 public class DevelopmentCardLargeViewComponent extends StackPane {
+
+    // ------ fxml objects ------ //
     public StackPane cardsScreenPane;
     public StackPane inGamePane;
     @FXML
-    Button exitButton;
+    public ImageView exitButtonImage;
+    @FXML
+    ImageView useButtonImage;
+    @FXML
+    public Button exitButton;
     @FXML
     ImageView cardImage;
     @FXML
-    Button useCardButton;
+    public Button useCardButton;
 
     @Inject
     public CardActionFactoryService cardActionFactory;
+     // ------ Injections ------ //
+    @Inject
+     InGameImageRepository inGameImageRepository;
+
+    // ------ Fields ------ //
     private DevelopmentCard currentCard;
 
     private final CompositeDisposable disposables = new CompositeDisposable();
@@ -45,19 +59,23 @@ public class DevelopmentCardLargeViewComponent extends StackPane {
 
     @OnRender
     public void setupRender() {
-        //todo set image
+        // Set image for the exit button
+        this.exitButtonImage.setImage(inGameImageRepository.getDevCardsImages(BUTTON_EXIT_NAME));
+        // Set image for the use card button
+        this.useButtonImage.setImage(inGameImageRepository.getDevCardsImages(BUTTON_USE_CARD_NAME));
     }
 
     @FXML
     public void exitButtonOnClicked() {
+        // Remove the blur effect and re-enable the cards screen buttons
         this.cardsScreenPane.setEffect(null);
         this.cardsScreenPane.setDisable(false);
+        // Remove this component from the in-game pane
         this.inGamePane.getChildren().remove(this);
     }
 
     @FXML
     public void useCardButtonOnClicked() {
-        // todo use card
         if (currentCard == null) return;
 
         CardAction strategy = cardActionFactory.getDevCard(currentCard.type());
@@ -85,7 +103,9 @@ public class DevelopmentCardLargeViewComponent extends StackPane {
     }
 
     public void setCard(DevelopmentCard card) {
+
         this.currentCard = card;
+        this.cardImage.setImage(inGameImageRepository.getDevCardsImages(card.type()));
     }
 
     @OnDestroy

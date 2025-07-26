@@ -112,6 +112,8 @@ public class InGameScreenController {
     @FXML
     public HBox soundEffectContainer;
     @FXML
+    public ImageView devCardsButton;
+    @FXML
     StackPane longestRoadPane;
     @FXML
     ImageView longestRoadOwnerAvatar;
@@ -123,8 +125,6 @@ public class InGameScreenController {
     ImageView boardImage;
     @FXML
     Button showCardsButton;
-    @FXML
-    StackPane popupLayer;
     // ------ Params ------ //
 
     @Param("gameId")
@@ -288,6 +288,18 @@ public class InGameScreenController {
         playerButton.setVisible(true);
         playerButton.setManaged(true);
 
+        Label content = new Label(" Click To See Your Development \n   Cards Or To Buy One");
+        content.setStyle("-fx-font-family: 'Ravie'; -fx-font-size: 10px;");
+        PopOver popOver = new PopOver(content);
+        popOver.setDetachable(false);
+        popOver.setArrowLocation(PopOver.ArrowLocation.BOTTOM_CENTER);
+        popOver.setAutoHide(true);
+
+        showCardsButton.setOnMouseEntered(e -> popOver.show(showCardsButton));
+        showCardsButton.setOnMouseExited(e -> popOver.hide());
+
+        devCardsButton.setImage(inGameImageRepository.getDevCardsImages(BUTTON_CARDS_NAME));
+
     }
 
     @OnRender
@@ -410,7 +422,6 @@ public class InGameScreenController {
 
         disposables.add(pioneersApi.getState(currentGameId).subscribe(response -> {
             if (response.isSuccessful() && response.body() != null) {
-                //////HERE
                 List<ExpectedMoveDto> moves = response.body().expectedMoves();
                 if (!moves.isEmpty()) {
                     ExpectedMoveDto nextMove = moves.getFirst();
@@ -1128,6 +1139,13 @@ public class InGameScreenController {
         developmentCardsScreenCom.inGamePane = this.root;
         developmentCardsScreenCom.inGameBackground = this.backgroundView;
         developmentCardsScreenCom.inGameContent = this.mainContent;
+        subscriber.subscribe(pioneersApi.getPlayer(tokenStorage.getGameId(), tokenStorage.getUserId()), response -> {
+            if (response.isSuccessful() && response.body() != null) {
+                developmentCardsScreenCom.setPlayerAndBuyButtonImageAndStyle(response.body(), style);
+            } else {
+                System.err.println("Failed to load development cards: " + response.code());
+            }
+        }, Throwable::printStackTrace);
         this.backgroundView.setEffect(new BoxBlur(10, 10, 3));
         this.mainContent.setDisable(true);
         this.mainContent.setEffect(new BoxBlur(10, 10, 3));
