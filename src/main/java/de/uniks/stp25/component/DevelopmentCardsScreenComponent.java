@@ -218,7 +218,14 @@ public class DevelopmentCardsScreenComponent extends StackPane {
                                             // Update the current player with the response body
                                             currentPlayer = playerResponse.body();
                                             // Set the list of development cards to the response body
-                                            devCards.setAll(playerResponse.body().developmentCards());
+                                            devCards.setAll(
+                                                    playerResponse.body().developmentCards().stream()
+                                                            .filter(card ->
+                                                                    "victory-point".equals(card.type()) || !card.revealed()
+                                                            )
+                                                            .collect(Collectors.toList())
+                                            );
+
                                             // Update the background image if the player has one card or more
                                             this.devCardsScreenImage.setImage(inGameImageRepository.getDevCardsImages(DEV_CARDS_BACKGROUND_NAME));
                                             // Set the buy button image to deactivated if the player does not have enough resources after buying a card

@@ -554,7 +554,7 @@ public class InGameImageRepository {
                 return KNIGHT_CARD;
             }
             case MARKET_CARD_NAME -> {
-                return MONOPOLY_CARD;
+                return MARKET_CARD;
             }
             case ROAD_BUILDING_CARD_NAME -> {
                 return ROAD_BUILDING_CARD;
@@ -563,7 +563,7 @@ public class InGameImageRepository {
                 return YEAR_OF_PLENTY_CARD;
             }
             case MONOPOLY_CARD_NAME -> {
-                return MARKET_CARD;
+                return MONOPOLY_CARD;
             }
             case BUTTON_CARDS_NAME -> {
                 return BUTTON_CARDS;
