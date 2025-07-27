@@ -1,11 +1,12 @@
 package de.uniks.stp25.component;
 
 import de.uniks.stp25.App;
-import de.uniks.stp25.Main;
 import de.uniks.stp25.api.PioneersApi;
 import de.uniks.stp25.api.dto.BuildingDto;
 import de.uniks.stp25.api.dto.HarborDto;
 import de.uniks.stp25.api.dto.TileDto;
+import de.uniks.stp25.component.renderer.HarborRenderer;
+import de.uniks.stp25.component.renderer.TileRenderer;
 import de.uniks.stp25.hex.Hex;
 import de.uniks.stp25.hex.Layout;
 import de.uniks.stp25.hex.Point;
@@ -44,7 +45,6 @@ import org.fulib.fx.controller.Subscriber;
 
 import javax.inject.Inject;
 import java.util.*;
-import java.util.function.Consumer;
 
 @Component(view = "GameBoard.fxml")
 public class GameBoardComponent extends Pane {
@@ -68,14 +68,11 @@ public class GameBoardComponent extends Pane {
     @SubComponent
     @Inject
     BuildingComponent buildingComponent;
-
     @SubComponent
     @Inject
     RobberComponent robberComponent;
-
     @Inject
     Location location;
-
     private ComponentState state = ComponentState.UNINITIALIZED;
     private String currentStyle = InGameImageRepository.TWO_D_STYLE;
     private Layout hexLayout;
@@ -105,7 +102,6 @@ public class GameBoardComponent extends Pane {
         heightProperty().addListener(sizeListener);
     }
 
-
     public void init() {
         if (state != ComponentState.UNINITIALIZED) return;
         if (gameId == null || gameId.isEmpty()) {
@@ -113,10 +109,8 @@ public class GameBoardComponent extends Pane {
             System.err.println("GameBoardComponent: GameId is not set. Cannot initialize.");
             return;
         }
-
         state = ComponentState.LOADING;
         gameBoardService.setGameId(gameId);
-
         subscriber.subscribe(
                 gameBoardService.loadAllGameBoardData(),
                 success -> {
@@ -167,36 +161,14 @@ public class GameBoardComponent extends Pane {
         double logicalHexRadius = TileConfig.BASE_HEX_RADIUS_PX * layoutParams.scale();
         hexLayout = new Layout(Layout.pointy, new Point(logicalHexRadius, logicalHexRadius), new Point(layoutParams.offsetX(), layoutParams.offsetY()));
 
-        renderTiles(model, layoutParams.scale());
+        TileRenderer tileRenderer = new TileRenderer(this, inGameImageRepository, hexLayout, imageCache, currentStyle);
+        tileRenderer.render(model.getTilesByHexCoords(), layoutParams.scale());
+
         renderBuildings(model, layoutParams.scale());
         renderRobber(model.getRobberPosition(), layoutParams.scale());
-        renderHarbors(model, layoutParams.scale());
-    }
 
-    private void renderTiles(GameBoardModel model, double scale) {
-        for (Map.Entry<Hex, TileDto> entry : model.getTilesByHexCoords().entrySet()) {
-            renderTileImage(entry.getKey(), entry.getValue(), scale);
-        }
-    }
-
-    private void renderTileImage(Hex hex, TileDto tile, double scale) {
-        Point center = hexLayout.hexToPixel(hex);
-        try {
-            ImageView imageView = new ImageView(getCachedTileImage(tile.type()));
-            double visualTileHeight = (TileConfig.BASE_HEX_RADIUS_PX * 2) * scale * TileConfig.VISUAL_TILE_SCALE_FACTOR;
-            imageView.setFitHeight(visualTileHeight);
-            imageView.setPreserveRatio(true);
-            imageView.setSmooth(true);
-            imageView.setLayoutX(center.getX() - imageView.getLayoutBounds().getWidth() / 2);
-            imageView.setLayoutY(center.getY() - visualTileHeight / 2);
-            this.getChildren().add(imageView);
-            if (shouldRenderToken(tile)) {
-                renderNumberToken(tile, center, scale);
-            }
-        } catch (Exception e) {
-            renderFallbackTile(center, scale);
-        }
-        createTileHoverHexagon(hex, tile, center, scale);
+        HarborRenderer harborRenderer = new HarborRenderer(this, inGameImageRepository, hexLayout, imageCache, currentStyle);
+        harborRenderer.render(model.getHarborsByHexCoords(), layoutParams.scale());
     }
 
     private void renderBuildings(GameBoardModel model, double scale) {
@@ -204,7 +176,6 @@ public class GameBoardComponent extends Pane {
         renderSettlements(model, scale);
         renderHoverAreas(model, scale);
     }
-
 
     /// HOVER HOVER HOVER ///
     private void renderSingleVertexHoverWithSide(Point position, double scale, Hex baseHex, int side, Set<Hex> vertexId) {
@@ -220,14 +191,11 @@ public class GameBoardComponent extends Pane {
         hoverCircle.setStrokeWidth(0);
         hoverCircle.setVisible(true);
 
-        // 🔥 SAUBERE DEBUG-NACHRICHTEN mit Side-Info
         hoverCircle.setOnMouseEntered(e -> {
-//            System.out.println("🏠 MOUSE ENTERED Vertex: " + baseHex + " Side:" + side);
             hoverCircle.setFill(Color.LIGHTBLUE.deriveColor(0, 1, 1, 0.6));
             hoverCircle.setStroke(Color.BLUE);
             hoverCircle.setStrokeWidth(2);
         });
-
         hoverCircle.setOnMouseExited(e -> {
             hoverCircle.setFill(Color.TRANSPARENT);
             hoverCircle.setStroke(Color.TRANSPARENT);
@@ -243,9 +211,7 @@ public class GameBoardComponent extends Pane {
                 pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
                 Platform.runLater(() -> pop.show(hoverCircle));
             }
-//            System.out.println("🛣️ CLICKED Edge: " + baseHex + " Side:" + side);
         });
-
         this.getChildren().add(hoverCircle);
     }
 
@@ -272,20 +238,16 @@ public class GameBoardComponent extends Pane {
             hoverRect.getTransforms().add(rotate);
         }
 
-        // 🔥 SAUBERE DEBUG-NACHRICHTEN mit Side-Info
         hoverRect.setOnMouseEntered(e -> {
-//            System.out.println("🛣️ MOUSE ENTERED Edge: " + baseHex + " Side:" + side);
             hoverRect.setFill(Color.LIGHTGREEN.deriveColor(0, 1, 1, 0.6));
             hoverRect.setStroke(Color.GREEN);
             hoverRect.setStrokeWidth(2);
         });
-
         hoverRect.setOnMouseExited(e -> {
             hoverRect.setFill(Color.TRANSPARENT);
             hoverRect.setStroke(Color.TRANSPARENT);
             hoverRect.setStrokeWidth(0);
         });
-
         hoverRect.setOnMouseClicked(e -> {
             lastClickedLocation = new HexSidePair(baseHex, side);
             buildingComponent.setup(lastClickedLocation);
@@ -296,7 +258,6 @@ public class GameBoardComponent extends Pane {
                 Platform.runLater(() -> pop.show(hoverRect));
                 tokenStorage.setErrorMessage(null);
             }
-//            System.out.println("🛣️ CLICKED Edge: " + baseHex + " Side:" + side);
         });
 
         this.getChildren().add(hoverRect);
@@ -312,13 +273,13 @@ public class GameBoardComponent extends Pane {
 
         for (Hex hex : model.getTilesByHexCoords().keySet()) {
             if (gameBoardService.isEdgeTile(hex)) {
-                // RAND-TILE: Alle 6 Edges berechnen (mit Ghost-Nachbarn)
+                // RAND-TILE: calculate all 6 Edges
                 for (int edgeIndex = 0; edgeIndex < 6; edgeIndex++) {
                     Set<Hex> edgeId = gameBoardService.calculateEdgeWithGhosts(hex, edgeIndex);
                     allEdges.add(edgeId);
                 }
             } else {
-                // INNEN-TILE: Nur Server-akzeptierte Edges (Sides 3, 7, 11)
+                // INNER-TILE: Only Server-accepted Edges (Sides 3, 7, 11)
                 for (int side : new int[]{3, 7, 11}) {
                     Set<Hex> edgeId = gameBoardService.calculateEdgeWithGhosts(hex, gameBoardService.sideToDirection(side));
                     allEdges.add(edgeId);
@@ -326,19 +287,15 @@ public class GameBoardComponent extends Pane {
             }
         }
 
-        // Render alle einzigartigen Edges mit Server-Hex-Mapping
-//        int edgeCount = 0;
+        // Render all Edges with Server-Hex-Mapping
         for (Set<Hex> edgeId : allEdges) {
             HexSidePair serverHexSide = gameBoardService.findServerHexForEdge(edgeId);
-            if (serverHexSide != null) { // Sollte immer true sein
-//                edgeCount++;
+            if (serverHexSide != null) {
                 Point position = calculateEdgeCenter(edgeId);
                 double rotation = calculateEdgeRotationFromEdgeId(edgeId);
                 renderSingleEdgeHoverWithSide(position, rotation, scale, serverHexSide.hex(), serverHexSide.side(), edgeId);
             }
         }
-
-//        System.out.println("✅ " + edgeCount + " Edge-Hovers gerendert");
     }
 
     public HexSidePair getLastClickedLocation() {
@@ -346,8 +303,6 @@ public class GameBoardComponent extends Pane {
     }
 
     /// HOVER HOVER HOVER ///
-
-
     private double calculateEdgeRotationFromEdgeId(Set<Hex> edgeId) {
         if (edgeId.size() != 2) return 0.0;
 
@@ -388,7 +343,6 @@ public class GameBoardComponent extends Pane {
         return lastClickedSide;
     }
 
-
     private void renderVertexHovers(GameBoardModel model, double scale) {
         Set<Set<Hex>> allVertices = new HashSet<>(); // Duplikat-Kontrolle
 
@@ -409,17 +363,13 @@ public class GameBoardComponent extends Pane {
         }
 
         // Render alle einzigartigen Vertices mit Server-Hex-Mapping
-//        int vertexCount = 0;
         for (Set<Hex> vertexId : allVertices) {
             HexSidePair serverHexSide = gameBoardService.findServerHexForVertex(vertexId);
-            if (serverHexSide != null) { // Sollte immer true sein
-//                vertexCount++;
+            if (serverHexSide != null) {
                 Point position = calculateVertexCenter(vertexId);
                 renderSingleVertexHoverWithSide(position, scale, serverHexSide.hex(), serverHexSide.side(), vertexId);
             }
         }
-
-//        System.out.println("✅ " + vertexCount + " Vertex-Hovers gerendert");
     }
 
     private void renderRoads(GameBoardModel model, double scale) {
@@ -436,7 +386,6 @@ public class GameBoardComponent extends Pane {
 
     private void renderRoadImage(BuildingDto road, Set<Hex> edgeId, double scale) {
         Point center = calculateEdgeCenter(edgeId);
-
         try {
             // Lade Road-Image aus dem Repository
             ImageView roadImageView = new ImageView(getCachedBuildingImage(InGameImageRepository.ROAD_BUILDING));
@@ -458,7 +407,6 @@ public class GameBoardComponent extends Pane {
             // Berechne und setze Rotation basierend auf der Straßenrichtung
             int internalDirection = gameBoardService.serverSideToDirection(road.side());
             double rotationAngle = calculateRoadRotation(internalDirection);
-
             if (rotationAngle != 0.0) {
                 javafx.scene.transform.Rotate rotate = new javafx.scene.transform.Rotate();
                 rotate.setAngle(rotationAngle);
@@ -485,21 +433,16 @@ public class GameBoardComponent extends Pane {
                         }
                     }, Throwable::printStackTrace);
 
-
             // Füge Road-Image zum Board hinzu
             this.getChildren().add(roadImageView);
-
-
         } catch (Exception e) {
             // Fallback auf die alte Rectangle-Darstellung bei Problemen
-            System.err.println("⚠️ Fehler beim Laden des Road-Images: " + e.getMessage());
             renderFallbackRoad(edgeId, scale);
         }
     }
 
     private void renderFallbackRoad(Set<Hex> edgeId, double scale) {
         Point center = calculateEdgeCenter(edgeId);
-
         if (edgeId.size() == 2) {
             // Verwende eine einfache Linie zwischen den Hex-Zentren
             List<Hex> hexList = new ArrayList<>(edgeId);
@@ -544,7 +487,6 @@ public class GameBoardComponent extends Pane {
         try {
             ImageView imageView = new ImageView(getCachedBuildingImage(building.type()));
 
-
             // 🔥 DIREKTE STYLE-ABHÄNGIGE BERECHNUNG
             double buildingSize = TileConfig.BASE_HEX_RADIUS_PX * scale *
                     (InGameImageRepository.TWO_D_STYLE.equals(currentStyle) ? 0.6 : 0.9);
@@ -563,17 +505,13 @@ public class GameBoardComponent extends Pane {
                         if (response.isSuccessful()) {
                             String item = Objects.requireNonNull(response.body()).color();
                             Color color = Color.web(item);
-
                             InnerShadow innerShadow = new InnerShadow();
                             innerShadow.setChoke(0.6);
                             innerShadow.setColor(color);
-
                             imageView.setEffect(innerShadow);
                         }
                     }, Throwable::printStackTrace);
-
             this.getChildren().add(imageView);
-
         } catch (Exception e) {
             renderFallbackBuilding(center, scale);
         }
@@ -596,45 +534,22 @@ public class GameBoardComponent extends Pane {
         }
     }
 
-    private void renderNumberToken(TileDto tile, Point center, double scale) {
-        Text tokenText = new Text(String.valueOf(tile.numberToken()));
-        tokenText.setFont(Font.font("Arial", FontWeight.EXTRA_BOLD, TileConfig.TOKEN_FONT_SIZE_BASE * scale));
-        tokenText.setFill(Color.BLACK);
-        StackPane tokenWrapper = new StackPane(tokenText);
-        double tokenSize = (TileConfig.BASE_HEX_RADIUS_PX * 2 * scale) * TileConfig.TOKEN_SIZE_FACTOR;
-        tokenWrapper.setPrefSize(tokenSize, tokenSize);
-        tokenWrapper.setMaxSize(tokenSize, tokenSize);
-        tokenWrapper.setLayoutX(center.getX() - tokenSize / 2);
-        tokenWrapper.setLayoutY(center.getY() - tokenSize / 2);
-        String tokenStyle = String.format("-fx-background-color: %s; -fx-background-radius: 50; -fx-border-color: black; -fx-border-width: %.1f; -fx-border-radius: 50;",
-                TileConfig.TOKEN_BACKGROUND_COLOR, TileConfig.TOKEN_BORDER_WIDTH * scale);
-        tokenWrapper.setStyle(tokenStyle);
-        tokenWrapper.setEffect(new DropShadow(8 * scale, 1, 1, Color.BLACK.deriveColor(0, 1, 1, 0.5)));
-        this.getChildren().add(tokenWrapper);
-    }
-
     private void createTileHoverHexagon(Hex hex, TileDto tile, Point center, double scale) {
         // 🔷 Original Hexagon-Punkte holen
         List<Point> originalCorners = hexLayout.polygonCorners(hex);
-
         // 🔥 VERKLEINERTES HEXAGON erstellen (z.B. 70% der Original-Größe)
         double scaleFactor = 0.7;  // 🎯 Anpassbar: 0.6-0.8 je nach gewünschter Größe
-
         javafx.scene.shape.Polygon hoverHexagon = new javafx.scene.shape.Polygon();
-
         // 🔷 Verkleinerte Punkte berechnen (Richtung Center skalieren)
         for (Point originalCorner : originalCorners) {
             // Vektor vom Center zum Original-Eckpunkt
             double deltaX = originalCorner.getX() - center.getX();
             double deltaY = originalCorner.getY() - center.getY();
-
             // Verkleinerten Punkt berechnen
             double newX = center.getX() + (deltaX * scaleFactor);
             double newY = center.getY() + (deltaY * scaleFactor);
-
             hoverHexagon.getPoints().addAll(newX, newY);
         }
-
         // 🎨 STYLING: Transparent by default
         hoverHexagon.setFill(Color.TRANSPARENT);
         hoverHexagon.setStroke(Color.TRANSPARENT);
@@ -649,21 +564,17 @@ public class GameBoardComponent extends Pane {
             hoverHexagon.setStroke(Color.PURPLE.deriveColor(0, 1.0, 0.8, 0.9));
             hoverHexagon.setStrokeWidth(3 * scale);
         });
-
         hoverHexagon.setOnMouseExited(e -> {
             hoverHexagon.setFill(Color.TRANSPARENT);
             hoverHexagon.setStroke(Color.TRANSPARENT);
             hoverHexagon.setStrokeWidth(0);
         });
-
         hoverHexagon.setOnMouseClicked(e -> {
             lastClickedLocation = new HexSidePair(hex, -1);
             if (hexClickListener != null) {
                 hexClickListener.onHexClicked(lastClickedLocation);
             }
         });
-
-
         // ➕ Verkleinertes Hexagon zum Board hinzufügen
         this.getChildren().add(hoverHexagon);
     }
@@ -678,7 +589,6 @@ public class GameBoardComponent extends Pane {
         }
         return new Point(totalX / 3.0, totalY / 3.0);
     }
-
 
     private Point calculateEdgeCenter(Set<Hex> edgeHexes) {
         if (edgeHexes == null || edgeHexes.size() != 2) return new Point(0, 0);
@@ -714,27 +624,12 @@ public class GameBoardComponent extends Pane {
         return new LayoutParameters(scale, offsetX, offsetY);
     }
 
-
-    private Image getCachedTileImage(String type) {
-        return imageCache.computeIfAbsent(type + "_" + currentStyle, k -> inGameImageRepository.getTile(type, currentStyle));
-    }
-
     private Image getCachedBuildingImage(String type) {
         return imageCache.computeIfAbsent(type + "_" + currentStyle + "_building", k -> inGameImageRepository.getBuilding(type, currentStyle));
     }
 
     private Image getCachedMiscImage(String type) {
         return imageCache.computeIfAbsent(type + "_" + currentStyle + "_misc", k -> inGameImageRepository.getMiscImage(type, currentStyle));
-    }
-
-    private boolean shouldRenderToken(TileDto tile) {
-        return tile.numberToken() != 0 && !"desert".equalsIgnoreCase(tile.type());
-    }
-
-    private void renderFallbackTile(Point center, double scale) {
-        Circle c = new Circle(center.getX(), center.getY(), (TileConfig.BASE_HEX_RADIUS_PX) * scale);
-        c.setStroke(Color.RED);
-        this.getChildren().add(c);
     }
 
     private void renderFallbackBuilding(Point center, double scale) {
@@ -789,7 +684,6 @@ public class GameBoardComponent extends Pane {
                 default -> offsetY;
             };
         }
-
         return new Point(offsetX, offsetY);
     }
 
@@ -798,8 +692,6 @@ public class GameBoardComponent extends Pane {
         imageCache.clear();
         if (state == ComponentState.READY) {
             redrawBoard();
-        } else {
-            System.out.println("⏳ Board nicht bereit, Style wird bei nächstem Render angewendet");
         }
     }
 
@@ -813,99 +705,4 @@ public class GameBoardComponent extends Pane {
         );
         gameBoardRoot.setBackground(new Background(backgroundImage));
     }
-
-
-    private void renderHarbors(GameBoardModel model, double scale) {
-        for (Map.Entry<Hex, HarborDto> entry : model.getHarborsByHexCoords().entrySet()) {
-            renderHarborShape(entry.getKey(), entry.getValue(), scale);
-        }
-    }
-
-    private void renderHarborShape(Hex hex, HarborDto harbor, double scale) {
-        Point center = hexLayout.hexToPixel(hex);
-        Point harborPosition = calculateHarborPosition(center, harbor.side(), scale);
-        try {
-            // Harbor-Image erstellen
-            ImageView harborImage = createHarborImageView(harbor, harborPosition, scale);
-            this.getChildren().add(harborImage);
-        } catch (Exception e) {
-            System.err.println("❌ Harbor-Image failed, using fallback: " + e.getMessage());
-            renderFallbackHarbor(harborPosition, scale);
-        }
-    }
-
-    private Point calculateHarborPosition(Point tileCenter, double side, double scale) {
-        // Side repräsentiert die Position um das Hex (0-5)
-        // Konvertiere zu Radians für trigonometrische Berechnung
-        double angleRadians = Math.toRadians(side * 30 + 285);
-
-        // Offset-Distanz vom Tile-Center (Harbor ist außerhalb des Tiles)
-        double offsetDistance = TileConfig.BASE_HEX_RADIUS_PX * scale * 1.2; // 1.4x Radius = außerhalb
-
-//        double offsetDistance = 1;
-        // Neue Position berechnen
-        double harborX = tileCenter.getX() + Math.cos(angleRadians) * offsetDistance;
-        double harborY = tileCenter.getY() + Math.sin(angleRadians) * offsetDistance;
-
-        return new Point(harborX, harborY);
-    }
-
-
-    private void renderFallbackHarbor(Point center, double scale) {
-        Circle fallbackCircle = new Circle(center.getX(), center.getY(), 15 * scale);
-        fallbackCircle.setFill(Color.CYAN);
-        fallbackCircle.setStroke(Color.BLUE);
-        fallbackCircle.setStrokeWidth(2.0 * scale);
-
-        this.getChildren().add(fallbackCircle);
-    }
-
-    private Image getCachedHarborImage(int side, String type) {
-        return inGameImageRepository.updateHarborCache(imageCache, side, type);
-    }
-
-    private ImageView createHarborImageView(HarborDto harbor, Point position, double scale) {
-        ImageView imageView = new ImageView(getCachedHarborImage((int) harbor.side(), harbor.type()));
-
-        double harborSize = 100 * scale;
-        imageView.setFitHeight(harborSize);
-        imageView.setFitWidth(harborSize);
-        imageView.setPreserveRatio(true);
-        double offsetX = scale;
-        double offsetY = scale;
-        switch ((int) harbor.side()) {
-            case 1 -> {
-                offsetX *= 5;
-                offsetY *= 10;
-            }
-            case 3 -> {
-                offsetX *= 20;
-                offsetY *= 10;
-            }
-            case 5 -> {
-                offsetX *= 25;
-                offsetY *= 20;
-            }
-            case 7 -> {
-                offsetX *= -5;
-                offsetY *= 33;
-            }
-            case 9 -> {
-                offsetX *= -25;
-                offsetY *= 35;
-            }
-            case 11 -> {
-                offsetX *= -25;
-                offsetY *= 22;
-            }
-
-
-        }
-
-        imageView.setLayoutX(position.getX() + offsetX - harborSize / 2);
-        imageView.setLayoutY(position.getY() + offsetY - harborSize / 2);
-
-        return imageView;
-    }
-
 }
