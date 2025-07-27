@@ -1,9 +1,11 @@
 package de.uniks.stp25.component.renderer;
 
 import de.uniks.stp25.api.dto.TileDto;
+import de.uniks.stp25.component.GameBoardComponent;
 import de.uniks.stp25.hex.Hex;
 import de.uniks.stp25.hex.Layout;
 import de.uniks.stp25.hex.Point;
+import de.uniks.stp25.hex.record.HexSidePair;
 import de.uniks.stp25.util.InGameImageRepository;
 import de.uniks.stp25.util.TileConfig;
 import javafx.scene.effect.DropShadow;
@@ -13,14 +15,11 @@ import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
-import javafx.scene.shape.Polygon;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Consumer;
 
 public class TileRenderer {
 
@@ -29,6 +28,7 @@ public class TileRenderer {
     private final Layout hexLayout;
     private final Map<String, Image> imageCache;
     private final String currentStyle;
+    private GameBoardComponent gameBoardComponent;
 
     public TileRenderer(Pane parentPane, InGameImageRepository imageRepository, Layout hexLayout, Map<String, Image> imageCache, String currentStyle) {
         this.parentPane = parentPane;
@@ -138,15 +138,16 @@ public class TileRenderer {
             hoverHexagon.setStrokeWidth(0);
         });
 
-//        hoverHexagon.setOnMouseClicked(e -> {
-//            lastClickedLocation = new HexSidePair(hex, -1);
-//            if (hexClickListener != null) {
-//                hexClickListener.onHexClicked(lastClickedLocation);
-//            }
-//        });
-//
-//
-//        // ➕ Verkleinertes Hexagon zum Board hinzufügen
+        hoverHexagon.setOnMouseClicked(e -> {
+            gameBoardComponent.lastClickedLocation = new HexSidePair(hex, -1);
+            if (gameBoardComponent.hexClickListener != null) {
+                gameBoardComponent.hexClickListener.onHexClicked(gameBoardComponent.lastClickedLocation);
+            }
+        });
         parentPane.getChildren().add(hoverHexagon);
+    }
+
+    public void setGameBoard(GameBoardComponent gameBoardComponent) {
+        this.gameBoardComponent = gameBoardComponent;
     }
 }

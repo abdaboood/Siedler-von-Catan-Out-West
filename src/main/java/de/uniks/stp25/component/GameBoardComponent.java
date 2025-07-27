@@ -78,7 +78,7 @@ public class GameBoardComponent extends Pane {
     private Layout hexLayout;
     private final Hex lastClickedHex = null;
     private final int lastClickedSide = -1;
-    private HexSidePair lastClickedLocation = null;
+    public HexSidePair lastClickedLocation = null;
 
     @Inject
     public GameBoardComponent() {
@@ -87,7 +87,7 @@ public class GameBoardComponent extends Pane {
     public interface HexClickListener {
         void onHexClicked(HexSidePair location);
     }
-    private HexClickListener hexClickListener;
+    public HexClickListener hexClickListener;
     public void setHexClickListener(HexClickListener listener) {
         this.hexClickListener = listener;
     }
@@ -162,6 +162,7 @@ public class GameBoardComponent extends Pane {
         hexLayout = new Layout(Layout.pointy, new Point(logicalHexRadius, logicalHexRadius), new Point(layoutParams.offsetX(), layoutParams.offsetY()));
 
         TileRenderer tileRenderer = new TileRenderer(this, inGameImageRepository, hexLayout, imageCache, currentStyle);
+        tileRenderer.setGameBoard(this);
         tileRenderer.render(model.getTilesByHexCoords(), layoutParams.scale());
 
         renderBuildings(model, layoutParams.scale());
@@ -532,51 +533,6 @@ public class GameBoardComponent extends Pane {
         } catch (Exception e) {
             System.err.println("Error rendering robber: " + e.getMessage());
         }
-    }
-
-    private void createTileHoverHexagon(Hex hex, TileDto tile, Point center, double scale) {
-        // 🔷 Original Hexagon-Punkte holen
-        List<Point> originalCorners = hexLayout.polygonCorners(hex);
-        // 🔥 VERKLEINERTES HEXAGON erstellen (z.B. 70% der Original-Größe)
-        double scaleFactor = 0.7;  // 🎯 Anpassbar: 0.6-0.8 je nach gewünschter Größe
-        javafx.scene.shape.Polygon hoverHexagon = new javafx.scene.shape.Polygon();
-        // 🔷 Verkleinerte Punkte berechnen (Richtung Center skalieren)
-        for (Point originalCorner : originalCorners) {
-            // Vektor vom Center zum Original-Eckpunkt
-            double deltaX = originalCorner.getX() - center.getX();
-            double deltaY = originalCorner.getY() - center.getY();
-            // Verkleinerten Punkt berechnen
-            double newX = center.getX() + (deltaX * scaleFactor);
-            double newY = center.getY() + (deltaY * scaleFactor);
-            hoverHexagon.getPoints().addAll(newX, newY);
-        }
-        // 🎨 STYLING: Transparent by default
-        hoverHexagon.setFill(Color.TRANSPARENT);
-        hoverHexagon.setStroke(Color.TRANSPARENT);
-        hoverHexagon.setStrokeWidth(0);
-
-        // 🖱️ MOUSE-EVENTS
-        hoverHexagon.setOnMouseEntered(e -> {
-            hoverHexagon.toFront();  // Layer-Fix
-//            System.out.println("🔷 MOUSE ENTERED Tile: " + tile.type() + " Token:" + tile.numberToken() + " at " + hex);
-            // 💜 LILA SATT UND HELL
-            hoverHexagon.setFill(Color.PURPLE.deriveColor(0, 0.7, 1.2, 0.3));
-            hoverHexagon.setStroke(Color.PURPLE.deriveColor(0, 1.0, 0.8, 0.9));
-            hoverHexagon.setStrokeWidth(3 * scale);
-        });
-        hoverHexagon.setOnMouseExited(e -> {
-            hoverHexagon.setFill(Color.TRANSPARENT);
-            hoverHexagon.setStroke(Color.TRANSPARENT);
-            hoverHexagon.setStrokeWidth(0);
-        });
-        hoverHexagon.setOnMouseClicked(e -> {
-            lastClickedLocation = new HexSidePair(hex, -1);
-            if (hexClickListener != null) {
-                hexClickListener.onHexClicked(lastClickedLocation);
-            }
-        });
-        // ➕ Verkleinertes Hexagon zum Board hinzufügen
-        this.getChildren().add(hoverHexagon);
     }
 
     private Point calculateVertexCenter(Set<Hex> vertexHexes) {
