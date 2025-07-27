@@ -341,5 +341,10 @@
     -fx-border-color: black;
     -fx-border-width: 3;
     -fx-border-radius: 2;
+}
 
+.devCards-list .scroll-bar:horizontal {
+    -fx-opacity: 0;
+    -fx-pref-width: 0;
+    -fx-background-color: transparent;
 }
