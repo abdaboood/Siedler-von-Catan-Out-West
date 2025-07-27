@@ -178,6 +178,9 @@ public class InGameScreenController {
     @SubComponent
     @Inject
     MonopolyCardComponent monopolyCardComponent;
+    @SubComponent
+    @Inject
+    InformationComponent informationComponent;
 
     // ------ Injections ------ //
 
@@ -1179,6 +1182,17 @@ public class InGameScreenController {
         this.mainContent.setEffect(new BoxBlur(10, 10, 3));
 
         this.root.getChildren().add(developmentCardsScreenCom);
+    }
+
+// __________________________________InformationWindow___________________________________
+
+    public void showInformation(){
+        root.getChildren().add(informationComponent);
+        GaussianBlur blur = new GaussianBlur();
+        backgroundView.setEffect(blur);
+        mainContent.setEffect(blur);
+        mainContent.setDisable(true);
+        informationComponent.setDisableBlur(backgroundView, mainContent);
     }
 
     // ------ Destroy Methods ------ //

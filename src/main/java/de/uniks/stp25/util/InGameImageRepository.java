@@ -97,6 +97,8 @@ public class InGameImageRepository {
     private final Image TWO_D_BOARD_BACKGROUND = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/twoD/playFieldBackground.png")).toString());
     private final Image THREE_D_BOARD_BACKGROUND = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/threeD/playFieldBackground.png")).toString());
 
+    // info background
+    public final Image infoBackground = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/helpInfo.png")).toString());
     // tile images
     public final Image TWO_D_DESERT = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/twoD/tiles/desert.png")).toString());
     public final Image THREE_D_DESERT = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/threeD/tiles/desert.png")).toString());

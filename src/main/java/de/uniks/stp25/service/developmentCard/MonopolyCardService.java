@@ -47,8 +47,6 @@ public class MonopolyCardService implements CardAction {
             }
         });
         disposables.add(sub);
-
-        System.out.println("Monopoly Card Action");
     }
 
     @Override
