@@ -203,6 +203,9 @@
                                              <image>
                                                 <Image url="@../icons/helpIcon.png" />
                                              </image>
+                                             <VBox.margin>
+                                                <Insets right="13.0" top="10.0" />
+                                             </VBox.margin>
                                           </ImageView>
                                                     </children>
                                                 </VBox>
