@@ -97,6 +97,11 @@ public class DevelopmentCardsScreenComponent extends StackPane {
 
     @Inject
     public DevelopmentCardsScreenComponent() {
+        this.sceneProperty().addListener((obs, oldScene, newScene) -> {
+            if (newScene != null) {
+                Platform.runLater(this::refreshCardsFromServer);
+            }
+        });
     }
 
     @OnRender
@@ -114,12 +119,9 @@ public class DevelopmentCardsScreenComponent extends StackPane {
             component.cardsScreenPane = this.rootPane;
             return component;
         }));
-
         if (devCards.isEmpty()) {
-            // set the background if the player has any cards
             this.devCardsScreenImage.setImage(inGameImageRepository.getDevCardsImages(NO_DEV_CARDS_BACKGROUND_NAME));
         } else {
-            // set the background if the player has no cards
             this.devCardsScreenImage.setImage(inGameImageRepository.getDevCardsImages(DEV_CARDS_BACKGROUND_NAME));
         }
     }
@@ -133,6 +135,7 @@ public class DevelopmentCardsScreenComponent extends StackPane {
         // Remove this component from the in-game pane
         this.inGamePane.getChildren().remove(this);
     }
+
     public void removeCard(DevelopmentCard cardToRemove) {
         for (Iterator<DevelopmentCard> iterator = devCards.iterator(); iterator.hasNext(); ) {
             DevelopmentCard card = iterator.next();
@@ -213,19 +216,15 @@ public class DevelopmentCardsScreenComponent extends StackPane {
                                                     }
                                                 }
                                             }
-
                                         if (playerResponse.body().developmentCards() != null && !playerResponse.body().developmentCards().isEmpty()) {
                                             // Update the current player with the response body
                                             currentPlayer = playerResponse.body();
                                             // Set the list of development cards to the response body
                                             devCards.setAll(
                                                     playerResponse.body().developmentCards().stream()
-                                                            .filter(card ->
-                                                                    "victory-point".equals(card.type()) || !card.revealed()
-                                                            )
+                                                            .filter(card -> "victory-point".equals(card.type()) || !card.revealed())
                                                             .collect(Collectors.toList())
                                             );
-
                                             // Update the background image if the player has one card or more
                                             this.devCardsScreenImage.setImage(inGameImageRepository.getDevCardsImages(DEV_CARDS_BACKGROUND_NAME));
                                             // Set the buy button image to deactivated if the player does not have enough resources after buying a card
@@ -250,6 +249,30 @@ public class DevelopmentCardsScreenComponent extends StackPane {
         this.inGameContent.setDisable(false);
         this.inGameBackground.setEffect(null);
     }
+    private void refreshCardsFromServer() {
+        subscriber.subscribe(
+                pioneersApi.getPlayer(tokenStorage.getGameId(), tokenStorage.getUserId()),
+                response -> {
+                    if (response.isSuccessful() && response.body() != null) {
+                        currentPlayer = response.body();
+                        devCards.setAll(
+                                response.body().developmentCards().stream()
+                                        .filter(card -> "victory-point".equals(card.type()) || !card.revealed())
+                                        .collect(Collectors.toList())
+                        );
+
+                        setBuyButtonImage(currentPlayer);
+
+                        if (devCards.isEmpty()) {
+                            this.devCardsScreenImage.setImage(inGameImageRepository.getDevCardsImages(NO_DEV_CARDS_BACKGROUND_NAME));
+                        } else {
+                            this.devCardsScreenImage.setImage(inGameImageRepository.getDevCardsImages(DEV_CARDS_BACKGROUND_NAME));
+                        }
+                    }
+                }
+        );
+    }
+
 
 
     public boolean hasEnoughResources(PlayerDto player) {
