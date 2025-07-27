@@ -92,7 +92,6 @@ public class InGamePlayerComponent extends HBox implements ReusableItemComponent
     public void setItem(@NotNull PlayerDto playerDto) {
         this.player = playerDto;
         this.setStyle("-fx-background-color: " + playerDto.color() + "; -fx-border-color: black; -fx-padding: 10;");
-        playerNumberLabel.setText(" #0");
 
         disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), playerDto.userId()).subscribe(res -> {
             if (res.isSuccessful()) {

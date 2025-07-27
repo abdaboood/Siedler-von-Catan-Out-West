@@ -422,7 +422,13 @@ public class InGameScreenController {
         rightPopupContainer.getChildren().add(buildingComponent);
         buildingComponent.setItem(this.currentGameId);
         buildingComponent.root.setVisible(false);
-        buildButton.setOnMouseClicked(event -> buildingComponent.root.setVisible(!buildingComponent.root.isVisible()));
+        buildButton.setOnMouseClicked(event -> {
+            buildingComponent.root.setVisible(!buildingComponent.root.isVisible());
+
+            //cloe Groupchat-Window
+            groupChatComponent.rootPane.setVisible(false);
+            groupChatComponent.rootPane.setDisable(true);
+        });
         // NOTE: rightPopupContainer has a maximum size of 300. This should not be changed, as it concerns the layout
     }
 
@@ -530,11 +536,11 @@ public class InGameScreenController {
         newMessageImageView.setVisible(false);
         chatButton.setStyle("-fx-background-color: white");
 
-        groupChatComponent.rootPane.setVisible(true);
-        groupChatComponent.rootPane.setDisable(false);
+        groupChatComponent.rootPane.setVisible(!groupChatComponent.rootPane.isVisible());
+        groupChatComponent.rootPane.setDisable(!groupChatComponent.rootPane.isDisabled());
 
-        chatButton.setDisable(true);
-        chatButton.setVisible(false);
+        //close Build-Window
+        buildingComponent.root.setVisible(false);
     }
 
     private void setupZoomAndPan() {
@@ -696,6 +702,10 @@ public class InGameScreenController {
                     messageText.setText("place a bar on the board");
                     //show build-popUp
                     buildingComponent.root.setVisible(true);
+                    //cloe Groupchat-Window
+                    groupChatComponent.rootPane.setVisible(false);
+                    groupChatComponent.rootPane.setDisable(true);
+
                 } else {
                     buildingComponent.root.setVisible(false);
                     disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst()).subscribe(response -> {
@@ -711,6 +721,9 @@ public class InGameScreenController {
                     messageText.setText("Place a road on the board");
                     //show build-popUp
                     buildingComponent.root.setVisible(true);
+                    //cloe Groupchat-Window
+                    groupChatComponent.rootPane.setVisible(false);
+                    groupChatComponent.rootPane.setDisable(true);
                 } else {
                     buildingComponent.root.setVisible(false);
                     disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst()).subscribe(response -> {
@@ -726,6 +739,9 @@ public class InGameScreenController {
                     messageText.setText("Place a road on the board");
                     //show build-popUp
                     buildingComponent.root.setVisible(true);
+                    //cloe Groupchat-Window
+                    groupChatComponent.rootPane.setVisible(false);
+                    groupChatComponent.rootPane.setDisable(true);
                 } else {
                     buildingComponent.root.setVisible(false);
                     disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst()).subscribe(response -> {
@@ -741,6 +757,9 @@ public class InGameScreenController {
                     messageText.setText("Place a bar on the board");
                     //show build-popUp
                     buildingComponent.root.setVisible(true);
+                    //cloe Groupchat-Window
+                    groupChatComponent.rootPane.setVisible(false);
+                    groupChatComponent.rootPane.setDisable(true);
                 } else {
                     buildingComponent.root.setVisible(false);
                     disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst()).subscribe(response -> {
