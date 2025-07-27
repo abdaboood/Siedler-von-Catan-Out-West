@@ -148,7 +148,6 @@ public class DevelopmentCardsScreenComponent extends StackPane {
         }
     }
 
-
     @FXML
     public void buyCardButtonOnClicked() {
 
@@ -174,12 +173,10 @@ public class DevelopmentCardsScreenComponent extends StackPane {
                 Platform.runLater(() -> showPopOver("Failed to click button: " + response.message()));
             }
         }));
-
         // Avoid sending a request to buy a card to the server if the player does not have enough resources
         if ((currentPlayer != null && !hasEnoughResources(currentPlayer)) || !canBuy) {
             return;
         }
-
         // Post a request to buy a development card
         subscriber.subscribe(
                 pioneersApi.postMove(
@@ -260,9 +257,7 @@ public class DevelopmentCardsScreenComponent extends StackPane {
                                         .filter(card -> "victory-point".equals(card.type()) || !card.revealed())
                                         .collect(Collectors.toList())
                         );
-
                         setBuyButtonImage(currentPlayer);
-
                         if (devCards.isEmpty()) {
                             this.devCardsScreenImage.setImage(inGameImageRepository.getDevCardsImages(NO_DEV_CARDS_BACKGROUND_NAME));
                         } else {
@@ -272,8 +267,6 @@ public class DevelopmentCardsScreenComponent extends StackPane {
                 }
         );
     }
-
-
 
     public boolean hasEnoughResources(PlayerDto player) {
         // Check if the player has at least 1 grain, 1 ore, and 1 wool
@@ -319,8 +312,6 @@ public class DevelopmentCardsScreenComponent extends StackPane {
         delay.setOnFinished(e -> popOver.hide());
         delay.play();
     }
-
-
     @OnDestroy
     public void cleanup() {
         if (subscriber != null) {
