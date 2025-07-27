@@ -19,6 +19,7 @@ import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import javafx.animation.*;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
+import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
@@ -200,8 +201,6 @@ public class InGameScreenController {
     InGameImageRepository inGameImageRepository;
     @Inject
     Provider<VictoryPointMainComponent> victoryPointMainComponentProvider;
-    @Inject
-    Provider<LargestArmyComponent> largestArmyComponentProvider;
     @Inject
     Location location;
     @Inject
@@ -394,19 +393,16 @@ public class InGameScreenController {
     }
 
     @OnRender
-    public void renderLargestArmyComponent(){
-        largestArmyComponent = app.initAndRender(largestArmyComponentProvider.get(), Map.of("gameId", currentGameId, "gameDto", gameDto, "parentController", this), subscriber);
-
+    public void renderLargestArmyComponent() {
+        largestArmyComponent.inGameScreenController = this;
         root.getChildren().add(largestArmyComponent);
         largestArmyComponent.setVisibility(false);
+        largestArmyComponent.setItem(this.currentGameId);
 
         largestArmyButton.setOnMouseClicked(event -> {
             largestArmyComponent.setVisibility(true);
             applyGlobalBlur(true);
         });
-
-
-
     }
 
     @OnRender

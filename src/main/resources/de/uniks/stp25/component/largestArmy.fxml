@@ -9,7 +9,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<fx:root type="StackPane" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.LargestArmyComponent">
+<fx:root type="StackPane" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.LargestArmyComponent">
    <children>
       <ImageView fitHeight="522.0" fitWidth="496.0" pickOnBounds="true" preserveRatio="true">
          <image>
@@ -20,7 +20,7 @@
          <children>
             <HBox alignment="CENTER_RIGHT" spacing="20.0">
                <children>
-                  <Label style="-fx-underline: #000000;" text="View largest Army Holder">
+                  <Label text="View largest Army Holder">
                      <font>
                         <Font name="Ravie" size="22.0" />
                      </font>
