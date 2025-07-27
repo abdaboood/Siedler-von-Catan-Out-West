@@ -224,6 +224,8 @@ public class BuildingComponent extends VBox implements ReusableItemComponent<Str
                 break;
             case "build":
                 setCurrentMoveId(gameId, "build", createBuildingDto);
+            case "build-road":
+                setCurrentMoveId(gameId, "build-road", createBuildingDto);
             default:
         }
     }
