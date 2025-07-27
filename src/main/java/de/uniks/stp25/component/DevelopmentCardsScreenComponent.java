@@ -6,7 +6,6 @@ import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.api.dto.DevelopmentCard;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.util.InGameImageRepository;
-import de.uniks.stp25.ws.EventListener;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -55,8 +54,6 @@ public class DevelopmentCardsScreenComponent extends StackPane {
     UsersApi usersApi;
     @Inject
     Subscriber subscriber;
-    @Inject
-    EventListener eventListener;
     @Inject
     InGameImageRepository inGameImageRepository;
 

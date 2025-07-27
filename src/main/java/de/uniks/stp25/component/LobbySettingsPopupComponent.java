@@ -1,23 +1,40 @@
 package de.uniks.stp25.component;
-//TODO Destroy Methode einarbeiten oder erklaeren wieso nicht noetig
 
 import de.uniks.stp25.api.GamesApi;
+import de.uniks.stp25.api.MapTemplatesApi;
 import de.uniks.stp25.api.dto.GameDto;
 import de.uniks.stp25.api.dto.GameSettingsDto;
+import de.uniks.stp25.api.dto.MapTemplateDto;
+import de.uniks.stp25.ws.EventListener;
+import javafx.animation.PauseTransition;
 import javafx.application.Platform;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.util.Duration;
+import org.controlsfx.control.PopOver;
 import org.fulib.fx.annotation.controller.Component;
+import org.fulib.fx.annotation.event.OnDestroy;
 import org.fulib.fx.annotation.event.OnRender;
+import org.fulib.fx.controller.Subscriber;
 
 import javax.inject.Inject;
 
 @Component(view = "LobbySettingsPopup.fxml")
 public class LobbySettingsPopupComponent extends StackPane {
+    // ------ fxml objects ------ //
+    @FXML
+    public RadioButton mapSizeRadioButton;
+    @FXML
+    public ComboBox<MapTemplateDto> mapSelectionMenu;
+    @FXML
+    public RadioButton mapSelectRadioButton;
+    @FXML
+    Button applyButton;
     @FXML
     ComboBox<Integer> victoryPointsMenu;
     @FXML
@@ -26,15 +43,28 @@ public class LobbySettingsPopupComponent extends StackPane {
     TextField nameField;
     @FXML
     TextField passwordField;
-
-    private GameDto gameDto;
-    @Inject
-    GamesApi gamesApi;
     public VBox mainBox;
 
+    // ------ injections ------ //
+    @Inject
+    GamesApi gamesApi;
+    @Inject
+    MapTemplatesApi mapsApi;
+    @Inject
+    EventListener eventListener;
+    @Inject
+    Subscriber subscriber;
+
+    // ------ fields ------ //
+    private GameDto gameDto;
     int mapRadius;
     int victoryPoints;
+    boolean rollSeven = true;
+    int startingResources = 0;
     public GameSettingsDto gameSettings;
+    String mapTemplate;
+    // ------ observables ------ //
+    public final ObservableList<MapTemplateDto> maps = FXCollections.observableArrayList();
 
 
     @Inject
@@ -48,7 +78,64 @@ public class LobbySettingsPopupComponent extends StackPane {
         // Set values for victory points
         victoryPointsMenu.getItems().addAll(3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15);
         victoryPointsMenu.setValue(10); // Default value
+
+        // Set items of selectMapMenu
+        subscriber.subscribe(
+                mapsApi.getMapTemplates(),
+                response -> {
+                    if (!response.isSuccessful()) {
+                        // Handle error response
+                        System.err.println("Failed to load map templates: " + response.errorBody());
+                    } else {
+                        maps.setAll(response.body());
+                    }
+                }
+        );
+        subscriber.subscribe(eventListener.listen("maps.*.*", MapTemplateDto.class), event -> {
+            switch (event.suffix()) {
+                case "created" -> maps.add(event.data());
+                case "updated" -> maps.replaceAll(g -> g._id().equals(event.data()._id()) ? event.data() : g);
+                case "deleted" -> maps.removeIf(g -> g._id().equals(event.data()._id()));
+            }
+        });
+        mapSelectionMenu.setItems(maps);
+        if (!maps.isEmpty()) {
+            // Set default value to the first map
+            mapSelectionMenu.setValue(maps.get(0));
+        }
+
+        // Only let one of the map selection options be active at a time
+        mapSelectionMenu.setDisable(true);
+
+        // Set MapSizeMenu-RadioButton to be selected by default
+        mapSizeRadioButton.setSelected(true);
+
     }
+
+    @FXML
+    public void handleMapSizeRadioButton() {
+        mapSizeMenu.setDisable(false);
+        mapSelectionMenu.setDisable(true);
+        mapSelectRadioButton.setSelected(false);
+    }
+
+    @FXML
+    public void handleMapSelectRadioButton() {
+        mapSizeMenu.setDisable(true);
+        mapSelectionMenu.setDisable(false);
+        mapSizeRadioButton.setSelected(false);
+    }
+
+    @FXML
+    public void handleMapSelection() {
+        MapTemplateDto selectedMap = mapSelectionMenu.getValue();
+        if (selectedMap != null) {
+            // Update game settings with the selected map template
+            mapTemplate = selectedMap._id();
+            gameSettings = new GameSettingsDto(mapRadius, victoryPoints, mapTemplate, rollSeven, startingResources);
+        }
+    }
+
 
     @FXML
     public void handleVictoryPointsSelection() {
@@ -73,6 +160,9 @@ public class LobbySettingsPopupComponent extends StackPane {
         if (gameSettings == null) {
             mapRadius = gameDto.settings().mapRadius();
             victoryPoints = gameDto.settings().victoryPoints();
+            mapTemplate = gameDto.settings().mapTemplate();
+            rollSeven = gameDto.settings().roll7();
+            startingResources = gameDto.settings().startingResources();
             gameSettings = gameDto.settings();
         }
 
@@ -82,15 +172,28 @@ public class LobbySettingsPopupComponent extends StackPane {
 
     @FXML
     public void onApply() {
+        if (!mapSelectionMenu.isDisabled() && mapTemplate == null) {
+            // If the map selection is enabled, ensure a map is selected
+            Label content = new Label("Please select a map template to create a game.");
+            content.setStyle("-fx-font-family: 'Ravie'; -fx-font-size: 10px; ; -fx-text-fill: red;");
+
+            PopOver popOver = new PopOver(content);
+            popOver.setDetachable(false);
+            popOver.setArrowLocation(PopOver.ArrowLocation.BOTTOM_CENTER);
+            popOver.setAutoHide(true);
+
+            popOver.show(applyButton);
+
+            PauseTransition delay = new PauseTransition(Duration.seconds(2));
+            delay.setOnFinished(e -> popOver.hide());
+            delay.play();
+            return;
+        }
+
         String newName = nameField.getText().isBlank() ? null : nameField.getText();
         String newPassword = passwordField.getText().isBlank() ? null : passwordField.getText();
 
-        //todo-APIv4 - PLEASE FIX this :D
-        String dummyTemplate = null;
-        boolean dummyBoolean = false;
-        int dummyStartingResources = 0;
-        this.gameSettings = new GameSettingsDto(mapRadius, victoryPoints, dummyTemplate, dummyBoolean, dummyStartingResources);
-        //todo-APIv4 - PLEASE FIX this :D
+        this.gameSettings = new GameSettingsDto(mapRadius, victoryPoints, mapTemplate, rollSeven, startingResources);
 
         this.gameDto = new GameDto(
                 gameDto.createdAt(),
@@ -136,5 +239,19 @@ public class LobbySettingsPopupComponent extends StackPane {
         return this.gameDto;
     }
 
+    @OnDestroy
+    public void destroy() {
+        // Clean up resources or subscriptions if necessary
+        if (subscriber != null) {
+            // Clear the subscriber to stop listening to events
+            subscriber.dispose();
+        }
+        if (eventListener != null) {
+            // Clear the event listener to stop receiving events
+            eventListener.close();
+        }
+        // Clear the maps list to free memory
+        maps.clear();
+    }
 
 }
