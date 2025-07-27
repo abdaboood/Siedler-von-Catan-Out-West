@@ -127,7 +127,6 @@ public class DevelopmentCardsScreenComponent extends StackPane {
 
     @FXML
     public void buyCardButtonOnClicked() {
-
         disposables.add(pioneersApi.getState(tokenStorage.getGameId()).subscribe(response -> {
             if (response.isSuccessful() && response.body() != null) {
                 List<ExpectedMoveDto> moves = response.body().expectedMoves();
@@ -137,10 +136,14 @@ public class DevelopmentCardsScreenComponent extends StackPane {
                     if (currentMoveUserId != null && !currentMoveUserId.equals(tokenStorage.getUserId())) {
                         // If it's not the player's turn, show an error message
                         Platform.runLater(() -> showPopOver("It is not your turn!"));
-                    } else if (currentMoveUserId != null && currentMoveUserId.equals(tokenStorage.getUserId()) && !nextMove.action().equals("build")) {
+                    } else if (currentMoveUserId != null && currentMoveUserId
+                            .equals(tokenStorage.getUserId()) && !nextMove.action().equals("build")) {
                         // If it's the player's turn and the action is not "build", show an error message
-                        Platform.runLater(() -> showPopOver("You cannot buy a card right now!"));
+                        Platform.runLater(() -> showPopOver("Failed to buy a card"));
                     }
+                } else {
+                    // If there are no expected moves, show an error message
+                    Platform.runLater(() -> showPopOver("No expected moves found!"));
                 }
             } else if (!response.isSuccessful()) {
                 // If the response is not successful, show an error message
@@ -149,7 +152,8 @@ public class DevelopmentCardsScreenComponent extends StackPane {
         }));
 
         // Avoid sending a request to buy a card to the server if the player does not have enough resources
-        if (currentPlayer != null && !hasEnoughResources(currentPlayer)) {
+        // or if the purchase is not allowed
+        if ((currentPlayer != null && !hasEnoughResources(currentPlayer))) {
             return;
         }
 
@@ -168,16 +172,20 @@ public class DevelopmentCardsScreenComponent extends StackPane {
                                 pioneersApi.getPlayer(tokenStorage.getGameId(), tokenStorage.getUserId()),
                                 playerResponse -> {
                                     if (playerResponse.isSuccessful() && playerResponse.body() != null) {
-                                        if (playerResponse.body().developmentCards() != null && !playerResponse.body().developmentCards().isEmpty()) {
+                                        if (playerResponse.body().developmentCards() != null && !playerResponse.body()
+                                                .developmentCards().isEmpty()) {
                                             // Update the current player with the response body
                                             currentPlayer = playerResponse.body();
                                             // Set the list of development cards to the response body
                                             devCards.setAll(playerResponse.body().developmentCards());
                                             // Update the background image if the player has one card or more
-                                            this.devCardsScreenImage.setImage(inGameImageRepository.getDevCardsImages(DEV_CARDS_BACKGROUND_NAME));
-                                            // Set the buy button image to deactivated if the player does not have enough resources after buying a card
+                                            this.devCardsScreenImage.setImage(inGameImageRepository
+                                                    .getDevCardsImages(DEV_CARDS_BACKGROUND_NAME));
+                                            // Set the buy button image to deactivated if the player does not have
+                                            // enough resources after buying a card
                                             if (!hasEnoughResources(playerResponse.body())) {
-                                                this.buyButtonImage.setImage(inGameImageRepository.getDevCardsImages(BUTTON_BUY_CARD_DEACTIVATED_NAME));
+                                                this.buyButtonImage.setImage(inGameImageRepository
+                                                        .getDevCardsImages(BUTTON_BUY_CARD_DEACTIVATED_NAME));
                                                 this.buyCardButton.setDisable(true);
                                             }
                                         }
@@ -186,7 +194,7 @@ public class DevelopmentCardsScreenComponent extends StackPane {
                         );
                     } else {
                         // Show an error message if the purchase was not successful
-                        Platform.runLater(() -> showPopOver("Failed to buy a card: " + response.message()));
+                        Platform.runLater(() -> showPopOver("Failed to buy a card"));
                     }
                 }
         );
@@ -202,11 +210,13 @@ public class DevelopmentCardsScreenComponent extends StackPane {
     public void setBuyButtonImage(PlayerDto body) {
         if (hasEnoughResources(body)) {
             // Set the buy button image to active if the player has enough resources
-            this.buyButtonImage.setImage(inGameImageRepository.getDevCardsImages(BUTTON_BUY_CARD_ACTIVE_NAME));
+            this.buyButtonImage.setImage(inGameImageRepository
+                    .getDevCardsImages(BUTTON_BUY_CARD_ACTIVE_NAME));
             this.buyCardButton.setDisable(false);
         } else {
             // Set the buy button image to deactivated if the player does not have enough resources
-            this.buyButtonImage.setImage(inGameImageRepository.getDevCardsImages(BUTTON_BUY_CARD_DEACTIVATED_NAME));
+            this.buyButtonImage.setImage(inGameImageRepository
+                    .getDevCardsImages(BUTTON_BUY_CARD_DEACTIVATED_NAME));
             this.buyCardButton.setDisable(true);
         }
     }
@@ -223,7 +233,7 @@ public class DevelopmentCardsScreenComponent extends StackPane {
 
     private void showPopOver(String message) {
         Label content = new Label(message);
-        content.setStyle("-fx-font-family: 'Ravie'; -fx-font-size: 10px;");
+        content.setStyle("-fx-font-family: 'Ravie'; -fx-font-size: 10px; -fx-text-fill: red;");
 
         PopOver popOver = new PopOver(content);
         popOver.setDetachable(false);
