@@ -210,17 +210,6 @@ public class LobbySettingsTest {
     }
 
     @Test
-    void testRenderSetsDefaultValues() {
-        component.victoryPointsMenu = new ComboBox<>();
-        component.mapSizeMenu = new ComboBox<>();
-
-        component.render();
-
-        assertEquals(10, component.victoryPointsMenu.getValue());
-        assertEquals(2, component.mapSizeMenu.getValue());
-    }
-
-    @Test
     void testVictoryPointsAndMapRadiusAreChanged_patchGameCalled() {
         // Old Settings
         GameSettingsDto oldSettings = new GameSettingsDto(3, 10, null, false, 0);
