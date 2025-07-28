@@ -95,7 +95,7 @@ public class GameListCreateGameComponent extends StackPane {
     int mapRadius = 2;
     int victoryPoints = 10;
 
-    String mapTemplate = null;
+    public String mapTemplate = null;
     boolean rollSeven = true;
     int startingResources = 0;
     public GameSettingsDto gameSettings = new GameSettingsDto(mapRadius, victoryPoints, null, true, startingResources);
@@ -185,16 +185,19 @@ public class GameListCreateGameComponent extends StackPane {
             Label content = new Label("Please select a map template to create a game.");
             content.setStyle("-fx-font-family: 'Ravie'; -fx-font-size: 10px; ; -fx-text-fill: red;");
 
-            PopOver popOver = new PopOver(content);
-            popOver.setDetachable(false);
-            popOver.setArrowLocation(PopOver.ArrowLocation.BOTTOM_CENTER);
-            popOver.setAutoHide(true);
+            // Only show PopOver if the button is attached to a Scene. Important for testing.
+            if (createButton != null && createButton.getScene() != null) {
+                PopOver popOver = new PopOver(content);
+                popOver.setDetachable(false);
+                popOver.setArrowLocation(PopOver.ArrowLocation.BOTTOM_CENTER);
+                popOver.setAutoHide(true);
 
-            popOver.show(createButton);
+                popOver.show(createButton);
 
-            PauseTransition delay = new PauseTransition(Duration.seconds(2));
-            delay.setOnFinished(e -> popOver.hide());
-            delay.play();
+                PauseTransition delay = new PauseTransition(Duration.seconds(2));
+                delay.setOnFinished(e -> popOver.hide());
+                delay.play();
+            }
             return;
         }
         if (gameService.isValid(gameNameField.getText(), passwordField.getText())) {

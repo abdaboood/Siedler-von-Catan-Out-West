@@ -18,15 +18,12 @@ import de.uniks.stp25.util.MediaProvider;
 import de.uniks.stp25.ws.ClientEndpoint;
 import de.uniks.stp25.ws.EventListener;
 import io.reactivex.rxjava3.core.Observable;
-import io.reactivex.rxjava3.disposables.Disposable;
-import io.reactivex.rxjava3.subjects.BehaviorSubject;
 import javafx.scene.image.Image;
 import okhttp3.MediaType;
 import okhttp3.OkHttpClient;
 import okhttp3.ResponseBody;
 import org.fulib.fx.FulibFxApp;
 import org.fulib.fx.controller.Subscriber;
-import org.mockito.Mockito;
 import retrofit2.HttpException;
 import retrofit2.Response;
 import retrofit2.Retrofit;
@@ -36,7 +33,6 @@ import retrofit2.converter.gson.GsonConverterFactory;
 import javax.inject.Singleton;
 import java.util.List;
 import java.util.Objects;
-import java.util.function.Consumer;
 
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.mock;
@@ -111,52 +107,52 @@ public class TestMainModule {
         when(eventListener.listen(anyString(), eq(CreateGameDto.class)))
                 .thenReturn(Observable.never());
 
-        when(eventListener.listen(anyString(),eq(PlayerDto.class)))
+        when(eventListener.listen(anyString(), eq(PlayerDto.class)))
                 .thenReturn(Observable.never());
 
-        when(eventListener.listen(anyString(),eq(ExpectedMoveDto.class)))
+        when(eventListener.listen(anyString(), eq(ExpectedMoveDto.class)))
                 .thenReturn(Observable.never());
 
-        when(eventListener.listen(anyString(),eq(MoveDto.class)))
+        when(eventListener.listen(anyString(), eq(MoveDto.class)))
                 .thenReturn(Observable.never());
 
-        when(eventListener.listen(anyString(),eq(BuildingDto.class)))
+        when(eventListener.listen(anyString(), eq(BuildingDto.class)))
                 .thenReturn(Observable.never());
 
-        when(eventListener.listen(anyString(),eq(ResourceCountDto.class)))
+        when(eventListener.listen(anyString(), eq(ResourceCountDto.class)))
                 .thenReturn(Observable.never());
 
-        when(eventListener.listen(anyString(),eq(ResourceDto.class)))
+        when(eventListener.listen(anyString(), eq(ResourceDto.class)))
                 .thenReturn(Observable.never());
 
-        when(eventListener.listen(anyString(),eq(GameSettingsDto.class)))
+        when(eventListener.listen(anyString(), eq(GameSettingsDto.class)))
                 .thenReturn(Observable.never());
 
-        when(eventListener.listen(anyString(),eq(MapDto.class)))
+        when(eventListener.listen(anyString(), eq(MapDto.class)))
                 .thenReturn(Observable.never());
 
-        when(eventListener.listen(anyString(),eq(RemainingBuildingDto.class)))
+        when(eventListener.listen(anyString(), eq(RemainingBuildingDto.class)))
                 .thenReturn(Observable.never());
 
-        when(eventListener.listen(anyString(),eq(RobberDto.class)))
+        when(eventListener.listen(anyString(), eq(RobberDto.class)))
                 .thenReturn(Observable.never());
 
-        when(eventListener.listen(anyString(),eq(RobDto.class)))
+        when(eventListener.listen(anyString(), eq(RobDto.class)))
                 .thenReturn(Observable.never());
 
-        when(eventListener.listen(anyString(),eq(StateDto.class)))
+        when(eventListener.listen(anyString(), eq(StateDto.class)))
                 .thenReturn(Observable.never());
 
-        when(eventListener.listen(anyString(),eq(TileDto.class)))
+        when(eventListener.listen(anyString(), eq(TileDto.class)))
                 .thenReturn(Observable.never());
 
-        when(eventListener.listen(anyString(),eq(UpdatePlayerDto.class)))
+        when(eventListener.listen(anyString(), eq(UpdatePlayerDto.class)))
                 .thenReturn(Observable.never());
 
-        when(eventListener.listen(anyString(),eq(UpdateGameDto.class)))
+        when(eventListener.listen(anyString(), eq(UpdateGameDto.class)))
                 .thenReturn(Observable.never());
 
-        when(eventListener.listen(anyString(),eq(UpdateUserDto.class)))
+        when(eventListener.listen(anyString(), eq(UpdateUserDto.class)))
                 .thenReturn(Observable.never());
 
         when(eventListener.listen(anyString(), eq(PlayerDto.class)))
@@ -206,6 +202,8 @@ public class TestMainModule {
 
         when(eventListener.listen(anyString(), eq(UpdateUserDto.class)))
                 .thenReturn(Observable.never());
+        when(eventListener.listen(anyString(), eq(MapTemplateDto.class)))
+        .thenReturn(Observable.never());
 
         return eventListener;
     }
@@ -797,6 +795,34 @@ public class TestMainModule {
         Response<?> response = Response.error(code,
                 ResponseBody.create(MediaType.get("application/json"), body));
         return Observable.error(new HttpException(response));
+    }
+
+    @Provides
+    @Singleton
+    MapTemplatesApi provideMockMapsApi() {
+        MapTemplatesApi mock = mock(MapTemplatesApi.class);
+
+        // Some dummy map templates
+        MapTemplateDto template1 = new MapTemplateDto(CREATED_AT, UPDATED_AT, "map1", "First Map", "icon1", "none",
+                "Alice", 2, null, null);
+        MapTemplateDto template2 = new MapTemplateDto(CREATED_AT, UPDATED_AT, "map2", "Second Map", "icon2", "none",
+                "Bob", 3, null, null);
+        MapTemplateDto template3 = new MapTemplateDto(CREATED_AT, UPDATED_AT, "map3", "Third Map", "icon3", "none",
+                "Charlie", 4, null, null);
+        // Get all templates
+        when(mock.getMapTemplates())
+                .thenAnswer(inv -> success(List.of(template1, template2, template3)));
+
+        // Get a single template
+        when(mock.getMapTemplate(anyString()))
+                .thenAnswer(inv -> {
+                    String id = inv.getArgument(0);
+                    if (id.equals("map1")) return success(template1);
+                    if (id.equals("map2")) return success(template2);
+                    if (id.equals("map3")) return success(template3);
+                    return error("Map not found", "Not Found", 404);
+                });
+        return mock;
     }
 
 
