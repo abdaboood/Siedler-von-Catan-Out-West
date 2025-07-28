@@ -15,6 +15,7 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.paint.Color;
 import org.fulib.fx.annotation.controller.Component;
+import org.fulib.fx.annotation.event.OnDestroy;
 import org.fulib.fx.annotation.event.OnInit;
 import org.fulib.fx.annotation.event.OnRender;
 import org.fulib.fx.constructs.listview.ReusableItemComponent;
@@ -38,13 +39,13 @@ public class LargestArmyPlayerSubComponent extends HBox implements ReusableItemC
 
     public String currentGameId;
     public PlayerDto player;
+    public Subscriber subscriber;
 
     @Inject
     PioneersApi pioneersApi;
     @Inject
     UsersApi usersApi;
-    @Inject
-    Subscriber subscriber;
+
     @Inject
     TokenStorage tokenStorage;
     @Inject
@@ -130,5 +131,10 @@ public class LargestArmyPlayerSubComponent extends HBox implements ReusableItemC
                 count.onNext(counter);
             }
         });
+    }
+
+    @OnDestroy
+    public void destroy() {
+        subscriber.dispose();
     }
 }

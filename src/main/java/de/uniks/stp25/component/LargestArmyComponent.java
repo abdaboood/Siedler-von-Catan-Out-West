@@ -44,6 +44,7 @@ public class LargestArmyComponent extends StackPane implements ReusableItemCompo
     public String currentGameId;
     public InGameScreenController inGameScreenController;
     private final CompositeDisposable disposables = new CompositeDisposable();
+    public Subscriber subscriber;
 
 
     public final ObservableList<PlayerDto> players = FXCollections.observableArrayList();
@@ -57,8 +58,6 @@ public class LargestArmyComponent extends StackPane implements ReusableItemCompo
     PioneersApi pioneersApi;
     @Inject
     UsersApi usersApi;
-    @Inject
-    Subscriber subscriber;
     @Inject
     TokenStorage tokenStorage;
     @Inject
@@ -78,6 +77,7 @@ public class LargestArmyComponent extends StackPane implements ReusableItemCompo
         largestArmyListView.setItems(players);
         largestArmyListView.setCellFactory(list -> new ComponentListCell<>(app, () -> {
             LargestArmyPlayerSubComponent largestArmyPlayerSubComponent = largestArmyPlayerSubComponentProvider.get();
+            largestArmyPlayerSubComponent.subscriber = this.subscriber;
             largestArmyPlayerSubComponent.currentGameId = this.currentGameId;
             return largestArmyPlayerSubComponent;
         }));
