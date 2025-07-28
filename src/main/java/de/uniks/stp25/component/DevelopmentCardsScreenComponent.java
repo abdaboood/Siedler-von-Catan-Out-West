@@ -168,7 +168,7 @@ public class DevelopmentCardsScreenComponent extends StackPane {
                     } else if (currentMoveUserId != null && currentMoveUserId.equals(tokenStorage.getUserId()) && !nextMove.action().equals("build")) {
                         // If it's the player's turn and the action is not "build", show an error message
                         canBuy = false;
-                        Platform.runLater(() -> showPopOver("You cannot buy a card right now!"));
+                        Platform.runLater(() -> showPopOver("Failed to buy a card"));
                     }
                 } else {
                     // If there are no expected moves, show an error message
