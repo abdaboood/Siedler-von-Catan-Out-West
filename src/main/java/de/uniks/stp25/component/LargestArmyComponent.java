@@ -7,6 +7,7 @@ import de.uniks.stp25.api.dto.PlayerDto;
 import de.uniks.stp25.controller.InGameScreenController;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.ws.EventListener;
+import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -18,6 +19,7 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
 import org.fulib.fx.annotation.controller.Component;
+import org.fulib.fx.annotation.event.OnDestroy;
 import org.fulib.fx.annotation.event.OnInit;
 import org.fulib.fx.annotation.event.OnRender;
 import org.fulib.fx.constructs.listview.ComponentListCell;
@@ -27,8 +29,6 @@ import org.jetbrains.annotations.NotNull;
 
 import javax.inject.Inject;
 import javax.inject.Provider;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.Objects;
 
 @Component(view = "largestArmy.fxml")
@@ -41,13 +41,12 @@ public class LargestArmyComponent extends StackPane implements ReusableItemCompo
     @FXML
     Label largestArmyNotificationLabel;
 
-    // ------ Params ------ //
     public String currentGameId;
     public InGameScreenController inGameScreenController;
+    private final CompositeDisposable disposables = new CompositeDisposable();
 
 
     public final ObservableList<PlayerDto> players = FXCollections.observableArrayList();
-    public final Map<String, Integer> largestArmies = new HashMap<>();
 
     @Inject
     Provider<LargestArmyPlayerSubComponent> largestArmyPlayerSubComponentProvider;
@@ -124,20 +123,22 @@ public class LargestArmyComponent extends StackPane implements ReusableItemCompo
     }
 
     public void initialisePlayers() {
-        subscriber.subscribe(
-                pioneersApi.getPlayers(tokenStorage.getGameId()),
-                response -> {
-                    if (response.isSuccessful()) {
-                        Platform.runLater(() -> players.setAll(response.body()));
-                    } else {
-                        System.err.println("Fehler: " + response.message());
-                    }
-                },
-                error -> {
-                    System.err.println("Fehler beim Laden der Spieler:");
-                    error.printStackTrace();
-                }
-        );
+        disposables.add(pioneersApi.getPlayers(tokenStorage.getGameId()).subscribe(response -> {
+            if (response.isSuccessful()) {
+                Platform.runLater(() -> players.setAll(response.body()));
+            } else {
+                System.err.println("Fehler: " + response.message());
+            }
+        }, error -> {
+            System.err.println("Fehler beim Laden der Spieler:");
+            error.printStackTrace();
+        }));
+    }
+
+    @OnDestroy
+    public void destroy() {
+        subscriber.dispose();
+        disposables.dispose();
     }
 
 
