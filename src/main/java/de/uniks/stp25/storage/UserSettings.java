@@ -7,6 +7,7 @@ import javax.inject.Singleton;
 
 @Singleton
 public class UserSettings {
+    private boolean knightCardUsed = false;
 
     // ------ Constants ------ //
     @JsonIgnore
@@ -106,4 +107,10 @@ public class UserSettings {
     public void setBuildTimeIsEnabled(boolean buildTimeIsEnabled) {
         this.buildTimeIsEnabled = buildTimeIsEnabled;
     }
+    public boolean isKnightCardUsed() {
+        return knightCardUsed;
+    }
+
+    public void setKnightCardUsed(boolean used) {
+        this.knightCardUsed = used;}
 }
