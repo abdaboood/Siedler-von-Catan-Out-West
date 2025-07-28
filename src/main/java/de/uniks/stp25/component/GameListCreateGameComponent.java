@@ -63,7 +63,7 @@ public class GameListCreateGameComponent extends StackPane {
     @FXML
     public RadioButton mapSelectRadioButton;
     @FXML
-    public ComboBox<MapTemplateDto> selectMapMenu;
+    public ComboBox<String> selectMapMenu;
     @FXML
     public RadioButton mapSizeRadioButton;
 
@@ -152,11 +152,20 @@ public class GameListCreateGameComponent extends StackPane {
                         // Handle error response
                         System.err.println("Failed to load map templates: " + response.errorBody());
                     } else {
+                        // Successfully loaded map templates
                         maps.setAll(response.body());
+                        // Update the ComboBox with map names
+                        Platform.runLater(() -> selectMapMenu.setItems(
+                                FXCollections.observableArrayList(
+                                        // Extract map names from the MapTemplateDto list
+                                        maps.stream().map(MapTemplateDto::name).toList()
+                                )
+                        ));
                     }
                 }
 
         );
+        // Subscribe to map template events
         subscriber.subscribe(eventListener.listen("maps.*.*", MapTemplateDto.class), event -> {
             switch (event.suffix()) {
                 case "created" -> maps.add(event.data());
@@ -165,10 +174,9 @@ public class GameListCreateGameComponent extends StackPane {
             }
         });
 
-        selectMapMenu.setItems(maps);
         if (!maps.isEmpty()) {
             // Set default value to the first map
-            selectMapMenu.setValue(maps.get(0));
+            selectMapMenu.setValue(maps.get(0).name());
         }
 
         // Only let one of the map selection options be active at a time
@@ -193,7 +201,7 @@ public class GameListCreateGameComponent extends StackPane {
                 popOver.setAutoHide(true);
 
                 popOver.show(createButton);
-
+                // Automatically hide the PopOver after 2 seconds
                 PauseTransition delay = new PauseTransition(Duration.seconds(2));
                 delay.setOnFinished(e -> popOver.hide());
                 delay.play();
@@ -265,27 +273,54 @@ public class GameListCreateGameComponent extends StackPane {
 
     @FXML
     public void handleMapSelection() {
-        MapTemplateDto selectedMap = selectMapMenu.getValue();
-        if (selectedMap != null) {
-            // Update game settings with the selected map template
-            mapTemplate = selectedMap._id();
-            gameSettings = new GameSettingsDto(mapRadius, victoryPoints, mapTemplate, rollSeven, startingResources);
+        String selectedMapName = selectMapMenu.getValue();
+        if (selectedMapName != null) {
+            // Find the MapTemplateDto that matches the selected map name
+            MapTemplateDto selectedMapDto = maps.stream()
+                    .filter(m -> m.name().equals(selectedMapName))
+                    .findFirst()
+                    .orElse(null);
+            if (selectedMapDto != null) {
+                // Set the mapTemplate to the ID of the selected map
+                mapTemplate = selectedMapDto._id();
+                // Update game settings with the selected map template
+                gameSettings = new GameSettingsDto(mapRadius, victoryPoints, mapTemplate, rollSeven, startingResources);
+            }
         }
-
     }
 
     @FXML
     public void handleMapSizeRadioButton() {
+        // Enable mapSizeMenu and disable selectMapMenu
         mapSizeMenu.setDisable(false);
         selectMapMenu.setDisable(true);
+        // Ensure mapSizeRadioButton is selected and mapSelectRadioButton is not
         mapSelectRadioButton.setSelected(false);
+        // If neither radio button is selected, default to mapSizeRadioButton
+        if (!mapSizeRadioButton.isSelected() && !mapSelectRadioButton.isSelected()) {
+            mapSelectRadioButton.setSelected(true);
+            mapSizeRadioButton.setSelected(false);
+            // Enable selectMapMenu and Disable mapSizeMenu
+            mapSizeMenu.setDisable(true);
+            selectMapMenu.setDisable(false);
+        }
     }
 
     @FXML
     public void handleMapSelectRadioButton() {
+        // Enable selectMapMenu and disable mapSizeMenu
         selectMapMenu.setDisable(false);
         mapSizeMenu.setDisable(true);
+        // Ensure mapSelectRadioButton is selected and mapSizeRadioButton is not
         mapSizeRadioButton.setSelected(false);
+        // If neither radio button is selected, default to mapSelectRadioButton
+        if (!mapSizeRadioButton.isSelected() && !mapSelectRadioButton.isSelected()) {
+            mapSizeRadioButton.setSelected(true);
+            mapSelectRadioButton.setSelected(false);
+            // Enable mapSizeMenu and Disable selectMapMenu
+            selectMapMenu.setDisable(true);
+            mapSizeMenu.setDisable(false);
+        }
     }
 
     @FXML
