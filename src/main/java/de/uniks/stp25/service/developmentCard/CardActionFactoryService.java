@@ -5,6 +5,7 @@ import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.util.CardAction;
 
 import javax.inject.Inject;
+import javax.inject.Provider;
 
 public class CardActionFactoryService {
 
@@ -19,7 +20,7 @@ public class CardActionFactoryService {
     @Inject
     public MonopolyCardService monopolyCardService;
     @Inject
-    public KnightCardService knightCardService;
+    Provider<KnightCardService> knightCardServiceProvider;
     @Inject
     public WinnerPointsCardService winnerPointsCardService;
 
@@ -31,7 +32,10 @@ public class CardActionFactoryService {
             case "road-building" -> roadBuildingCardService;
             case "year-of-plenty" -> yearOfPlentyCardService;
             case "monopoly" -> monopolyCardService;
-            case "knight" -> knightCardService;
+            case "knight" -> {
+                KnightCardService service = knightCardServiceProvider.get();
+                yield service;
+            }
             case "victory-point" -> winnerPointsCardService;
             default -> null;
         };

@@ -526,6 +526,16 @@ public class InGameImageRepository {
         });
     }
 
+    public Image getDevelopmentCard(String type) {
+        String path = "/de/uniks/stp25/icons/devCards/" + type + ".jpg";
+        try {
+            return new Image(Objects.requireNonNull(Main.class.getResource(path)).toString());
+        } catch (Exception e) {
+            System.err.println("Could not load dev card image: " + path);
+            return DEFAULT;
+        }
+    }
+
     public Image getDevCardsScreenResourcesStyle(String style) {
         switch (style) {
             case TWO_D_STYLE -> {
@@ -544,7 +554,7 @@ public class InGameImageRepository {
                 return KNIGHT_CARD;
             }
             case MARKET_CARD_NAME -> {
-                return MONOPOLY_CARD;
+                return MARKET_CARD;
             }
             case ROAD_BUILDING_CARD_NAME -> {
                 return ROAD_BUILDING_CARD;
@@ -553,7 +563,7 @@ public class InGameImageRepository {
                 return YEAR_OF_PLENTY_CARD;
             }
             case MONOPOLY_CARD_NAME -> {
-                return MARKET_CARD;
+                return MONOPOLY_CARD;
             }
             case BUTTON_CARDS_NAME -> {
                 return BUTTON_CARDS;
