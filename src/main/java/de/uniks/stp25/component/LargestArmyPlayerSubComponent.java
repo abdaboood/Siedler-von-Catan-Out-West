@@ -78,14 +78,13 @@ public class LargestArmyPlayerSubComponent extends HBox implements ReusableItemC
         this.player = player;
 
         subscriber.subscribe(eventListener.listen("games." + player.gameId() + ".players." + player.userId() + ".updated", PlayerDto.class), event -> {
-            if (event.data().userId().equals(player.userId())) {
-                this.player = event.data();
-                getCount();
-                if (player.hasLargestArmy()) {
-                    largestArmyPlayerRoot.setStyle("-fx-background-color: Yellow;");
-                } else {
-                    largestArmyPlayerRoot.setStyle("");
-                }
+            this.player = event.data();
+            getCount();
+
+            if (player.hasLargestArmy()) {
+                largestArmyPlayerRoot.setStyle("-fx-background-color: Gold;");
+            } else {
+                largestArmyPlayerRoot.setStyle("");
             }
         });
 

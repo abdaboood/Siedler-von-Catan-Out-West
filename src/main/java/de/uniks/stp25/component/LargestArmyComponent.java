@@ -44,7 +44,6 @@ public class LargestArmyComponent extends StackPane implements ReusableItemCompo
     public String currentGameId;
     public InGameScreenController inGameScreenController;
     private final CompositeDisposable disposables = new CompositeDisposable();
-    public Subscriber subscriber;
 
 
     public final ObservableList<PlayerDto> players = FXCollections.observableArrayList();
@@ -58,6 +57,8 @@ public class LargestArmyComponent extends StackPane implements ReusableItemCompo
     PioneersApi pioneersApi;
     @Inject
     UsersApi usersApi;
+    @Inject
+    Subscriber subscriber;
     @Inject
     TokenStorage tokenStorage;
     @Inject
@@ -90,15 +91,15 @@ public class LargestArmyComponent extends StackPane implements ReusableItemCompo
     private void checkForLargestArmy() {
         largestArmyNotificationLabel.setText("Nobody holds the largest Army yet");
 
-        players.stream().filter(PlayerDto::hasLargestArmy).findAny().ifPresent(player -> {
-            subscriber.subscribe(usersApi.getUser(tokenStorage.getAccessToken(), player.userId()), response -> {
-                Platform.runLater(() -> {
+        for (PlayerDto player : players) {
+            if (player.hasLargestArmy()) {
+                subscriber.subscribe(usersApi.getUser(tokenStorage.getAccessToken(), player.userId()), response -> {
                     if (response.isSuccessful()) {
                         largestArmyNotificationLabel.setText(Objects.requireNonNull(response.body()).name() + " holds the largest Army");
                     }
                 });
-            });
-        });
+            }
+        }
     }
 
 
@@ -120,6 +121,7 @@ public class LargestArmyComponent extends StackPane implements ReusableItemCompo
         });
 
         initialisePlayers();
+        checkForLargestArmy();
     }
 
     public void initialisePlayers() {

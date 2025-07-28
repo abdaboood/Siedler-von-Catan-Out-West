@@ -397,7 +397,6 @@ public class InGameScreenController {
     @OnRender
     public void renderLargestArmyComponent() {
         largestArmyComponent.inGameScreenController = this;
-        largestArmyComponent.subscriber = this.subscriber;
         root.getChildren().add(largestArmyComponent);
         largestArmyComponent.setVisibility(false);
         largestArmyComponent.setItem(this.currentGameId);
