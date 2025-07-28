@@ -9,6 +9,7 @@ import retrofit2.http.*;
 
 import javax.inject.Inject;
 import java.util.List;
+import java.util.Map;
 
 import static de.uniks.stp25.util.Constants.*;
 
@@ -36,6 +37,13 @@ public class PioneersApi {
         String token = "Bearer " + tokenStorage.getAccessToken();
         return pioneersRetrofitService.postMove(token, gameId, move);
     }
+
+    public Observable<Response<MoveDto>> postMonopolyMove(String gameId, String action, CreateBuildingDto building, RobberDto robber, Map<String, Integer> resources, String partner, String developmentCard) {
+        MonopolyMoveDto move = new MonopolyMoveDto(action, robber, resources, partner, building, developmentCard);
+        String token = "Bearer " + tokenStorage.getAccessToken();
+        return pioneersRetrofitService.postMonopolyMove(token, gameId, move);
+    }
+
     /*TODO ABOVE
      *  overloaded methods for transition phase to API v4*/
 
@@ -155,6 +163,13 @@ public class PioneersApi {
                 @Header("Authorization") String accessToken,
                 @Path("gameId") String gameId,
                 @Body CreateMoveDto move
+        );
+
+        @POST(PIONEERS_MOVE)
+        Observable<Response<MoveDto>> postMonopolyMove(
+                @Header("Authorization") String accessToken,
+                @Path("gameId") String gameId,
+                @Body MonopolyMoveDto move
         );
 
         @PATCH(PIONEERS_PLAYERS_BY_ID)

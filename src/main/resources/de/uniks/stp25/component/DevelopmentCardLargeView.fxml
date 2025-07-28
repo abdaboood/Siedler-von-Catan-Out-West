@@ -1,29 +1,48 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
-<?import javafx.scene.control.Button?>
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.StackPane?>
 
-<fx:root maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="500.0" prefWidth="400.0" type="StackPane" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.DevelopmentCardLargeViewComponent">
-   <ImageView fx:id="exitButtonImage" fitHeight="60.0" fitWidth="60.0" pickOnBounds="true" preserveRatio="true" StackPane.alignment="TOP_RIGHT">
-      <StackPane.margin>
-         <Insets right="5.0" top="35.0" />
-      </StackPane.margin>
-   </ImageView>
-    <Button fx:id="exitButton" mnemonicParsing="false" onAction="#exitButtonOnClicked" prefHeight="60.0" prefWidth="60.0" style="-fx-background-color: transparent;" StackPane.alignment="TOP_RIGHT">
+<fx:root
+        maxHeight="-Infinity" maxWidth="-Infinity"
+        minHeight="-Infinity" minWidth="-Infinity"
+        prefHeight="500.0" prefWidth="400.0"
+        type="StackPane"
+        xmlns="http://javafx.com/javafx/21"
+        xmlns:fx="http://javafx.com/fxml/1"
+        fx:controller="de.uniks.stp25.component.DevelopmentCardLargeViewComponent">
+
+    <!-- Exit Image (clickable) -->
+    <ImageView fx:id="exitButtonImage"
+               onMouseClicked="#exitButtonOnClicked"
+               fitHeight="60.0" fitWidth="60.0"
+               pickOnBounds="true" preserveRatio="true"
+               StackPane.alignment="TOP_RIGHT">
         <StackPane.margin>
-          <Insets right="5.0" top="35.0" />
+            <Insets right="20.0" top="35.0"/>
         </StackPane.margin>
-    </Button>
-    <ImageView fx:id="cardImage" fitHeight="378.0" fitWidth="271.0" pickOnBounds="true" preserveRatio="true">
-      <StackPane.margin>
-         <Insets bottom="50.0" />
-      </StackPane.margin></ImageView>
-   <ImageView fx:id="useButtonImage" fitHeight="50.0" fitWidth="100.0" pickOnBounds="true" preserveRatio="true" StackPane.alignment="BOTTOM_CENTER" />
-    <Button fx:id="useCardButton" mnemonicParsing="false" onAction="#useCardButtonOnClicked" prefHeight="50.0" prefWidth="100.0" style="-fx-background-color: transparent;" StackPane.alignment="BOTTOM_CENTER">
+    </ImageView>
+
+    <!-- Card Image -->
+    <ImageView fx:id="cardImage"
+               fitHeight="378.0" fitWidth="271.0"
+               pickOnBounds="true" preserveRatio="true">
         <StackPane.margin>
-          <Insets />
+            <Insets bottom="50.0"/>
         </StackPane.margin>
-    </Button>
+    </ImageView>
+
+    <!-- Use Button Image (clickable) -->
+    <ImageView fx:id="useButtonImage"
+               onMouseClicked="#useCardButtonOnClicked"
+               fitHeight="50.0" fitWidth="100.0"
+               pickOnBounds="true" preserveRatio="true"
+               StackPane.alignment="BOTTOM_CENTER">
+        <StackPane.margin>
+            <Insets bottom="40.0"/>
+        </StackPane.margin>
+    </ImageView>
+
 </fx:root>
+
