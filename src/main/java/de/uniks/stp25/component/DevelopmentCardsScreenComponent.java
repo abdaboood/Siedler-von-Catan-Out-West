@@ -150,6 +150,7 @@ public class DevelopmentCardsScreenComponent extends StackPane {
 
     @FXML
     public void buyCardButtonOnClicked() {
+        canBuy = true;
 
         disposables.add(pioneersApi.getState(tokenStorage.getGameId()).subscribe(response -> {
             if (response.isSuccessful() && response.body() != null) {
