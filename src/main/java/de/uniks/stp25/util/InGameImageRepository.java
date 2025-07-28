@@ -558,7 +558,6 @@ public class InGameImageRepository {
             }
             case MONOPOLY_CARD_NAME -> {
                 return MONOPOLY_CARD;
-
             }
             case BUTTON_CARDS_NAME -> {
                 return BUTTON_CARDS;
