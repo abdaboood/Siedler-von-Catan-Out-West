@@ -3,7 +3,6 @@ package de.uniks.stp25.component;
 import de.uniks.stp25.api.PioneersApi;
 import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.api.dto.PlayerDto;
-import de.uniks.stp25.api.dto.UserDto;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.util.InGameImageRepository;
 import de.uniks.stp25.ws.EventListener;
@@ -21,12 +20,9 @@ import org.fulib.fx.annotation.event.OnDestroy;
 import org.fulib.fx.annotation.event.OnInit;
 import org.fulib.fx.annotation.event.OnRender;
 import org.fulib.fx.constructs.listview.ReusableItemComponent;
-import org.fulib.fx.controller.Subscriber;
 import org.jetbrains.annotations.NotNull;
 
 import javax.inject.Inject;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.Objects;
 
 @Component(view = "largestArmyPlayer.fxml")
@@ -77,10 +73,10 @@ public class LargestArmyPlayerSubComponent extends HBox implements ReusableItemC
         this.player = player;
 
         if (player.hasLargestArmy()) {
-                largestArmyPlayerRoot.setStyle("-fx-background-color: Gold;");
-            } else {
-                largestArmyPlayerRoot.setStyle("");
-            }
+            largestArmyPlayerRoot.setStyle("-fx-background-color: Gold;");
+        } else {
+            largestArmyPlayerRoot.setStyle("");
+        }
 
         getCount();
         getName();
@@ -113,7 +109,6 @@ public class LargestArmyPlayerSubComponent extends HBox implements ReusableItemC
 
     @OnDestroy
     public void destroy() {
-//        subscriber.dispose();
         disposables.dispose();
     }
 }

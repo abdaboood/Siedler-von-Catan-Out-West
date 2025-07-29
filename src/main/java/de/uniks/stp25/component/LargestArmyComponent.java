@@ -82,7 +82,7 @@ public class LargestArmyComponent extends StackPane implements ReusableItemCompo
     }
 
     private void setLargestArmyListView() {
-        if(!alreadySet) {
+        if (!alreadySet) {
             largestArmyListView.setItems(players);
             largestArmyListView.setCellFactory(list -> new ComponentListCell<>(app, () -> {
                 LargestArmyPlayerSubComponent largestArmyPlayerSubComponent = largestArmyPlayerSubComponentProvider.get();
