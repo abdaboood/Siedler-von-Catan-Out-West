@@ -76,9 +76,7 @@ public class LargestArmyComponent extends StackPane implements ReusableItemCompo
 
     @OnRender
     public void render() {
-        largestArmyExitButton.setOnMouseClicked(event -> {
-            setVisibility(false);
-        });
+        largestArmyExitButton.setOnMouseClicked(event -> setVisibility(false));
     }
 
     private void setLargestArmyListView() {
@@ -98,11 +96,7 @@ public class LargestArmyComponent extends StackPane implements ReusableItemCompo
 
         for (PlayerDto player : players) {
             if (player.hasLargestArmy()) {
-                disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), player.userId()).subscribe(response -> {
-                    Platform.runLater(() -> {
-                        largestArmyNotificationLabel.setText(Objects.requireNonNull(response.body()).name() + " holds the largest Army");
-                    });
-                }));
+                disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), player.userId()).subscribe(response -> Platform.runLater(() -> largestArmyNotificationLabel.setText(Objects.requireNonNull(response.body()).name() + " holds the largest Army"))));
                 break;
             }
         }
