@@ -92,7 +92,7 @@ public class GameBoardService {
     private void handleRobberEvent(Event<StateDto> event) {
         try {
             Point3D newPosition = event.data().robber();
-            String eventType = event.suffix(); // Nutzt die suffix() Methode aus Event.java!
+            String eventType = event.suffix();
             if (eventType.equals("updated")) {
                 if (newPosition != null) {
                     gameBoardModel.setRobberPosition(newPosition);
@@ -148,7 +148,7 @@ public class GameBoardService {
             return false;
         }
     }
-    // 🧮 HEX MATHEMATIK
+    // 🧮 HEX MATH
     public Hex calculateNeighbor(Hex hex, int direction) {
         int[][] directions = {
                 {+1, 0, -1},  // 0: EAST
@@ -172,7 +172,7 @@ public class GameBoardService {
         return vertexHexes;
     }
     public Set<Hex> calculateEdgeWithGhosts(Hex baseHex, int edgeIndex) {
-        Hex neighbor = calculateNeighbor(baseHex, edgeIndex);// Edge = 2 Hexes (baseHex + Nachbar in entsprechender Richtung)
+        Hex neighbor = calculateNeighbor(baseHex, edgeIndex);// Edge = 2 Hexes
         return Set.of(baseHex, neighbor);
     }
     public int[] getVertexNeighborDirections(int vertexIndex) {
@@ -186,7 +186,7 @@ public class GameBoardService {
             default -> new int[]{};
         };
     }
-    //    // 🗺️ KOORDINATEN MAPPING
+    //    // 🗺️ COORDINATE  MAPPING
     public int sideToVertexIndex(int side) {
         return switch (side) {
             case 0 -> 0;   // Server-Side 0 → Vertex-Index 0
@@ -210,24 +210,24 @@ public class GameBoardService {
             default -> 0;
         };
     }
-    public boolean isEdgeTile(Hex hex) { // Berechne Distanz vom Zentrum: (|q| + |r| + |s|) / 2
+    public boolean isEdgeTile(Hex hex) { // distance from center: (|q| + |r| + |s|) / 2
         int tileDistance = (Math.abs(hex.q) + Math.abs(hex.r) + Math.abs(hex.s)) / 2;
         int maxDistance = gameBoardModel.getTilesByHexCoords().keySet().stream()
                 .mapToInt(h -> (Math.abs(h.q) + Math.abs(h.r) + Math.abs(h.s)) / 2)
                 .max().orElse(0);
         return tileDistance == maxDistance;
     }
-    public HexSidePair findServerHexForVertex(Set<Hex> vertexId) {  // Für jedes Hex im Vertex (sollten 3 sein)
+    public HexSidePair findServerHexForVertex(Set<Hex> vertexId) {  // For each hex in the vertex (should be 3)
         for (Hex hex : vertexId) {
-            for (int serverSide : new int[]{0, 6}) {// Check all valid vertex server sides (0, 6)
-                Set<Hex> calculatedVertexId;// Calculate which vertex this hex-side combination represents
+            for (int serverSide : new int[]{0, 6}) {
+                Set<Hex> calculatedVertexId;
                 if (this.gameBoardModel.getTilesByHexCoords().containsKey(hex)) {
                     calculatedVertexId = getVertexIdFromBaseHexAndSide(hex, serverSide);
-                } else {// For ghost hexes: use custom calculation
+                } else {
                     int vertexIndex = sideToVertexIndex(serverSide);
                     calculatedVertexId = calculateVertexWithGhosts(hex, vertexIndex);
                 }
-                if (calculatedVertexId.equals(vertexId)) {// If this calculated vertex matches the current one
+                if (calculatedVertexId.equals(vertexId)) {
                     return new HexSidePair(hex, serverSide);
                 }
             }
@@ -239,7 +239,7 @@ public class GameBoardService {
             for (int serverSide : new int[]{3, 7, 11}) {
                 int direction = sideToDirection(serverSide);
                 Set<Hex> calculatedEdgeId = calculateEdgeWithGhosts(hex, direction);
-                if (calculatedEdgeId.equals(edgeId)) {// If this calculated edge matches the current one
+                if (calculatedEdgeId.equals(edgeId)) {
                     return new HexSidePair(hex, serverSide);
                 }
             }
@@ -247,7 +247,7 @@ public class GameBoardService {
         return null;
     }
     public boolean isSettlementPlacementAllowed(Set<Hex> targetVertexId) {
-        //TODO derweil wird nicht ueberprueft, ob der Spieler in Reichweite ist - nur ob das Feld an sich legitim ist
+        // TODO: Currently only checks if the tile is valid, not if the player is in range
         if (gameBoardModel.isVertexOccupied(targetVertexId)) {
             return false;
         }
@@ -256,7 +256,7 @@ public class GameBoardService {
         // 3. Check whether any of the neighboring vertices are occupied.
         for (Set<Hex> neighbor : neighborVertices) {
             if (gameBoardModel.isVertexOccupied(neighbor)) {
-                return false; // Distance rule violated!
+                return false;
             }
         }
         return true; // Placement is allowed.
@@ -391,7 +391,7 @@ public class GameBoardService {
     public Set<Set<Hex>> getNeighborVertices(Set<Hex> vertexId) {
         Set<Set<Hex>> neighbors = new HashSet<>();
         for (Hex hex : vertexId) {
-            for (int i = 0; i < 6; i++) {// A vertex is formed by the corners of 3 hexagons. The neighboring corners are always offset by 60 degrees.
+            for (int i = 0; i < 6; i++) {// Each vertex has 3 hexes; neighbors are 60° offset
                 Set<Hex> neighborVertex = getVertexIdFromBaseHexAndSide(hex, (i * 2) % 12);
                 if (!neighborVertex.equals(vertexId)) { // Do not add the vertex itself
                     neighbors.add(neighborVertex);
@@ -421,7 +421,7 @@ public class GameBoardService {
             System.err.println("❌ Falscher Type für Settlement: " + building.type());
             return false;
         }
-        Hex baseHex = new Hex((int) building.x(), (int) building.y(), (int) building.z());// 3. Hex-Mathematik (Service-Aufgabe!)
+        Hex baseHex = new Hex((int) building.x(), (int) building.y(), (int) building.z());// 3. Hex math (service logic)
         Set<Hex> vertexId;
         try {
             vertexId = getVertexIdFromBaseHexAndSide(baseHex, (int) building.side());
@@ -429,11 +429,11 @@ public class GameBoardService {
             System.err.println("❌ Hex-Berechnung fehlgeschlagen: " + e.getMessage());
             return false;
         }
-        if (gameBoardModel.isVertexOccupied(vertexId)) {// 4. Besetzt-Check (Service-Aufgabe!)
+        if (gameBoardModel.isVertexOccupied(vertexId)) {// 4. Besetzt-Check (service logic)
             System.err.println("❌ Vertex bereits besetzt: " + vertexId);
             return false;
         }
-        gameBoardModel.addSettlement(vertexId, building);// 5. Model-Aufruf (Model ist "dumm")
+        gameBoardModel.addSettlement(vertexId, building);// 5. Model call (Model is "dumm")
         System.out.println("✅ Settlement hinzugefügt: " + building._id());
         return true;
     }
