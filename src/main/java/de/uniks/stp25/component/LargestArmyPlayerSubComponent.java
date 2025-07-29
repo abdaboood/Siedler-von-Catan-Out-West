@@ -3,10 +3,12 @@ package de.uniks.stp25.component;
 import de.uniks.stp25.api.PioneersApi;
 import de.uniks.stp25.api.UsersApi;
 import de.uniks.stp25.api.dto.PlayerDto;
+import de.uniks.stp25.api.dto.UserDto;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.util.InGameImageRepository;
 import de.uniks.stp25.ws.EventListener;
-import io.reactivex.rxjava3.subjects.PublishSubject;
+import io.reactivex.rxjava3.disposables.CompositeDisposable;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.effect.DropShadow;
@@ -23,6 +25,8 @@ import org.fulib.fx.controller.Subscriber;
 import org.jetbrains.annotations.NotNull;
 
 import javax.inject.Inject;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Objects;
 
 @Component(view = "largestArmyPlayer.fxml")
@@ -39,13 +43,12 @@ public class LargestArmyPlayerSubComponent extends HBox implements ReusableItemC
 
     public String currentGameId;
     public PlayerDto player;
-    public Subscriber subscriber;
+    private final CompositeDisposable disposables = new CompositeDisposable();
 
     @Inject
     PioneersApi pioneersApi;
     @Inject
     UsersApi usersApi;
-
     @Inject
     TokenStorage tokenStorage;
     @Inject
@@ -53,10 +56,6 @@ public class LargestArmyPlayerSubComponent extends HBox implements ReusableItemC
     @Inject
     InGameImageRepository inGameImageRepository;
 
-    public PublishSubject<String> name = PublishSubject.create();
-    public PublishSubject<String> avatar = PublishSubject.create();
-    public PublishSubject<Integer> count = PublishSubject.create();
-    int counter;
     DropShadow dropShadow = new DropShadow();
 
     @Inject
@@ -77,63 +76,44 @@ public class LargestArmyPlayerSubComponent extends HBox implements ReusableItemC
     public void setItem(@NotNull PlayerDto player) {
         this.player = player;
 
-        subscriber.subscribe(eventListener.listen("games." + player.gameId() + ".players." + player.userId() + ".updated", PlayerDto.class), event -> {
-            this.player = event.data();
-            getCount();
-
-            if (player.hasLargestArmy()) {
+        if (player.hasLargestArmy()) {
                 largestArmyPlayerRoot.setStyle("-fx-background-color: Gold;");
             } else {
                 largestArmyPlayerRoot.setStyle("");
             }
-        });
 
         getCount();
         getName();
 
-        name.subscribe(name -> {
-            largestArmyName.setText(name + ((player.userId().equals(tokenStorage.getUserId()) ? " (ME)" : "")));
-        }, Throwable::printStackTrace);
-
-        avatar.subscribe(avatar -> {
-            try {
-                largestArmyAvatar.setImage(new Image(avatar));
-            } catch (Exception e) {
-                largestArmyAvatar.setImage(inGameImageRepository.DEFAULT);
-            }
-        });
-
-        count.subscribe(count -> {
-            largestArmyCount.setText("used: " + count);
-        });
     }
 
     private void getName() {
-        subscriber.subscribe(usersApi.getUser(tokenStorage.getAccessToken(), player.userId()), response -> {
-            if (response.isSuccessful() && Objects.nonNull(response.body())) {
-                name.onNext(Objects.requireNonNull(response.body()).name());
+        disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), player.userId()).subscribe(
+                response -> {
+                    if (response.isSuccessful() && Objects.nonNull(response.body())) {
+                        Platform.runLater(() -> {
+                            largestArmyName.setText(response.body().name() + ((player.userId().equals(tokenStorage.getUserId()) ? " (ME)" : "")));
 
-                if (Objects.isNull(response.body().avatar())) {
-                    avatar.onNext(" ");
-                } else {
-                    avatar.onNext(response.body().avatar());
+                            try {
+                                largestArmyAvatar.setImage(new Image(response.body().avatar()));
+                            } catch (Exception e) {
+                                largestArmyAvatar.setImage(inGameImageRepository.DEFAULT);
+                            }
+                        });
+                    }
                 }
-            }
-        });
+        ));
     }
 
 
     private void getCount() {
-        subscriber.subscribe(pioneersApi.getPlayer(currentGameId, player.userId()), response -> {
-            if (response.isSuccessful() && Objects.nonNull(response.body())) {
-                counter = (int) response.body().developmentCards().stream().filter(card -> card.type().equals("knight") && card.revealed()).count();
-                count.onNext(counter);
-            }
-        });
+        int counter = (int) this.player.developmentCards().stream().filter(card -> card.type().equals("knight") && card.revealed()).count();
+        largestArmyCount.setText("used: " + counter);
     }
 
     @OnDestroy
     public void destroy() {
-        subscriber.dispose();
+//        subscriber.dispose();
+        disposables.dispose();
     }
 }

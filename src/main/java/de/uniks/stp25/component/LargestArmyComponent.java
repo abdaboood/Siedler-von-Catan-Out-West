@@ -64,6 +64,7 @@ public class LargestArmyComponent extends StackPane implements ReusableItemCompo
     @Inject
     public EventListener eventListener;
     DropShadow dropShadow = new DropShadow();
+    boolean alreadySet = false;
 
     @Inject
     LargestArmyComponent() {
@@ -75,17 +76,21 @@ public class LargestArmyComponent extends StackPane implements ReusableItemCompo
 
     @OnRender
     public void render() {
-        largestArmyListView.setItems(players);
-        largestArmyListView.setCellFactory(list -> new ComponentListCell<>(app, () -> {
-            LargestArmyPlayerSubComponent largestArmyPlayerSubComponent = largestArmyPlayerSubComponentProvider.get();
-            largestArmyPlayerSubComponent.subscriber = this.subscriber;
-            largestArmyPlayerSubComponent.currentGameId = this.currentGameId;
-            return largestArmyPlayerSubComponent;
-        }));
-
         largestArmyExitButton.setOnMouseClicked(event -> {
             setVisibility(false);
         });
+    }
+
+    private void setLargestArmyListView() {
+        if(!alreadySet) {
+            largestArmyListView.setItems(players);
+            largestArmyListView.setCellFactory(list -> new ComponentListCell<>(app, () -> {
+                LargestArmyPlayerSubComponent largestArmyPlayerSubComponent = largestArmyPlayerSubComponentProvider.get();
+                largestArmyPlayerSubComponent.currentGameId = this.currentGameId;
+                return largestArmyPlayerSubComponent;
+            }));
+            alreadySet = true;
+        }
     }
 
     private void checkForLargestArmy() {
@@ -93,11 +98,12 @@ public class LargestArmyComponent extends StackPane implements ReusableItemCompo
 
         for (PlayerDto player : players) {
             if (player.hasLargestArmy()) {
-                subscriber.subscribe(usersApi.getUser(tokenStorage.getAccessToken(), player.userId()), response -> {
-                    if (response.isSuccessful()) {
+                disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), player.userId()).subscribe(response -> {
+                    Platform.runLater(() -> {
                         largestArmyNotificationLabel.setText(Objects.requireNonNull(response.body()).name() + " holds the largest Army");
-                    }
-                });
+                    });
+                }));
+                break;
             }
         }
     }
@@ -121,21 +127,27 @@ public class LargestArmyComponent extends StackPane implements ReusableItemCompo
         });
 
         initialisePlayers();
-        checkForLargestArmy();
     }
 
     public void initialisePlayers() {
-        disposables.add(pioneersApi.getPlayers(tokenStorage.getGameId()).subscribe(response -> {
-            if (response.isSuccessful()) {
-                Platform.runLater(() -> players.setAll(response.body()));
-            } else {
-                System.err.println("Fehler: " + response.message());
-            }
-        }, error -> {
-            System.err.println("Fehler beim Laden der Spieler:");
-            error.printStackTrace();
-        }));
+        if (players.isEmpty()) {
+            disposables.add(pioneersApi.getPlayers(tokenStorage.getGameId()).subscribe(response -> {
+                if (response.isSuccessful()) {
+                    Platform.runLater(() -> {
+                        players.setAll(response.body());
+                        checkForLargestArmy();
+                        setLargestArmyListView();
+                    });
+                } else {
+                    System.err.println("Error: " + response.message());
+                }
+            }, error -> {
+                System.err.println("Error:");
+                error.printStackTrace();
+            }));
+        }
     }
+
 
     @OnDestroy
     public void destroy() {
