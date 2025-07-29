@@ -19,7 +19,6 @@ import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import javafx.animation.*;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
-import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
@@ -233,6 +232,7 @@ public class InGameScreenController {
     private PioneersTimer rollTimer = null;
     private PioneersTimer buildTimer = null;
     private PioneersTimer currentTimer;
+    private String largestArmyWinner;
 
     // ------ Constructor ------ //
 
@@ -404,6 +404,13 @@ public class InGameScreenController {
         largestArmyButton.setOnMouseClicked(event -> {
             largestArmyComponent.setVisibility(true);
             applyGlobalBlur(true);
+        });
+
+        subscriber.subscribe(eventListener.listen("games." + this.currentGameId + ".players.*.updated", PlayerDto.class), event -> {
+            if (event.data().hasLargestArmy() && !event.data().userId().equals(largestArmyWinner)) {
+                 largestArmyWinner = event.data().userId();
+                 showBanner(inGameImageRepository.getBanner(LARGEST_ARMY_TYPE));
+            }
         });
     }
 
