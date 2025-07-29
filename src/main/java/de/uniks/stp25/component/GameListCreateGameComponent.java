@@ -208,6 +208,12 @@ public class GameListCreateGameComponent extends StackPane {
             }
             return;
         }
+        // Set the default value of the map radius if another value for the map radius has not been selected
+        // This is necessary because when a custom map is selected but then the map size radio button is selected,
+        // but the handleMapSizeSelection method is not called, and the custom map is not set to null
+        if (mapSizeRadioButton.isSelected() && !mapSelectRadioButton.isSelected()) {
+            gameSettings = new GameSettingsDto(mapSizeMenu.getValue(), victoryPoints, null, rollSeven, startingResources);
+        }
         if (gameService.isValid(gameNameField.getText(), passwordField.getText())) {
             gamesApi.createGame(gameNameField.getText(), passwordField.getText(), gameSettings, false).subscribe(response -> {
                 if (response.isSuccessful()) {
@@ -329,7 +335,7 @@ public class GameListCreateGameComponent extends StackPane {
         if (selectedValue != null) {
             // Update game settings with the selected map radius
             mapRadius = selectedValue;
-            gameSettings = new GameSettingsDto(mapRadius, victoryPoints, mapTemplate, rollSeven, startingResources);
+            gameSettings = new GameSettingsDto(mapRadius, victoryPoints, null, rollSeven, startingResources);
         }
     }
 
