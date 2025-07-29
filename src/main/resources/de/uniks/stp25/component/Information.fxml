@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.Cursor?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.StackPane?>
+
+<fx:root maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="560.0" prefWidth="489.0" type="StackPane" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.InformationComponent">
+   <children>
+      <ImageView fx:id="infoBackground" fitHeight="150.0" fitWidth="200.0" pickOnBounds="true" preserveRatio="true" />
+      <ImageView fitHeight="55.0" fitWidth="66.0" onMouseClicked="#leaveInfo" pickOnBounds="true" preserveRatio="true" StackPane.alignment="TOP_RIGHT">
+         <StackPane.margin>
+            <Insets right="40.0" top="20.0" />
+         </StackPane.margin>
+         <image>
+            <Image url="@../icons/inGame/devCards/exitButton.png" />
+         </image>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </ImageView>
+   </children>
+</fx:root>
