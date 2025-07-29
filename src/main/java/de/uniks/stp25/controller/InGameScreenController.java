@@ -174,10 +174,18 @@ public class InGameScreenController {
     SoundEffectMuteComponent soundEffectMuteComponent;
     @SubComponent
     @Inject
-    DevelopmentCardsScreenComponent developmentCardsScreenCom;
+    public DevelopmentCardsScreenComponent developmentCardsScreenCom;
+    @SubComponent
+    @Inject
+    MonopolyCardComponent monopolyCardComponent;
+    @SubComponent
+    @Inject
+    InformationComponent informationComponent;
 
     // ------ Injections ------ //
 
+    @Inject
+    UserSettings userSettings;
     @Inject
     App app;
     @Inject
@@ -398,7 +406,13 @@ public class InGameScreenController {
         rightPopupContainer.getChildren().add(buildingComponent);
         buildingComponent.setItem(this.currentGameId);
         buildingComponent.root.setVisible(false);
-        buildButton.setOnMouseClicked(event -> buildingComponent.root.setVisible(!buildingComponent.root.isVisible()));
+        buildButton.setOnMouseClicked(event -> {
+            buildingComponent.root.setVisible(!buildingComponent.root.isVisible());
+
+            //cloe Groupchat-Window
+            groupChatComponent.rootPane.setVisible(false);
+            groupChatComponent.rootPane.setDisable(true);
+        });
         // NOTE: rightPopupContainer has a maximum size of 300. This should not be changed, as it concerns the layout
     }
 
@@ -412,7 +426,6 @@ public class InGameScreenController {
         // sets the button to display the VictoryPointMainComponent
         vicoryPointDisplayButton.setOnAction(event -> {
             victoryPointMainComponent.setVisibility(true);
-            applyGlobalBlur(true);
         });
     }
 
@@ -506,11 +519,11 @@ public class InGameScreenController {
         newMessageImageView.setVisible(false);
         chatButton.setStyle("-fx-background-color: white");
 
-        groupChatComponent.rootPane.setVisible(true);
-        groupChatComponent.rootPane.setDisable(false);
+        groupChatComponent.rootPane.setVisible(!groupChatComponent.rootPane.isVisible());
+        groupChatComponent.rootPane.setDisable(!groupChatComponent.rootPane.isDisabled());
 
-        chatButton.setDisable(true);
-        chatButton.setVisible(false);
+        //close Build-Window
+        buildingComponent.root.setVisible(false);
     }
 
     private void setupZoomAndPan() {
@@ -672,6 +685,10 @@ public class InGameScreenController {
                     messageText.setText("place a bar on the board");
                     //show build-popUp
                     buildingComponent.root.setVisible(true);
+                    //cloe Groupchat-Window
+                    groupChatComponent.rootPane.setVisible(false);
+                    groupChatComponent.rootPane.setDisable(true);
+
                 } else {
                     buildingComponent.root.setVisible(false);
                     disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst()).subscribe(response -> {
@@ -687,6 +704,9 @@ public class InGameScreenController {
                     messageText.setText("Place a road on the board");
                     //show build-popUp
                     buildingComponent.root.setVisible(true);
+                    //cloe Groupchat-Window
+                    groupChatComponent.rootPane.setVisible(false);
+                    groupChatComponent.rootPane.setDisable(true);
                 } else {
                     buildingComponent.root.setVisible(false);
                     disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst()).subscribe(response -> {
@@ -702,6 +722,9 @@ public class InGameScreenController {
                     messageText.setText("Place a road on the board");
                     //show build-popUp
                     buildingComponent.root.setVisible(true);
+                    //cloe Groupchat-Window
+                    groupChatComponent.rootPane.setVisible(false);
+                    groupChatComponent.rootPane.setDisable(true);
                 } else {
                     buildingComponent.root.setVisible(false);
                     disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst()).subscribe(response -> {
@@ -717,6 +740,9 @@ public class InGameScreenController {
                     messageText.setText("Place a bar on the board");
                     //show build-popUp
                     buildingComponent.root.setVisible(true);
+                    //cloe Groupchat-Window
+                    groupChatComponent.rootPane.setVisible(false);
+                    groupChatComponent.rootPane.setDisable(true);
                 } else {
                     buildingComponent.root.setVisible(false);
                     disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst()).subscribe(response -> {
@@ -751,6 +777,9 @@ public class InGameScreenController {
                 }
             }
             case "build" -> {
+                if (userSettings.isKnightCardUsed()) {
+                    userSettings.setKnightCardUsed(false);
+                }
                 rolledSeven = false;
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
                     //show build timer
@@ -767,7 +796,7 @@ public class InGameScreenController {
                 }
             }
             case "drop" -> {
-                if (!rolledSeven) {
+                if (!rolledSeven && !userSettings.isKnightCardUsed()) {
                     rolledSeven = true;
                     Platform.runLater(() -> showBanner(inGameImageRepository.getBanner(ROBBER_ACTIVATED_BANNER_TYPE)));
                 }
@@ -786,33 +815,43 @@ public class InGameScreenController {
                 }
             }
             case "rob" -> {
-                //hide build-popUp
                 buildingComponent.root.setVisible(false);
 
                 if (!rolledSeven) {
-                    rolledSeven = true;
-                    Platform.runLater(() -> {
-                        if (soundService != null) {
-                            try {
-                                soundService.play(ROBBER_ACTIVATE);
-                            } catch (Exception e) {
-                                System.err.println("Fehler beim Abspielen des Sounds: " + e);
+                    if (!userSettings.isKnightCardUsed()) {
+                        rolledSeven = true;
+                        Platform.runLater(() -> {
+                            if (soundService != null) {
+                                try {
+                                    soundService.play(ROBBER_ACTIVATE);
+                                } catch (Exception e) {
+                                    System.err.println("Fehler beim Abspielen des Sounds: " + e);
+                                }
                             }
-                        }
-                        showBanner(inGameImageRepository.getBanner(ROBBER_ACTIVATED_BANNER_TYPE));
-                    });
+                            showBanner(inGameImageRepository.getBanner(ROBBER_ACTIVATED_BANNER_TYPE));
+                        });
+                    }
                 }
+
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
                     messageText.setText("Rob A Player");
                 } else {
-                    disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst()).subscribe(response -> {
-                        if (response.isSuccessful()) {
-                            String userName = Objects.requireNonNull(response.body()).name();
-                            messageText.setText(userName + " is robbing");
-                        }
-                    }));
+                    boolean knightUsed = userSettings.isKnightCardUsed();
+                    userSettings.setKnightCardUsed(false);
+                    disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst())
+                            .subscribe(response -> {
+                                if (response.isSuccessful()) {
+                                    String userName = Objects.requireNonNull(response.body()).name();
+                                    String msg = knightUsed
+                                            ? userName + " is using a knight card to rob a player"
+                                            : userName + " is robbing";
+
+                                    messageText.setText(msg);
+                                }
+                            }));
                 }
             }
+
             case "build-road" -> {
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
                     messageText.setText("Place 2 Roads on the Board!");
@@ -829,12 +868,32 @@ public class InGameScreenController {
                     disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst()).subscribe(response -> {
                         if (response.isSuccessful()) {
                             String userName = Objects.requireNonNull(response.body()).name();
-                            messageText.setText(userName + " is a road");
+                            messageText.setText(userName + " is placing a road");
                         }
                     }));
                 }
             }
+            case "monopoly" -> {
+                if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
+                    messageText.setText("");
+                    //hide devCardMenu
+                    this.root.getChildren().remove(developmentCardsScreenCom);
+                    if (!this.root.getChildren().contains(monopolyCardComponent)) {
+                        this.root.getChildren().add(monopolyCardComponent);
+                        monopolyCardComponent.setImages(style);
+                        ownResourcesComponent.setVisible(true);
+                        monopolyCardComponent.setNodes(backgroundView, mainContent);
+                    }
 
+                } else {
+                    disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst()).subscribe(response -> {
+                        if (response.isSuccessful()) {
+                            String userName = Objects.requireNonNull(response.body()).name();
+                            messageText.setText(userName + " chooses a Resource to take away from You");
+                        }
+                    }));
+                }
+            }
         }
     }
 
@@ -918,6 +977,10 @@ public class InGameScreenController {
         style = THREE_D_STYLE;
         reloadView();
         setDisabledProperty();
+
+        System.out.println("GameId: " + tokenStorage.getGameId());
+        System.out.println(tokenStorage.getAccessToken());
+        System.out.println("User: " + tokenStorage.getUserId());
     }
 
     public void reloadView() {
@@ -928,6 +991,7 @@ public class InGameScreenController {
         buildingComponent.setImages(style);
         inGamePlayerList.setStyle(style);
         robberComponent.setResourcesImages(style);
+        monopolyCardComponent.setImages(style);
 
         // TODO reload all images changed by 2D/3D
     }
@@ -1151,6 +1215,17 @@ public class InGameScreenController {
         this.mainContent.setEffect(new BoxBlur(10, 10, 3));
 
         this.root.getChildren().add(developmentCardsScreenCom);
+    }
+
+// __________________________________InformationWindow___________________________________
+
+    public void showInformation(){
+        root.getChildren().add(informationComponent);
+        GaussianBlur blur = new GaussianBlur();
+        backgroundView.setEffect(blur);
+        mainContent.setEffect(blur);
+        mainContent.setDisable(true);
+        informationComponent.setDisableBlur(backgroundView, mainContent);
     }
 
     // ------ Destroy Methods ------ //

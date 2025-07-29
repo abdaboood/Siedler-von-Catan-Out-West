@@ -97,6 +97,8 @@ public class InGameImageRepository {
     private final Image TWO_D_BOARD_BACKGROUND = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/twoD/playFieldBackground.png")).toString());
     private final Image THREE_D_BOARD_BACKGROUND = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/threeD/playFieldBackground.png")).toString());
 
+    // info background
+    public final Image infoBackground = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/helpInfo.png")).toString());
     // tile images
     public final Image TWO_D_DESERT = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/twoD/tiles/desert.png")).toString());
     public final Image THREE_D_DESERT = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/threeD/tiles/desert.png")).toString());
@@ -172,6 +174,8 @@ public class InGameImageRepository {
     public final Image DEV_CARDS_BACKGROUND = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/devCards/devCardsSrcreenBackground.png")).toString());
     public final Image NO_DEV_CARDS_BACKGROUND = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/devCards/noCardsBackground.png")).toString());
 
+    // devCards
+    public static final String MONOPOLY_BACKGROUND = Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/devCards/hintergrund.png")).toString();
     // ########## CHANGED SECTION START ##########
 
     // REMOVED: Old 2D/3D differentiated number token images.
@@ -544,7 +548,7 @@ public class InGameImageRepository {
                 return KNIGHT_CARD;
             }
             case MARKET_CARD_NAME -> {
-                return MONOPOLY_CARD;
+                return MARKET_CARD;
             }
             case ROAD_BUILDING_CARD_NAME -> {
                 return ROAD_BUILDING_CARD;
@@ -553,7 +557,7 @@ public class InGameImageRepository {
                 return YEAR_OF_PLENTY_CARD;
             }
             case MONOPOLY_CARD_NAME -> {
-                return MARKET_CARD;
+                return MONOPOLY_CARD;
             }
             case BUTTON_CARDS_NAME -> {
                 return BUTTON_CARDS;
