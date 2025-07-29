@@ -181,6 +181,9 @@ public class InGameScreenController {
     @SubComponent
     @Inject
     InformationComponent informationComponent;
+    @SubComponent
+    @Inject
+    YearOfPlentyCardComponent yearOfPlentyCardComponent;
 
     // ------ Injections ------ //
 
@@ -894,6 +897,37 @@ public class InGameScreenController {
                     }));
                 }
             }
+            case "knight" -> {
+                userSettings.setKnightCardUsed(true);
+            }
+            case "year-of-plenty" -> {
+                if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
+                    messageText.setText("");
+
+                    this.root.getChildren().remove(developmentCardsScreenCom);
+
+                    if (!this.root.getChildren().contains(yearOfPlentyCardComponent)) {
+                        this.root.getChildren().add(yearOfPlentyCardComponent);
+                        yearOfPlentyCardComponent.setImages(style);
+                        yearOfPlentyCardComponent.setDevScreen(developmentCardsScreenCom);
+                        yearOfPlentyCardComponent.setOnFinished(() -> {
+                            messageText.setText("");
+                        });
+
+                        yearOfPlentyCardComponent.setup();
+
+                        ownResourcesComponent.setVisible(true);
+                    }
+                } else {
+                    disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst()).subscribe(response -> {
+                        if (response.isSuccessful()) {
+                            String userName = Objects.requireNonNull(response.body()).name();
+                            messageText.setText(userName + " is using Year-Of-Plenty Card");
+                        }
+                    }));
+                }
+            }
+
         }
     }
 
