@@ -7,6 +7,7 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Line?>
 <?import javafx.scene.text.Font?>
 
 <fx:root type="StackPane" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.LargestArmyComponent">
@@ -32,9 +33,10 @@
                   </ImageView>
                </children>
             </HBox>
+            <Line endX="99.84452819824219" endY="-1.4532380104064941" startX="-396.2484130859375" startY="-1.4530344009399414" strokeWidth="4.0" />
             <Label fx:id="largestArmyNotificationLabel" text="Label" textFill="#fbff2b">
                <font>
-                  <Font name="Ravie" size="15.0" />
+                  <Font name="Ravie" size="17.0" />
                </font>
             </Label>
             <ListView fx:id="largestArmyListView" prefHeight="431.0" prefWidth="496.0" style="-fx-background-color: transparent;" />

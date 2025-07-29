@@ -73,7 +73,7 @@ public class LargestArmyPlayerSubComponent extends HBox implements ReusableItemC
         this.player = player;
 
         if (player.hasLargestArmy()) {
-            largestArmyPlayerRoot.setStyle("-fx-background-color: Gold;");
+            largestArmyPlayerRoot.setStyle("-fx-background-color: Yellow;");
         } else {
             largestArmyPlayerRoot.setStyle("");
         }
