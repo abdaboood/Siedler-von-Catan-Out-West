@@ -104,13 +104,6 @@ public class LobbySettingsPopupComponent extends StackPane {
                 case "deleted" -> maps.removeIf(g -> g._id().equals(event.data()._id()));
             }
         });
-
-        // Only let one of the map selection options be active at a time
-        mapSelectionMenu.setDisable(true);
-
-        // Set MapSizeMenu-RadioButton to be selected by default
-        mapSizeRadioButton.setSelected(true);
-
     }
 
     @FXML
@@ -198,6 +191,11 @@ public class LobbySettingsPopupComponent extends StackPane {
 
         }
         if (gameDto.settings().mapTemplate() != null) {
+            // If a map template is set in the gameDto, select the map selection radio button
+            mapSelectRadioButton.setSelected(true);
+            mapSelectionMenu.setDisable(false);
+            mapSizeRadioButton.setSelected(false);
+            mapSizeMenu.setDisable(true);
             // Set the selected map template based on the gameDto
             MapTemplateDto selectedMapDto = maps.stream()
                     .filter(m -> m._id().equals(gameDto.settings().mapTemplate()))
@@ -208,6 +206,12 @@ public class LobbySettingsPopupComponent extends StackPane {
                 String mapTemplateName = selectedMapDto.name();
                 mapSelectionMenu.setValue(mapTemplateName);
             }
+        } else {
+            // If map template is not found, let the radio button of map radius menu be selected
+            mapSelectRadioButton.setSelected(false);
+            mapSelectionMenu.setDisable(true);
+            mapSizeRadioButton.setSelected(true);
+            mapSizeMenu.setDisable(false);
         }
         // Set the map size and victory points in the menus to the values picked beforehand
         mapSizeMenu.setValue(gameDto.settings().mapRadius());
