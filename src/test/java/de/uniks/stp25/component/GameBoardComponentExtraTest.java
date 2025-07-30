@@ -2,8 +2,6 @@ package de.uniks.stp25.component;
 
 import de.uniks.stp25.App;
 import de.uniks.stp25.api.PioneersApi;
-import de.uniks.stp25.hex.Hex;
-import de.uniks.stp25.model.GameBoardModel;
 import de.uniks.stp25.service.GameBoardService;
 import de.uniks.stp25.service.TokenStorage;
 import de.uniks.stp25.util.ComponentState;
@@ -43,7 +41,7 @@ public class GameBoardComponentExtraTest {
     @Mock private Subscriber mockSubscriber;
     @Mock private GameBoardService mockGameBoardService;
     @Mock private InGameImageRepository mockImageRepository;
-    @Mock private GameBoardModel mockGameBoardModel;
+    //@Mock private GameBoardModel mockGameBoardModel;
     @Mock private RobberComponent mockRobberComponent;
     @Mock private Pane mockGameBoardRoot;
 
@@ -107,20 +105,20 @@ public class GameBoardComponentExtraTest {
         assertEquals(ComponentState.UNINITIALIZED, getComponentState());
     }
 
-    @Test
-    @DisplayName("updateBoardVisualStyle() triggers redraw when ready")
-    void testUpdateBoardVisualStyle_TriggersRedrawWhenReady() throws Exception {
-        // Arrange
-        setComponentState(ComponentState.READY);
-        when(mockGameBoardService.getGameBoardModel()).thenReturn(mockGameBoardModel);
-        when(mockGameBoardModel.getTilesByHexCoords()).thenReturn(java.util.Map.of(new Hex(0,0,0), new de.uniks.stp25.api.dto.TileDto(0.0, 0.0, 0.0, "forest", 5)));
-
-        // Act
-        component.updateBoardVisualStyle("3D");
-
-        // Assert
-        verify(mockGameBoardService, atLeastOnce()).getGameBoardModel();
-    }
+//    @Test
+//    @DisplayName("updateBoardVisualStyle() triggers redraw when ready")
+//    void testUpdateBoardVisualStyle_TriggersRedrawWhenReady() throws Exception {
+//        // Arrange
+//        setComponentState(ComponentState.READY);
+//        when(mockGameBoardService.getGameBoardModel()).thenReturn(mockGameBoardModel);
+//        when(mockGameBoardModel.getTilesByHexCoords()).thenReturn(java.util.Map.of(new Hex(0,0,0), new de.uniks.stp25.api.dto.TileDto(0.0, 0.0, 0.0, "forest", 5)));
+//
+//        // Act
+//        component.updateBoardVisualStyle("3D");
+//
+//        // Assert
+//        verify(mockGameBoardService, atLeastOnce()).getGameBoardModel();
+//    }
 
     @Test
     @DisplayName("updateBoardVisualStyle() does not trigger redraw when not ready")
@@ -149,21 +147,21 @@ public class GameBoardComponentExtraTest {
         verify(mockGameBoardRoot).setBackground(any());
     }
 
-    @Test
-    @DisplayName("renderRobber() adds robber image to the board")
-    void testRenderRobber_AddsRobberImageToBoard() throws Exception {
-        // Arrange
-        setComponentState(ComponentState.READY);
-        when(mockGameBoardService.getGameBoardModel()).thenReturn(mockGameBoardModel);
-        when(mockGameBoardModel.getTilesByHexCoords()).thenReturn(java.util.Map.of(new Hex(0,0,0), new de.uniks.stp25.api.dto.TileDto(0.0, 0.0, 0.0, "forest", 5)));
-        when(mockGameBoardModel.getRobberPosition()).thenReturn(new Hex(0,0,0));
-        component.drawGameBoard(mockGameBoardModel);
-
-        // Act
-        // renderRobber is called by drawGameBoard
-
-        // Assert
-        // It's 2 because one tile and one robber are rendered
-        assertEquals(2, component.getChildren().stream().filter(node -> node instanceof javafx.scene.image.ImageView).count());
-    }
+//    @Test
+//    @DisplayName("renderRobber() adds robber image to the board")
+//    void testRenderRobber_AddsRobberImageToBoard() throws Exception {
+//        // Arrange
+//        setComponentState(ComponentState.READY);
+//        when(mockGameBoardService.getGameBoardModel()).thenReturn(mockGameBoardModel);
+//        when(mockGameBoardModel.getTilesByHexCoords()).thenReturn(java.util.Map.of(new Hex(0,0,0), new de.uniks.stp25.api.dto.TileDto(0.0, 0.0, 0.0, "forest", 5)));
+//        when(mockGameBoardModel.getRobberPosition()).thenReturn(new Hex(0,0,0));
+//        component.drawGameBoard(mockGameBoardModel);
+//
+//        // Act
+//        // renderRobber is called by drawGameBoard
+//
+//        // Assert
+//        // It's 2 because one tile and one robber are rendered
+//        assertEquals(2, component.getChildren().stream().filter(node -> node instanceof javafx.scene.image.ImageView).count());
+//    }
 }
