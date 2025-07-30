@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.*?>
+<fx:root type="StackPane"
+         xmlns="http://javafx.com/javafx/21"
+         xmlns:fx="http://javafx.com/fxml/1"
+         maxWidth="700" maxHeight="400"
+         fx:controller="de.uniks.stp25.component.YearOfPlentyCardComponent"
+         alignment="CENTER"
+         style="-fx-background-color: transparent;">
+
+    <StackPane maxWidth="700" maxHeight="300" alignment="CENTER">
+
+        <!-- Hintergrundbild -->
+        <Pane fx:id="backgroundPane"
+              prefWidth="600" prefHeight="300"/>
+        <!-- Inhalt -->
+        <VBox spacing="10" alignment="CENTER" style="-fx-background-color: transparent; -fx-padding: 40 0 0 0;">
+            <!-- Ressourcenzeile -->
+            <HBox spacing="40" alignment="CENTER">
+                <VBox spacing="20" alignment="CENTER">
+                    <ImageView fx:id="lumberImage" fitHeight="70" fitWidth="70"/>
+                    <HBox spacing="16">
+                        <ImageView fx:id="addWoodImg" fitHeight="20" fitWidth="20" pickOnBounds="true"/>
+                        <Label fx:id="countWood" text="0"/>
+                        <ImageView fx:id="removeWoodImg" fitHeight="20" fitWidth="20" pickOnBounds="true"/>
+                    </HBox>
+                </VBox>
+
+                <VBox spacing="20" alignment="CENTER">
+                    <ImageView fx:id="brickImage" fitHeight="70" fitWidth="70"/>
+                    <HBox spacing="16">
+                        <ImageView fx:id="addBrickImg" fitHeight="20" fitWidth="20" pickOnBounds="true"/>
+                        <Label fx:id="countBrick" text="0"/>
+                        <ImageView fx:id="removeBrickImg" fitHeight="20" fitWidth="20" pickOnBounds="true"/>
+                    </HBox>
+                </VBox>
+
+                <VBox spacing="20" alignment="CENTER">
+                    <ImageView fx:id="grainImage" fitHeight="70" fitWidth="70"/>
+                    <HBox spacing="16">
+                        <ImageView fx:id="addGrainImg" fitHeight="20" fitWidth="20" pickOnBounds="true"/>
+                        <Label fx:id="countGrain" text="0"/>
+                        <ImageView fx:id="removeGrainImg" fitHeight="20" fitWidth="20" pickOnBounds="true"/>
+                    </HBox>
+                </VBox>
+
+                <VBox spacing="20" alignment="CENTER">
+                    <ImageView fx:id="woolImage" fitHeight="70" fitWidth="70"/>
+                    <HBox spacing="16">
+                        <ImageView fx:id="addSheepImg" fitHeight="20" fitWidth="20" pickOnBounds="true"/>
+                        <Label fx:id="countSheep" text="0"/>
+                        <ImageView fx:id="removeSheepImg" fitHeight="20" fitWidth="20" pickOnBounds="true"/>
+                    </HBox>
+                </VBox>
+
+                <VBox spacing="20" alignment="CENTER">
+                    <ImageView fx:id="oreImage" fitHeight="70" fitWidth="70"/>
+                    <HBox spacing="16">
+                        <ImageView fx:id="addOreImg" fitHeight="20" fitWidth="20" pickOnBounds="true"/>
+                        <Label fx:id="countOre" text="0"/>
+                        <ImageView fx:id="removeOreImg" fitHeight="20" fitWidth="20" pickOnBounds="true"/>
+                    </HBox>
+                </VBox>
+            </HBox>
+        </VBox>
+    </StackPane>
+    <!-- Take Button UNTER dem Popup -->
+    <ImageView fx:id="takeButton"
+               fitWidth="120" preserveRatio="true"
+               pickOnBounds="true"
+               onMouseClicked="#takeButtonOnClicked"
+               StackPane.alignment="BOTTOM_CENTER"
+               translateY="5"/>
+</fx:root>
+
+
+
+

@@ -178,6 +178,10 @@ public class InGameImageRepository {
 
     // devCards
     public static final String MONOPOLY_BACKGROUND = Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/devCards/hintergrund.png")).toString();
+    public static final String YEAR_OF_PLENTY_BACKGROUND = Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/devCards/YearOfPlentyBackground.png")).toString();
+    public static final String PLUS_ICON = Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/devCards/plus.png")).toString();
+    public static final String MINUS_ICON = Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/devCards/minus.png")).toString();
+    public static final String TAKE = Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/devCards/take.jpg")).toString();
     // ########## CHANGED SECTION START ##########
 
     // REMOVED: Old 2D/3D differentiated number token images.

@@ -12,6 +12,7 @@ import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.text.Text;
 import org.fulib.fx.annotation.controller.Component;
@@ -58,6 +59,7 @@ public class MonopolyCardComponent extends StackPane {
     PioneersApi pioneersApi;
     @Inject
     TokenStorage tokenStorage;
+    private Runnable onFinished;
 
     private final CompositeDisposable disposables = new CompositeDisposable();
 
@@ -101,6 +103,14 @@ public class MonopolyCardComponent extends StackPane {
                         node1.setEffect(null);
                         node2.setEffect(null);
                         node2.setDisable(false);
+                        if (node1 instanceof ImageView background && node2 instanceof Pane content) {
+                            background.setEffect(null);
+                            content.setEffect(null);
+                            content.setDisable(false);
+                        }
+                        if (onFinished != null) {
+                            onFinished.run();
+                        }
                         if (this.getParent() instanceof StackPane parent) {
                             parent.getChildren().remove(this);
                         }
@@ -131,6 +141,9 @@ public class MonopolyCardComponent extends StackPane {
     public void setNodes(Node node1, Node node2) {
         this.node1 = node1;
         this.node2 = node2;
+    }
+    public void setOnFinished(Runnable onFinished) {
+        this.onFinished = onFinished;
     }
 
     @OnDestroy

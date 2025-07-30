@@ -84,7 +84,7 @@ public class VictoryPointMainComponent extends StackPane {
         });
     }
 
-    private void initPlayers() {
+    public void initPlayers() {
         // adds every Player to its victory matching VictoryPointSubComponent
         disposables.add(pioneersApi.getPlayers(gameId).subscribe(listResponse -> {
             if (listResponse.isSuccessful() && listResponse.body() != null) {
