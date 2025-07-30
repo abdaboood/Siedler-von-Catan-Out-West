@@ -1,7 +1,7 @@
 package de.uniks.stp25.api.dto;
-public record TileTemplateDto(boolean x,
-                              boolean y,
-                              boolean z,
+public record TileTemplateDto(int x,
+                              int y,
+                              int z,
                               String type,
-                              int numberToken) {
+                              String numberToken) {
 }

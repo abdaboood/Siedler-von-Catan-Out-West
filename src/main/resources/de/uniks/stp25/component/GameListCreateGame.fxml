@@ -1,59 +1,50 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.control.*?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.RadioButton?>
+<?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.shape.Rectangle?>
 <?import javafx.scene.text.Font?>
-<fx:root maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity"
-         prefHeight="348.0" prefWidth="360.0"
-         style="-fx-background-image: url('/de/uniks/stp25/icons/Lobby/createGame.jpg'); -fx-background-repeat: no-repeat; -fx-background-size: 100% 100%; -fx-background-position: center center; -fx-background-insets: 0; -fx-background-radius: 25; -fx-border-color: black; -fx-border-radius: 25;"
-         type="StackPane" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-         fx:controller="de.uniks.stp25.component.GameListCreateGameComponent">
+
+<fx:root maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="348.0" prefWidth="360.0" style="-fx-background-image: url('/de/uniks/stp25/icons/Lobby/createGame.jpg'); -fx-background-repeat: no-repeat; -fx-background-size: 100% 100%; -fx-background-position: center center; -fx-background-insets: 0; -fx-background-radius: 25; -fx-border-color: black; -fx-border-radius: 25;" type="StackPane" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.GameListCreateGameComponent">
     <clip>
-        <Rectangle arcHeight="50" arcWidth="50" height="348" width="360"/>
+        <Rectangle arcHeight="50" arcWidth="50" height="348" width="360" />
     </clip>
     <AnchorPane prefHeight="324.0" prefWidth="334.0">
-        <ComboBox fx:id="mapSizeMenu" layoutX="120.0" layoutY="166.0" onAction="#handleMapSizeSelection"
-                  style="-fx-font-family: 'Ravie'; -fx-font-size: 9; "
-                  prefHeight="25.0" prefWidth="105.0"/>
-        <TextField fx:id="gameNameField" layoutX="6.0" layoutY="45.0" prefHeight="25.0" prefWidth="323.0"
-                   promptText="enter game name"/>
-        <Button fx:id="createButton" layoutX="210.0" layoutY="267.0" mnemonicParsing="false" onAction="#createGame"
-                prefHeight="34.0" prefWidth="86.0"
-                style="-fx-background-color: #56e8e8; -fx-border-color: #aba9a2; -fx-background-radius: 5; -fx-border-radius: 5;"
-                text="create">
+        <ComboBox fx:id="mapSizeMenu" layoutX="213.0" layoutY="186.0" onAction="#handleMapSizeSelection" prefHeight="25.0" prefWidth="105.0" style="-fx-font-family: 'Ravie'; -fx-font-size: 9; " />
+        <TextField fx:id="gameNameField" layoutX="6.0" layoutY="45.0" prefHeight="25.0" prefWidth="323.0" promptText="enter game name" />
+        <Button fx:id="createButton" layoutX="207.0" layoutY="283.0" mnemonicParsing="false" onAction="#createGame" prefHeight="34.0" prefWidth="86.0" style="-fx-background-color: #56e8e8; -fx-border-color: #aba9a2; -fx-background-radius: 5; -fx-border-radius: 5;" text="create">
             <font>
-                <Font name="Ravie" size="13.0"/>
+                <Font name="Ravie" size="13.0" />
             </font>
         </Button>
-        <Button fx:id="returnButton" layoutX="51.0" layoutY="266.0" mnemonicParsing="false" onAction="#returnToGameList"
-                prefHeight="34.0" prefWidth="86.0"
-                style="-fx-background-color: #bfbfbf; -fx-background-radius: 10; -fx-border-radius: 5; -fx-border-color: #aba9a2;"
-                text="return" textFill="WHITE">
+        <Button fx:id="returnButton" layoutX="50.0" layoutY="283.0" mnemonicParsing="false" onAction="#returnToGameList" prefHeight="34.0" prefWidth="86.0" style="-fx-background-color: #bfbfbf; -fx-background-radius: 10; -fx-border-radius: 5; -fx-border-color: #aba9a2;" text="return" textFill="WHITE">
             <font>
-                <Font name="Ravie" size="13.0"/>
+                <Font name="Ravie" size="13.0" />
             </font>
         </Button>
-        <CheckBox fx:id="showPasswordCheckBox" layoutX="94.0" layoutY="113.0" mnemonicParsing="false"
-                  onAction="#showPassword" text="show password" textFill="#615f5f">
+      <RadioButton fx:id="mapSelectRadioButton" layoutX="85.0" layoutY="144.0" mnemonicParsing="false" onAction="#handleMapSelectRadioButton" />
+        <CheckBox fx:id="showPasswordCheckBox" layoutX="94.0" layoutY="113.0" mnemonicParsing="false" onAction="#showPassword" text="show password" textFill="#615f5f">
             <font>
-                <Font name="Ravie" size="13.0"/>
+                <Font name="Ravie" size="13.0" />
             </font>
         </CheckBox>
-        <Label layoutX="130.0" layoutY="143.0" styleClass="joinGame" stylesheets="@../fonts/style.css"
-               text="Map size:"/>
-        <ComboBox fx:id="victoryPointsMenu" style="-fx-font-family: 'Ravie'; -fx-font-size: 9; " layoutX="120.0"
-                  layoutY="229.0" onAction="#handleVictoryPointsSelection"
-                  prefHeight="25.0" prefWidth="105.0"/>
-        <Label layoutX="105.0" layoutY="202.0" styleClass="joinGame" stylesheets="@../fonts/style.css"
-               text="Victory points:"/>
-        <Label layoutX="129.0" layoutY="14.0" styleClass="joinGame" stylesheets="@../fonts/style.css"
-               text="Game Setting"/>
+        <Label layoutX="223.0" layoutY="164.0" styleClass="joinGame" stylesheets="@../fonts/style.css" text="Map size:" />
+        <ComboBox fx:id="victoryPointsMenu" layoutX="120.0" layoutY="247.0" onAction="#handleVictoryPointsSelection" prefHeight="25.0" prefWidth="105.0" style="-fx-font-family: 'Ravie'; -fx-font-size: 9; " />
+        <Label layoutX="104.0" layoutY="220.0" styleClass="joinGame" stylesheets="@../fonts/style.css" text="Victory points:" />
+        <Label layoutX="129.0" layoutY="14.0" styleClass="joinGame" stylesheets="@../fonts/style.css" text="Game Setting" />
         <!-- Passwortfelder (übereinander, nur eines ist sichtbar) -->
-        <PasswordField fx:id="passwordField" layoutX="7.0" layoutY="78.0" prefHeight="26.0" prefWidth="323.0"
-                       promptText="enter a password"/>
-        <TextField fx:id="visiblePasswordField" layoutX="7.0" layoutY="78.0" prefHeight="26.0" prefWidth="323.0"
-                   promptText="enter a password" visible="false" managed="false"/>
+        <PasswordField fx:id="passwordField" layoutX="7.0" layoutY="78.0" prefHeight="26.0" prefWidth="323.0" promptText="enter a password" />
+        <TextField fx:id="visiblePasswordField" layoutX="7.0" layoutY="78.0" managed="false" prefHeight="26.0" prefWidth="323.0" promptText="enter a password" visible="false" />
+      <Label layoutX="169.0" layoutY="190.0" styleClass="joinGame" stylesheets="@../fonts/style.css" text="or" />
+      <Label layoutX="35.0" layoutY="164.0" styleClass="joinGame" stylesheets="@../fonts/style.css" text="select a map:" />
+      <ComboBox fx:id="selectMapMenu" layoutX="40.0" layoutY="186.0" onAction="#handleMapSelection" prefHeight="25.0" prefWidth="105.0" style="-fx-font-family: 'Ravie'; -fx-font-size: 9; " />
+      <RadioButton fx:id="mapSizeRadioButton" layoutX="258.0" layoutY="144.0" mnemonicParsing="false" onAction="#handleMapSizeRadioButton" />
     </AnchorPane>
 </fx:root>
