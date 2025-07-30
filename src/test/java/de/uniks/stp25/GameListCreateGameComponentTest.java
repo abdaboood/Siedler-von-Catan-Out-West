@@ -10,12 +10,12 @@ import de.uniks.stp25.component.GroupMemberList;
 import de.uniks.stp25.service.GameService;
 import io.reactivex.rxjava3.core.Observable;
 import javafx.application.Platform;
-import javafx.scene.control.CheckBox;
-import javafx.scene.control.PasswordField;
-import javafx.scene.control.TextField;
+import javafx.scene.Scene;
+import javafx.scene.control.*;
 import javafx.scene.effect.BoxBlur;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.stage.Stage;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -67,10 +67,8 @@ public class GameListCreateGameComponentTest {
     @BeforeEach
     void setup() {
         lenient().when(gameService.isValid(anyString(), anyString())).thenReturn(true);
-        //String name = anyString();
-        //String password = anyString();
         lenient().when(gamesApi.createGame(anyString(), anyString(), any(), anyBoolean())).thenReturn(Observable.just(response));
-        lenient().when(gameMembersApi.patchMember(anyString(), anyString(), anyBoolean(),anyString())).thenReturn(Observable.just(response2));
+        lenient().when(gameMembersApi.patchMember(anyString(), anyString(), anyBoolean(), anyString())).thenReturn(Observable.just(response2));
         //insert mocks
         gameListCreateGameComponent.gameMembersApi = this.gameMembersApi;
         gameListCreateGameComponent.gameService = this.gameService;
@@ -97,6 +95,14 @@ public class GameListCreateGameComponentTest {
         gameListCreateGameComponent.passwordField.setVisible(true);
         gameListCreateGameComponent.visiblePasswordField.setManaged(false);
         gameListCreateGameComponent.passwordField.setManaged(true);
+
+        gameListCreateGameComponent.selectMapMenu = new ComboBox<>();
+        gameListCreateGameComponent.mapSizeMenu = new ComboBox<>();
+        gameListCreateGameComponent.victoryPointsMenu = new ComboBox<>();
+        gameListCreateGameComponent.mapSelectRadioButton = new RadioButton();
+        gameListCreateGameComponent.mapSizeRadioButton = new RadioButton();
+        gameListCreateGameComponent.createButton = new Button();
+
     }
 
     @Test
@@ -114,13 +120,11 @@ public class GameListCreateGameComponentTest {
 
     @Test
     void createGameTest() {
+        gameListCreateGameComponent.mapTemplate = " ";
         gameListCreateGameComponent.createGame();
 
         verify(gameService, times(1)).isValid(anyString(), anyString());
         verify(gamesApi, times(1)).createGame(anyString(), anyString(), any(), anyBoolean());
-        //String name = anyString();
-        //String password = anyString();
-        //gamesApi.createGame(anyString(), anyString(), any(), anyBoolean());
     }
 
     @Test
@@ -139,7 +143,7 @@ public class GameListCreateGameComponentTest {
     }
 
     @Test
-    void onClose(){
+    void onClose() {
         gameListCreateGameComponent.onClose();
         assertFalse(gameListCreateGameComponent.showPasswordCheckBox.isSelected());
     }
