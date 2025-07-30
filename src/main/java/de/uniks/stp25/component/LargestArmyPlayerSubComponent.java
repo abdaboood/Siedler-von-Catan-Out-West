@@ -103,8 +103,10 @@ public class LargestArmyPlayerSubComponent extends HBox implements ReusableItemC
 
 
     private void getCount() {
-        int counter = (int) this.player.developmentCards().stream().filter(card -> card.type().equals("knight") && card.revealed()).count();
-        largestArmyCount.setText("used: " + counter);
+        if (Objects.nonNull(this.player) && Objects.nonNull(this.player.developmentCards())) {
+            int counter = (int) this.player.developmentCards().stream().filter(card -> card.type().equals("knight") && card.revealed()).count();
+            largestArmyCount.setText("used: " + counter);
+        }
     }
 
     @OnDestroy
