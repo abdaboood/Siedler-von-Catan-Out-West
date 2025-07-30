@@ -119,9 +119,12 @@ public class DevelopmentCardsScreenComponent extends StackPane {
             component.cardsScreenPane = this.rootPane;
             return component;
         }));
+
         if (devCards.isEmpty()) {
+            // set the background if the player has any cards
             this.devCardsScreenImage.setImage(inGameImageRepository.getDevCardsImages(NO_DEV_CARDS_BACKGROUND_NAME));
         } else {
+            // set the background if the player has no cards
             this.devCardsScreenImage.setImage(inGameImageRepository.getDevCardsImages(DEV_CARDS_BACKGROUND_NAME));
         }
     }
@@ -165,8 +168,11 @@ public class DevelopmentCardsScreenComponent extends StackPane {
                     } else if (currentMoveUserId != null && currentMoveUserId.equals(tokenStorage.getUserId()) && !nextMove.action().equals("build")) {
                         // If it's the player's turn and the action is not "build", show an error message
                         canBuy = false;
-                        Platform.runLater(() -> showPopOver("You cannot buy a card right now!"));
+                        Platform.runLater(() -> showPopOver("Failed to buy a card"));
                     }
+                } else {
+                    // If there are no expected moves, show an error message
+                    Platform.runLater(() -> showPopOver("No expected moves found!"));
                 }
             } else if (!response.isSuccessful()) {
                 // If the response is not successful, show an error message
@@ -224,10 +230,13 @@ public class DevelopmentCardsScreenComponent extends StackPane {
                                                             .collect(Collectors.toList())
                                             );
                                             // Update the background image if the player has one card or more
-                                            this.devCardsScreenImage.setImage(inGameImageRepository.getDevCardsImages(DEV_CARDS_BACKGROUND_NAME));
-                                            // Set the buy button image to deactivated if the player does not have enough resources after buying a card
+                                            this.devCardsScreenImage.setImage(inGameImageRepository
+                                                    .getDevCardsImages(DEV_CARDS_BACKGROUND_NAME));
+                                            // Set the buy button image to deactivated if the player does not have
+                                            // enough resources after buying a card
                                             if (!hasEnoughResources(playerResponse.body())) {
-                                                this.buyButtonImage.setImage(inGameImageRepository.getDevCardsImages(BUTTON_BUY_CARD_DEACTIVATED_NAME));
+                                                this.buyButtonImage.setImage(inGameImageRepository
+                                                        .getDevCardsImages(BUTTON_BUY_CARD_DEACTIVATED_NAME));
                                                 this.buyCardButton.setDisable(true);
                                             }
                                         }
@@ -235,7 +244,7 @@ public class DevelopmentCardsScreenComponent extends StackPane {
                                 }});
                     } else {
                         // Show an error message if the purchase was not successful
-                        Platform.runLater(() -> showPopOver("Failed to buy a card: " + response.message()));
+                        Platform.runLater(() -> showPopOver("Failed to buy a card"));
                     }
                 }
         );
@@ -279,11 +288,13 @@ public class DevelopmentCardsScreenComponent extends StackPane {
     public void setBuyButtonImage(PlayerDto body) {
         if (hasEnoughResources(body)) {
             // Set the buy button image to active if the player has enough resources
-            this.buyButtonImage.setImage(inGameImageRepository.getDevCardsImages(BUTTON_BUY_CARD_ACTIVE_NAME));
+            this.buyButtonImage.setImage(inGameImageRepository
+                    .getDevCardsImages(BUTTON_BUY_CARD_ACTIVE_NAME));
             this.buyCardButton.setDisable(false);
         } else {
             // Set the buy button image to deactivated if the player does not have enough resources
-            this.buyButtonImage.setImage(inGameImageRepository.getDevCardsImages(BUTTON_BUY_CARD_DEACTIVATED_NAME));
+            this.buyButtonImage.setImage(inGameImageRepository
+                    .getDevCardsImages(BUTTON_BUY_CARD_DEACTIVATED_NAME));
             this.buyCardButton.setDisable(true);
         }
     }
@@ -300,7 +311,7 @@ public class DevelopmentCardsScreenComponent extends StackPane {
 
     private void showPopOver(String message) {
         Label content = new Label(message);
-        content.setStyle("-fx-font-family: 'Ravie'; -fx-font-size: 10px;");
+        content.setStyle("-fx-font-family: 'Ravie'; -fx-font-size: 10px; -fx-text-fill: red;");
 
         PopOver popOver = new PopOver(content);
         popOver.setDetachable(false);
