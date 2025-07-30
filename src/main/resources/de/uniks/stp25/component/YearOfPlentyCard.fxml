@@ -21,7 +21,7 @@
             <!-- Ressourcenzeile -->
             <HBox spacing="40" alignment="CENTER">
                 <VBox spacing="20" alignment="CENTER">
-                    <ImageView fx:id="woolImage" fitHeight="70" fitWidth="70"/>
+                    <ImageView fx:id="lumberImage" fitHeight="70" fitWidth="70"/>
                     <HBox spacing="16">
                         <ImageView fx:id="addWoodImg" fitHeight="20" fitWidth="20" pickOnBounds="true"/>
                         <Label fx:id="countWood" text="0"/>
@@ -48,7 +48,7 @@
                 </VBox>
 
                 <VBox spacing="20" alignment="CENTER">
-                    <ImageView fx:id="lumberImage" fitHeight="70" fitWidth="70"/>
+                    <ImageView fx:id="woolImage" fitHeight="70" fitWidth="70"/>
                     <HBox spacing="16">
                         <ImageView fx:id="addSheepImg" fitHeight="20" fitWidth="20" pickOnBounds="true"/>
                         <Label fx:id="countSheep" text="0"/>

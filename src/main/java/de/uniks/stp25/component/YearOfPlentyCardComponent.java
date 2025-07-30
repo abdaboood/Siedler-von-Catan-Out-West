@@ -24,6 +24,7 @@ import org.fulib.fx.controller.Subscriber;
 import javax.inject.Inject;
 import java.io.IOException;
 import java.util.*;
+import java.util.stream.Stream;
 
 import static de.uniks.stp25.util.InGameImageRepository.*;
 
@@ -67,6 +68,8 @@ public class YearOfPlentyCardComponent extends StackPane {
         for (Resource res : Resource.values()) {
             selectedResources.put(res, 0);
         }
+        Stream.of(countWood, countBrick, countGrain, countSheep, countOre)
+                .forEach(label -> label.getStyleClass().add("textL"));
         updateLabels();
         setBackgroundImage();
         takeButton.setImage(new Image(TAKE));
@@ -120,10 +123,32 @@ public class YearOfPlentyCardComponent extends StackPane {
         countGrain.setText(String.valueOf(selectedResources.get(Resource.GRAIN)));
         countSheep.setText(String.valueOf(selectedResources.get(Resource.SHEEP)));
         countOre.setText(String.valueOf(selectedResources.get(Resource.ORE)));
+
+        int total = getTotalSelected();
+        boolean canAdd = total < 2;
+
+        // Disable alle + Buttons
+        addWoodImg.setDisable(!canAdd);
+        addBrickImg.setDisable(!canAdd);
+        addGrainImg.setDisable(!canAdd);
+        addSheepImg.setDisable(!canAdd);
+        addOreImg.setDisable(!canAdd);
+
+        // Nur - Buttons aktiv lassen, die einen Wert > 0 haben
+        removeWoodImg.setDisable(selectedResources.get(Resource.WOOD) == 0);
+        removeBrickImg.setDisable(selectedResources.get(Resource.BRICK) == 0);
+        removeGrainImg.setDisable(selectedResources.get(Resource.GRAIN) == 0);
+        removeSheepImg.setDisable(selectedResources.get(Resource.SHEEP) == 0);
+        removeOreImg.setDisable(selectedResources.get(Resource.ORE) == 0);
     }
 
     @OnRender
     public void setup() {
+        resetSelectedResources();
+        updateLabels();
+    }
+    private void resetSelectedResources() {
+        selectedResources.replaceAll((res, v) -> 0);
     }
 
     @FXML

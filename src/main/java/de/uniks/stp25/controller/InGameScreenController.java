@@ -311,6 +311,14 @@ public class InGameScreenController {
 
         devCardsButton.setImage(inGameImageRepository.getDevCardsImages(BUTTON_CARDS_NAME));
 
+        yearOfPlentyCardComponent.setOnFinished(() -> {
+            applyGlobalBlur(false);
+            messageText.setText("");
+        });
+        monopolyCardComponent.setOnFinished(() -> {
+            applyGlobalBlur(false);
+            messageText.setText("");
+        });
     }
 
     @OnRender
@@ -384,7 +392,7 @@ public class InGameScreenController {
             });
         });
         robberComponent.setRobberPopupListener(() -> Platform.runLater(() -> {
-            robResourcesPopup.setVisible(false); // Popup schließen
+            robResourcesPopup.setVisible(false);
         }));
     }
 
@@ -820,19 +828,21 @@ public class InGameScreenController {
             case "rob" -> {
                 buildingComponent.root.setVisible(false);
 
-                if (!rolledSeven && !userSettings.isKnightCardUsed()) {
-                    rolledSeven = true;
-                    Platform.runLater(() -> {
-                        if (soundService != null) {
-                            try {
-                                soundService.play(ROBBER_ACTIVATE);
-                            } catch (Exception e) {
-                                System.err.println("Fehler beim Abspielen des Sounds: " + e);
+                checkIfLastMoveWasKnight(nextMove.players().getFirst(), wasKnight -> {
+                    if (!rolledSeven && !wasKnight) {
+                        rolledSeven = true;
+                        Platform.runLater(() -> {
+                            if (soundService != null) {
+                                try {
+                                    soundService.play(ROBBER_ACTIVATE);
+                                } catch (Exception e) {
+                                    System.err.println("Fehler beim Abspielen des Sounds: " + e);
+                                }
                             }
-                        }
-                        showBanner(inGameImageRepository.getBanner(ROBBER_ACTIVATED_BANNER_TYPE));
-                    });
-                }
+                            showBanner(inGameImageRepository.getBanner(ROBBER_ACTIVATED_BANNER_TYPE));
+                        });
+                    }
+                });
 
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
                     messageText.setText("Rob A Player");
@@ -852,7 +862,6 @@ public class InGameScreenController {
                             }));
                 }
             }
-
             case "build-road" -> {
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
                     messageText.setText("Place 2 Roads on the Board!");
@@ -880,6 +889,7 @@ public class InGameScreenController {
                     //hide devCardMenu
                     this.root.getChildren().remove(developmentCardsScreenCom);
                     if (!this.root.getChildren().contains(monopolyCardComponent)) {
+                        applyGlobalBlur(true);
                         this.root.getChildren().add(monopolyCardComponent);
                         monopolyCardComponent.setImages(style);
                         ownResourcesComponent.setVisible(true);
@@ -905,6 +915,7 @@ public class InGameScreenController {
                     this.root.getChildren().remove(developmentCardsScreenCom);
 
                     if (!this.root.getChildren().contains(yearOfPlentyCardComponent)) {
+                        applyGlobalBlur(true);
                         this.root.getChildren().add(yearOfPlentyCardComponent);
                         yearOfPlentyCardComponent.setImages(style);
                         yearOfPlentyCardComponent.setDevScreen(developmentCardsScreenCom);
@@ -972,6 +983,39 @@ public class InGameScreenController {
         fadeIn.setOnFinished(event -> delay.play());
         fadeIn.play();
     }
+
+    public void checkIfLastMoveWasKnight(String playerId, Consumer<Boolean> callback) {
+        disposables.add(pioneersApi.getMoves(currentGameId, null).subscribe(response -> {
+            if (response.isSuccessful() && response.body() != null) {
+                List<MoveDto> allMoves = response.body();
+                Collections.reverse(allMoves); // neueste zuerst
+
+                for (MoveDto move : allMoves) {
+                    if (!move.userId().equals(playerId)) continue;
+
+                    // Ritterkarte genutzt?
+                    if ("build".equals(move.action()) && "knight".equals(move.developmentCard())) {
+                        callback.accept(true);
+                        return;
+                    }
+
+                    // 7 gewürfelt?
+                    if ("roll".equals(move.action()) && move.roll() == 7) {
+                        callback.accept(false);
+                        return;
+                    }
+                }
+            }
+
+            // Wenn keine Info verfügbar, lieber Banner anzeigen
+            callback.accept(false);
+        }, err -> {
+            System.err.println("Fehler beim Abrufen der letzten Züge: " + err.getMessage());
+            callback.accept(false);
+        }));
+    }
+
+
 
     public void applyGlobalBlur(boolean enable) {
         GaussianBlur blur = enable ? new GaussianBlur(10) : null;
