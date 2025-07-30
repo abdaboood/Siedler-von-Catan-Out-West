@@ -19,7 +19,6 @@ import org.controlsfx.control.PopOver;
 import org.fulib.fx.annotation.controller.Component;
 import org.fulib.fx.annotation.event.OnDestroy;
 import org.fulib.fx.annotation.event.OnRender;
-
 import javax.inject.Inject;
 
 import static de.uniks.stp25.util.InGameImageRepository.*;
@@ -119,8 +118,9 @@ public class DevelopmentCardLargeViewComponent extends StackPane {
             if (strategy.getErrorObserver() != null) {
                 errorDisposable = strategy.getErrorObserver().subscribe(result -> Platform.runLater(() -> {
                     if (result != null && !result.isEmpty()) {
-                        Label label = new Label(result);
-                        label.setTextFill(Color.RED);
+                        Label label = new Label("You can use this card in the next round");
+                        //label.setTextFill(Color.RED);
+                        label.getStyleClass().add("groupChat-Label");
                         PopOver pop = new PopOver(label);
                         pop.setArrowLocation(PopOver.ArrowLocation.LEFT_CENTER);
                         if (useButtonImage.getScene() != null && useButtonImage.isVisible()) {
