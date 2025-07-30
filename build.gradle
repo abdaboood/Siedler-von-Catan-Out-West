@@ -127,7 +127,7 @@ jacocoTestReport {
 test {
     useJUnitPlatform()
     forkEvery = 1 // <- Jeder Test in eigener JVM, damit JavaFX neu gestartet werden kann
-    maxParallelForks = 1 // optional: parallele JVMs verhindern
+ //   maxParallelForks = 1 // optional: parallele JVMs verhindern
     testLogging {
 
         exceptionFormat = 'full'
