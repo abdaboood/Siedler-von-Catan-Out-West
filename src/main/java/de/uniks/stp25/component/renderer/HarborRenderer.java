@@ -1,8 +1,6 @@
 package de.uniks.stp25.component.renderer;
 
 import de.uniks.stp25.api.dto.HarborDto;
-import de.uniks.stp25.api.dto.TileDto;
-import de.uniks.stp25.component.GameBoardComponent;
 import de.uniks.stp25.hex.Hex;
 import de.uniks.stp25.hex.Layout;
 import de.uniks.stp25.hex.Point;
@@ -13,7 +11,6 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.Pane;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
-
 import javax.inject.Inject;
 import java.util.Map;
 
@@ -23,13 +20,10 @@ public class HarborRenderer {
     private InGameImageRepository imageRepository;
     private Layout hexLayout;
     private Map<String, Image> imageCache;
-    private String currentStyle;
-    private GameBoardComponent gameBoardComponent;
 
     @Inject
     public HarborRenderer() {
     }
-
 
     public void render(Map<Hex, HarborDto> harbors, double scale) {
         for (Map.Entry<Hex, HarborDto> entry : harbors.entrySet()) {
@@ -41,24 +35,24 @@ public class HarborRenderer {
         Point center = hexLayout.hexToPixel(hex);
         Point harborPosition = calculateHarborPosition(center, harbor.side(), scale);
         try {
-            // Harbor-Image erstellen
+            // Create harbor image
             ImageView harborImage = createHarborImageView(harbor, harborPosition, scale);
             parentPane.getChildren().add(harborImage);
         } catch (Exception e) {
-            System.err.println("❌ Harbor-Image failed, using fallback: " + e.getMessage());
+            System.err.println("❌ Harbor image failed, using fallback: " + e.getMessage());
             renderFallbackHarbor(harborPosition, scale);
         }
     }
 
     private Point calculateHarborPosition(Point tileCenter, double side, double scale) {
-        // Side repräsentiert die Position um das Hex (0-5)
-        // Konvertiere zu Radians für trigonometrische Berechnung
+        // Side represents the position around the hex (0–5)
+        // Convert to radians for trigonometric calculation
         double angleRadians = Math.toRadians(side * 30 + 285);
 
-        // Offset-Distanz vom Tile-Center (Harbor ist außerhalb des Tiles)
-        double offsetDistance = TileConfig.BASE_HEX_RADIUS_PX * scale * 1.2; // 1.4x Radius = außerhalb
+        // Offset distance from the tile center (harbor is outside the tile)
+        double offsetDistance = TileConfig.BASE_HEX_RADIUS_PX * scale * 1.2; // 1.4x radius = outside
 
-        // Neue Position berechnen
+        // Calculate new position
         double harborX = tileCenter.getX() + Math.cos(angleRadians) * offsetDistance;
         double harborY = tileCenter.getY() + Math.sin(angleRadians) * offsetDistance;
         return new Point(harborX, harborY);
@@ -115,13 +109,10 @@ public class HarborRenderer {
         return imageView;
     }
 
-    public void setGameBoard(GameBoardComponent gameBoardComponent, Pane parentPane, InGameImageRepository imageRepository, Layout hexLayout, Map<String, Image> imageCache, String currentStyle) {
-        this.gameBoardComponent = gameBoardComponent;
+    public void setGameBoard(Pane parentPane, InGameImageRepository imageRepository, Layout hexLayout, Map<String, Image> imageCache) {
         this.parentPane = parentPane;
         this.imageCache = imageCache;
-        this.currentStyle = currentStyle;
         this.hexLayout = hexLayout;
         this.imageRepository = imageRepository;
-
     }
 }

@@ -18,7 +18,6 @@ import javafx.scene.shape.Circle;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
-
 import javax.inject.Inject;
 import java.util.List;
 import java.util.Map;
@@ -94,37 +93,36 @@ public class TileRenderer {
     }
 
     private void createTileHoverHexagon(Hex hex, TileDto tile, Point center, double scale) {
-        // 🔷 Original Hexagon-Punkte holen
+        // 🔷 Get original hexagon corner points
         List<Point> originalCorners = hexLayout.polygonCorners(hex);
 
-        // 🔥 VERKLEINERTES HEXAGON erstellen (z.B. 70% der Original-Größe)
-        double scaleFactor = 0.7;  // 🎯 Anpassbar: 0.6-0.8 je nach gewünschter Größe
+        // 🔥 Create a smaller hexagon (e.g. 70% of original size)
+        double scaleFactor = 0.7;  // 🎯 Adjustable: 0.6–0.8 depending on desired size
 
         javafx.scene.shape.Polygon hoverHexagon = new javafx.scene.shape.Polygon();
 
-        // 🔷 Verkleinerte Punkte berechnen (Richtung Center skalieren)
+        // 🔷 Calculate scaled down points (toward center)
         for (Point originalCorner : originalCorners) {
-            // Vektor vom Center zum Original-Eckpunkt
+            // Vector from center to corner
             double deltaX = originalCorner.getX() - center.getX();
             double deltaY = originalCorner.getY() - center.getY();
 
-            // Verkleinerten Punkt berechnen
+            // Scaled down point
             double newX = center.getX() + (deltaX * scaleFactor);
             double newY = center.getY() + (deltaY * scaleFactor);
 
             hoverHexagon.getPoints().addAll(newX, newY);
         }
 
-        // 🎨 STYLING: Transparent by default
+        // 🎨 STYLING: transparent by default
         hoverHexagon.setFill(Color.TRANSPARENT);
         hoverHexagon.setStroke(Color.TRANSPARENT);
         hoverHexagon.setStrokeWidth(0);
 
-        // 🖱️ MOUSE-EVENTS
+        // 🖱️ MOUSE EVENTS
         hoverHexagon.setOnMouseEntered(e -> {
-            hoverHexagon.toFront();  // Layer-Fix
-//            System.out.println("🔷 MOUSE ENTERED Tile: " + tile.type() + " Token:" + tile.numberToken() + " at " + hex);
-            // 💜 LILA SATT UND HELL
+            hoverHexagon.toFront();  // Layer fix
+            // 💜 Purple, vibrant and bright
             hoverHexagon.setFill(Color.PURPLE.deriveColor(0, 0.7, 1.2, 0.3));
             hoverHexagon.setStroke(Color.PURPLE.deriveColor(0, 1.0, 0.8, 0.9));
             hoverHexagon.setStrokeWidth(3 * scale);
@@ -152,6 +150,5 @@ public class TileRenderer {
         this.currentStyle = currentStyle;
         this.hexLayout = hexLayout;
         this.imageRepository = imageRepository;
-
     }
 }
