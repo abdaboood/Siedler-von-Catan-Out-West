@@ -820,32 +820,30 @@ public class InGameScreenController {
             case "rob" -> {
                 buildingComponent.root.setVisible(false);
 
-                if (!rolledSeven) {
-                    if (!userSettings.isKnightCardUsed()) {
-                        rolledSeven = true;
-                        Platform.runLater(() -> {
-                            if (soundService != null) {
-                                try {
-                                    soundService.play(ROBBER_ACTIVATE);
-                                } catch (Exception e) {
-                                    System.err.println("Fehler beim Abspielen des Sounds: " + e);
-                                }
+                if (!rolledSeven && !userSettings.isKnightCardUsed()) {
+                    rolledSeven = true;
+                    Platform.runLater(() -> {
+                        if (soundService != null) {
+                            try {
+                                soundService.play(ROBBER_ACTIVATE);
+                            } catch (Exception e) {
+                                System.err.println("Fehler beim Abspielen des Sounds: " + e);
                             }
-                            showBanner(inGameImageRepository.getBanner(ROBBER_ACTIVATED_BANNER_TYPE));
-                        });
-                    }
+                        }
+                        showBanner(inGameImageRepository.getBanner(ROBBER_ACTIVATED_BANNER_TYPE));
+                    });
                 }
 
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
                     messageText.setText("Rob A Player");
                 } else {
-                    boolean knightUsed = userSettings.isKnightCardUsed();
+                    boolean knightUsed1 = userSettings.isKnightCardUsed();
                     userSettings.setKnightCardUsed(false);
                     disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst())
                             .subscribe(response -> {
                                 if (response.isSuccessful()) {
                                     String userName = Objects.requireNonNull(response.body()).name();
-                                    String msg = knightUsed
+                                    String msg = knightUsed1
                                             ? userName + " is using a knight card to rob a player"
                                             : userName + " is robbing";
 
