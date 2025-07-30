@@ -296,3 +296,9 @@
 .settings-slider .thumb {
     -fx-cursor: hand;
 }
+
+.textL {
+    -fx-font-family: "Ravie";
+    -fx-font-size: 18;
+    -fx-text-fill: black;
+}

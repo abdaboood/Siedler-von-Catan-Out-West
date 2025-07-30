@@ -194,8 +194,6 @@ public class DevelopmentCardsScreenComponent extends StackPane {
                 ),
                 response -> {
                     if (response.isSuccessful()) {
-                        System.out.println("Card purchased successfully: " + response.body());
-
                         // Fetch the updated player data after buying a card
                         subscriber.subscribe(
                                 pioneersApi.getPlayer(tokenStorage.getGameId(), tokenStorage.getUserId()),

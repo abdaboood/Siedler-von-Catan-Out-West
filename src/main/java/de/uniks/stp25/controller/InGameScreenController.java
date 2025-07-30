@@ -181,6 +181,9 @@ public class InGameScreenController {
     @SubComponent
     @Inject
     InformationComponent informationComponent;
+    @SubComponent
+    @Inject
+    YearOfPlentyCardComponent yearOfPlentyCardComponent;
 
     // ------ Injections ------ //
 
@@ -308,6 +311,14 @@ public class InGameScreenController {
 
         devCardsButton.setImage(inGameImageRepository.getDevCardsImages(BUTTON_CARDS_NAME));
 
+        yearOfPlentyCardComponent.setOnFinished(() -> {
+            applyGlobalBlur(false);
+            messageText.setText("");
+        });
+        monopolyCardComponent.setOnFinished(() -> {
+            applyGlobalBlur(false);
+            messageText.setText("");
+        });
     }
 
     @OnRender
@@ -381,7 +392,7 @@ public class InGameScreenController {
             });
         });
         robberComponent.setRobberPopupListener(() -> Platform.runLater(() -> {
-            robResourcesPopup.setVisible(false); // Popup schließen
+            robResourcesPopup.setVisible(false);
         }));
     }
 
@@ -817,8 +828,8 @@ public class InGameScreenController {
             case "rob" -> {
                 buildingComponent.root.setVisible(false);
 
-                if (!rolledSeven) {
-                    if (!userSettings.isKnightCardUsed()) {
+                checkIfLastMoveWasKnight(nextMove.players().getFirst(), wasKnight -> {
+                    if (!rolledSeven && !wasKnight) {
                         rolledSeven = true;
                         Platform.runLater(() -> {
                             if (soundService != null) {
@@ -831,18 +842,18 @@ public class InGameScreenController {
                             showBanner(inGameImageRepository.getBanner(ROBBER_ACTIVATED_BANNER_TYPE));
                         });
                     }
-                }
+                });
 
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
                     messageText.setText("Rob A Player");
                 } else {
-                    boolean knightUsed = userSettings.isKnightCardUsed();
+                    boolean knightUsed1 = userSettings.isKnightCardUsed();
                     userSettings.setKnightCardUsed(false);
                     disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst())
                             .subscribe(response -> {
                                 if (response.isSuccessful()) {
                                     String userName = Objects.requireNonNull(response.body()).name();
-                                    String msg = knightUsed
+                                    String msg = knightUsed1
                                             ? userName + " is using a knight card to rob a player"
                                             : userName + " is robbing";
 
@@ -851,7 +862,6 @@ public class InGameScreenController {
                             }));
                 }
             }
-
             case "build-road" -> {
                 if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
                     messageText.setText("Place 2 Roads on the Board!");
@@ -879,6 +889,7 @@ public class InGameScreenController {
                     //hide devCardMenu
                     this.root.getChildren().remove(developmentCardsScreenCom);
                     if (!this.root.getChildren().contains(monopolyCardComponent)) {
+                        applyGlobalBlur(true);
                         this.root.getChildren().add(monopolyCardComponent);
                         monopolyCardComponent.setImages(style);
                         ownResourcesComponent.setVisible(true);
@@ -894,6 +905,38 @@ public class InGameScreenController {
                     }));
                 }
             }
+            case "knight" -> {
+                userSettings.setKnightCardUsed(true);
+            }
+            case "year-of-plenty" -> {
+                if (nextMove.players().getFirst().equals(tokenStorage.getUserId())) {
+                    messageText.setText("");
+
+                    this.root.getChildren().remove(developmentCardsScreenCom);
+
+                    if (!this.root.getChildren().contains(yearOfPlentyCardComponent)) {
+                        applyGlobalBlur(true);
+                        this.root.getChildren().add(yearOfPlentyCardComponent);
+                        yearOfPlentyCardComponent.setImages(style);
+                        yearOfPlentyCardComponent.setDevScreen(developmentCardsScreenCom);
+                        yearOfPlentyCardComponent.setOnFinished(() -> {
+                            messageText.setText("");
+                        });
+
+                        yearOfPlentyCardComponent.setup();
+
+                        ownResourcesComponent.setVisible(true);
+                    }
+                } else {
+                    disposables.add(usersApi.getUser(tokenStorage.getAccessToken(), nextMove.players().getFirst()).subscribe(response -> {
+                        if (response.isSuccessful()) {
+                            String userName = Objects.requireNonNull(response.body()).name();
+                            messageText.setText(userName + " is using Year-Of-Plenty Card");
+                        }
+                    }));
+                }
+            }
+
         }
     }
 
@@ -940,6 +983,39 @@ public class InGameScreenController {
         fadeIn.setOnFinished(event -> delay.play());
         fadeIn.play();
     }
+
+    public void checkIfLastMoveWasKnight(String playerId, Consumer<Boolean> callback) {
+        disposables.add(pioneersApi.getMoves(currentGameId, null).subscribe(response -> {
+            if (response.isSuccessful() && response.body() != null) {
+                List<MoveDto> allMoves = response.body();
+                Collections.reverse(allMoves); // neueste zuerst
+
+                for (MoveDto move : allMoves) {
+                    if (!move.userId().equals(playerId)) continue;
+
+                    // Ritterkarte genutzt?
+                    if ("build".equals(move.action()) && "knight".equals(move.developmentCard())) {
+                        callback.accept(true);
+                        return;
+                    }
+
+                    // 7 gewürfelt?
+                    if ("roll".equals(move.action()) && move.roll() == 7) {
+                        callback.accept(false);
+                        return;
+                    }
+                }
+            }
+
+            // Wenn keine Info verfügbar, lieber Banner anzeigen
+            callback.accept(false);
+        }, err -> {
+            System.err.println("Fehler beim Abrufen der letzten Züge: " + err.getMessage());
+            callback.accept(false);
+        }));
+    }
+
+
 
     public void applyGlobalBlur(boolean enable) {
         GaussianBlur blur = enable ? new GaussianBlur(10) : null;
