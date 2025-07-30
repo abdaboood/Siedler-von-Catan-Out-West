@@ -125,6 +125,10 @@ public class InGameScreenController {
     ImageView boardImage;
     @FXML
     Button showCardsButton;
+    @FXML
+    StackPane popupLayer;
+    @FXML
+    ImageView largestArmyButton;
     // ------ Params ------ //
 
     @Param("gameId")
@@ -135,7 +139,9 @@ public class InGameScreenController {
     public String style;
 
     // ------ Subcomponents ------ //
-
+    @SubComponent
+    @Inject
+    public LargestArmyComponent largestArmyComponent;
     @SubComponent
     @Inject
     public MusicSettingComponent musicSettingComponent;
@@ -235,6 +241,7 @@ public class InGameScreenController {
     private PioneersTimer rollTimer = null;
     private PioneersTimer buildTimer = null;
     private PioneersTimer currentTimer;
+    private String largestArmyWinner = "";
 
     // ------ Constructor ------ //
 
@@ -402,6 +409,26 @@ public class InGameScreenController {
         diceComponentContainer.getChildren().add(diceComponent);
         diceComponent.setItem(this.currentGameId);
 
+    }
+
+    @OnRender
+    public void renderLargestArmyComponent() {
+        largestArmyComponent.inGameScreenController = this;
+        root.getChildren().add(largestArmyComponent);
+        largestArmyComponent.setVisibility(false);
+        largestArmyComponent.setItem(this.currentGameId);
+
+        largestArmyButton.setOnMouseClicked(event -> {
+            largestArmyComponent.setVisibility(true);
+            applyGlobalBlur(true);
+        });
+
+        subscriber.subscribe(eventListener.listen("games." + this.currentGameId + ".players.*.updated", PlayerDto.class), event -> {
+            if (event.data().hasLargestArmy() && !event.data().userId().equals(largestArmyWinner)) {
+                 largestArmyWinner = event.data().userId();
+                 showBanner(inGameImageRepository.getBanner(LARGEST_ARMY_TYPE));
+            }
+        });
     }
 
     @OnRender

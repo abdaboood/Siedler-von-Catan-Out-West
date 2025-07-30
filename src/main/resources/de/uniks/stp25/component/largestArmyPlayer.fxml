@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.text.Font?>
+
+<fx:root fx:id="largestArmyPlayerRoot" alignment="CENTER_LEFT" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="100.0" prefWidth="480.0" spacing="10.0" type="HBox" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.uniks.stp25.component.LargestArmyPlayerSubComponent">
+   <children>
+      <ImageView fx:id="largestArmyAvatar" fitHeight="100.0" fitWidth="100.0" pickOnBounds="true" preserveRatio="true" />
+      <Label fx:id="largestArmyName" prefHeight="19.0" prefWidth="226.0" text="Label">
+         <font>
+            <Font name="Ravie" size="15.0" />
+         </font>
+      </Label>
+      <Label fx:id="largestArmyCount" prefHeight="19.0" prefWidth="131.0" text="Label">
+         <font>
+            <Font name="Ravie" size="15.0" />
+         </font>
+      </Label>
+   </children>
+</fx:root>

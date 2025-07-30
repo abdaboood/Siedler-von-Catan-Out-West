@@ -64,6 +64,7 @@ public class InGameImageRepository {
     public static final String LONGEST_ROAD_WIN_BANNER_TYPE = "longest road winer";
     public static final String ROBBER_ACTIVATED_BANNER_TYPE = "rober activated";
     public static final String GAME_OVER_BANNER_TYPE = "game over";
+    public static final String LARGEST_ARMY_TYPE = "largest army";
 
     // trading
     public static final String TRADE_BANNER_Name = "trade banner";
@@ -140,6 +141,7 @@ public class InGameImageRepository {
     public final Image LONGEST_ROAD_WIN_BANNER = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/longestRoad/longestRoadBanner.png")).toString());
     public final Image ROBBER_ACTIVATED_BANNER = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/R3_icons/backgroundPics/Banner1.png")).toString());
     public final Image GAME_OVER_BANNER = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/gameOverScreen/gameOverBanner.png")).toString());
+    public final Image LARGEST_ARMY_BANNER = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/inGame/largestArmyBanner.png")).toString());
 
     // trading images
     public final Image TRADE_BANNER = new Image(Objects.requireNonNull(Main.class.getResource("/de/uniks/stp25/icons/trading/trade_popup.jpg")).toString());
@@ -492,6 +494,9 @@ public class InGameImageRepository {
             }
             case GAME_OVER_BANNER_TYPE -> {
                 return GAME_OVER_BANNER;
+            }
+            case LARGEST_ARMY_TYPE -> {
+                return LARGEST_ARMY_BANNER;
             }
         }
         return DEFAULT;
