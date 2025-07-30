@@ -2,6 +2,7 @@ package de.uniks.stp25.component.renderer;
 
 import de.uniks.stp25.api.dto.HarborDto;
 import de.uniks.stp25.api.dto.TileDto;
+import de.uniks.stp25.component.GameBoardComponent;
 import de.uniks.stp25.hex.Hex;
 import de.uniks.stp25.hex.Layout;
 import de.uniks.stp25.hex.Point;
@@ -13,22 +14,20 @@ import javafx.scene.layout.Pane;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 
+import javax.inject.Inject;
 import java.util.Map;
 
 public class HarborRenderer {
 
-    private final Pane parentPane;
-    private final InGameImageRepository imageRepository;
-    private final Layout hexLayout;
-    private final Map<String, Image> imageCache;
-    private final String currentStyle;
+    private Pane parentPane;
+    private InGameImageRepository imageRepository;
+    private Layout hexLayout;
+    private Map<String, Image> imageCache;
+    private String currentStyle;
+    private GameBoardComponent gameBoardComponent;
 
-    public HarborRenderer(Pane parentPane, InGameImageRepository imageRepository, Layout hexLayout, Map<String, Image> imageCache, String currentStyle) {
-        this.parentPane = parentPane;
-        this.imageRepository = imageRepository;
-        this.hexLayout = hexLayout;
-        this.imageCache = imageCache;
-        this.currentStyle = currentStyle;
+    @Inject
+    public HarborRenderer() {
     }
 
 
@@ -114,5 +113,15 @@ public class HarborRenderer {
         imageView.setLayoutX(position.getX() + offsetX - harborSize / 2);
         imageView.setLayoutY(position.getY() + offsetY - harborSize / 2);
         return imageView;
+    }
+
+    public void setGameBoard(GameBoardComponent gameBoardComponent, Pane parentPane, InGameImageRepository imageRepository, Layout hexLayout, Map<String, Image> imageCache, String currentStyle) {
+        this.gameBoardComponent = gameBoardComponent;
+        this.parentPane = parentPane;
+        this.imageCache = imageCache;
+        this.currentStyle = currentStyle;
+        this.hexLayout = hexLayout;
+        this.imageRepository = imageRepository;
+
     }
 }

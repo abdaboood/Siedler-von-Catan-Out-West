@@ -18,24 +18,22 @@ import javafx.scene.shape.Circle;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
+
+import javax.inject.Inject;
 import java.util.List;
 import java.util.Map;
 
 public class TileRenderer {
 
-    private final Pane parentPane;
-    private final InGameImageRepository imageRepository;
-    private final Layout hexLayout;
-    private final Map<String, Image> imageCache;
-    private final String currentStyle;
+    private Pane parentPane;
+    private InGameImageRepository imageRepository;
+    private Layout hexLayout;
+    private Map<String, Image> imageCache;
+    private String currentStyle;
     private GameBoardComponent gameBoardComponent;
 
-    public TileRenderer(Pane parentPane, InGameImageRepository imageRepository, Layout hexLayout, Map<String, Image> imageCache, String currentStyle) {
-        this.parentPane = parentPane;
-        this.imageRepository = imageRepository;
-        this.hexLayout = hexLayout;
-        this.imageCache = imageCache;
-        this.currentStyle = currentStyle;
+    @Inject
+    public TileRenderer() {
     }
 
     public void render(Map<Hex, TileDto> tiles, double scale) {
@@ -147,7 +145,13 @@ public class TileRenderer {
         parentPane.getChildren().add(hoverHexagon);
     }
 
-    public void setGameBoard(GameBoardComponent gameBoardComponent) {
+    public void setGameBoard(GameBoardComponent gameBoardComponent, Pane parentPane, InGameImageRepository imageRepository, Layout hexLayout, Map<String, Image> imageCache, String currentStyle) {
         this.gameBoardComponent = gameBoardComponent;
+        this.parentPane = parentPane;
+        this.imageCache = imageCache;
+        this.currentStyle = currentStyle;
+        this.hexLayout = hexLayout;
+        this.imageRepository = imageRepository;
+
     }
 }

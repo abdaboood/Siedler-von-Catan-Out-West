@@ -72,6 +72,10 @@ public class GameBoardComponent extends Pane {
     @Inject
     RobberComponent robberComponent;
     @Inject
+    TileRenderer tileRenderer;
+    @Inject
+    HarborRenderer harborRenderer;
+    @Inject
     Location location;
     private ComponentState state = ComponentState.UNINITIALIZED;
     private String currentStyle = InGameImageRepository.TWO_D_STYLE;
@@ -161,14 +165,15 @@ public class GameBoardComponent extends Pane {
         double logicalHexRadius = TileConfig.BASE_HEX_RADIUS_PX * layoutParams.scale();
         hexLayout = new Layout(Layout.pointy, new Point(logicalHexRadius, logicalHexRadius), new Point(layoutParams.offsetX(), layoutParams.offsetY()));
 
-        TileRenderer tileRenderer = new TileRenderer(this, inGameImageRepository, hexLayout, imageCache, currentStyle);
-        tileRenderer.setGameBoard(this);
+        tileRenderer.setGameBoard(this, this, inGameImageRepository, hexLayout, imageCache, currentStyle);
         tileRenderer.render(model.getTilesByHexCoords(), layoutParams.scale());
 
+        //TODO:
         renderBuildings(model, layoutParams.scale());
+
         renderRobber(model.getRobberPosition(), layoutParams.scale());
 
-        HarborRenderer harborRenderer = new HarborRenderer(this, inGameImageRepository, hexLayout, imageCache, currentStyle);
+        harborRenderer.setGameBoard(this, this, inGameImageRepository, hexLayout, imageCache, currentStyle);
         harborRenderer.render(model.getHarborsByHexCoords(), layoutParams.scale());
     }
 
