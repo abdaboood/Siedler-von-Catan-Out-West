@@ -241,7 +241,7 @@ public class InGameScreenController {
     private PioneersTimer rollTimer = null;
     private PioneersTimer buildTimer = null;
     private PioneersTimer currentTimer;
-    private String largestArmyWinner;
+    private String largestArmyWinner = "";
 
     // ------ Constructor ------ //
 
