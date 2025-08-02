@@ -1267,7 +1267,7 @@ public class InGameScreenController {
                     if (longestRoadPlayer.userId().equals(lastLongestRoadOwnerId)) {
                         return;
                     }
-                    showBanner(inGameImageRepository.LONGEST_ROAD_WIN_BANNER);
+                    showBanner(inGameImageRepository.getBanner(LONGEST_ROAD_WIN_BANNER_TYPE));
 
                     try {
                         longestRoadOwnerAvatar.setImage(new Image(user.avatar()));

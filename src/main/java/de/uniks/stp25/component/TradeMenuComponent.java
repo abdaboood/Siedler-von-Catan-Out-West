@@ -52,7 +52,7 @@ public class TradeMenuComponent extends StackPane {
         // scaling background
         tradeMenuBackground.fitWidthProperty().bind(this.widthProperty());
         tradeMenuBackground.fitHeightProperty().bind(this.heightProperty());
-        tradeMenuBackground.setImage(imageRepository.getTradingImage(TRADE_BANNER_Name));
+        tradeMenuBackground.setImage(imageRepository.getTradingImage(TRADE_POPUP_NAME));
     }
 
     public void leaveTradeMenu() {

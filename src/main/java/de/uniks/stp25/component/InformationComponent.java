@@ -35,7 +35,7 @@ public class InformationComponent extends StackPane {
         // scaling background
         infoBackground.fitWidthProperty().bind(this.widthProperty());
         infoBackground.fitHeightProperty().bind(this.heightProperty());
-        infoBackground.setImage(imageRepository.infoBackground);
+        infoBackground.setImage(imageRepository.INFO_BACKGROUND);
     }
 
     public void leaveInfo() {
