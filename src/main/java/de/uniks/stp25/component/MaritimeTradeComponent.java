@@ -188,7 +188,7 @@ public class MaritimeTradeComponent extends StackPane {
         // set style
         maritimeTradeBackground.fitWidthProperty().bind(resourceContainer.widthProperty());
         maritimeTradeBackground.fitHeightProperty().bind(resourceContainer.heightProperty());
-        maritimeTradeBackground.setImage(imageRepository.DOMESTIC_BANNER);
+        maritimeTradeBackground.setImage(imageRepository.getTradingImage(DOMESTIC_BANNER_NAME));
 
         closeMaritimeTrade.getStylesheets().add("de/uniks/stp25/styles/styles.css");
         closeMaritimeTrade.getStyleClass().add("close-trade-button");
